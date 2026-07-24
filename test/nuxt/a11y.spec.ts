@@ -316,6 +316,8 @@ import {
   Readme,
   ReadmeTocDropdown,
   SearchProviderToggle,
+  SecuritySourceToggle,
+  SecuritySourcesWarning,
   SearchSuggestionCard,
   SelectBase,
   SelectField,
@@ -372,6 +374,7 @@ import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
 import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
 import PackageTypeahead from '~/components/Package/Typeahead.vue'
 import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
+import SecuritySourceToggleServer from '~/components/SecuritySourceToggle.server.vue'
 import ToggleServer from '~/components/Settings/Toggle.server.vue'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
 
@@ -4424,6 +4427,30 @@ describe('component accessibility audits', () => {
   describe('SearchProviderToggle.server', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(SearchProviderToggleServer)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SecuritySourceToggle', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SecuritySourceToggle)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SecuritySourceToggle.server', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SecuritySourceToggleServer)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SecuritySourcesWarning', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SecuritySourcesWarning)
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })

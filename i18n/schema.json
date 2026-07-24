@@ -946,6 +946,9 @@
             "search": {
               "type": "string"
             },
+            "security": {
+              "type": "string"
+            },
             "language": {
               "type": "string"
             },
@@ -980,6 +983,24 @@
               "type": "string"
             },
             "algolia_description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "security_sources": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "osv": {
+              "type": "string"
+            },
+            "osv_description": {
               "type": "string"
             }
           },
@@ -1139,6 +1160,21 @@
           "type": "string"
         },
         "data_correction_description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "security_sources": {
+      "type": "object",
+      "properties": {
+        "none_enabled": {
+          "type": "string"
+        },
+        "none_enabled_detail": {
+          "type": "string"
+        },
+        "manage_in_settings": {
           "type": "string"
         }
       },

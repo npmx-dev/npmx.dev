@@ -104,11 +104,17 @@ export const analyzeDependencyTree = defineCachedFunction(
       )
     }
 
-    const osvStatus: SecuritySourceStatus = batchFailed
-      ? 'failed'
-      : failedQueries > 0
-        ? 'partial'
-        : 'ok'
+    // 'failed' whenever no package yielded usable results, not only when the
+    // batch query failed: if every flagged package's details are missing too,
+    // the result is just as empty and must not read as a clean scan. Packages
+    // whose details stopped early also count as failed queries, but their
+    // findings are shown, so any finding makes the scan partial instead
+    const osvStatus: SecuritySourceStatus =
+      packages.length > 0 && failedQueries >= packages.length && vulnerablePackages.length === 0
+        ? 'failed'
+        : failedQueries > 0
+          ? 'partial'
+          : 'ok'
 
     return {
       package: name,
