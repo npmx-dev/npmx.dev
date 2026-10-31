@@ -4,6 +4,7 @@ import { SESSION_HINT_COOKIE, SESSION_HINT_VALUE } from '#shared/utils/constants
 import { eventHandlerWithOAuthSession } from '#server/utils/atproto/oauth'
 import { clearSessionHintCookie, setSessionHintCookie } from '#server/utils/server-session'
 import { safeParse } from 'valibot'
+import { eventHandlerWithOAuthSession } from '#server/utils/atproto/oauth'
 
 export default eventHandlerWithOAuthSession(async (event, _, serverSession) => {
   const result = safeParse(PublicUserSessionSchema, serverSession?.data.public)

@@ -5,6 +5,8 @@ import { PackageFileQuerySchema } from '#shared/schemas/package'
 import type { ReadmeResponse } from '#shared/types/readme'
 import { ERROR_PACKAGE_VERSION_AND_FILE_FAILED } from '#shared/utils/constants'
 import { isExactVersion } from '#shared/utils/npm'
+import { createError, defineEventHandler, getRouterParam } from 'nuxt/server'
+import { setHeader } from 'nitro/h3'
 
 const CACHE_CONTROL_IMMUTABLE =
   'public, max-age=0, s-maxage=31536000, stale-while-revalidate=31536000'
@@ -60,10 +62,10 @@ async function fetchFileContent(
 
   if (!response.ok) {
     if (response.status === 404) {
-      throw createError({ statusCode: 404, message: 'File not found' })
+      throw createError({ status: 404, message: 'File not found' })
     }
     throw createError({
-      statusCode: 502,
+      status: 502,
       message: 'Failed to fetch file from jsDelivr',
     })
   }
@@ -74,7 +76,7 @@ async function fetchFileContent(
   const contentLength = response.headers.get('content-length')
   if (contentLength && parseInt(contentLength, 10) > MAX_FILE_SIZE) {
     throw createError({
-      statusCode: 413,
+      status: 413,
       message: `File too large (${(parseInt(contentLength, 10) / 1024 / 1024).toFixed(1)}MB). Maximum size is ${MAX_FILE_SIZE / 1024}KB.`,
     })
   }
@@ -84,7 +86,7 @@ async function fetchFileContent(
   // Double-check size after fetching (in case content-length wasn't set)
   if (content.length > MAX_FILE_SIZE) {
     throw createError({
-      statusCode: 413,
+      status: 413,
       message: `File too large (${(content.length / 1024 / 1024).toFixed(1)}MB). Maximum size is ${MAX_FILE_SIZE / 1024}KB.`,
     })
   }
@@ -112,7 +114,7 @@ export default defineEventHandler(async event => {
   if (versionSegments.length < 2) {
     throw createError({
       // TODO: throwing 404 rather than 400 as it's cacheable
-      statusCode: 404,
+      status: 404,
       message: ERROR_PACKAGE_VERSION_AND_FILE_FAILED,
     })
   }
@@ -216,7 +218,7 @@ export default defineEventHandler(async event => {
     }
   } catch (error: unknown) {
     handleApiError(error, {
-      statusCode: 502,
+      status: 502,
       message: 'Failed to fetch file content',
     })
   }

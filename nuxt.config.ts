@@ -1,5 +1,5 @@
 import process from 'node:process'
-import { currentLocales } from './config/i18n'
+import { currentLocales } from './config/i18n.ts'
 import { isCI, isTest, provider } from 'std-env'
 
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
@@ -331,7 +331,6 @@ export default defineNuxtConfig({
     payloadExtraction: 'client',
     staticRoutes: true,
     typescriptPlugin: true,
-    viteEnvironmentApi: !isStorybook,
     typedPages: true,
   },
 
@@ -361,6 +360,8 @@ export default defineNuxtConfig({
         exclude: /node_modules\/(?!\.cache\/nuxt\/\.nuxt\/blog\/posts\.ts)/,
       },
     },
+    // `site.standard.publication` is a route path segment, not a file suffix
+    scanSuffixes: ['publication'],
     rollupConfig: {
       output: {
         paths: {
@@ -368,9 +369,9 @@ export default defineNuxtConfig({
         },
       },
     },
-    // Storage configuration for local development
+    // KV configuration for local development
     // In production (Vercel), this is overridden by modules/cache.ts
-    storage: {
+    kv: {
       'fetch-cache': {
         driver: 'fsLite',
         base: './.cache/fetch',
@@ -380,13 +381,8 @@ export default defineNuxtConfig({
         base: './.cache/atproto',
       },
     },
-    typescript: {
-      tsConfig: {
-        include: ['../test/unit/server/**/*.ts'],
-      },
-    },
     replace: {
-      'import.meta.test': isTest,
+      'import.meta.test': String(isTest),
     },
   },
 
@@ -441,7 +437,12 @@ export default defineNuxtConfig({
   htmlValidator: {
     enabled: !isCI || (provider !== 'vercel' && !!process.env.VALIDATE_HTML),
     options: {
-      rules: { 'meta-refresh': 'off' },
+      rules: {
+        'meta-refresh': 'off',
+        // Nuxt 5 renders inert prefetch links as <link rel="prefetch" data-href>,
+        // adding href client-side, so required-attribute checks false-positive.
+        'element-required-attributes': 'off',
+      },
     },
     failOnError: true,
   },
@@ -513,6 +514,15 @@ export default defineNuxtConfig({
     },
     sharedTsConfig: {
       include: ['../test/unit/shared/**/*.ts'],
+    },
+    serverTsConfig: {
+      compilerOptions: {
+        paths: {
+          '~/*': ['../app/*'],
+          '~~/*': ['../*'],
+        },
+      },
+      include: ['../test/unit/server/**/*.ts'],
     },
     nodeTsConfig: {
       compilerOptions: {

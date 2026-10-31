@@ -55,6 +55,17 @@ minimumReleaseAgeExclude:
   - '@nuxt/fonts@1.2.1'
   - fontaine@1.1.0
   - fontless@1.4.0
+  - '@nuxt/kit-nightly@5.0.0-2612191551-e3d1c2e'
+  - '@nuxt/nitro-server-nightly@5.0.0-2612191551-e3d1c2e'
+  - '@nuxt/schema-nightly@5.0.0-2612191551-e3d1c2e'
+  - '@nuxt/vite-builder-nightly@5.0.0-2612191551-e3d1c2e'
+  - '@nuxt/vite-server-nightly@5.0.0-2612191551-e3d1c2e'
+  - nitro@3.0.261211-rc
+  - nuxt-nightly@5.0.0-2612191551-e3d1c2e
+  - '@nuxtjs/i18n@10.7.0'
+  - unocss@66.13.0
+  - '@nuxt/nitro-compat-nightly@5.0.0-2612191551-e3d1c2e'
+  - lru-cache@11.6.3
 
 minimumReleaseAgeExcludePrune: true
 

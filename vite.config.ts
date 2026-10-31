@@ -13,24 +13,25 @@ const rootDir = import.meta.dirname
 function liveDollarFetch() {
   const CLIENT_BINDING_RE =
     /export const \$fetch = \/\*#__PURE__\*\/ \(\(\) => globalThis\.\$fetch \|\|= _\$fetch\.create\(\{ baseURL: baseURL\(\) \}\)\)\(\)/
+  const TEST_BINDING_RE = /export const \$fetch = import\.meta\.test \? [^\n]+/
   const SERVER_BINDING_RE = /export const \$fetch = globalThis\.\$fetch/
   const RESOLVE_GLOBAL = `new Proxy(function () {}, {
   apply: (_target, _thisArg, args) => globalThis.$fetch(...args),
   get: (_target, property) => Reflect.get(globalThis.$fetch, property),
   has: (_target, property) => Reflect.has(globalThis.$fetch, property),
 })`
+  const RESOLVE_WITH_FALLBACK = `/*#__PURE__*/ (() => {
+  globalThis.$fetch ||= _$fetch.create({ baseURL: baseURL() })
+  return ${RESOLVE_GLOBAL}
+})()`
   return {
     name: 'npmx:test:live-dollar-fetch',
     transform(code: string, id: string) {
       if (!id.startsWith('virtual:nuxt:')) return
-      if (CLIENT_BINDING_RE.test(code)) {
-        return code.replace(
-          CLIENT_BINDING_RE,
-          `export const $fetch = /*#__PURE__*/ (() => {
-  globalThis.$fetch ||= _$fetch.create({ baseURL: baseURL() })
-  return ${RESOLVE_GLOBAL}
-})()`,
-        )
+      if (CLIENT_BINDING_RE.test(code) || TEST_BINDING_RE.test(code)) {
+        return code
+          .replace(CLIENT_BINDING_RE, `export const $fetch = ${RESOLVE_WITH_FALLBACK}`)
+          .replace(TEST_BINDING_RE, `export const $fetch = ${RESOLVE_WITH_FALLBACK}`)
       }
       if (SERVER_BINDING_RE.test(code)) {
         return code.replace(SERVER_BINDING_RE, `export const $fetch = ${RESOLVE_GLOBAL}`)
@@ -241,6 +242,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['test/unit/**/*.{test,spec}.ts'],
+          setupFiles: [`${rootDir}/test/unit/setup.ts`],
           environment: 'node',
         },
       },
@@ -267,11 +269,12 @@ export default defineConfig({
                 rootDir,
                 overrides: {
                   vue: {
+                    optionsApi: true,
                     runtimeCompiler: true,
                   },
                   experimental: {
+                    nitroViteEnvironment: false,
                     payloadExtraction: false,
-                    viteEnvironmentApi: false,
                   },
                   pwa: {
                     pwaAssets: { disabled: true },

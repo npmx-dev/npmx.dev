@@ -12,9 +12,9 @@ import {
   type Author,
   type BlogPostFrontmatter,
   type ResolvedAuthor,
-} from '../shared/schemas/blog'
-import { isProduction } from '../config/env'
-import { BLUESKY_API, BLUESKY_GET_PROFILES_MAX } from '../shared/utils/constants'
+} from '../shared/schemas/blog.ts'
+import { isProduction } from '../config/env.ts'
+import { BLUESKY_API, BLUESKY_GET_PROFILES_MAX } from '../shared/utils/constants.ts'
 import { glob, mkdir, writeFile } from 'node:fs/promises'
 import { existsSync, readFileSync } from 'node:fs'
 import { imageMeta } from 'image-meta'

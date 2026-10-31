@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CACHE_CONTROL_PAGE_DAY, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
-import { assertValidPackageName, isExactVersion } from '#shared/utils/npm'
+import { isExactVersion } from '#shared/utils/npm'
+import { assertValidPackageName } from '~/utils/npm-validation'
 import { getDependencyCount } from '~/utils/npm/dependency-count'
 
 const readmeHeader = useTemplateRef('readmeHeader')

@@ -2,6 +2,7 @@ import type { ExtendedPackageJson, TypesPackageInfo } from '#shared/utils/packag
 import { Buffer } from 'node:buffer'
 import { getLatestVersion } from 'fast-npm-meta'
 import { flattenFileTree } from '#server/utils/import-resolver'
+import { createError } from 'nuxt/server'
 
 export const FILE_TREE_CACHE_MAX_BYTES = 8 * 1024 * 1024
 export const FILE_TREE_CACHE_MAX_ENTRIES = 32
@@ -119,9 +120,9 @@ async function fetchFileTreeUncached(
 
   if (!response.ok) {
     if (response.status === 404) {
-      throw createError({ statusCode: 404, message: 'Package or version not found' })
+      throw createError({ status: 404, message: 'Package or version not found' })
     }
-    throw createError({ statusCode: 502, message: 'Failed to fetch file list from jsDelivr' })
+    throw createError({ status: 502, message: 'Failed to fetch file list from jsDelivr' })
   }
 
   if (typeof response.text === 'function') {

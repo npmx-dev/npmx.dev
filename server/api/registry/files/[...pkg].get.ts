@@ -1,6 +1,8 @@
 import * as v from 'valibot'
 import { PackageFileTreeQuerySchema } from '#shared/schemas/package'
 import { isExactVersion } from '#shared/utils/npm'
+import { createError, defineEventHandler, getQuery, getRouterParam } from 'nuxt/server'
+import { setHeader } from 'nitro/h3'
 
 const CACHE_CONTROL_IMMUTABLE =
   'public, max-age=0, s-maxage=31536000, stale-while-revalidate=31536000'
@@ -40,7 +42,7 @@ export default defineEventHandler(async event => {
     const tree = buildFileTreeSlice(jsDelivrData.files, { dir, expand })
 
     if (!tree) {
-      throw createError({ statusCode: 404, message: 'Directory not found' })
+      throw createError({ status: 404, message: 'Directory not found' })
     }
 
     setHeader(
@@ -58,7 +60,7 @@ export default defineEventHandler(async event => {
   } catch (error: unknown) {
     setHeader(event, 'Cache-Control', 'no-cache')
     handleApiError(error, {
-      statusCode: 502,
+      status: 502,
       message: ERROR_FILE_LIST_FETCH_FAILED,
     })
   }
