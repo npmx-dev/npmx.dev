@@ -1429,6 +1429,9 @@
         "empty": {
           "type": "string"
         },
+        "empty_containing": {
+          "type": "string"
+        },
         "load_error": {
           "type": "string"
         },
@@ -1466,6 +1469,15 @@
           "type": "string"
         },
         "delete_error": {
+          "type": "string"
+        },
+        "in_collections": {
+          "type": "string"
+        },
+        "containing_package_title": {
+          "type": "string"
+        },
+        "including_title": {
           "type": "string"
         },
         "includes": {
