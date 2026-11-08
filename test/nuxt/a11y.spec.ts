@@ -360,7 +360,9 @@ import {
 // Server variant components must be imported directly to test the server-side render
 // The #components import automatically provides the client variant
 import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
+import CollectionCard from '~/components/Collection/Card.vue'
 import CollectionEditor from '~/components/Collection/Editor.vue'
+import CollectionGrid from '~/components/Collection/Grid.vue'
 import CollectionItemList from '~/components/Collection/ItemList.vue'
 import CollectionYourData from '~/components/Collection/YourData.vue'
 import CommandPaletteComponent from '~/components/CommandPalette.client.vue'
@@ -1356,6 +1358,27 @@ describe('component accessibility audits', () => {
       },
       { kind: 'unknown', subjectRef: 'https://example.com/whatever' },
     ]
+
+    it('CollectionCard should have no accessibility violations', async () => {
+      const component = await mountSuspended(CollectionCard, { props: { collection: summary } })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('CollectionGrid should have no accessibility violations', async () => {
+      const component = await mountSuspended(CollectionGrid, {
+        props: {
+          items: [summary],
+          pending: false,
+          loadingMore: false,
+          error: false,
+          hasMore: true,
+          emptyText: 'No collections',
+        },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
 
     it('CollectionItemList should have no accessibility violations', async () => {
       const component = await mountSuspended(CollectionItemList, { props: { items } })
