@@ -99,6 +99,7 @@ const QUERY_HANDLERS: Record<string, { rule: string; query: string[] }> = {
     rule: '/api/registry/timeline/**',
     query: ['offset', 'limit', 'sort', 'stable-only', 'frozen-history'],
   },
+  'server/api/social/collections/containing.get.ts': { rule: '/api/social/**', query: [] },
   'server/api/social/profile/[identifier]/likes.get.ts': { rule: '/api/social/**', query: [] },
 }
 
