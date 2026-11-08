@@ -181,7 +181,7 @@ describe('CollectionsUtils.getCollection', () => {
     }
   })
 
-  it('aggregates like and follow stats', async () => {
+  it('aggregates like, follow and included-in stats', async () => {
     const { utils, constellation } = setup({ [key(ALICE, RKEY_A)]: record('A', []) })
     constellation.getLinksDistinctDids.mockImplementation(async (...args: unknown[]) => ({
       data: {
@@ -210,6 +210,7 @@ describe('CollectionsUtils.getCollection', () => {
     expect(view).toMatchObject({
       likes: { total: 7, viewerHas: true },
       follows: { total: 2, viewerHas: false },
+      includedInCount: 3,
     })
     expect(constellation.getLinksDistinctDids).toHaveBeenCalledWith(
       COLLECTION_SUBJECT_REF(ALICE, RKEY_A),
@@ -332,6 +333,42 @@ describe('CollectionsUtils.listFollowedCollections', () => {
     // Gives up after three pages rather than walking an account's whole follow list
     expect(await utils.listFollowedCollections(BOB, 1)).toEqual({ cursor: 'p4', items: [] })
     expect(listFollows).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('CollectionsUtils.getCollectionsContaining', () => {
+  it('hydrates backlinks, dedupes, and drops missing collections', async () => {
+    const { utils, constellation } = setup({
+      [key(ALICE, RKEY_A)]: record('Alice', [PACKAGE_SUBJECT_REF('zod')]),
+    })
+    constellation.getBackLinks.mockResolvedValue({
+      data: {
+        total: 3,
+        cursor: 'next',
+        records: [
+          { did: ALICE, collection: 'dev.npmx.collection', rkey: RKEY_A },
+          { did: BOB, collection: 'dev.npmx.collection', rkey: RKEY_B },
+        ],
+      },
+      isStale: false,
+      cachedAt: null,
+    })
+
+    const result = await utils.getCollectionsContaining(PACKAGE_SUBJECT_REF('zod'), 10)
+
+    expect(result.total).toBe(3)
+    expect(result.cursor).toBe('next')
+    expect(result.items.map(item => item.name)).toEqual(['Alice'])
+    expect(constellation.getBackLinks).toHaveBeenCalledWith(
+      PACKAGE_SUBJECT_REF('zod'),
+      'dev.npmx.collection',
+      'items[].subjectRef',
+      10,
+      undefined,
+      false,
+      [],
+      0,
+    )
   })
 })
 
