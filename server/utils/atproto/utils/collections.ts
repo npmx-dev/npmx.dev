@@ -103,6 +103,18 @@ export function toCollectionFields(
 
 export type Paginated<T> = { cursor?: string; total?: number; items: T[] }
 
+// Filtering can empty a whole page; the UI reads an empty page as the end, stranding later ones
+export async function skipEmptyPages<T>(
+  cursor: string | undefined,
+  fetchPage: (cursor?: string) => Promise<Paginated<T>>,
+): Promise<Paginated<T>> {
+  let page = await fetchPage(cursor)
+  for (let tries = 1; !page.items.length && page.cursor && tries < MAX_EMPTY_PAGES; tries++) {
+    page = await fetchPage(page.cursor)
+  }
+  return page
+}
+
 function toSummary(miniDoc: MiniDoc, rkey: string, stored: StoredRecord): CollectionSummary {
   return {
     ...toCollectionFields(miniDoc.did, rkey, stored.cid, stored.value),
@@ -418,7 +430,7 @@ export class CollectionsUtils {
   ): Promise<Paginated<CollectionSummary>> {
     const miniDoc = await this.deps.resolveIdentity(identifier)
     if (await this.deps.moderation.isHidden(miniDoc.did)) return { items: [] }
-    return await this.skipEmptyPages(cursor, async pageCursor => {
+    return await skipEmptyPages(cursor, async pageCursor => {
       const { cursor: nextCursor, records } = await this.deps.listFollows(
         miniDoc,
         limit,
@@ -439,18 +451,6 @@ export class CollectionsUtils {
     })
   }
 
-  // Filtering can empty a whole page; the UI reads an empty page as the end, stranding later ones
-  private async skipEmptyPages<T>(
-    cursor: string | undefined,
-    fetchPage: (cursor?: string) => Promise<Paginated<T>>,
-  ): Promise<Paginated<T>> {
-    let page = await fetchPage(cursor)
-    for (let tries = 1; !page.items.length && page.cursor && tries < MAX_EMPTY_PAGES; tries++) {
-      page = await fetchPage(page.cursor)
-    }
-    return page
-  }
-
   /**
    * Collections whose items reference `subjectRef` (a package URL or a collection AT-URI).
    * `total` is Constellation's raw count, so it may include hidden or invalid collections.
@@ -460,7 +460,7 @@ export class CollectionsUtils {
     limit: number,
     cursor?: string,
   ): Promise<Paginated<CollectionSummary>> {
-    return await this.skipEmptyPages(cursor, async pageCursor => {
+    return await skipEmptyPages(cursor, async pageCursor => {
       const { data } = await this.deps.constellation.getBackLinks(
         subjectRef,
         COLLECTION_NSID,
@@ -514,10 +514,10 @@ export class CollectionsUtils {
    * Turns entries into summaries via `build`, dropping hidden authors and any entry whose author
    * no longer resolves (deleted, deactivated) or that `build` rejects.
    */
-  async hydrate<T extends { did: string }>(
+  async hydrate<T extends { did: string }, S extends CollectionSummary = CollectionSummary>(
     entries: T[],
-    build: (miniDoc: MiniDoc, entry: T) => Promise<CollectionSummary | null> | CollectionSummary,
-  ): Promise<CollectionSummary[]> {
+    build: (miniDoc: MiniDoc, entry: T) => Promise<S | null> | S,
+  ): Promise<S[]> {
     const hidden = await this.deps.moderation.getHiddenDids(entries.map(entry => entry.did))
     const summaries = await Promise.all(
       entries
