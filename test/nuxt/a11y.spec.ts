@@ -362,6 +362,7 @@ import {
 import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
 import CollectionAddButton from '~/components/Collection/AddButton.vue'
 import CollectionCard from '~/components/Collection/Card.vue'
+import CollectionCuratedBadge from '~/components/Collection/CuratedBadge.vue'
 import CollectionEditor from '~/components/Collection/Editor.vue'
 import CollectionFollowButton from '~/components/Collection/FollowButton.vue'
 import CollectionGrid from '~/components/Collection/Grid.vue'
@@ -1420,6 +1421,12 @@ describe('component accessibility audits', () => {
 
     it('CollectionAddButton should have no accessibility violations', async () => {
       const component = await mountSuspended(CollectionAddButton, { props: { packages: ['zod'] } })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('CollectionCuratedBadge should have no accessibility violations', async () => {
+      const component = await mountSuspended(CollectionCuratedBadge)
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
