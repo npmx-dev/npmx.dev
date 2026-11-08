@@ -484,6 +484,9 @@
     "delete_title": "Delete this collection?",
     "delete_body": "This can't be undone.",
     "delete_error": "Couldn't delete the collection. Please try again.",
+    "in_collections": "In {count} collection | In {count} collections",
+    "containing_package_title": "Collections with {name}",
+    "including_title": "Collections that include this one",
     "includes": "Includes",
     "unknown_item": "Unrecognized item",
     "unavailable": {
