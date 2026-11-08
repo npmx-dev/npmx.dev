@@ -1,7 +1,12 @@
 import { FetchError } from 'ofetch'
 import type { InferInput } from 'valibot'
 import type { CollectionBodySchema } from '#shared/schemas/social'
-import type { CollectionSummary, CollectionWriteResult, OwnCollection } from '#shared/types/social'
+import type {
+  CollectionSummary,
+  CollectionWriteResult,
+  OwnCollection,
+  ReactionState,
+} from '#shared/types/social'
 import { authRedirect, handleAuthError } from '~/utils/atproto/helpers'
 import { parseSubjectRef } from '#shared/utils/collections'
 
@@ -71,6 +76,24 @@ export function updateCollection(
 export function deleteCollection(identifier: string, rkey: string, userHandle?: string | null) {
   return request(
     () => $fetch<{ uri: string }>(collectionPath(identifier, rkey), { method: 'DELETE' }),
+    userHandle,
+  )
+}
+
+export type Reaction = 'like' | 'follow'
+
+export function toggleCollectionReaction(
+  identifier: string,
+  rkey: string,
+  reaction: Reaction,
+  currentlyOn: boolean,
+  userHandle?: string | null,
+) {
+  return request(
+    () =>
+      $fetch<ReactionState>(`${collectionPath(identifier, rkey)}/${reaction}`, {
+        method: currentlyOn ? 'DELETE' : 'POST',
+      }),
     userHandle,
   )
 }
