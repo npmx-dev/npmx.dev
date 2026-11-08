@@ -3,6 +3,7 @@ import { Client, isAtIdentifierString } from '@atproto/lex'
 import { createError } from 'nuxt/server'
 import { getCacheAdapter } from '#server/utils/cache/adapter'
 import * as blue from '#shared/types/lexicons/blue'
+import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 
 const HEADERS = { 'User-Agent': 'npmx' }
 
