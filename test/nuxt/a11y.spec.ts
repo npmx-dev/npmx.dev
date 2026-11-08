@@ -186,6 +186,7 @@ vi.mock('~/composables/useCanGoBack', () => {
 
 import type { VueUiStackbarSvgSlotProps } from 'vue-data-ui/vue-ui-stackbar'
 import type { VueUiXyDatasetItem, VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
+import type { CollectionItemView, CollectionSummary } from '#shared/types/social'
 // Import components from #components where possible
 // For server/client variants, we need to import directly to test the specific variant
 import {
@@ -359,6 +360,9 @@ import {
 // Server variant components must be imported directly to test the server-side render
 // The #components import automatically provides the client variant
 import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
+import CollectionEditor from '~/components/Collection/Editor.vue'
+import CollectionItemList from '~/components/Collection/ItemList.vue'
+import CollectionYourData from '~/components/Collection/YourData.vue'
 import CommandPaletteComponent from '~/components/CommandPalette.client.vue'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
@@ -1309,6 +1313,87 @@ describe('component accessibility audits', () => {
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
       expect(component.findComponent(TrustedPublishingBadge).exists()).toBe(true)
+    })
+  })
+
+  describe('collections', () => {
+    const summary: CollectionSummary = {
+      uri: 'at://did:plc:u5zp7npt5kpueado77kuihyz/dev.npmx.collection/3m5k5baifas2a',
+      cid: 'cid',
+      did: 'did:plc:u5zp7npt5kpueado77kuihyz',
+      handle: 'npmx.dev',
+      rkey: '3m5k5baifas2a',
+      name: 'Arg parsers',
+      description: 'Pick one',
+      itemCount: 3,
+      createdAt: '2026-11-01T00:00:00.000Z',
+    }
+    const items: CollectionItemView[] = [
+      {
+        kind: 'package',
+        subjectRef: 'https://npmx.dev/package/commander',
+        packageName: 'commander',
+        note: 'The default',
+      },
+      {
+        kind: 'package',
+        subjectRef: 'https://npmx.dev/package/does-not-exist',
+        packageName: 'does-not-exist',
+      },
+      {
+        kind: 'collection',
+        subjectRef: 'at://did:plc:bob/dev.npmx.collection/3m5k5baifas2b',
+        collection: {
+          ...summary,
+          name: 'More parsers',
+        },
+      },
+      {
+        kind: 'collection',
+        subjectRef: 'at://did:plc:gone/dev.npmx.collection/3m5k5baifas2c',
+        collection: null,
+        unavailableReason: 'unresolvable',
+      },
+      { kind: 'unknown', subjectRef: 'https://example.com/whatever' },
+    ]
+
+    it('CollectionItemList should have no accessibility violations', async () => {
+      const component = await mountSuspended(CollectionItemList, { props: { items } })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('CollectionYourData should have no accessibility violations', async () => {
+      const component = await mountSuspended(CollectionYourData)
+      await component.find('summary').trigger('click')
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('CollectionEditor should have no accessibility violations', async () => {
+      const component = await mountSuspended(CollectionEditor, {
+        props: {
+          initial: {
+            name: 'Arg parsers',
+            items: [
+              {
+                kind: 'package',
+                subjectRef: 'https://npmx.dev/package/commander',
+                packageName: 'commander',
+                note: 'x',
+              },
+              {
+                kind: 'package',
+                subjectRef: 'https://npmx.dev/package/yargs',
+                packageName: 'yargs',
+              },
+            ],
+          },
+          errorMessage: 'Something went wrong',
+        },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
     })
   })
 
