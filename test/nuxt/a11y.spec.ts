@@ -374,6 +374,7 @@ import CommandPaletteComponent from '~/components/CommandPalette.client.vue'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
 import HeaderAccountMenuServer from '~/components/Header/AccountMenu.server.vue'
+import PackageCollectionsCount from '~/components/Package/CollectionsCount.vue'
 import DailyDownloadsHeatmap from '~/components/Package/DailyDownloadsHeatmap.vue'
 import PackageLikeCard from '~/components/Package/LikeCard.vue'
 import Likes from '~/components/Package/Likes.vue'
@@ -1498,6 +1499,18 @@ describe('component accessibility audits', () => {
           },
           errorMessage: 'Something went wrong',
         },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('PackageCollectionsCount should have no accessibility violations', async () => {
+      registerEndpoint('/api/social/collections/containing', () => ({ total: 3, items: [] }))
+      const component = await mountSuspended(PackageCollectionsCount, {
+        props: { packageName: 'zod' },
+      })
+      await vi.waitFor(() => {
+        expect(component.text()).toContain('3')
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
