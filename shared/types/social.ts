@@ -50,7 +50,7 @@ export type CollectionSummary = {
   createdAt: string
 }
 
-export type CollectionUnavailableReason = 'unresolvable'
+export type CollectionUnavailableReason = 'unresolvable' | 'hidden'
 
 export type CollectionItemView =
   | {

@@ -489,7 +489,8 @@
     "unavailable_collection": "Unavailable collection",
     "items_page": "Items, page {page} of {total}",
     "unavailable": {
-      "unresolvable": "This collection couldn't be loaded."
+      "unresolvable": "This collection couldn't be loaded.",
+      "hidden": "This collection is hidden."
     },
     "not_found": "Collection Not Found",
     "not_found_message": "This collection doesn't exist, was deleted, or is hidden.",
