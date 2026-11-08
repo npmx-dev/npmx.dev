@@ -40,6 +40,8 @@ export const mockPackageCards = new Map(
 
 export const mockCollection: CollectionView = {
   ...mockCollectionSummary,
+  likes: { total: 12, viewerHas: false },
+  follows: { total: 5, viewerHas: false },
   items: [
     {
       kind: 'package',
@@ -102,3 +104,21 @@ export const mockPackageCardsHandler = http.post<never, { requests: { objectID: 
     return HttpResponse.json({ results })
   },
 )
+
+export const mockCollectionLikeHandlers = [
+  http.post(`/api/social/collections/:identifier/:rkey/like`, () =>
+    HttpResponse.json({ total: mockCollection.likes.total + 1, viewerHas: true }),
+  ),
+  http.delete(`/api/social/collections/:identifier/:rkey/like`, () =>
+    HttpResponse.json({ total: mockCollection.likes.total, viewerHas: false }),
+  ),
+]
+
+export const mockCollectionFollowHandlers = [
+  http.post(`/api/social/collections/:identifier/:rkey/follow`, () =>
+    HttpResponse.json({ total: mockCollection.follows.total + 1, viewerHas: true }),
+  ),
+  http.delete(`/api/social/collections/:identifier/:rkey/follow`, () =>
+    HttpResponse.json({ total: mockCollection.follows.total, viewerHas: false }),
+  ),
+]
