@@ -36,9 +36,11 @@ const heartAnimStyle = computed(() => {
 
 const isPackageLiked = computed(() => likesData.value.userHasLiked)
 const topLikedRank = computed(() => likesData.value.topLikedRank)
-const likeButtonLabel = computed(() =>
-  isPackageLiked.value ? $t('package.likes.unlike') : $t('package.likes.like'),
-)
+const likeButtonLabel = computed(() => {
+  const label = isPackageLiked.value ? $t('package.likes.unlike') : $t('package.likes.like')
+  const count = compactNumberFormatter.value.format(likesData.value.totalLikes)
+  return `${label} ${count}`
+})
 const likeTooltipLabel = computed(() =>
   isLoadingLikeData.value ? $t('common.loading') : likeButtonLabel.value,
 )
@@ -152,7 +154,8 @@ const likeAction = async () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.25rem;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
   padding: 0.125rem 0.375rem;
   border: 1px solid var(--bg);
   border-radius: 9999px;
