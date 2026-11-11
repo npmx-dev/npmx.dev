@@ -29,6 +29,38 @@ if (!collection.value || error.value) {
   })
 }
 
+// Fixed rather than user-configurable: it also caps each package card lookup
+const PAGE_SIZE = 50
+const itemList = useTemplateRef('itemList')
+const pageCount = computed(() =>
+  Math.max(1, Math.ceil((collection.value?.items.length ?? 0) / PAGE_SIZE)),
+)
+const currentPage = computed({
+  get: () => {
+    const page = Number(route.query.page)
+    return Number.isInteger(page) && page >= 1 ? Math.min(page, pageCount.value) : 1
+  },
+  set: async page => {
+    await navigateTo({ query: { ...route.query, page: page > 1 ? page : undefined } })
+    // The pager stays put while the items above it change, so take focus to them
+    itemList.value?.$el.focus()
+  },
+})
+const pageItems = computed(() =>
+  (collection.value?.items ?? []).slice(
+    (currentPage.value - 1) * PAGE_SIZE,
+    currentPage.value * PAGE_SIZE,
+  ),
+)
+const pageNames = computed(() =>
+  pageItems.value.flatMap(item => (item.kind === 'package' ? [item.packageName] : [])),
+)
+const { data: packageCards, status: packageCardsStatus } = usePackagesByName(pageNames)
+// Idle during SSR and hydration, before the client-only lookup starts
+const packageCardsLoading = computed(
+  () => packageCardsStatus.value === 'idle' || packageCardsStatus.value === 'pending',
+)
+
 const { user } = useAtproto()
 const isOwner = computed(() => !!user.value?.did && user.value.did === collection.value?.did)
 
@@ -214,7 +246,23 @@ defineOgImage(
       @cancel="stopEditing"
     />
     <template v-else>
-      <CollectionItemList v-if="collection.items.length > 0" :items="collection.items" />
+      <template v-if="collection.items.length > 0">
+        <CollectionItemList
+          ref="itemList"
+          tabindex="-1"
+          :items="pageItems"
+          :packages="packageCards"
+          :loading="packageCardsLoading"
+        />
+        <PaginationControls
+          v-if="pageCount > 1"
+          v-model:current-page="currentPage"
+          mode="paginated"
+          :page-size="PAGE_SIZE"
+          :total-items="collection.items.length"
+          fixed-page-size
+        />
+      </template>
       <p v-else class="text-fg-muted">{{ $t('collections.empty_collection') }}</p>
       <CollectionYourData class="mt-4" />
     </template>
