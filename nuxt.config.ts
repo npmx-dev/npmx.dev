@@ -143,10 +143,7 @@ export default defineNuxtConfig({
       },
     },
     '/api/registry/docs/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
-    '/api/registry/file/**': {
-      isr: { expiration: false, allowQuery: [] },
-      cache: { maxAge: 365 * 24 * 60 * 60 },
-    },
+    '/api/registry/file/**': { isr: false },
     '/api/registry/provenance/**': {
       isr: { expiration: false, allowQuery: [] },
       cache: { maxAge: 365 * 24 * 60 * 60 },

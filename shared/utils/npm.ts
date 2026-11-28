@@ -47,6 +47,16 @@ export function assertValidPackageName(name: string): void {
   }
 }
 
+const EXACT_VERSION_RE = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
+
+/**
+ * Whether the version names one published release, rather than a dist-tag (`latest`) or a
+ * partial version (`1`, `1.2`), which resolve to whatever is tagged today.
+ */
+export function isExactVersion(version: string): boolean {
+  return EXACT_VERSION_RE.test(version)
+}
+
 /** Parsed result of an npm dependency version value */
 export interface ParsedDependencyVersion {
   /** The real package name (different from the dependency key only for aliases) */
