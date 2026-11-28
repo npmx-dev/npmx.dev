@@ -1,5 +1,6 @@
 import process from 'node:process'
 import type { CachedFetchResult } from '#shared/utils/fetch-cache-config'
+import { isExactVersion } from '#shared/utils/npm'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
 import { createFetch } from 'ofetch'
 
@@ -32,6 +33,7 @@ const FIXTURE_PATHS = {
   githubContributors: 'github:contributors.json',
   githubContributorsStats: 'github:contributors-stats.json',
   jsdelivr: 'jsdelivr',
+  jsdelivrCdn: 'jsdelivr-cdn',
   unghReleases: 'ungh:releases',
 } as const
 
@@ -651,6 +653,56 @@ async function handleJsdelivrDataApi(
 }
 
 /**
+ * File contents are served from `test/fixtures/jsdelivr-cdn/<name>@<version>/<path>`.
+ * A dist-tag or partial version resolves to the version of the jsDelivr data fixture,
+ * and anything without a fixture is a 404 so tests can cover the missing-file path.
+ */
+async function handleJsdelivrCdnFile(
+  url: string,
+  storage: ReturnType<typeof useStorage>,
+): Promise<Response | null> {
+  const urlObj = URL.parse(url)
+  if (urlObj?.host !== 'cdn.jsdelivr.net') return null
+
+  const specMatch = decodeURIComponent(urlObj.pathname).match(
+    /^\/npm\/((?:@[^/]+\/)?[^/@]+)@([^/]+)\/(.+)$/,
+  )
+  if (!specMatch?.[1] || !specMatch[2] || !specMatch[3]) {
+    return new Response(null, { status: 404 })
+  }
+
+  const [, name, requestedVersion, filePath] = specMatch
+
+  const read = (version: string) =>
+    storage
+      .getItemRaw<string>(
+        `${FIXTURE_PATHS.jsdelivrCdn}:${name}@${version}/${filePath}`.replace(/\//g, ':'),
+      )
+      .catch(() => null)
+
+  let content = await read(requestedVersion)
+  if (content === null && !isExactVersion(requestedVersion)) {
+    const published = await storage
+      .getItem<{ version?: string }>(getFixturePath('jsdelivr', name))
+      .catch(() => null)
+    if (published?.version) {
+      content = await read(published.version)
+    }
+  }
+
+  if (content === null) {
+    if (VERBOSE) process.stdout.write(`[test-fixtures] jsDelivr CDN (missing): ${url}\n`)
+    return new Response(null, { status: 404 })
+  }
+
+  if (VERBOSE) process.stdout.write(`[test-fixtures] jsDelivr CDN: ${url}\n`)
+  return new Response(content, {
+    status: 200,
+    headers: { 'content-type': filePath.endsWith('.json') ? 'application/json' : 'text/plain' },
+  })
+}
+
+/**
  * Shared fixture-backed fetch implementation.
  * This is used by both cachedFetch and the global $fetch override.
  */
@@ -953,6 +1005,11 @@ export default defineNitroPlugin(nitroApp => {
 
     if (urlStr.startsWith('https://esm.sh/')) {
       return await handleEsmShFetch(urlStr, init, storage)
+    }
+
+    const jsdelivrCdnFile = await handleJsdelivrCdnFile(urlStr, storage)
+    if (jsdelivrCdnFile) {
+      return jsdelivrCdnFile
     }
 
     try {

@@ -30,4 +30,47 @@ test.describe('cache control', () => {
       expect(response.headers()['cache-control']).not.toMatch(/\bs-maxage=/)
     })
   }
+
+  const file = '/api/registry/file/empathic/v/2.0.0/package.json'
+
+  test(`caches ${file} at the CDN for a year`, async ({ page }) => {
+    const response = await page.request.get(file)
+
+    expect(response.status()).toBe(200)
+    expect(response.headers()['cache-control']).toBe(
+      'public, max-age=0, s-maxage=31536000, stale-while-revalidate=31536000',
+    )
+    expect((await response.json()).content).toContain('"name": "empathic"')
+  })
+
+  test(`serves ${file} identically whatever the query string`, async ({ page }) => {
+    const clean = await page.request.get(file)
+    const tagged = await page.request.get(`${file}?utm_source=npmx&cachebust=1`)
+
+    expect(tagged.status()).toBe(clean.status())
+    expect(tagged.headers()['cache-control']).toBe(clean.headers()['cache-control'])
+    expect(tagged.headers()['set-cookie']).toBeUndefined()
+    expect(tagged.headers()['vary']).toBeUndefined()
+    expect(await tagged.text()).toBe(await clean.text())
+  })
+
+  for (const version of ['latest', '2', '2.0']) {
+    test(`gives ${version} the short TTL instead of the immutable one`, async ({ page }) => {
+      const response = await page.request.get(
+        `/api/registry/file/empathic/v/${version}/package.json`,
+      )
+
+      expect(response.status()).toBe(200)
+      expect(response.headers()['cache-control']).toBe('public, max-age=0, s-maxage=300')
+    })
+  }
+
+  for (const version of ['2.0.0', 'latest']) {
+    test(`does not cache a missing file in ${version} at the CDN`, async ({ page }) => {
+      const response = await page.request.get(`/api/registry/file/empathic/v/${version}/missing.js`)
+
+      expect(response.status()).toBe(404)
+      expect(response.headers()['cache-control']).not.toMatch(/\bs-maxage=/)
+    })
+  }
 })
