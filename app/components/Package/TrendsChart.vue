@@ -1938,15 +1938,29 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
         :estimated-last-value="hasEstimatedTableEndpoint"
       />
       <div v-else-if="chartData.dataset || isChartLoading" ref="chartPanel">
-        <ClientOnly>
-          <div v-if="!chartData.dataset" class="pt-14 pb-20">
+        <div v-if="!chartData.dataset">
+          <div v-if="isSparklineLayout" class="mb-4 grid gap-8 sm:grid-cols-2">
+            <div
+              v-for="name in effectivePackageNames"
+              :key="name"
+              class="mx-auto w-full max-w-[400px]"
+            >
+              <div class="h-[26px] flex items-center">
+                <SkeletonBlock class="h-4 w-36 rounded" />
+              </div>
+              <SkeletonBlock class="h-[75px] rounded" />
+            </div>
+          </div>
+          <div v-else class="pt-14 pb-20">
             <SkeletonBlock
               class="[aspect-ratio:var(--trends-chart-aspect)] max-sm:aspect-[1000/950]"
               :style="chartSkeletonStyle"
             />
           </div>
+        </div>
+        <ClientOnly v-else>
           <div
-            v-else-if="isSparklineLayout"
+            v-if="isSparklineLayout"
             id="split-chart-layout-panel"
             :role="isMultiPackageMode ? 'tabpanel' : undefined"
             :aria-labelledby="isMultiPackageMode ? 'split-chart-layout-tab' : undefined"
