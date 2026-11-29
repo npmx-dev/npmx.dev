@@ -42,7 +42,7 @@ describe('PackageSocialMentions', () => {
     })
   })
 
-  it('shows 0 mentions after loading resolves with zero', async () => {
+  it('shows "Mentions" without a count when there are none', async () => {
     registerEndpoint('/api/social/mentions/zero-pkg', () => ({ totalMentions: 0 }))
 
     wrapper = await mountSuspended(SocialMentions, {
@@ -51,8 +51,11 @@ describe('PackageSocialMentions', () => {
     })
 
     await vi.waitFor(() => {
-      expect(wrapper?.text()).toContain('0 mentions')
+      expect(wrapper?.text()).toBe('Mentions')
     })
+    expect(wrapper.get('[data-testid="social-mentions"]').attributes('aria-label')).toBe(
+      'Mentions on Bluesky',
+    )
   })
 
   it('renders 99+ for capped counts', async () => {
@@ -85,9 +88,10 @@ describe('PackageSocialMentions', () => {
 
     const link = wrapper.get('[data-testid="social-mentions"]')
     expect(link.attributes('href')).toBe(
-      `https://bsky.app/search?q=${encodeURIComponent('https://npmx.dev/package/vue')}`,
+      `https://bsky.app/search?q=${encodeURIComponent('npmx.dev/package/vue')}`,
     )
     expect(link.attributes('aria-label')).toBe('12 mentions on Bluesky')
+    expect(link.find('[class*="external-link"]').exists()).toBe(true)
   })
 
   it('renders nothing when the lookup fails', async () => {

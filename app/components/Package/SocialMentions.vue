@@ -40,9 +40,11 @@ const displayCount = computed(() =>
 const isLoading = computed(() => status.value === 'pending' || status.value === 'idle')
 // Without this a failed lookup reads as a genuine zero.
 const hasFailed = computed(() => status.value === 'error')
-// Search the exact npmx.dev URL to avoid noisy matches on package names like "react".
+// Bluesky search matches post text, where the scheme is often left out, so
+// search the bare host and path to cover both ways of writing the URL.
+const searchQuery = computed(() => packageSubjectRef(props.packageName).replace(/^https?:\/\//, ''))
 const searchUrl = computed(
-  () => `https://bsky.app/search?q=${encodeURIComponent(packageSubjectRef(props.packageName))}`,
+  () => `https://bsky.app/search?q=${encodeURIComponent(searchQuery.value)}`,
 )
 const label = computed(() =>
   $t('package.social_mentions.label', { count: displayCount.value }, totalMentions.value),
@@ -62,12 +64,12 @@ const linkLabel = computed(() =>
   >
     <LinkBase
       variant="button-secondary"
-      classicon="i-lucide:message-circle"
       :to="searchUrl"
       :aria-label="isLoading ? $t('common.loading') : linkLabel"
       data-testid="social-mentions"
-      class="min-w-[9.5rem]"
+      class="min-w-[10.75rem]"
     >
+      <span class="i-lucide:message-circle size-[1em]" aria-hidden="true" />
       <span v-if="isLoading" class="i-svg-spinners:ring-resize w-3 h-3" aria-hidden="true" />
       <span v-else>{{ label }}</span>
     </LinkBase>
