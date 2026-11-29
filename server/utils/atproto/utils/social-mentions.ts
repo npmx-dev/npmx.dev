@@ -21,8 +21,8 @@ export type ConstellationMentions = Pick<Constellation, 'getBackLinks'>
 /**
  * Counts unique Bluesky posts that link to an npmx.dev package.
  *
- * Posts that both embed and facet-link the URL are only counted once. Only the
- * first page of each source path is read, so a truncated page caps the count.
+ * Posts that both embed and facet-link the URL are only counted once. One page
+ * is read per source path, so the count can fall short when a page is truncated.
  */
 export class PackageSocialMentionsUtils {
   private readonly constellation: ConstellationMentions
@@ -57,10 +57,7 @@ export class PackageSocialMentionsUtils {
       0,
     )
 
-    return {
-      postKeys: data.records.map(postKey),
-      hasMore: Boolean(data.cursor),
-    }
+    return data.records.map(postKey)
   }
 
   async getMentions(packageName: string): Promise<PackageSocialMentionsCount> {
@@ -74,14 +71,13 @@ export class PackageSocialMentionsUtils {
     )
 
     const uniquePosts = new Set<string>()
-    // Guards against the API returning a short page with a cursor.
-    let hasMore = false
-    for (const result of results) {
-      hasMore ||= result.hasMore
-      for (const key of result.postKeys) uniquePosts.add(key)
+    for (const postKeys of results) {
+      for (const key of postKeys) uniquePosts.add(key)
     }
 
-    const isCapped = hasMore || uniquePosts.size > SOCIAL_MENTIONS_MAX
+    // A cursor on a short page does not mean there are more than the cap: deleted
+    // records still occupy pagination slots, so trust only the posts we saw.
+    const isCapped = uniquePosts.size > SOCIAL_MENTIONS_MAX
     const result: PackageSocialMentionsCount = {
       totalMentions: isCapped ? SOCIAL_MENTIONS_MAX : uniquePosts.size,
       isCapped,

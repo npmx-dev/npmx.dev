@@ -94,7 +94,7 @@ describe('PackageSocialMentionsUtils.getMentions', () => {
     )
   })
 
-  it('caps at 99 when a source has another page', async () => {
+  it('does not cap just because a page carries a cursor', async () => {
     mockConstellation.getBackLinks
       .mockResolvedValueOnce(makeBacklinksPage([post('did:plc:a', 'post-a')], 'next'))
       .mockResolvedValueOnce(makeBacklinksPage([post('did:plc:b', 'post-b')]))
@@ -106,13 +106,8 @@ describe('PackageSocialMentionsUtils.getMentions', () => {
 
     const result = await utils.getMentions('zod')
 
-    expect(result).toEqual({ totalMentions: 99, isCapped: true })
+    expect(result).toEqual({ totalMentions: 2, isCapped: false })
     expect(mockConstellation.getBackLinks).toHaveBeenCalledTimes(2)
-    expect(mockCache.set).toHaveBeenCalledWith(
-      expect.stringContaining('atproto-social-mentions:zod:total'),
-      { totalMentions: 99, isCapped: true },
-      expect.any(Number),
-    )
   })
 
   it('caps at 99 when unique posts exceed 99', async () => {
