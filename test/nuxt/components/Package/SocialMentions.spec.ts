@@ -15,7 +15,7 @@ describe('PackageSocialMentions', () => {
     wrapper = undefined
   })
 
-  it('shows a spinner instead of 0 while loading', async () => {
+  it('shows a spinner over the label while loading', async () => {
     let resolveMentions!: (value: { totalMentions: number }) => void
     registerEndpoint(
       '/api/social/mentions/loading-pkg',
@@ -32,7 +32,7 @@ describe('PackageSocialMentions', () => {
 
     const link = wrapper.get('[data-testid="social-mentions"]')
     expect(link.find('[class*="ring-resize"]').exists()).toBe(true)
-    expect(wrapper.text()).not.toContain('0 mentions')
+    expect(link.get('.invisible').text()).toBe('Mentions')
     expect(link.attributes('aria-label')).toBe('Loading...')
 
     resolveMentions({ totalMentions: 5 })
@@ -40,6 +40,7 @@ describe('PackageSocialMentions', () => {
     await vi.waitFor(() => {
       expect(wrapper?.text()).toContain('5 mentions')
     })
+    expect(link.find('.invisible').exists()).toBe(false)
   })
 
   it('shows "Mentions" without a count when there are none', async () => {
@@ -51,11 +52,12 @@ describe('PackageSocialMentions', () => {
     })
 
     await vi.waitFor(() => {
-      expect(wrapper?.text()).toBe('Mentions')
+      expect(wrapper?.get('[data-testid="social-mentions"]').attributes('aria-label')).toBe(
+        'Mentions on Bluesky',
+      )
     })
-    expect(wrapper.get('[data-testid="social-mentions"]').attributes('aria-label')).toBe(
-      'Mentions on Bluesky',
-    )
+    expect(wrapper.get('[data-testid="social-mentions"]').text()).toBe('Mentions')
+    expect(wrapper.find('.invisible').exists()).toBe(false)
   })
 
   it('renders 99+ for capped counts', async () => {

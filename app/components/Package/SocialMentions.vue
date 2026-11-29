@@ -70,8 +70,14 @@ const linkLabel = computed(() =>
       class="min-w-[10.75rem]"
     >
       <span class="i-lucide:message-circle size-[1em]" aria-hidden="true" />
-      <span v-if="isLoading" class="i-svg-spinners:ring-resize w-3 h-3" aria-hidden="true" />
-      <span v-else>{{ label }}</span>
+      <span class="relative inline-flex items-center">
+        <span :class="{ invisible: isLoading }">{{ label }}</span>
+        <span
+          v-if="isLoading"
+          class="i-svg-spinners:ring-resize absolute inset-0 m-auto w-3 h-3"
+          aria-hidden="true"
+        />
+      </span>
     </LinkBase>
   </TooltipApp>
 </template>
