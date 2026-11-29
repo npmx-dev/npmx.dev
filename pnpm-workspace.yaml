@@ -44,8 +44,6 @@ ignoreWorkspaceRootCheck: true
 strictPeerDependencies: true
 
 minimumReleaseAgeExclude:
-  - '@iconify-json/simple-icons@1.2.93'
-  - forges@0.3.2
   - 'nuxt@4.7.0'
   - '@nuxt/kit@4.7.0'
   - '@nuxt/nitro-server@4.7.0'
@@ -55,9 +53,7 @@ minimumReleaseAgeExclude:
   - '@nuxt/vite-server@4.7.0'
   - nitropack@2.14.0
   - nuxt-og-image@7.2.0
-  - '@nuxt/devtools@4.2.0'
   - vue@3.5.46
-  - vue-data-ui@3.29.1
   - '@nuxt/fonts@1.2.1'
   - fontaine@1.1.0
   - fontless@1.4.0
@@ -65,16 +61,15 @@ minimumReleaseAgeExclude:
 minimumReleaseAgeExcludePrune: true
 
 overrides:
-  '@types/node': 24.13.3
+  '@types/node': 24.19.4
   nuxt-og-image: ^7.2.0
   sharp: 0.35.5
   vue: 3.5.46
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.13.tsgo.7.0.2
-  vue-router: 5.2.0
-  markdown-exit: 1.1.0-beta.2
-  oxc-parser: 0.144.0
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
+  vue-router: 5.5.3
+  oxc-parser: 0.160.0
   '@nuxtjs/i18n>@nuxt/kit': '4.7.0'
-  'docus>@takumi-rs/core': 2.19.0
+  'docus>@takumi-rs/core': 2.22.1
   vite@*: catalog:vite-plus
   vitest@*: catalog:vite-plus
 

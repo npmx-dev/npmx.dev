@@ -1,5 +1,11 @@
 import type { OsvRange, OsvVulnerability } from '#shared/types/dependency-analysis'
-import { isGreaterOrEqual, isLess, isLessOrEqual, isValidRange, satisfies } from 'verkit'
+import {
+  isGreaterThanOrEqual,
+  isLessThan,
+  isLessThanOrEqual,
+  isValidRange,
+  satisfies,
+} from 'verkit'
 
 interface OsvInterval {
   introduced: string
@@ -44,9 +50,9 @@ export function parseRangeIntervals(range: OsvRange): OsvInterval[] {
 
 function isInInterval(version: string, interval: OsvInterval): boolean {
   const introduced = interval.introduced === '0' ? '0.0.0' : interval.introduced
-  if (!isGreaterOrEqual(version, introduced)) return false
-  if (interval.fixed) return isLess(version, interval.fixed)
-  if (interval.lastAffected) return isLessOrEqual(version, interval.lastAffected)
+  if (!isGreaterThanOrEqual(version, introduced)) return false
+  if (interval.fixed) return isLessThan(version, interval.fixed)
+  if (interval.lastAffected) return isLessThanOrEqual(version, interval.lastAffected)
   return true
 }
 
