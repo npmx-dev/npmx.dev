@@ -6,7 +6,7 @@
     <!-- Package name -->
     <div class="flex items-baseline justify-between gap-x-2 gap-y-1 flex-wrap min-w-0">
       <h1 class="font-mono text-2xl sm:text-3xl font-medium">
-        <SkeletonInline class="block! h-9 w-48" />
+        <SkeletonInline class="block! h-9 w-48 max-sm:w-32" />
       </h1>
       <div class="flex gap-2 flex-wrap items-stretch">
         <!-- Likes button placeholder -->
@@ -28,9 +28,9 @@
       </span>
       <!-- Docs + Code + Compare nav placeholder (hidden on mobile) -->
       <div class="flex items-center gap-0.5 p-0.5">
-        <SkeletonInline class="h-7 w-22 rounded" />
-        <SkeletonInline class="h-7 w-20 rounded" />
-        <SkeletonInline class="h-7 w-26 rounded" />
+        <SkeletonInline class="h-8 w-22 rounded" />
+        <SkeletonInline class="h-8 w-20 rounded" />
+        <SkeletonInline class="h-8 w-26 rounded" />
       </div>
     </div>
   </div>

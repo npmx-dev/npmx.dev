@@ -25,6 +25,21 @@ async function box(locator: Locator) {
   }
 }
 
+async function verticalBudget(page: Page) {
+  return page.evaluate(() => {
+    const header = document.querySelector<HTMLElement>('main header')
+    const subheader = header?.nextElementSibling as HTMLElement | null
+    if (!header || !subheader) return null
+    const h = header.getBoundingClientRect()
+    const s = subheader.getBoundingClientRect()
+    return {
+      header: Math.round(h.height),
+      subheader: Math.round(s.height),
+      contentTop: Math.round(s.top + s.height),
+    }
+  })
+}
+
 async function headerPadding(header: Locator) {
   return header.evaluate(element => {
     const style = getComputedStyle(element)
@@ -35,6 +50,7 @@ async function headerPadding(header: Locator) {
 async function skeletonMetrics(page: Page) {
   return {
     padding: await headerPadding(page.locator('main header')),
+    vertical: await verticalBudget(page),
     likes: await box(page.getByTestId('skeleton-likes')),
     mentions: await box(page.getByTestId('skeleton-mentions')),
   }
@@ -43,6 +59,7 @@ async function skeletonMetrics(page: Page) {
 async function realMetrics(page: Page) {
   return {
     padding: await headerPadding(page.locator('main header')),
+    vertical: await verticalBudget(page),
     likes: await box(page.getByTestId('package-metrics').locator('> *').first()),
     mentions: await box(page.getByTestId('social-mentions')),
   }
@@ -78,6 +95,12 @@ for (const width of VIEWPORTS) {
     const real = await realMetrics(page)
 
     expect(skeleton.padding).toEqual(real.padding)
+    // Content below the sticky subheader must start at the same y, otherwise the
+    // whole page jumps when the skeleton is replaced. One pixel of slack because
+    // the placeholders and the real text sit on different baselines.
+    expect(
+      Math.abs((skeleton.vertical?.contentTop ?? 0) - (real.vertical?.contentTop ?? 0)),
+    ).toBeLessThanOrEqual(1)
     expect(skeleton.mentions.width).toBe(real.mentions.width)
     expect(skeleton.mentions.height).toBe(real.mentions.height)
     expect(skeleton.likes.height).toBe(real.likes.height)
