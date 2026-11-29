@@ -8,6 +8,13 @@ export interface FacetInfoWithLabels extends Omit<FacetInfo, 'id'> {
   formatter?: (value: number) => string
 }
 
+/** Facet ids that links shared before the facets became forge-agnostic still carry. */
+const LEGACY_FACET_IDS: Record<string, ComparisonFacet> = {
+  githubStars: 'stars',
+  githubForks: 'forks',
+  githubIssues: 'issues',
+}
+
 // Get facets in a category (excluding coming soon)
 function getFacetsInCategory(category: string): ComparisonFacet[] {
   return ALL_FACETS.filter(f => {
@@ -178,14 +185,17 @@ export function useFacetSelection(queryParam = 'facets') {
       // Parse comma-separated facets and filter valid, non-comingSoon ones
       const parsed = facetsParam.value
         .split(',')
-        .map(f => f.trim())
+        .map(facetId => {
+          const id = facetId.trim()
+          return LEGACY_FACET_IDS[id] ?? id
+        })
         .filter(
           (f): f is ComparisonFacet =>
             ALL_FACETS.includes(f as ComparisonFacet) &&
             !FACET_INFO[f as ComparisonFacet].comingSoon,
         )
 
-      return parsed.length > 0 ? parsed : DEFAULT_FACETS
+      return parsed.length > 0 ? [...new Set(parsed)] : DEFAULT_FACETS
     },
     set(facets) {
       if (facets.length === 0 || arraysEqual(facets, DEFAULT_FACETS)) {
