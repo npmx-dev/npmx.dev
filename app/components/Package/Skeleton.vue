@@ -9,12 +9,12 @@
         <SkeletonInline class="block! h-9 w-48" />
       </h1>
       <div class="flex gap-2 flex-wrap items-stretch">
-        <!-- Compare placeholder -->
-        <SkeletonBlock class="w-9 md:w-36 h-9 rounded" />
         <!-- Likes button placeholder -->
-        <SkeletonBlock class="w-14 h-9 rounded" />
+        <SkeletonBlock class="w-22 h-9.5 rounded" />
+        <!-- Social mentions placeholder -->
+        <SkeletonBlock class="w-44 h-9.5 rounded" />
         <!-- Fund link placeholder -->
-        <SkeletonBlock class="w-22 h-9 rounded self-baseline" />
+        <SkeletonBlock class="w-11 sm:w-20 h-9.5 rounded self-baseline" />
       </div>
     </div>
   </header>
