@@ -334,7 +334,7 @@ describe('usePackageComparison', () => {
       expect(getFacetValues('issues')[0]).toBeNull()
     })
 
-    it('fetches issue counts for non-github repositories through the generic route', async () => {
+    it('fetches stars, forks, and issue counts for non-github repositories', async () => {
       const pkgName = 'gitlab-pkg'
       const fetchMock = vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
         const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
@@ -353,6 +353,16 @@ describe('usePackageComparison', () => {
             ),
           )
         }
+        if (fullUrl.includes('gitlab.com/api/v4/projects/owner%2Frepo')) {
+          return Promise.resolve({
+            id: 1,
+            path_with_namespace: 'owner/repo',
+            web_url: 'https://gitlab.com/owner/repo',
+            default_branch: 'main',
+            star_count: 300,
+            forks_count: 25,
+          })
+        }
         if (fullUrl.includes('/api/repo/gitlab/owner/repo/issues')) {
           return Promise.resolve({ issues: 42 })
         }
@@ -370,7 +380,45 @@ describe('usePackageComparison', () => {
         expect.stringContaining('/api/repo/gitlab/owner/repo/issues?host=gitlab.com'),
       )
 
+      expect(getFacetValues('stars')[0]).toMatchObject({ raw: 300, status: 'neutral' })
+      expect(getFacetValues('forks')[0]).toMatchObject({ raw: 25, status: 'neutral' })
       expect(getFacetValues('issues')[0]).toMatchObject({ raw: 42, status: 'neutral' })
+    })
+
+    it('skips the issues route for a repository ref with no owner', async () => {
+      const pkgName = 'radicle-pkg'
+      const fetchMock = vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
+        const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+        if (fullUrl.startsWith('/api/registry/packument/')) {
+          return Promise.resolve(
+            trimmedPackument(
+              {
+                'name': pkgName,
+                'dist-tags': { latest: '1.0.0' },
+                'repository': { type: 'git', url: 'https://radicle.at/rad:z6Mkabc' },
+                'versions': {
+                  '1.0.0': { dist: { unpackedSize: 1000 } },
+                },
+              },
+              options?.params?.version,
+            ),
+          )
+        }
+        return Promise.resolve(null)
+      })
+      vi.stubGlobal('$fetch', fetchMock)
+
+      const { status, getFacetValues } = await usePackageComparisonInComponent([pkgName])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      const requestedUrls = fetchMock.mock.calls.map(([url]) => url as string)
+      expect(requestedUrls.some(url => url.includes('/api/repo/'))).toBe(false)
+      expect(
+        requestedUrls.some(url => url.includes('seed.radicle.at/api/v1/projects/rad:z6Mkabc')),
+      ).toBe(true)
+      expect(getFacetValues('issues')[0]).toBeNull()
     })
   })
 

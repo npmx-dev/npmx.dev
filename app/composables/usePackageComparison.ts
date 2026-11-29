@@ -1,5 +1,5 @@
 import { NO_DEPENDENCY_ID } from '#shared/utils/compare'
-import { repoApiPath } from '#shared/utils/git-providers'
+import { repoApiPath } from '#shared/utils/repo-api'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
 import { getDependencyCount } from '~/utils/npm/dependency-count'
 import { getRepoMeta } from '#shared/utils/repository-meta'
@@ -163,7 +163,8 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               repoInfo
                 ? getRepoMeta(cachedFetch, repoInfo).catch(() => null)
                 : Promise.resolve(null),
-              repoInfo
+              // Radicle refs have no owner, and the route takes one as a path segment.
+              repoInfo?.owner
                 ? $fetch<{ issues: number | null }>(repoApiPath(repoInfo, 'issues'))
                     .then(res => (typeof res?.issues === 'number' ? res.issues : null))
                     .catch(() => null)
