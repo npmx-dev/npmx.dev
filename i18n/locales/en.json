@@ -556,7 +556,9 @@
       "top_rank_link_label": "View likes leaderboard. This package is ranked #{rank}."
     },
     "social_mentions": {
-      "label": "{count} mention | {count} mentions"
+      "label": "{count} mention | {count} mentions",
+      "link_label": "{count} mention on Bluesky | {count} mentions on Bluesky",
+      "tooltip": "View mentions on Bluesky"
     },
     "docs": {
       "contents": "Contents",

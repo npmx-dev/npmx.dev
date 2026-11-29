@@ -1,3 +1,4 @@
+import { setResponseHeader } from 'h3'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 
@@ -35,10 +36,10 @@ export default defineEventHandler(async event => {
     const mentionsUtil = new PackageSocialMentionsUtils()
     const mentions = await mentionsUtil.getMentions(packageName)
 
-    setHeader(
+    setResponseHeader(
       event,
       'Cache-Control',
-      `public, max-age=${CACHE_MAX_AGE_ONE_HOUR}, s-maxage=${CACHE_MAX_AGE_ONE_HOUR}`,
+      `public, max-age=0, s-maxage=${CACHE_MAX_AGE_ONE_HOUR}, stale-while-revalidate=${CACHE_MAX_AGE_ONE_HOUR}`,
     )
     return mentions
   } catch (error: unknown) {

@@ -8,8 +8,6 @@ import {
 const CACHE_PREFIX = 'atproto-social-mentions:'
 const cachePackageTotalKey = (packageName: string) => `${CACHE_PREFIX}${packageName}:total`
 
-const CACHE_MAX_AGE = CACHE_MAX_AGE_ONE_HOUR
-
 const BLUESKY_POST_COLLECTION = 'app.bsky.feed.post'
 // getBackLinks expects paths without the leading dot that /links/all returns.
 const BLUESKY_LINK_PATHS = [
@@ -23,8 +21,8 @@ export type ConstellationMentions = Pick<Constellation, 'getBackLinks'>
 /**
  * Counts unique Bluesky posts that link to an npmx.dev package.
  *
- * Posts that both embed and facet-link the URL are only counted once. At most
- * one page of 100 records is read per source path; counts above 99 are capped.
+ * Posts that both embed and facet-link the URL are only counted once. Only the
+ * first page of each source path is read, so a truncated page caps the count.
  */
 export class PackageSocialMentionsUtils {
   private readonly constellation: ConstellationMentions
@@ -65,9 +63,9 @@ export class PackageSocialMentionsUtils {
     }
   }
 
-  async getMentions(packageName: string): Promise<PackageSocialMentions> {
+  async getMentions(packageName: string): Promise<PackageSocialMentionsCount> {
     const cacheKey = cachePackageTotalKey(packageName)
-    const cached = await this.cache.get<PackageSocialMentions>(cacheKey)
+    const cached = await this.cache.get<PackageSocialMentionsCount>(cacheKey)
     if (cached) return cached
 
     const target = packageSubjectRef(packageName)
@@ -76,6 +74,7 @@ export class PackageSocialMentionsUtils {
     )
 
     const uniquePosts = new Set<string>()
+    // Guards against the API returning a short page with a cursor.
     let hasMore = false
     for (const result of results) {
       hasMore ||= result.hasMore
@@ -83,11 +82,11 @@ export class PackageSocialMentionsUtils {
     }
 
     const isCapped = hasMore || uniquePosts.size > SOCIAL_MENTIONS_MAX
-    const result: PackageSocialMentions = {
+    const result: PackageSocialMentionsCount = {
       totalMentions: isCapped ? SOCIAL_MENTIONS_MAX : uniquePosts.size,
       isCapped,
     }
-    await this.cache.set(cacheKey, result, CACHE_MAX_AGE)
+    await this.cache.set(cacheKey, result, CACHE_MAX_AGE_ONE_HOUR)
     return result
   }
 }

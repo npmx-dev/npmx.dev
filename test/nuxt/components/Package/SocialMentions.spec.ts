@@ -87,6 +87,50 @@ describe('PackageSocialMentions', () => {
     expect(link.attributes('href')).toBe(
       `https://bsky.app/search?q=${encodeURIComponent('https://npmx.dev/package/vue')}`,
     )
-    expect(link.attributes('aria-label')).toBe('12 mentions')
+    expect(link.attributes('aria-label')).toBe('12 mentions on Bluesky')
+  })
+
+  it('renders nothing when the lookup fails', async () => {
+    registerEndpoint('/api/social/mentions/broken-pkg', () => {
+      throw createError({ statusCode: 500, statusMessage: 'Failed' })
+    })
+
+    wrapper = await mountSuspended(SocialMentions, {
+      props: { packageName: 'broken-pkg' },
+      attachTo: document.body,
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper?.find('[data-testid="social-mentions"]').exists()).toBe(false)
+    })
+  })
+
+  it('refetches once when the package changes', async () => {
+    const requests: Record<string, number> = { 'first-pkg': 0, 'second-pkg': 0 }
+    registerEndpoint('/api/social/mentions/first-pkg', () => {
+      requests['first-pkg']!++
+      return { totalMentions: 2 }
+    })
+    registerEndpoint('/api/social/mentions/second-pkg', () => {
+      requests['second-pkg']!++
+      return { totalMentions: 7 }
+    })
+
+    wrapper = await mountSuspended(SocialMentions, {
+      props: { packageName: 'first-pkg' },
+      attachTo: document.body,
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper?.text()).toContain('2 mentions')
+    })
+
+    await wrapper.setProps({ packageName: 'second-pkg' })
+
+    await vi.waitFor(() => {
+      expect(wrapper?.text()).toContain('7 mentions')
+    })
+
+    expect(requests).toEqual({ 'first-pkg': 1, 'second-pkg': 1 })
   })
 })

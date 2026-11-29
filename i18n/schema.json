@@ -1674,6 +1674,12 @@
           "properties": {
             "label": {
               "type": "string"
+            },
+            "link_label": {
+              "type": "string"
+            },
+            "tooltip": {
+              "type": "string"
             }
           },
           "additionalProperties": false
