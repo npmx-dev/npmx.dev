@@ -6,14 +6,14 @@
     <!-- Package name -->
     <div class="flex items-baseline justify-between gap-x-2 gap-y-1 flex-wrap min-w-0">
       <h1 class="font-mono text-2xl sm:text-3xl font-medium">
-        <SkeletonInline class="block! h-9 w-48 max-sm:w-32" />
+        <SkeletonInline class="block! h-9 w-48 max-sm:w-28" />
       </h1>
       <div class="flex gap-2 flex-wrap items-stretch">
         <!-- Likes button placeholder -->
         <SkeletonBlock class="w-22 h-9.5 rounded" data-testid="skeleton-likes" />
         <!-- Social mentions placeholder -->
         <SkeletonBlock
-          class="w-44 max-sm:w-[4.375rem] h-9.5 rounded"
+          class="w-44 max-sm:w-[6.125rem] h-9.5 rounded"
           data-testid="skeleton-mentions"
         />
       </div>

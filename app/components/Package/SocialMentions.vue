@@ -70,10 +70,13 @@ const linkLabel = computed(() =>
       class="min-w-[11rem] max-sm:min-w-0"
     >
       <span class="i-lucide:message-circle size-[1em]" aria-hidden="true" />
-      <span class="relative inline-flex h-5 w-[6.5rem] items-center justify-center max-sm:w-0">
-        <span v-if="!isLoading" class="max-sm:sr-only">{{ label }}</span>
+      <span class="relative inline-flex h-5 w-[6.5rem] items-center justify-center max-sm:w-7">
+        <span v-if="!isLoading" class="max-sm:hidden">{{ label }}</span>
+        <span v-if="!isLoading && totalMentions > 0" class="hidden max-sm:inline">
+          {{ displayCount }}
+        </span>
         <span
-          v-else
+          v-else-if="isLoading"
           class="i-svg-spinners:ring-resize absolute inset-0 m-auto w-3 h-3"
           aria-hidden="true"
         />
