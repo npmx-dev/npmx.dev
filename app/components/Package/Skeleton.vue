@@ -2,7 +2,7 @@
 
 <template>
   <!-- Package header — matches area-header in [...name].vue -->
-  <header class="bg-bg pt-6 pb-2 pb-1 w-full container">
+  <header class="bg-bg pt-5 pb-1 w-full container">
     <!-- Package name -->
     <div class="flex items-baseline justify-between gap-x-2 gap-y-1 flex-wrap min-w-0">
       <h1 class="font-mono text-2xl sm:text-3xl font-medium">
@@ -10,11 +10,14 @@
       </h1>
       <div class="flex gap-2 flex-wrap items-stretch">
         <!-- Likes button placeholder -->
-        <SkeletonBlock class="w-22 h-9.5 rounded" />
+        <SkeletonBlock class="w-22 h-9.5 rounded" data-testid="skeleton-likes" />
         <!-- Social mentions placeholder -->
-        <SkeletonBlock class="w-44 h-9.5 rounded" />
+        <SkeletonBlock class="w-44 h-9.5 rounded" data-testid="skeleton-mentions" />
         <!-- Fund link placeholder -->
-        <SkeletonBlock class="w-11 sm:w-20 h-9.5 rounded self-baseline" />
+        <SkeletonBlock
+          class="w-11 sm:w-20 h-9.5 rounded self-baseline"
+          data-testid="skeleton-fund"
+        />
       </div>
     </div>
   </header>

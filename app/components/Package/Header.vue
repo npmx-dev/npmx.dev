@@ -251,7 +251,7 @@ useShortcuts({
         </template>
       </h1>
       <!-- Package metrics -->
-      <div class="flex gap-2 flex-wrap items-stretch">
+      <div class="flex gap-2 flex-wrap items-stretch" data-testid="package-metrics">
         <PackageLikes :packageName />
         <PackageSocialMentions :packageName />
 
