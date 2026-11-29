@@ -29,15 +29,31 @@ describe('isExactVersion', () => {
       'v1.2.3',
       '0.0.0',
       '1.2.3-beta.1',
+      '1.2.3-0.3.7',
       '1.2.3-rc.1+build.2',
-      '2024.01.01',
+      '1.2.3+build.2',
+      '2024.1.1',
     ]) {
       expect(isExactVersion(version)).toBe(true)
     }
   })
 
-  it('rejects dist-tags and partial versions', () => {
-    for (const version of ['latest', 'next', '1', '1.2', '1.2.x', '*', '^1.2.3', '~1.2.3']) {
+  it('rejects dist-tags, partial versions and selectors that are not SemVer', () => {
+    for (const version of [
+      'latest',
+      'next',
+      '1',
+      '1.2',
+      '1.2.x',
+      '*',
+      '^1.2.3',
+      '~1.2.3',
+      '2024.01.01',
+      '01.2.3',
+      '1.2.3-',
+      '1.2.3-a..b',
+      '1.2.3+abc..def',
+    ]) {
       expect(isExactVersion(version)).toBe(false)
     }
   })

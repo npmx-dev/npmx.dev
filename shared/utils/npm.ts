@@ -47,11 +47,13 @@ export function assertValidPackageName(name: string): void {
   }
 }
 
-const EXACT_VERSION_RE = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
+const EXACT_VERSION_RE =
+  /^v?(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/
 
 /**
  * Whether the version names one published release, rather than a dist-tag (`latest`) or a
- * partial version (`1`, `1.2`), which resolve to whatever is tagged today.
+ * partial version (`1`, `1.2`), which resolve to whatever is tagged today. Only SemVer is
+ * accepted, so a tag that merely looks like a version does not qualify.
  */
 export function isExactVersion(version: string): boolean {
   return EXACT_VERSION_RE.test(version)
