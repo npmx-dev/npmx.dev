@@ -1426,18 +1426,6 @@
         "createdAt": {
           "label": "Creato il",
           "description": "Quando è stato creato il pacchetto"
-        },
-        "stars": {
-          "label": "Stelle GitHub",
-          "description": "Numero di stelle sul repository GitHub"
-        },
-        "forks": {
-          "label": "Fork GitHub",
-          "description": "Numero di fork sul repository GitHub"
-        },
-        "issues": {
-          "label": "Issue GitHub",
-          "description": "Numero di issue sul repository GitHub"
         }
       },
       "values": {

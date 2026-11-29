@@ -1615,18 +1615,6 @@
         "createdAt": {
           "label": "Vytvořeno",
           "description": "Kdy byl balíček vytvořen"
-        },
-        "stars": {
-          "label": "GitHub Hvězdy",
-          "description": "Počet hvězdiček na GitHub repozitáři"
-        },
-        "forks": {
-          "label": "GitHub forky",
-          "description": "Počet forků na GitHub repozitáři"
-        },
-        "issues": {
-          "label": "GitHub úkoly",
-          "description": "Počet úkolů na GitHub repozitáři"
         }
       },
       "values": {

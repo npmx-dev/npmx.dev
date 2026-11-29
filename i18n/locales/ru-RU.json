@@ -1583,18 +1583,6 @@
         "createdAt": {
           "label": "Дата создания",
           "description": "Когда пакет был создан"
-        },
-        "stars": {
-          "label": "Звёзды GitHub",
-          "description": "Количество звёзд у GitHub-репозитория"
-        },
-        "forks": {
-          "label": "Форки GitHub",
-          "description": "Количество форков у GitHub-репозитория"
-        },
-        "issues": {
-          "label": "Тикеты GitHub",
-          "description": "Количество тикетов в GitHub-репозитории"
         }
       },
       "values": {

@@ -1501,18 +1501,6 @@
         "createdAt": {
           "label": "তৈরি হয়েছে",
           "description": "প্যাকেজটি কখন তৈরি হয়েছে"
-        },
-        "stars": {
-          "label": "GitHub স্টার",
-          "description": "GitHub রিপোজিটরিতে স্টারের সংখ্যা"
-        },
-        "forks": {
-          "label": "GitHub ফর্ক",
-          "description": "GitHub রিপোজিটরিতে ফর্কের সংখ্যা"
-        },
-        "issues": {
-          "label": "GitHub ইস্যু",
-          "description": "GitHub রিপোজিটরিতে ইস্যুর সংখ্যা"
         }
       },
       "values": {

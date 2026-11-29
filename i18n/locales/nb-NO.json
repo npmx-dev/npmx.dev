@@ -1431,18 +1431,6 @@
         "createdAt": {
           "label": "Opprettet",
           "description": "Når pakken ble opprettet"
-        },
-        "stars": {
-          "label": "GitHub-stjerner",
-          "description": "Antall stjerner på GitHub-repositoriet"
-        },
-        "forks": {
-          "label": "GitHub-forks",
-          "description": "Antall forks på GitHub-repositoriet"
-        },
-        "issues": {
-          "label": "GitHub-saker",
-          "description": "Antall saker på GitHub-repositoriet"
         }
       },
       "values": {

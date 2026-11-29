@@ -1349,14 +1349,6 @@
         "createdAt": {
           "label": "Criado em",
           "description": "Quando o pacote foi criado"
-        },
-        "stars": {
-          "label": "Estrelas no Github",
-          "description": "Número de estrelas no repositório GitHub"
-        },
-        "issues": {
-          "label": "Issues no Github",
-          "description": "Número de issues no repositório GitHub"
         }
       },
       "values": {
