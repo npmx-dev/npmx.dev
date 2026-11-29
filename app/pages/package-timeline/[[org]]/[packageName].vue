@@ -64,7 +64,7 @@ useCommandPaletteVersionCommands(commandPalettePackageContext, nextVersion =>
 function packageRoute(ver: string): RouteLocationRaw {
   return {
     name: 'package-version',
-    params: { org: route.params.org, name: route.params.packageName, version: ver },
+    params: { org: route.params.org || null, name: route.params.packageName, version: ver },
   }
 }
 

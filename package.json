@@ -46,10 +46,10 @@
   "dependencies": {
     "@atcute/bluesky-richtext-segmenter": "3.0.2",
     "@atcute/tid": "1.1.4",
-    "@atproto/api": "0.32.9",
-    "@atproto/lex": "0.7.1",
-    "@atproto/lex-password-session": "0.3.8",
-    "@atproto/oauth-client-node": "0.5.21",
+    "@atproto/api": "0.20.41",
+    "@atproto/lex": "0.3.6",
+    "@atproto/lex-password-session": "0.2.0",
+    "@atproto/oauth-client-node": "0.3.15",
     "@deno/doc": "jsr:^0.189.1",
     "@floating-ui/vue": "2.0.1",
     "@iconify-json/lucide": "1.2.161",
@@ -97,7 +97,7 @@
     "nuxt-og-image": "7.2.1",
     "ofetch": "1.5.1",
     "ohash": "2.0.12",
-    "packumeta": "0.5.0",
+    "packumeta": "0.4.1",
     "perfect-debounce": "2.1.0",
     "sanitize-html": "2.18.2",
     "shiki": "4.6.0",
@@ -132,7 +132,7 @@
     "@vitest/browser-playwright": "catalog:vite-plus",
     "@vitest/coverage-v8": "catalog:vite-plus",
     "@vue/test-utils": "2.6.0",
-    "axe-core": "4.14.1",
+    "axe-core": "4.13.0",
     "changelogen": "0.6.2",
     "chromatic": "18.15.3",
     "eslint-plugin-regexp": "3.3.3",
@@ -144,7 +144,7 @@
     "markdown-it-anchor": "10.1.0",
     "msw": "catalog:msw",
     "msw-storybook-addon": "catalog:storybook",
-    "rolldown": "1.3.4",
+    "rolldown": "1.2.4",
     "schema-dts": "2.1.0",
     "storybook": "catalog:storybook",
     "storybook-i18n": "catalog:storybook",
@@ -152,7 +152,7 @@
     "unplugin-vue-markdown": "32.1.1",
     "vite": "catalog:vite-plus",
     "vue-i18n-extract": "2.0.7",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.3.10"
   },
   "engines": {
     "node": "24"
