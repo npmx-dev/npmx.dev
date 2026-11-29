@@ -44,15 +44,17 @@ function params({
   owner?: string
   repo?: string
 } = {}) {
-  getRouterParamMock.mockImplementation((_event: unknown, name: string) => {
-    if (name === 'provider') return provider
-    if (name === 'owner') return owner
-    if (name === 'repo') return repo
-    return undefined
-  })
+  getRouterParamMock.mockImplementation(
+    (_event: unknown, name: string, options?: { decode?: boolean }) => {
+      if (name === 'provider') return provider
+      if (name === 'owner') return options?.decode ? decodeURIComponent(owner) : owner
+      if (name === 'repo') return repo
+      return undefined
+    },
+  )
 }
 
-describe.each([['issues', () => issuesHandler]])('%s route', (_name, getHandler) => {
+describe('issues route', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     params()
@@ -62,7 +64,7 @@ describe.each([['issues', () => issuesHandler]])('%s route', (_name, getHandler)
   it('rejects an unknown provider before creating a forge client', async () => {
     params({ provider: 'not-a-forge' })
 
-    await expect(getHandler()(fakeEvent)).rejects.toEqual({
+    await expect(issuesHandler(fakeEvent)).rejects.toEqual({
       statusCode: 400,
       statusMessage: 'Unknown git provider.',
     })
@@ -72,19 +74,11 @@ describe.each([['issues', () => issuesHandler]])('%s route', (_name, getHandler)
   it('rejects a host that is not allowlisted for the provider', async () => {
     getQueryMock.mockReturnValue({ host: 'evil.test' })
 
-    await expect(getHandler()(fakeEvent)).rejects.toEqual({
+    await expect(issuesHandler(fakeEvent)).rejects.toEqual({
       statusCode: 400,
       statusMessage: 'Invalid repository host.',
     })
     expect(createForgeProviderMock).not.toHaveBeenCalled()
-  })
-})
-
-describe('issues route', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    params({ provider: 'github' })
-    getQueryMock.mockReturnValue({})
   })
 
   it('returns a null count when the forge cannot search issues', async () => {
@@ -108,6 +102,8 @@ describe('issues route', () => {
   })
 
   it('reads the open issue total through search', async () => {
+    params({ provider: 'github' })
+    getQueryMock.mockReturnValue({})
     const page = vi.fn().mockResolvedValue({ total: 12 })
     const threads = vi.fn(() => ({ page }))
     createForgeProviderMock.mockResolvedValue({ can: () => true, search: { threads } })
@@ -124,31 +120,43 @@ describe('issues route', () => {
       perPage: 1,
     })
   })
+
+  it('reports a forge failure as a bad gateway', async () => {
+    const cause = new Error('search unavailable')
+    const page = vi.fn().mockRejectedValue(cause)
+    const threads = vi.fn(() => ({ page }))
+    createForgeProviderMock.mockResolvedValue({ can: () => true, search: { threads } })
+
+    await expect(issuesHandler(fakeEvent)).rejects.toEqual({
+      statusCode: 502,
+      statusMessage: 'Failed to fetch issue count from gitlab',
+      cause,
+    })
+  })
 })
 
 describe('repo cache keys', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    params({ provider: 'gitlab', owner: 'group/sub', repo: 'project' })
+    params({ provider: 'gitlab', owner: 'group%2Fsub', repo: 'project' })
+    getQueryMock.mockReturnValue({ host: 'gitlab.gnome.org' })
   })
 
-  it('includes the provider and the self-hosted instance', () => {
-    getQueryMock.mockReturnValue({ host: 'gitlab.gnome.org' })
-
+  it('decodes a subgroup owner and includes the provider and the self-hosted instance', () => {
     expect(repoCacheKey(fakeEvent)).toBe('gitlab:group/sub/project@gitlab.gnome.org')
   })
 
   it('includes the provider when there is no host', () => {
-    params({ provider: 'github', owner: 'group/sub', repo: 'project' })
+    params({ provider: 'github', owner: 'owner', repo: 'project' })
     getQueryMock.mockReturnValue({})
 
-    expect(repoCacheKey(fakeEvent)).toBe('github:group/sub/project')
+    expect(repoCacheKey(fakeEvent)).toBe('github:owner/project')
   })
 
   it('ignores an arbitrary host for a provider without self-hosted instances', () => {
-    params({ provider: 'github', owner: 'group/sub', repo: 'project' })
+    params({ provider: 'github', owner: 'owner', repo: 'project' })
     getQueryMock.mockReturnValue({ host: 'evil.test' })
 
-    expect(repoCacheKey(fakeEvent)).toBe('github:group/sub/project')
+    expect(repoCacheKey(fakeEvent)).toBe('github:owner/project')
   })
 })
