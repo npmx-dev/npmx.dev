@@ -37,8 +37,6 @@ catalogs:
 
 dedupePeers: true
 
-ignoreDepScripts: true
-
 ignoreWorkspaceRootCheck: true
 
 strictPeerDependencies: true
@@ -52,7 +50,6 @@ minimumReleaseAgeExclude:
   - '@nuxt/vite-builder@4.7.0'
   - '@nuxt/vite-server@4.7.0'
   - nitropack@2.14.0
-  - nuxt-og-image@7.2.0
   - vue@3.5.46
   - '@nuxt/fonts@1.2.1'
   - fontaine@1.1.0
