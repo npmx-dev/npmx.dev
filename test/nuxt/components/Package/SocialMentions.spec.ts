@@ -138,6 +138,9 @@ describe('PackageSocialMentions', () => {
       expect(wrapper?.text()).toContain('7 mentions')
     })
 
+    expect(wrapper.get('[data-testid="social-mentions"]').attributes('href')).toBe(
+      `https://bsky.app/search?q=${encodeURIComponent('npmx.dev/package/second-pkg')}`,
+    )
     expect(requests).toEqual({ 'first-pkg': 1, 'second-pkg': 1 })
   })
 })
