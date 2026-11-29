@@ -179,6 +179,7 @@ describe('PackageSelector', () => {
       await input.setValue('lodash@3.10.1')
       await input.trigger('keydown', { key: 'Enter' })
 
+      expect(component.findComponent(PackageTypeahead).emitted('submit')).toBeTruthy()
       const emitted = component.emitted('update:modelValue')
       // Should not emit since lodash is already selected
       expect(emitted).toBeFalsy()
