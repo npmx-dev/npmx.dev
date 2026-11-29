@@ -3,7 +3,9 @@ import { expect, test } from './test-utils'
 
 /**
  * The package page skeleton has to reserve the same header space as the real
- * page, otherwise the header metrics jump when the data lands.
+ * page, otherwise the header metrics jump when the data lands. Positions are
+ * compared as well as sizes, because the metrics row is right aligned: an extra
+ * or missing placeholder moves everything to its left.
  */
 
 const VIEWPORTS = [375, 1280]
@@ -15,7 +17,12 @@ const LIKES_TOLERANCE = 4
 async function box(locator: Locator) {
   const rect = await locator.boundingBox()
   if (!rect) throw new Error(`no box for ${locator}`)
-  return { width: Math.round(rect.width), height: Math.round(rect.height) }
+  return {
+    x: Math.round(rect.x),
+    y: Math.round(rect.y),
+    width: Math.round(rect.width),
+    height: Math.round(rect.height),
+  }
 }
 
 async function headerPadding(header: Locator) {
@@ -26,24 +33,26 @@ async function headerPadding(header: Locator) {
 }
 
 async function skeletonMetrics(page: Page) {
-  const header = page.locator('main header')
   return {
-    padding: await headerPadding(header),
+    padding: await headerPadding(page.locator('main header')),
     likes: await box(page.getByTestId('skeleton-likes')),
     mentions: await box(page.getByTestId('skeleton-mentions')),
   }
 }
 
 async function realMetrics(page: Page) {
-  const header = page.locator('main header')
   return {
-    padding: await headerPadding(header),
+    padding: await headerPadding(page.locator('main header')),
     likes: await box(page.getByTestId('package-metrics').locator('> *').first()),
     mentions: await box(page.getByTestId('social-mentions')),
   }
 }
 
 for (const width of VIEWPORTS) {
+  // Below this the name placeholder is wide enough to wrap the metrics row onto
+  // its own line, where its position depends on the length of the real name.
+  const comparePosition = width >= 1024
+
   test(`skeleton reserves the header metrics space at ${width}`, async ({ page, goto }) => {
     await page.setViewportSize({ width, height: 900 })
     await goto('/', { waitUntil: 'hydration' })
@@ -69,8 +78,16 @@ for (const width of VIEWPORTS) {
     const real = await realMetrics(page)
 
     expect(skeleton.padding).toEqual(real.padding)
-    expect(skeleton.mentions).toEqual(real.mentions)
+    expect(skeleton.mentions.width).toBe(real.mentions.width)
+    expect(skeleton.mentions.height).toBe(real.mentions.height)
     expect(skeleton.likes.height).toBe(real.likes.height)
     expect(Math.abs(skeleton.likes.width - real.likes.width)).toBeLessThanOrEqual(LIKES_TOLERANCE)
+
+    if (comparePosition) {
+      expect(skeleton.mentions.x).toBe(real.mentions.x)
+      // An empty placeholder sits on a different baseline to a button with text.
+      expect(Math.abs(skeleton.mentions.y - real.mentions.y)).toBeLessThanOrEqual(1)
+      expect(Math.abs(skeleton.likes.x - real.likes.x)).toBeLessThanOrEqual(LIKES_TOLERANCE)
+    }
   })
 }

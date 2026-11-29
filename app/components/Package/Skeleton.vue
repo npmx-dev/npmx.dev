@@ -13,11 +13,6 @@
         <SkeletonBlock class="w-22 h-9.5 rounded" data-testid="skeleton-likes" />
         <!-- Social mentions placeholder -->
         <SkeletonBlock class="w-44 h-9.5 rounded" data-testid="skeleton-mentions" />
-        <!-- Fund link placeholder -->
-        <SkeletonBlock
-          class="w-11 sm:w-20 h-9.5 rounded self-baseline"
-          data-testid="skeleton-fund"
-        />
       </div>
     </div>
   </header>
