@@ -642,6 +642,13 @@ const effectivePackageNamesForMetric = computed<string[]>(() => {
   )
 })
 
+// Falls back to every package while the repository lookups that exclude some are pending.
+const splitLayoutPackageNames = computed(() =>
+  effectivePackageNamesForMetric.value.length
+    ? effectivePackageNamesForMetric.value
+    : effectivePackageNames.value,
+)
+
 const skippedPackagesWithoutGitHub = computed(() => {
   if (!isMultiPackageMode.value) return []
   if (selectedMetric.value !== 'contributors') return []
@@ -1941,7 +1948,7 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
         <div v-if="!chartData.dataset">
           <div v-if="isSparklineLayout" class="mb-4 grid gap-8 sm:grid-cols-2">
             <div
-              v-for="name in effectivePackageNames"
+              v-for="name in splitLayoutPackageNames"
               :key="name"
               class="mx-auto w-full max-w-[400px]"
             >
