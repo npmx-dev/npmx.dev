@@ -462,7 +462,7 @@ function matchGravatarApi(_urlString) {
   return { status: 404, contentType: 'text/plain', body: 'Not found' }
 }
 
-const FORGES_PROXY_URL = 'https://forges-proxy-server-demo.netlify.app'
+const FORGES_PROXY_URL = 'https://npmx-forges-proxy.netlify.app'
 
 /**
  * forges-proxy, which npmx reads GitHub through: mock repo metadata for `repos.get`.

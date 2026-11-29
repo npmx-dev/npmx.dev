@@ -243,7 +243,7 @@ export function parseRepositoryInfo(
 }
 
 /** The forges-proxy npmx reads GitHub through (`createForgeProvider`'s `viaProxy`). */
-export const FORGES_PROXY_URL = 'https://forges-proxy-server-demo.netlify.app'
+export const FORGES_PROXY_URL = 'https://npmx-forges-proxy.netlify.app'
 
 /**
  * API origins used by each provider for client-side repo metadata fetches.
