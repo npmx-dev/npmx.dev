@@ -178,14 +178,27 @@ describe('PackageSelector', () => {
       const input = component.find('input')
       await input.setValue('lodash@3.10.1')
       await input.trigger('keydown', { key: 'Enter' })
-      // The submission is deferred until search settles
-      await vi.waitFor(() =>
-        expect(component.findComponent(PackageTypeahead).emitted('submit')).toBeTruthy(),
-      )
 
       const emitted = component.emitted('update:modelValue')
       // Should not emit since lodash is already selected
       expect(emitted).toBeFalsy()
+    })
+
+    it('does not add a package that is already selected', async () => {
+      const component = await mountSuspended(PackageSelector, {
+        props: {
+          modelValue: ['lodash'],
+        },
+      })
+
+      const input = component.find('input')
+      await input.setValue('lodash')
+      await input.trigger('keydown', { key: 'Enter' })
+      await vi.waitFor(() =>
+        expect(component.findComponent(PackageTypeahead).emitted('submit')).toBeTruthy(),
+      )
+
+      expect(component.emitted('update:modelValue')).toBeFalsy()
     })
 
     it('respects max packages limit', async () => {

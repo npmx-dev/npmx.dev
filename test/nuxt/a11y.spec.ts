@@ -3248,6 +3248,51 @@ describe('component accessibility audits', () => {
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
+
+    it('should have no accessibility violations with search results', async () => {
+      vi.stubGlobal(
+        '$fetch',
+        vi.fn().mockResolvedValue({
+          objects: [
+            { package: { name: 'zod', description: 'TypeScript-first schema validation' } },
+          ],
+          total: 1,
+          time: new Date().toISOString(),
+        }),
+      )
+      try {
+        const component = await mountSuspended(PackageTypeahead, {
+          props: { inputId: 'typeahead-a11y-results', label: 'Search for packages' },
+        })
+        const input = component.find('input')
+        await input.trigger('focus')
+        await input.setValue('zod')
+        await vi.waitFor(() =>
+          expect(component.findAll('[role="option"]').length).toBeGreaterThan(0),
+        )
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
+    it('should have no accessibility violations while a search is in flight', async () => {
+      vi.stubGlobal('$fetch', vi.fn().mockReturnValue(new Promise(() => {})))
+      try {
+        const component = await mountSuspended(PackageTypeahead, {
+          props: { inputId: 'typeahead-a11y-pending', label: 'Search for packages' },
+        })
+        const input = component.find('input')
+        await input.trigger('focus')
+        await input.setValue('svelte')
+        await vi.waitFor(() => expect(component.find('[role="status"]').exists()).toBe(true))
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
   })
 
   describe('CompareFacetRow', () => {

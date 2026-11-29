@@ -4,7 +4,8 @@ type TypeaheadOption = { value: string; label: string }
 const query = defineModel<string>('query', { default: '' })
 
 const props = defineProps<{
-  inputId: string
+  /** Id for the input; a generated one is used when omitted */
+  inputId?: string
   /** Accessible label; visually hidden */
   label: string
   placeholder?: string
@@ -54,18 +55,9 @@ const navigableValues = computed(() => [
   ...(resultsAreStale.value ? [] : filteredResults.value.map(r => r.name)),
 ])
 
-// A fast "zod⏎" shouldn't be judged against the previous query's results.
-async function submitWhenSearched(text: string) {
-  await nextTick()
-  if (isSearching.value) {
-    await new Promise<void>(resolve => {
-      const stop = watch(isSearching, searching => {
-        if (searching) return
-        stop()
-        resolve()
-      })
-    })
-  }
+const pendingSubmit = shallowRef<string | null>(null)
+
+function emitSubmit(text: string) {
   // Typing on while it waited makes this submission stale
   if (text !== query.value.trim()) return
   emit(
@@ -73,6 +65,26 @@ async function submitWhenSearched(text: string) {
     text,
     filteredResults.value.some(r => r.name === text),
   )
+}
+
+watch(isSearching, searching => {
+  if (searching) return
+  const text = pendingSubmit.value
+  pendingSubmit.value = null
+  if (text !== null) emitSubmit(text)
+})
+
+// A fast "zod⏎" shouldn't be judged against the previous query's results.
+async function submitWhenSearched(text: string) {
+  // A version spec is added on its own terms, so there are no results to wait for
+  if (!parsePackageSpec(text).version) {
+    await nextTick()
+    if (isSearching.value) {
+      pendingSubmit.value = text
+      return
+    }
+  }
+  emitSubmit(text)
 }
 
 // Not gated by the keyboard shortcuts setting: these are the combobox's own keys, and without
@@ -85,20 +97,20 @@ function handleKeydown(e: KeyboardEvent) {
 
   switch (e.key) {
     case 'ArrowDown':
-      e.preventDefault()
       if (count === 0) return
+      e.preventDefault()
       highlightedIndex.value = highlightedIndex.value < count - 1 ? highlightedIndex.value + 1 : 0
       break
 
     case 'ArrowUp':
-      e.preventDefault()
       if (count === 0) return
+      e.preventDefault()
       highlightedIndex.value = highlightedIndex.value > 0 ? highlightedIndex.value - 1 : count - 1
       break
 
     case 'PageDown':
-      e.preventDefault()
       if (count === 0) return
+      e.preventDefault()
       highlightedIndex.value =
         highlightedIndex.value === -1
           ? Math.min(PAGE_JUMP - 1, count - 1)
@@ -106,20 +118,19 @@ function handleKeydown(e: KeyboardEvent) {
       break
 
     case 'PageUp':
-      e.preventDefault()
       if (count === 0) return
+      e.preventDefault()
       highlightedIndex.value = Math.max(highlightedIndex.value - PAGE_JUMP, 0)
       break
 
     case 'Enter': {
-      const trimmed = query.value.trim()
-      if (!trimmed) return
       e.preventDefault()
       if (highlightedIndex.value >= 0 && highlightedIndex.value < count) {
         emit('select', values[highlightedIndex.value]!)
         return
       }
-      void submitWhenSearched(trimmed)
+      const trimmed = query.value.trim()
+      if (trimmed) void submitWhenSearched(trimmed)
       break
     }
 
@@ -132,6 +143,7 @@ function handleKeydown(e: KeyboardEvent) {
 
 watch(query, () => {
   highlightedIndex.value = -1
+  pendingSubmit.value = null
 })
 
 watch(highlightedIndex, index => {
@@ -141,11 +153,18 @@ watch(highlightedIndex, index => {
   }
 })
 
+const generatedInputId = useId()
+const inputId = computed(() => props.inputId ?? generatedInputId)
 const listboxId = useId()
 const optionId = (index: number) => `${listboxId}-option-${index}`
 const shownCount = computed(() => leading.value.length + filteredResults.value.length)
 const isOpen = computed(() => isInputFocused.value && (shownCount.value > 0 || isSearching.value))
 const hasOptions = computed(() => isOpen.value && shownCount.value > 0)
+const activeDescendant = computed(() => {
+  const index = highlightedIndex.value
+  if (!hasOptions.value || index < 0 || index >= navigableValues.value.length) return undefined
+  return optionId(index)
+})
 
 function closeList() {
   isInputFocused.value = false
@@ -153,9 +172,10 @@ function closeList() {
 }
 const containerRef = useTemplateRef('containerRef')
 onClickOutside(containerRef, closeList)
-// Tabbing away must close it too, or the open list covers whatever gets focus next
+// Tabbing away must close it too, or the open list covers whatever gets focus next. Focus lost to
+// the page itself (a mousedown on the list's scrollbar, say) is left to onClickOutside.
 function onFocusout(e: FocusEvent) {
-  if (!containerRef.value?.contains(e.relatedTarget as Node | null)) closeList()
+  if (e.relatedTarget && !containerRef.value?.contains(e.relatedTarget as Node)) closeList()
 }
 </script>
 
@@ -164,6 +184,7 @@ function onFocusout(e: FocusEvent) {
     <div class="relative group flex items-center">
       <label :for="inputId" class="sr-only">{{ label }}</label>
       <span
+        aria-hidden="true"
         class="absolute inset-is-3 text-fg-subtle font-mono text-md pointer-events-none transition-colors duration-200 motion-reduce:transition-none [.group:hover:not(:focus-within)_&]:text-fg/80 group-focus-within:text-accent z-1"
       >
         /
@@ -179,11 +200,9 @@ function onFocusout(e: FocusEvent) {
         role="combobox"
         aria-autocomplete="list"
         aria-haspopup="listbox"
-        :aria-expanded="hasOptions"
-        :aria-controls="hasOptions ? listboxId : undefined"
-        :aria-activedescendant="
-          hasOptions && highlightedIndex >= 0 ? optionId(highlightedIndex) : undefined
-        "
+        :aria-expanded="isOpen"
+        :aria-controls="isOpen ? listboxId : undefined"
+        :aria-activedescendant="activeDescendant"
         @focus="isInputFocused = true"
         @keydown="handleKeydown"
       />
@@ -203,7 +222,12 @@ function onFocusout(e: FocusEvent) {
       >
         <!-- Options aren't focusable: focus stays in the input, as the combobox pattern expects.
              mousedown.prevent keeps it there when one is clicked. -->
-        <div v-if="hasOptions" :id="listboxId" role="listbox" :aria-label="label">
+        <div
+          :id="listboxId"
+          role="listbox"
+          :aria-label="label"
+          :aria-busy="isSearching || undefined"
+        >
           <div
             v-for="(option, index) in leading"
             :id="optionId(index)"
@@ -246,7 +270,7 @@ function onFocusout(e: FocusEvent) {
             </span>
           </div>
         </div>
-        <div v-else class="px-4 py-3 text-sm text-fg-muted">
+        <div v-if="!hasOptions" role="status" class="px-4 py-3 text-sm text-fg-muted">
           {{ $t('search.searching') }}
         </div>
       </div>
