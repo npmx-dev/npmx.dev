@@ -456,7 +456,7 @@ export default defineNuxtConfig({
           '#shared/*': ['../shared/*'],
         },
       },
-      include: ['../*.ts', '../test/e2e/**/*.ts'],
+      include: ['../*.ts', '../test/e2e/**/*.ts', '../test/e2e-vercel/**/*.ts'],
     },
   },
 

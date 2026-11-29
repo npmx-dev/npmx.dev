@@ -12,6 +12,7 @@
   "scripts": {
     "build": "nuxt build",
     "build:test": "TEST=1 vp run build",
+    "build:test:vercel": "TEST=1 NITRO_PRESET=vercel vp run build",
     "dev": "nuxt dev",
     "dev:docs": "vp run --filter npmx-docs dev --port=3001",
     "i18n:check:fix": "node scripts/compare-translations.ts --fix",
@@ -38,6 +39,8 @@
     "test:nuxt": "vp test --project nuxt",
     "test:types": "vp run generate:lexicons && nuxt prepare && vue-tsc -b --noEmit && vp run --filter npmx-connector test:types",
     "test:unit": "vp test --project unit",
+    "test:vercel": "vp run build:test:vercel && vp run test:vercel:prebuilt",
+    "test:vercel:prebuilt": "playwright test -c test/e2e-vercel",
     "start:playwright:webserver": "TEST=1 vp run preview --port 5678",
     "storybook": "STORYBOOK=true storybook dev -p 6006",
     "build-storybook": "STORYBOOK=true storybook build",
