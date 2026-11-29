@@ -67,13 +67,13 @@ const linkLabel = computed(() =>
       :to="searchUrl"
       :aria-label="isLoading ? $t('common.loading') : linkLabel"
       data-testid="social-mentions"
-      class="min-w-[10.75rem]"
+      class="min-w-[11rem]"
     >
       <span class="i-lucide:message-circle size-[1em]" aria-hidden="true" />
-      <span class="relative inline-flex items-center">
-        <span :class="{ invisible: isLoading }">{{ label }}</span>
+      <span class="relative inline-flex h-5 w-[6.5rem] items-center justify-center">
+        <span v-if="!isLoading">{{ label }}</span>
         <span
-          v-if="isLoading"
+          v-else
           class="i-svg-spinners:ring-resize absolute inset-0 m-auto w-3 h-3"
           aria-hidden="true"
         />
