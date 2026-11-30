@@ -383,9 +383,8 @@ export default defineNuxtConfig({
     enabled: !isStorybook,
     cacheMaxAgeSeconds: 60 * 60 * 24, // 1 day, download counts change daily
     security: {
-      // Static OG image prerendering requires non-strict mode.
-      // Runtime URL signing activates whenever NUXT_APP_SECRET is present.
-      strict: false,
+      // Signing and strict mode only activate when a secret is present (CI builds without one).
+      strict: !!process.env.NUXT_APP_SECRET,
       secret: process.env.NUXT_APP_SECRET ? undefined : false,
       maxQueryParamSize: 2048,
       // HMAC signing is sufficient; origin pinning blocks localhost e2e runs
@@ -457,7 +456,7 @@ export default defineNuxtConfig({
           '#shared/*': ['../shared/*'],
         },
       },
-      include: ['../*.ts', '../test/e2e/**/*.ts'],
+      include: ['../*.ts', '../test/e2e/**/*.ts', '../test/e2e-vercel/**/*.ts'],
     },
   },
 

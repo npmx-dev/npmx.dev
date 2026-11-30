@@ -50,6 +50,7 @@ minimumReleaseAgeExclude:
   - '@nuxt/vite-builder@4.7.0'
   - '@nuxt/vite-server@4.7.0'
   - nitropack@2.14.0
+  - nuxt-og-image@7.2.1
   - vue@3.5.46
   - '@nuxt/fonts@1.2.1'
   - fontaine@1.1.0
@@ -59,7 +60,7 @@ minimumReleaseAgeExcludePrune: true
 
 overrides:
   '@types/node': 26.6.11
-  nuxt-og-image: ^7.2.0
+  nuxt-og-image: ^7.2.1
   sharp: 0.35.5
   vue: 3.5.46
   typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
@@ -94,3 +95,8 @@ peerDependencyRules:
     cac: 7.0.0
     devframe>cac: 6.7.14
     better-sqlite3: 13.0.3
+permissions:
+  fast-npm-meta:
+    skills: false
+  nuxt-og-image:
+    skills: false
