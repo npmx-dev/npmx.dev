@@ -247,6 +247,52 @@ describe('CodeFileTree', () => {
     }
   })
 
+  it('expands ancestors once their directory contents arrive', async () => {
+    const baseUrl = '/package-code/arriving/v/1.0.0?test=arriving'
+    const wrapper = await mountSuspended(CodeFileTree, {
+      attachTo: document.body,
+      props: {
+        tree: [
+          { name: 'lib', path: 'lib', type: 'directory' },
+          { name: 'other', path: 'other', type: 'directory' },
+        ],
+        currentPath: 'lib/deep/index.ts',
+        baseUrl,
+        baseRoute: {
+          params: {
+            packageName: 'arriving',
+            version: '1.0.0',
+            filePath: '',
+          },
+        },
+      },
+    })
+
+    try {
+      const { isExpanded } = useFileTreeState(baseUrl)
+      expect(isExpanded('lib')).toBe(false)
+
+      await wrapper.setProps({
+        tree: [
+          {
+            name: 'lib',
+            path: 'lib',
+            type: 'directory',
+            children: [{ name: 'deep', path: 'lib/deep', type: 'directory' }],
+          },
+          { name: 'other', path: 'other', type: 'directory' },
+        ],
+      })
+
+      await vi.waitFor(() => {
+        expect(isExpanded('lib')).toBe(true)
+        expect(isExpanded('lib/deep')).toBe(false)
+      })
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
   it('does not request an expanded directory that is active or already loading', async () => {
     const baseUrl = '/package-code/guarded/v/1.0.0?test=guarded'
     const { toggleDir } = useFileTreeState(baseUrl)

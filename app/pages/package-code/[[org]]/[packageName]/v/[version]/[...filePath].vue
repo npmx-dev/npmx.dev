@@ -262,10 +262,6 @@ async function loadMissingPath(pathOrig: string): Promise<void> {
         : expandDirectory(missing.dirPath))
       missing = nextMissingSlice(pathOrig)
     }
-
-    if (attempted.size > 0 && filePathOrig.value === pathOrig) {
-      useFileTreeState(getCurrentCodeUrlWithPath()).autoExpandAncestors(pathOrig)
-    }
   } catch (error: unknown) {
     const kind = getErrorStatus(error) === 404 ? 'not-found' : 'error'
     if (attemptKey) failedPathLoads.set(attemptKey, kind)

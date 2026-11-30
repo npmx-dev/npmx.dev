@@ -398,7 +398,6 @@ describe('package code page', () => {
       expect(listing.props('tree')[0].children).toEqual([
         { name: 'loaded.d.ts', path: 'lib/loaded.d.ts', type: 'file', size: 16 },
       ])
-      expect(useFileTreeState('/package-code/@types/vscode/v/1.118.0').isExpanded('lib')).toBe(true)
     })
   })
 

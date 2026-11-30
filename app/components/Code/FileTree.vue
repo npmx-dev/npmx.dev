@@ -42,17 +42,21 @@ function getFileRoute(nodePath: string): RouteLocationRaw {
 
 const { toggleDir, isExpanded, autoExpandAncestors } = useFileTreeState(props.baseUrl)
 
-function expandLoadedAncestors(path: string) {
+const autoExpanded = new Set<string>()
+
+function expandLoadedAncestors(path: string, force: boolean) {
   let prefix = ''
 
   for (const segment of path.split('/').filter(Boolean)) {
     prefix = prefix ? `${prefix}/${segment}` : segment
     const node = findTreeNode(props.tree, prefix)
     if (!node) return
-    if (node.type === 'directory') {
-      if (node.children === undefined) return
-      autoExpandAncestors(prefix)
-    }
+    if (node.type !== 'directory') continue
+    if (node.children === undefined) return
+    if (!force && !isExpanded(prefix) && autoExpanded.has(prefix)) return
+
+    autoExpanded.add(prefix)
+    autoExpandAncestors(prefix)
   }
 }
 
@@ -77,8 +81,8 @@ const scrollIntoView = (path: string) => {
 watch(
   () => [props.currentPath, props.tree] as const,
   ([path, nodes], previous) => {
-    if (depth.value === 0 && path && previous?.[0] !== path) {
-      expandLoadedAncestors(path)
+    if (depth.value === 0 && path) {
+      expandLoadedAncestors(path, previous?.[0] !== path)
     }
 
     for (const node of nodes) {
