@@ -10,6 +10,11 @@ const props = defineProps<{
   baseUrl: string
   baseRoute: Pick<RouteNamedMap['code'], 'params'>
   depth?: number
+  loadingDirs?: ReadonlySet<string>
+}>()
+
+const emit = defineEmits<{
+  expandDir: [path: string]
 }>()
 
 const depth = computed(() => props.depth ?? 0)
@@ -37,18 +42,59 @@ function getFileRoute(nodePath: string): RouteLocationRaw {
 
 const { toggleDir, isExpanded, autoExpandAncestors } = useFileTreeState(props.baseUrl)
 
-const scrollIntoView = () => {
-  const el = treeRoot.value?.querySelector<HTMLElement>('[aria-current="true"]')
-  el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+function expandLoadedAncestors(path: string) {
+  let prefix = ''
+
+  for (const segment of path.split('/').filter(Boolean)) {
+    prefix = prefix ? `${prefix}/${segment}` : segment
+    const node = findTreeNode(props.tree, prefix)
+    if (!node) return
+    if (node.type === 'directory') {
+      if (node.children === undefined) return
+      autoExpandAncestors(prefix)
+    }
+  }
 }
 
-// Auto-expand directories in the current path
+function handleToggleDir(node: PackageFileTree) {
+  const willExpand = !isExpanded(node.path)
+  toggleDir(node.path)
+  if (willExpand && node.children === undefined) {
+    emit('expandDir', node.path)
+  }
+}
+
+let lastScrolledPath = ''
+
+const scrollIntoView = (path: string) => {
+  const el = treeRoot.value?.querySelector<HTMLElement>('[aria-current="true"]')
+  if (el) {
+    lastScrolledPath = path
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }
+}
+
 watch(
-  () => props.currentPath,
-  path => {
-    if (depth.value === 0 && path) {
-      autoExpandAncestors(path)
-      nextTick(scrollIntoView)
+  () => [props.currentPath, props.tree] as const,
+  ([path, nodes], previous) => {
+    if (depth.value === 0 && path && previous?.[0] !== path) {
+      expandLoadedAncestors(path)
+    }
+
+    for (const node of nodes) {
+      if (
+        node.type === 'directory' &&
+        node.children === undefined &&
+        isExpanded(node.path) &&
+        !isNodeActive(node) &&
+        !props.loadingDirs?.has(node.path)
+      ) {
+        emit('expandDir', node.path)
+      }
+    }
+
+    if (depth.value === 0 && path && lastScrolledPath !== path) {
+      nextTick(() => scrollIntoView(path))
     }
   },
   { immediate: true },
@@ -64,14 +110,21 @@ watch(
           class="w-full justify-start! rounded-none! border-none! transition-[color,background-color]! duration-100!"
           block
           :aria-pressed="isNodeActive(node)"
+          :aria-busy="loadingDirs?.has(node.path) || undefined"
           :aria-label="
             isPossiblyUnnecessaryContent(node.name, 'directory')
               ? `${node.name} - ${$t('code.possibly_unnecessary')}`
               : undefined
           "
           :style="{ paddingLeft: `${depth * 12 + 12}px` }"
-          @click="toggleDir(node.path)"
-          :classicon="isExpanded(node.path) ? 'i-lucide:chevron-down' : 'i-lucide:chevron-right'"
+          @click="handleToggleDir(node)"
+          :classicon="
+            loadingDirs?.has(node.path)
+              ? 'i-svg-spinners:ring-resize'
+              : isExpanded(node.path)
+                ? 'i-lucide:chevron-down'
+                : 'i-lucide:chevron-right'
+          "
         >
           <svg
             class="size-[1em] me-1 shrink-0"
@@ -106,6 +159,8 @@ watch(
           :base-url="baseUrl"
           :base-route="baseRoute"
           :depth="depth + 1"
+          :loading-dirs="loadingDirs"
+          @expand-dir="emit('expandDir', $event)"
         />
       </template>
 
