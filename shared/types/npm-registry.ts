@@ -377,8 +377,25 @@ export interface PackageFileTree {
   hash?: string
   /** Node size in bytes (file size or recursive directory total) */
   size?: number
-  /** Child nodes (only for directories) */
+  /** Child nodes (only for directories; undefined when not yet loaded) */
   children?: PackageFileTree[]
+}
+
+/**
+ * Compact tree node returned by `/api/registry/files/**`.
+ * `path` is omitted on the wire and reconstructed from tree position on the client.
+ */
+export interface PackageFileTreeWireNode {
+  /** File or directory name */
+  name: string
+  /** Optional full path; omitted on the wire by `/api/registry/files/**` */
+  path?: string
+  /** Node type */
+  type: 'file' | 'directory'
+  /** Node size in bytes (file size or recursive directory total) */
+  size?: number
+  /** Child nodes (only for directories; omitted when not yet loaded) */
+  children?: PackageFileTreeWireNode[]
 }
 
 /**
@@ -389,6 +406,16 @@ export interface PackageFileTreeResponse {
   version: string
   default?: string
   tree: PackageFileTree[]
+}
+
+/**
+ * Wire response from `/api/registry/files/**`
+ */
+export interface PackageFileTreeWireResponse {
+  package: string
+  version: string
+  default?: string
+  tree: PackageFileTreeWireNode[]
 }
 
 /**

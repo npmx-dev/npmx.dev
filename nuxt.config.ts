@@ -151,10 +151,7 @@ export default defineNuxtConfig({
       isr: { expiration: false, allowQuery: [] },
       cache: { maxAge: 365 * 24 * 60 * 60 },
     },
-    '/api/registry/files/**': {
-      isr: { expiration: false, allowQuery: [] },
-      cache: { maxAge: 365 * 24 * 60 * 60 },
-    },
+    '/api/registry/files/**': { isr: false },
     '/api/registry/package-meta/**': { isr: { expiration: 300, allowQuery: [] } },
     '/api/registry/install-size/**': {
       isr: {

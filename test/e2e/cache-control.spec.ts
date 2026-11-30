@@ -91,4 +91,39 @@ test.describe('cache control', () => {
       expect(response.headers()['cache-control']).not.toMatch(/\bs-maxage=/)
     })
   }
+
+  const files = '/api/registry/files/empathic/v/2.0.0'
+
+  test(`caches ${files} at the CDN for a year`, async ({ page }) => {
+    const response = await page.request.get(files)
+
+    expect(response.status()).toBe(200)
+    expect(response.headers()['cache-control']).toBe(
+      'public, max-age=0, s-maxage=31536000, stale-while-revalidate=31536000',
+    )
+    expect(response.headers()['set-cookie']).toBeUndefined()
+    expect(response.headers()['vary']).toBeUndefined()
+  })
+
+  for (const version of ['latest', '2', '2.0']) {
+    test(`gives file tree ${version} the short TTL instead of the immutable one`, async ({
+      page,
+    }) => {
+      const response = await page.request.get(`/api/registry/files/empathic/v/${version}`)
+
+      expect(response.status()).toBe(200)
+      expect(response.headers()['cache-control']).toBe('public, max-age=0, s-maxage=300')
+    })
+  }
+
+  for (const version of ['2.0.0', 'latest']) {
+    test(`does not cache a missing directory in ${version} at the CDN`, async ({ page }) => {
+      const response = await page.request.get(
+        `/api/registry/files/empathic/v/${version}?dir=does/not/exist`,
+      )
+
+      expect(response.status()).toBe(404)
+      expect(response.headers()['cache-control']).not.toMatch(/\bs-maxage=/)
+    })
+  }
 })

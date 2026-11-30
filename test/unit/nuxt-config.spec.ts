@@ -7,7 +7,8 @@ const { routeRules } = (await import('../../nuxt.config')).default as unknown as
 }
 
 describe('route rules', () => {
-  it('takes the package file route off ISR without a cache-control header route', () => {
+  it('takes the package file routes off ISR without a cache-control header route', () => {
     expect(routeRules['/api/registry/file/**']).toEqual({ isr: false })
+    expect(routeRules['/api/registry/files/**']).toEqual({ isr: false })
   })
 })

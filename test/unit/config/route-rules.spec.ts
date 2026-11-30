@@ -71,6 +71,10 @@ const QUERY_HANDLERS: Record<string, { rule: string; query: string[] }> = {
     rule: '/api/registry/downloads/**',
     query: ['mode', 'filterOldVersions', 'filterThreshold', 'packages'],
   },
+  'server/api/registry/files/[...pkg].get.ts': {
+    rule: '/api/registry/files/**',
+    query: ['dir', 'expand'],
+  },
   'server/api/registry/image-proxy/index.get.ts': {
     rule: '/api/registry/image-proxy',
     query: ['url', 'sig'],
