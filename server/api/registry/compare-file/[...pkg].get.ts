@@ -9,7 +9,7 @@ import {
 } from '#shared/utils/diff'
 import type { DiffHunk, DiffSkipBlock } from '#shared/types/compare'
 
-const CACHE_VERSION = 3
+const CACHE_VERSION = 4
 const DIFF_TIMEOUT = 15000 // 15 sec
 
 /** Files above this size use a cheaper plain-text diff renderer. */
