@@ -41,6 +41,9 @@ jobs:
       - name: 🔠 Lint project
         run: vp run lint
 
+      - name: 🧷 Check vite+ pins
+        run: vp run check:vite-plus
+
   types:
     name: 💪 Type check
     runs-on: ubuntu-26.04-arm
