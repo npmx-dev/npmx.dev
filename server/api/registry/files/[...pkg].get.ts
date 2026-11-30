@@ -1,50 +1,65 @@
 import * as v from 'valibot'
-import { PackageVersionQuerySchema } from '#shared/schemas/package'
+import { PackageFileTreeQuerySchema } from '#shared/schemas/package'
+import { isExactVersion } from '#shared/utils/npm'
+
+const CACHE_CONTROL_IMMUTABLE =
+  'public, max-age=0, s-maxage=31536000, stale-while-revalidate=31536000'
+const CACHE_CONTROL_MUTABLE_VERSION = 'public, max-age=0, s-maxage=300'
+
+function normalizeDirParam(value: unknown): unknown {
+  if (typeof value !== 'string') return value
+  const trimmed = value.replace(/\/+$/, '')
+  return trimmed === '' ? undefined : trimmed
+}
 
 /**
- * Returns the file tree for a package version.
+ * Returns a compact file tree slice for a package version.
  *
  * URL patterns:
- * - /api/registry/files/packageName/v/1.2.3 - required version
+ * - /api/registry/files/packageName/v/1.2.3 - root directory (or full tree for small packages)
  * - /api/registry/files/@scope/packageName/v/1.2.3 - scoped package
+ *
+ * Query parameters:
+ * - dir: return immediate children of a specific directory
+ * - expand: return the root tree with ancestor directories expanded down to this directory
  */
-export default defineCachedEventHandler(
-  async event => {
-    // Parse package name and version from URL segments
-    // Patterns: [pkg, 'v', version] or [@scope, pkg, 'v', version]
-    const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
+export default defineEventHandler(async event => {
+  const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
+  const { rawPackageName, rawVersion } = parsePackageParams(pkgParamSegments)
+  const query = getQuery(event)
 
-    const { rawPackageName, rawVersion } = parsePackageParams(pkgParamSegments)
+  try {
+    const { packageName, version, dir, expand } = v.parse(PackageFileTreeQuerySchema, {
+      packageName: rawPackageName,
+      version: rawVersion,
+      dir: normalizeDirParam(query.dir),
+      expand: normalizeDirParam(query.expand),
+    })
 
-    try {
-      const { packageName, version } = v.parse(PackageVersionQuerySchema, {
-        packageName: rawPackageName,
-        version: rawVersion,
-      })
+    const jsDelivrData = await fetchFileTree(packageName, version)
+    const tree = buildFileTreeSlice(jsDelivrData.files, { dir, expand })
 
-      const jsDelivrData = await fetchFileTree(packageName, version)
-      const tree = withoutFileHashes(convertToFileTree(jsDelivrData.files))
-
-      return {
-        package: packageName,
-        version,
-        default: jsDelivrData.default ?? undefined,
-        tree,
-      } satisfies PackageFileTreeResponse
-    } catch (error: unknown) {
-      handleApiError(error, {
-        statusCode: 502,
-        message: ERROR_FILE_LIST_FETCH_FAILED,
-      })
+    if (!tree) {
+      throw createError({ statusCode: 404, message: 'Directory not found' })
     }
-  },
-  {
-    // Files for a specific version never change - cache permanently
-    maxAge: CACHE_MAX_AGE_ONE_YEAR, // 1 year
-    swr: true,
-    getKey: event => {
-      const pkg = getRouterParam(event, 'pkg') ?? ''
-      return `files:v3:${pkg.replace(/\/+$/, '').trim()}`
-    },
-  },
-)
+
+    setHeader(
+      event,
+      'Cache-Control',
+      isExactVersion(version) ? CACHE_CONTROL_IMMUTABLE : CACHE_CONTROL_MUTABLE_VERSION,
+    )
+
+    return {
+      package: packageName,
+      version,
+      default: jsDelivrData.default ?? undefined,
+      tree,
+    } satisfies PackageFileTreeWireResponse
+  } catch (error: unknown) {
+    setHeader(event, 'Cache-Control', 'no-cache')
+    handleApiError(error, {
+      statusCode: 502,
+      message: ERROR_FILE_LIST_FETCH_FAILED,
+    })
+  }
+})
