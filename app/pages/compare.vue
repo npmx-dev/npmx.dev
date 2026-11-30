@@ -3,11 +3,14 @@ import { useRouteQuery } from '@vueuse/router'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
+import { CACHE_CONTROL_PAGE_HOUR } from '#shared/utils/constants'
 
 definePageMeta({
   name: 'compare',
   preserveScrollOnQuery: true,
 })
+
+usePageCacheControl(CACHE_CONTROL_PAGE_HOUR)
 
 const { locale } = useI18n()
 const { copied, copy } = useClipboard({ copiedDuring: 2000 })

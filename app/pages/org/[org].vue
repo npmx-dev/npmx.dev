@@ -14,6 +14,7 @@ import {
   serializeVisibleColumns,
 } from '#shared/types/preferences'
 import { normalizeSearchParam } from '#shared/utils/url'
+import { CACHE_CONTROL_PAGE_HOUR } from '#shared/utils/constants'
 import { debounce } from 'perfect-debounce'
 
 definePageMeta({
@@ -27,6 +28,8 @@ const router = useRouter()
 const DEFAULT_SORT = 'downloads-week-desc' satisfies SortOption
 
 const orgName = computed(() => route.params.org.toLowerCase())
+
+usePageCacheControl(CACHE_CONTROL_PAGE_HOUR)
 
 const { isConnected } = useConnector()
 
