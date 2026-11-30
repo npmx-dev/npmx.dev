@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { normalizeLicense, parseDependencyVersion } from '#shared/utils/npm'
+import { isExactVersion, normalizeLicense, parseDependencyVersion } from '#shared/utils/npm'
 import type { PackumentLicense } from '#shared/types/npm-registry'
 
 describe('normalizeLicense', () => {
@@ -19,6 +19,43 @@ describe('normalizeLicense', () => {
   it('returns undefined for malformed object licenses', () => {
     expect(normalizeLicense({} as PackumentLicense)).toBeUndefined()
     expect(normalizeLicense({ type: 123 } as unknown as PackumentLicense)).toBeUndefined()
+  })
+})
+
+describe('isExactVersion', () => {
+  it('accepts versions that name one release', () => {
+    for (const version of [
+      '1.2.3',
+      'v1.2.3',
+      '0.0.0',
+      '1.2.3-beta.1',
+      '1.2.3-0.3.7',
+      '1.2.3-rc.1+build.2',
+      '1.2.3+build.2',
+      '2024.1.1',
+    ]) {
+      expect(isExactVersion(version)).toBe(true)
+    }
+  })
+
+  it('rejects dist-tags, partial versions and selectors that are not SemVer', () => {
+    for (const version of [
+      'latest',
+      'next',
+      '1',
+      '1.2',
+      '1.2.x',
+      '*',
+      '^1.2.3',
+      '~1.2.3',
+      '2024.01.01',
+      '01.2.3',
+      '1.2.3-',
+      '1.2.3-a..b',
+      '1.2.3+abc..def',
+    ]) {
+      expect(isExactVersion(version)).toBe(false)
+    }
   })
 })
 
