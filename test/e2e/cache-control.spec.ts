@@ -17,6 +17,24 @@ test.describe('cache control', () => {
     })
   }
 
+  test('caches an exact version page for a day', async ({ page }) => {
+    const response = await page.request.get('/package/nuxt/v/4.3.1')
+
+    expect(response.status()).toBe(200)
+    expect(response.headers()['cache-control']).toBe(
+      'public, s-maxage=86400, stale-while-revalidate=604800',
+    )
+  })
+
+  test('gives a dist-tag page the short TTL instead of the day-long one', async ({ page }) => {
+    const response = await page.request.get('/package/nuxt/v/latest')
+
+    expect(response.status()).toBe(200)
+    expect(response.headers()['cache-control']).toBe(
+      'public, s-maxage=300, stale-while-revalidate=86400',
+    )
+  })
+
   for (const path of [
     '/org/this-org-does-not-exist',
     '/package/this-package-does-not-exist/v/1.0.0',
