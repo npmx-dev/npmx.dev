@@ -133,6 +133,17 @@ function getMockForUrl(url: string): MockResult | null {
     if (pathname === '/xrpc/com.atproto.identity.resolveHandle') {
       return { data: { did: BLUESKY_EMBED_DID } }
     }
+    if (pathname === '/xrpc/app.bsky.actor.getProfiles') {
+      return {
+        data: {
+          profiles: searchParams.getAll('actors').map(handle => ({
+            did: BLUESKY_EMBED_DID,
+            handle,
+            avatar: `https://cdn.bsky.app/img/avatar/plain/${BLUESKY_EMBED_DID}/mock-avatar`,
+          })),
+        },
+      }
+    }
     if (pathname === '/xrpc/app.bsky.feed.getPosts') {
       return {
         data: {
