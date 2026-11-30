@@ -28,7 +28,7 @@ defineOgImage('Splash.takumi', {}, { alt: () => $t('seo.home.description') })
       >
         <LandingIntroHeader />
         <search
-          class="w-full max-w-2xl motion-safe:animate-slide-up motion-safe:animate-fill-both"
+          class="w-full max-w-2xl motion-safe:animate-rise-in motion-safe:animate-fill-both"
           style="animation-delay: 0.2s"
         >
           <form
