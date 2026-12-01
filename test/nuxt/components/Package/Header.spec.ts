@@ -118,4 +118,23 @@ describe('PackageHeader version display', () => {
     expect(commandIds).toContain('package-copy-name')
     expect(commandIds).not.toContain('package-copy-version')
   })
+
+  it('renders a separate org navigation pill outside the copy package button for scoped packages', async () => {
+    setRoute({ orgName: 'nuxt' })
+    wrapper = await mountSuspended(PackageHeader, {
+      props: {
+        ...baseProps,
+        pkg: { ...baseProps.pkg, name: '@nuxt/kit' },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any,
+    })
+    const h1 = wrapper.get('h1')
+    expect(h1.text()).toContain('@nuxt/kit')
+    expect(h1.find('[data-label="Go to @nuxt org"]').exists()).toBe(true)
+
+    const copyNameButton = h1.findAll('button').find(b => b.text().includes('Copy package name'))
+    expect(copyNameButton).toBeDefined()
+    expect(copyNameButton!.element.parentElement?.textContent).not.toContain('@nuxt')
+    expect(copyNameButton!.element.parentElement?.textContent).toContain('kit')
+  })
 })
