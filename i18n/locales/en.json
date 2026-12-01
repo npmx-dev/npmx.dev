@@ -466,6 +466,7 @@
     "navigation": "Package",
     "copy_name": "Copy package name",
     "copy_version": "Copy package version",
+    "go_to_org": "Go to {org} org",
     "deprecation": {
       "package": "This package has been deprecated.",
       "version": "This version has been deprecated.",
