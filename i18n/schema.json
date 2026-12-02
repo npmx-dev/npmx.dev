@@ -2862,6 +2862,24 @@
             },
             "fixed_in_title": {
               "type": "string"
+            },
+            "alias_dispute": {
+              "type": "string"
+            },
+            "reachability": {
+              "type": "object",
+              "properties": {
+                "reachable": {
+                  "type": "string"
+                },
+                "maybe_reachable": {
+                  "type": "string"
+                },
+                "unreachable": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false

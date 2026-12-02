@@ -952,7 +952,13 @@
         "low": "low",
         "unknown": "unknown"
       },
-      "fixed_in_title": "Fixed in version {version}"
+      "fixed_in_title": "Fixed in version {version}",
+      "alias_dispute": "{source} also lists {ids} for this advisory, which belong to a different advisory",
+      "reachability": {
+        "reachable": "reachable",
+        "maybe_reachable": "possibly reachable",
+        "unreachable": "not reachable"
+      }
     },
     "deprecated": {
       "label": "Deprecated",

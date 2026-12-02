@@ -2,6 +2,7 @@ import type {
   PackageVulnerabilityInfo,
   SecuritySourceId,
   SecuritySourceStatus,
+  VulnerabilitySummary,
   VulnerabilityTreeResult,
 } from '../types/dependency-analysis'
 import { SEVERITY_LEVELS } from '../types/dependency-analysis'
@@ -65,6 +66,34 @@ export function hasTransientSourceFailure(
   return Object.values(sourceStatus).some(
     status => status === 'failed' || status === 'unavailable' || status === 'partial',
   )
+}
+
+/**
+ * Pick the findings for a collapsed preview. Severity order is kept, but
+ * every source that reported a finding is guaranteed a representative
+ * (a merged finding represents all of its sources), so a short preview
+ * cannot read as "only one source found problems".
+ */
+export function selectPreviewVulnerabilities(
+  vulnerabilities: VulnerabilitySummary[],
+  limit: number,
+): VulnerabilitySummary[] {
+  if (vulnerabilities.length <= limit) return vulnerabilities
+
+  const picked = new Set<VulnerabilitySummary>()
+  const uncovered = new Set(vulnerabilities.flatMap(vuln => vuln.sources))
+  for (const vuln of vulnerabilities) {
+    if (picked.size >= limit) break
+    if (vuln.sources.some(source => uncovered.has(source))) {
+      picked.add(vuln)
+      for (const source of vuln.sources) uncovered.delete(source)
+    }
+  }
+  for (const vuln of vulnerabilities) {
+    if (picked.size >= limit) break
+    picked.add(vuln)
+  }
+  return vulnerabilities.filter(vuln => picked.has(vuln))
 }
 
 /** Count vulnerabilities by severity level ('unknown' contributes only to the total) */

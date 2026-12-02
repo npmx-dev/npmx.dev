@@ -79,4 +79,31 @@ describe('getAdvisoryLinks', () => {
       }),
     ).toEqual([{ label: 'MAL-2024-1234', url: 'https://osv.dev/vulnerability/MAL-2024-1234' }])
   })
+
+  it('prefers a CVE a source paired explicitly, even when the aliases are ambiguous', () => {
+    expect(
+      getAdvisoryLinks({
+        id: 'GHSA-aaaa-bbbb-cccc',
+        url: 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc',
+        aliases: ['CVE-2024-0001', 'CVE-2024-0002'],
+        cveId: 'CVE-2024-0002',
+      }),
+    ).toEqual([
+      {
+        label: 'GHSA-aaaa-bbbb-cccc',
+        url: 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc',
+      },
+      { label: 'CVE-2024-0002', url: 'https://nvd.nist.gov/vuln/detail/CVE-2024-0002' },
+    ])
+  })
+
+  it('never shows a synthetic SOCKET- id', () => {
+    expect(
+      getAdvisoryLinks({
+        id: 'SOCKET-abc123',
+        url: 'https://socket.dev/npm/package/x',
+        aliases: [],
+      }),
+    ).toEqual([])
+  })
 })

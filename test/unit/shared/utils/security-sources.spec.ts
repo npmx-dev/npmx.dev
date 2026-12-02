@@ -8,6 +8,7 @@ import {
   hasTransientSourceFailure,
   noEnabledSecuritySourceHasData,
   securitySourceHasData,
+  selectPreviewVulnerabilities,
 } from '#shared/utils/security-sources'
 
 function makeVuln(
@@ -229,5 +230,51 @@ describe('filterVulnerabilityTreeBySources', () => {
 
     const disabled = filterVulnerabilityTreeBySources(tree, { osv: true, socket: false })
     expect(disabled.supplyChainPackages).toHaveLength(0)
+  })
+})
+
+describe('selectPreviewVulnerabilities', () => {
+  it('returns the list unchanged when it fits the limit', () => {
+    const vulns = [makeVuln('GHSA-a', 'high', ['osv']), makeVuln('GHSA-b', 'low', ['socket'])]
+    expect(selectPreviewVulnerabilities(vulns, 2)).toEqual(vulns)
+  })
+
+  it('guarantees a representative for a source below the fold', () => {
+    const vulns = [
+      makeVuln('GHSA-a', 'critical', ['osv']),
+      makeVuln('GHSA-b', 'high', ['osv']),
+      makeVuln('GHSA-c', 'low', ['socket']),
+    ]
+    // a plain slice would show two OSV rows and hide Socket entirely
+    expect(selectPreviewVulnerabilities(vulns, 2).map(vuln => vuln.id)).toEqual([
+      'GHSA-a',
+      'GHSA-c',
+    ])
+  })
+
+  it('lets a merged finding represent all of its sources', () => {
+    const vulns = [
+      makeVuln('GHSA-a', 'critical', ['osv', 'socket']),
+      makeVuln('GHSA-b', 'high', ['osv']),
+      makeVuln('GHSA-c', 'low', ['socket']),
+    ]
+    // GHSA-a already covers both sources, so the remaining slot goes to
+    // the next finding by severity
+    expect(selectPreviewVulnerabilities(vulns, 2).map(vuln => vuln.id)).toEqual([
+      'GHSA-a',
+      'GHSA-b',
+    ])
+  })
+
+  it('preserves severity order in the preview', () => {
+    const vulns = [
+      makeVuln('GHSA-a', 'critical', ['socket']),
+      makeVuln('GHSA-b', 'high', ['osv']),
+      makeVuln('GHSA-c', 'low', ['osv']),
+    ]
+    expect(selectPreviewVulnerabilities(vulns, 2).map(vuln => vuln.id)).toEqual([
+      'GHSA-a',
+      'GHSA-b',
+    ])
   })
 })

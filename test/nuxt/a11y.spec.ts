@@ -318,6 +318,7 @@ import {
   SearchProviderToggle,
   SecuritySourceToggle,
   SecuritySourcesWarning,
+  SecuritySourceLogo,
   SearchSuggestionCard,
   SelectBase,
   SelectField,
@@ -4476,6 +4477,14 @@ describe('component accessibility audits', () => {
   describe('SecuritySourcesWarning', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(SecuritySourcesWarning)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SecuritySourceLogo', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SecuritySourceLogo, { props: { source: 'socket' } })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
