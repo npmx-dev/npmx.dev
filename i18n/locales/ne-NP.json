@@ -1480,7 +1480,6 @@
       "search_label": "प्याकेज खोज्नुहोस्",
       "search_first": "प्याकेज खोज्नुहोस्...",
       "search_add": "अर्को प्याकेज थप्नुहोस्...",
-      "searching": "खोजिँदैछ...",
       "remove_package": "{package} हटाउनुहोस्",
       "packages_selected": "{count}/{max} प्याकेज चयन गरिएका छन्।",
       "add_hint": "तुलना गर्न कम्तीमा 2 प्याकेज थप्नुहोस्।"
@@ -1574,18 +1573,6 @@
         "vulnerabilities": {
           "label": "कमजोरीहरू",
           "description": "ज्ञात सुरक्षा कमजोरीहरू"
-        },
-        "githubStars": {
-          "label": "GitHub स्टार",
-          "description": "GitHub रिपोजिटरीमा स्टारहरूको संख्या"
-        },
-        "githubForks": {
-          "label": "GitHub फोर्क",
-          "description": "GitHub रिपोजिटरीमा फोर्कहरूको संख्या"
-        },
-        "githubIssues": {
-          "label": "GitHub इश्यू",
-          "description": "GitHub रिपोजिटरीमा इश्यूहरूको संख्या"
         },
         "createdAt": {
           "label": "बनाइएको मिति",

@@ -99,7 +99,7 @@ export default defineNuxtConfig({
 
   routeRules: {
     // API routes
-    '/api/**': { isr: 300 },
+    '/api/**': { isr: { expiration: 300, allowQuery: [] } },
     '/api/registry/badge/**': {
       isr: {
         expiration: 60 * 60 /* one hour */,
@@ -142,11 +142,67 @@ export default defineNuxtConfig({
         allowQuery: ['host'],
       },
     },
-    '/api/registry/docs/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
-    '/api/registry/file/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
-    '/api/registry/provenance/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
-    '/api/registry/files/**': { isr: true, cache: { maxAge: 365 * 24 * 60 * 60 } },
-    '/api/registry/package-meta/**': { isr: 300 },
+    '/api/repo/**': {
+      isr: {
+        expiration: 60 * 60 /* one hour */,
+        passQuery: true,
+        allowQuery: ['host'],
+      },
+    },
+    '/api/registry/docs/**': {
+      isr: { expiration: false, allowQuery: [] },
+      cache: { maxAge: 365 * 24 * 60 * 60 },
+    },
+    '/api/registry/file/**': { isr: false },
+    '/api/registry/provenance/**': {
+      isr: { expiration: false, allowQuery: [] },
+      cache: { maxAge: 365 * 24 * 60 * 60 },
+    },
+    '/api/registry/files/**': { isr: false },
+    '/api/registry/package-meta/**': { isr: { expiration: 300, allowQuery: [] } },
+    '/api/registry/install-size/**': {
+      isr: {
+        expiration: 60 * 60 /* one hour */,
+        passQuery: true,
+        allowQuery: ['frozen-history'],
+      },
+    },
+    '/api/registry/license-change/**': {
+      isr: {
+        expiration: 60 * 60 /* one hour */,
+        passQuery: true,
+        allowQuery: ['version'],
+      },
+    },
+    '/api/registry/analysis/**': getISRConfig(60 * 60 * 24 /* one day */, { allowQuery: [] }),
+    '/api/registry/vulnerabilities/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/registry/readme/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/registry/org/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/registry/compare/**': { isr: { expiration: false, allowQuery: [] } },
+    '/api/changelog/info/**': getISRConfig(60 * 60 * 2 /* 2 hours */, { allowQuery: [] }),
+    '/api/jsr/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/github/issues/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/github/contributors-evolution/**': getISRConfig(60 * 60 * 24 /* one day */, {
+      allowQuery: [],
+    }),
+    '/api/gravatar/**': getISRConfig(60 * 60 * 24 /* one day */, { allowQuery: [] }),
+    '/api/contributors': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/repo-stats': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/atproto/pds-graphs': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/atproto/pds-users': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/atproto/tangled-stats/**': getISRConfig(60 * 10 /* ten minutes */, { allowQuery: [] }),
+    '/api/registry/compare-file/**': {
+      isr: {
+        expiration: false,
+        passQuery: true,
+        allowQuery: [
+          'mergeModifiedLines',
+          'maxChangeRatio',
+          'maxDiffDistance',
+          'inlineMaxCharEdits',
+        ],
+      },
+    },
     '/api/registry/packument/**': {
       isr: {
         expiration: 300,
@@ -155,14 +211,17 @@ export default defineNuxtConfig({
         allowQuery: ['version'],
       },
     },
-    '/:pkg/.well-known/skills/**': { isr: 3600 },
-    '/:scope/:pkg/.well-known/skills/**': { isr: 3600 },
-    '/_avatar/**': { isr: 3600, proxy: 'https://www.gravatar.com/avatar/**' },
-    '/opensearch.xml': { isr: true },
+    '/:pkg/.well-known/skills/**': { isr: { expiration: 3600, allowQuery: [] } },
+    '/:scope/:pkg/.well-known/skills/**': { isr: { expiration: 3600, allowQuery: [] } },
+    '/_avatar/**': {
+      isr: { expiration: 3600, allowQuery: [] },
+      proxy: 'https://www.gravatar.com/avatar/**',
+    },
+    '/opensearch.xml': { isr: { expiration: false, allowQuery: [] } },
     '/oauth-client-metadata.json': { prerender: true },
     '/.well-known/jwks.json': { prerender: true },
     '/.well-known/site.standard.publication': { prerender: true },
-    '/api/leaderboard/likes': { isr: 900 },
+    '/api/leaderboard/likes': { isr: { expiration: 900, allowQuery: [] } },
     '/api/embed/downloads.svg': {
       isr: {
         expiration: 60 * 60 /* one hour */,
@@ -180,6 +239,10 @@ export default defineNuxtConfig({
           'locale',
           'accent',
           'yLabel',
+          'width',
+          'height',
+          'weeks',
+          'months',
         ],
       },
     },
@@ -210,7 +273,7 @@ export default defineNuxtConfig({
       },
     },
     // pages
-    '/leaderboard/likes': getISRConfig(900),
+    '/leaderboard/likes': getISRConfig(900, { allowQuery: [] }),
     '/package/**': getISRConfig(300, {
       fallback: 'html',
       passQuery: true,
@@ -218,15 +281,13 @@ export default defineNuxtConfig({
     }),
     // payloads do not depend on the query, including the `_b` build id
     '/package/:name/_payload.json': getISRConfig(300, { fallback: 'json', allowQuery: [] }),
-    '/package/:name/v/:version/_payload.json': getISRConfig(300, {
-      fallback: 'json',
-      allowQuery: [],
-    }),
     '/package/:org/:name/_payload.json': getISRConfig(300, { fallback: 'json', allowQuery: [] }),
-    '/package/:org/:name/v/:version/_payload.json': getISRConfig(300, {
-      fallback: 'json',
-      allowQuery: [],
-    }),
+    // versioned package pages render per request; the page sets its own cdn cache header
+    '/package/:name/v/:version': { isr: false },
+    '/package/:org/:name/v/:version': { isr: false },
+    // no payload is rendered for these, so requests get an uncached 404
+    '/package/:name/v/:version/_payload.json': { isr: false },
+    '/package/:org/:name/v/:version/_payload.json': { isr: false },
     // static pages
     '/': { prerender: true },
     '/200.html': { prerender: true },
@@ -238,7 +299,7 @@ export default defineNuxtConfig({
     '/settings': { prerender: true },
     '/translation-status': { prerender: true },
     '/recharging': { prerender: true },
-    '/pds': { isr: 86400 }, // revalidate daily
+    '/pds': { isr: { expiration: 86400, allowQuery: [] } }, // revalidate daily
     '/blog/**': { prerender: true },
     '/blog/rss.xml': {
       prerender: true,
@@ -386,6 +447,7 @@ export default defineNuxtConfig({
       // Signing and strict mode only activate when a secret is present (CI builds without one).
       strict: !!process.env.NUXT_APP_SECRET,
       secret: process.env.NUXT_APP_SECRET ? undefined : false,
+      maxQueryParamSize: 2048,
       // HMAC signing is sufficient; origin pinning blocks localhost e2e runs
       // and adds no meaningful security on top of signed URLs.
       restrictRuntimeImagesToOrigin: false,
@@ -455,7 +517,7 @@ export default defineNuxtConfig({
           '#shared/*': ['../shared/*'],
         },
       },
-      include: ['../*.ts', '../test/e2e/**/*.ts'],
+      include: ['../*.ts', '../test/e2e/**/*.ts', '../test/e2e-vercel/**/*.ts'],
     },
   },
 

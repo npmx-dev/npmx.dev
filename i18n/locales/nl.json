@@ -1510,7 +1510,6 @@
       "search_label": "Zoek voor pakketten",
       "search_first": "Zoek voor een pakket...",
       "search_add": "Voeg nog een pakket toe...",
-      "searching": "Zoeken...",
       "remove_package": "Verwijder {package}",
       "packages_selected": "{count}/{max} pakketten geselecteerd.",
       "add_hint": "Voeg tenminste 2 pakketten toe om te vergelijken"
@@ -1604,18 +1603,6 @@
         "vulnerabilities": {
           "label": "Kwetsbaarheden",
           "description": "Bekende beveiliging kwetsbaarheden"
-        },
-        "githubStars": {
-          "label": "GitHub Sterren",
-          "description": "Aantal sterren van de GitHub-repository"
-        },
-        "githubForks": {
-          "label": "GitHub Forks",
-          "description": "Aantal forks van de GitHub-repository"
-        },
-        "githubIssues": {
-          "label": "GitHub Issues",
-          "description": "Aantal issues van de GitHub-repository"
         },
         "createdAt": {
           "label": "Aangemaakt op",

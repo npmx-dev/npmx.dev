@@ -31,7 +31,7 @@ jobs:
         with:
           mode: firewall-free
           # Version of the underlying sfw to use (no `v` prefix): https://github.com/SocketDev/sfw-free/releases
-          firewall-version: 1.12.0
+          firewall-version: 1.15.4
 
       # Lunaria needs the full git history, but `vercel deploy` uploads the source without `.git`,
       # so generate `dist/lunaria/status.json` here and upload it with the source instead.

@@ -7,6 +7,13 @@ export const CACHE_MAX_AGE_ONE_HOUR = 60 * 60
 export const CACHE_MAX_AGE_ONE_DAY = 60 * 60 * 24
 export const CACHE_MAX_AGE_ONE_YEAR = 60 * 60 * 24 * 365
 
+// Cache-Control
+/** CDN cache for pages that only change when their data is published. */
+export const CACHE_CONTROL_PAGE_DAY = 'public, s-maxage=86400, stale-while-revalidate=604800'
+export const CACHE_CONTROL_PAGE_HOUR = 'public, s-maxage=3600, stale-while-revalidate=86400'
+/** A dist-tag (`latest`, `next`) resolves to a different version at any time, so it cannot be cached for long. */
+export const CACHE_CONTROL_PAGE_TAG = 'public, s-maxage=300, stale-while-revalidate=86400'
+
 /** Max packages per direct-deps-health API request (client batches to this size) */
 export const DIRECT_DEPS_HEALTH_MAX = 50
 
@@ -15,6 +22,8 @@ export const NPMX_SITE = 'https://npmx.dev'
 export const NPMX_DOCS_SITE = 'https://docs.npmx.dev'
 export const NPMX_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
 export const BLUESKY_API = 'https://public.api.bsky.app'
+/** Max actors per `app.bsky.actor.getProfiles` request; larger requests fail with a 400 */
+export const BLUESKY_GET_PROFILES_MAX = 25
 export const BLUESKY_COMMENTS_REQUEST = '/api/atproto/bluesky-comments'
 export const NPM_REGISTRY = 'https://registry.npmjs.org'
 export const NPM_API = 'https://api.npmjs.org'

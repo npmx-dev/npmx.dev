@@ -1284,7 +1284,6 @@
       "search_label": "Paket ara",
       "search_first": "İlk paketi ara...",
       "search_add": "Paket ekle...",
-      "searching": "Aranıyor...",
       "remove_package": "{package} paketini kaldır",
       "packages_selected": "{count} paket seçildi",
       "add_hint": "Karşılaştırmak için paket ekleyin"
@@ -1378,14 +1377,6 @@
         "vulnerabilities": {
           "label": "Güvenlik açıkları",
           "description": "Bilinen güvenlik açıkları"
-        },
-        "githubStars": {
-          "label": "GitHub Yıldızları",
-          "description": "GitHub deposundaki yıldız sayısı"
-        },
-        "githubIssues": {
-          "label": "GitHub Sorunları",
-          "description": "GitHub deposundaki sorun sayısı"
         },
         "createdAt": {
           "label": "Oluşturulma Tarihi",
