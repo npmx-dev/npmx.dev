@@ -209,7 +209,7 @@ test.describe('Hydration', () => {
     hydrationErrors,
   }) => {
     await injectLocalStorage(page, {
-      'npmx-settings': JSON.stringify({ securitySources: { osv: false } }),
+      'npmx-settings': JSON.stringify({ securitySources: { osv: false, socket: false } }),
     })
 
     await goto('/package/nuxt', { waitUntil: 'hydration' })

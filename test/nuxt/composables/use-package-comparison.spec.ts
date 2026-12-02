@@ -145,10 +145,14 @@ function vulnerabilityResult(
         ]
       : [],
     deprecatedPackages: [],
+    supplyChainPackages: [],
     totalPackages,
     failedQueries,
     totalCounts,
-    sourceStatus: { osv: osvStatus(totalPackages, failedQueries, vulnerabilities.length > 0) },
+    sourceStatus: {
+      osv: osvStatus(totalPackages, failedQueries, vulnerabilities.length > 0),
+      socket: 'unconfigured',
+    },
   }
 }
 

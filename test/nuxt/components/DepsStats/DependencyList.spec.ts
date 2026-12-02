@@ -37,7 +37,7 @@ describe('DepsStatsDependencyList', () => {
   afterEach(() => {
     wrapper?.unmount()
     wrapper = undefined
-    useSettings().settings.value.securitySources = { osv: true }
+    useSettings().settings.value.securitySources = { osv: true, socket: true }
   })
 
   async function mountList() {

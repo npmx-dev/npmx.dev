@@ -77,14 +77,16 @@ function getFixturePath(type: FixtureType, name: string): string {
 
 /**
  * Package with fabricated security findings in fixture mode, so e2e tests can
- * exercise non-empty vulnerability states (batch -> detail -> severity/fixedIn
- * -> tree banner/stat -> badge count). Keyed by name only to be robust to
- * version drift. No other fixture package depends on it.
+ * exercise non-empty vulnerability/supply-chain states (OSV+Socket merging,
+ * reachability, source tags). Keyed by name only to be robust to version
+ * drift. No other fixture package depends on it.
  */
 const SECURITY_FIXTURE_PACKAGE = 'is-odd'
 
-/** Fabricated advisory reported by OSV for the security fixture package */
+/** GHSA reported by both OSV and Socket (exercises merge/dedup) */
 const SECURITY_FIXTURE_SHARED_GHSA = 'GHSA-npmx-test-0001'
+/** GHSA reported only by Socket (exercises socket-only findings) */
+const SECURITY_FIXTURE_SOCKET_GHSA = 'GHSA-npmx-test-0002'
 
 function parseJsonBody(body: unknown): unknown {
   if (typeof body !== 'string') return body ?? null
@@ -116,7 +118,7 @@ function mockOsvQueryResult(body: unknown): { vulns: unknown[] } {
     vulns: [
       {
         id: SECURITY_FIXTURE_SHARED_GHSA,
-        summary: 'Test fixture vulnerability',
+        summary: 'Test fixture vulnerability (shared between OSV and Socket)',
         modified: '2024-01-01T00:00:00Z',
         aliases: ['CVE-2024-00001'],
         database_specific: { severity: 'HIGH' },
@@ -129,6 +131,57 @@ function mockOsvQueryResult(body: unknown): { vulns: unknown[] } {
       },
     ],
   }
+}
+
+function mockSocketPurlArtifacts(body: unknown): unknown[] {
+  const parsed = parseJsonBody(body) as { components?: Array<{ purl?: string }> } | null
+  const components = parsed?.components ?? []
+  const fixturePurl = components.find(component =>
+    component?.purl?.startsWith(`pkg:npm/${SECURITY_FIXTURE_PACKAGE}@`),
+  )?.purl
+  if (!fixturePurl) return []
+
+  const version = fixturePurl.split('@').pop() ?? '0.0.0'
+
+  return [
+    {
+      type: 'npm',
+      name: SECURITY_FIXTURE_PACKAGE,
+      version,
+      alerts: [
+        {
+          key: 'fixture-alert-shared',
+          type: 'cve',
+          severity: 'high',
+          category: 'vulnerability',
+          props: {
+            ghsaId: SECURITY_FIXTURE_SHARED_GHSA,
+            cveId: 'CVE-2024-00001',
+            title: 'Test fixture vulnerability (shared between OSV and Socket)',
+            reachability: 'reachable',
+          },
+        },
+        {
+          key: 'fixture-alert-socket-only',
+          type: 'mediumCVE',
+          severity: 'medium',
+          category: 'vulnerability',
+          props: {
+            ghsaId: SECURITY_FIXTURE_SOCKET_GHSA,
+            title: 'Test fixture vulnerability (Socket only)',
+            reachability: 'unreachable',
+          },
+        },
+        {
+          key: 'fixture-alert-troll',
+          type: 'troll',
+          severity: 'medium',
+          category: 'supplyChainRisk',
+          props: {},
+        },
+      ],
+    },
+  ]
 }
 
 function getMockForUrl(url: string, requestBody?: unknown): MockResult | null {
@@ -145,6 +198,11 @@ function getMockForUrl(url: string, requestBody?: unknown): MockResult | null {
     if (pathname.startsWith('/v1/query')) {
       return { data: mockOsvQueryResult(requestBody) }
     }
+  }
+
+  // Socket batch purl API - artifacts only for the security fixture package
+  if (host === 'api.socket.dev' && /^\/v0\/orgs\/[^/]+\/purl$/.test(pathname)) {
+    return { data: mockSocketPurlArtifacts(requestBody) }
   }
 
   // JSR registry - return null (npm packages aren't on JSR)
@@ -790,7 +848,7 @@ async function fetchFromFixtures<T>(
     return { data: unghReleasesResult.data as T, isStale: false, cachedAt: Date.now() }
   }
 
-  // Check for mock responses (OSV, JSR)
+  // Check for mock responses (OSV, Socket, JSR)
   const mockResult = getMockForUrl(url, requestBody)
   if (mockResult) {
     if (VERBOSE) process.stdout.write(`[test-fixtures] Mock: ${url}\n`)

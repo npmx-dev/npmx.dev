@@ -1002,6 +1002,15 @@
             },
             "osv_description": {
               "type": "string"
+            },
+            "socket": {
+              "type": "string"
+            },
+            "socket_description": {
+              "type": "string"
+            },
+            "unavailable_on_deployment": {
+              "type": "string"
             }
           },
           "additionalProperties": false

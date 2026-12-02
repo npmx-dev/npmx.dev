@@ -332,7 +332,10 @@
       "label": "Security data sources",
       "description": "Choose which sources npmx uses to show security and vulnerability information.",
       "osv": "OSV",
-      "osv_description": "Open Source Vulnerabilities database (osv.dev). Aggregates advisories from GitHub Security Advisories, npm audit and other databases."
+      "osv_description": "Open Source Vulnerabilities database (osv.dev). Aggregates advisories from GitHub Security Advisories, npm audit and other databases.",
+      "socket": "Socket",
+      "socket_description": "Socket (socket.dev) supply chain security analysis: known vulnerabilities with reachability, plus malware, typosquats and other supply-chain risks.",
+      "unavailable_on_deployment": "Unavailable on this deployment: no Socket API key is configured."
     },
     "instant_search": "Instant search",
     "instant_search_description": "Navigates to the search page and updates the results as you type.",

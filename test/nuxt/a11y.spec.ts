@@ -3163,7 +3163,7 @@ describe('component accessibility audits', () => {
         const results = await runAxe(component)
         expect(results.violations).toEqual([])
       } finally {
-        settings.value.securitySources = { osv: true }
+        settings.value.securitySources = { osv: true, socket: true }
       }
     })
   })

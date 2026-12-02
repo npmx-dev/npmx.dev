@@ -124,4 +124,27 @@ describe('SecuritySourceToggle', () => {
       expect(document.querySelector('[role="menu"]')).toBeNull()
     })
   })
+
+  it('keeps an unavailable source focusable for arrow-key navigation, without toggling it', async () => {
+    await mountAndOpenWithKeyboard()
+    const items = [...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')]
+    // the test runtime config has no socketConfigured flag, so Socket is unavailable
+    const unavailable = items.find(item => item.getAttribute('aria-disabled') === 'true')
+    if (!unavailable) throw new Error('expected an unavailable source')
+
+    const index = items.indexOf(unavailable)
+    for (let i = 0; i < index; i++) {
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+      )
+    }
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(unavailable)
+    })
+
+    const checked = unavailable.getAttribute('aria-checked')
+    unavailable.click()
+    await nextTick()
+    expect(unavailable.getAttribute('aria-checked')).toBe(checked)
+  })
 })
