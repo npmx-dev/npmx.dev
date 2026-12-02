@@ -915,7 +915,8 @@
         "critical": "critical",
         "high": "high",
         "moderate": "moderate",
-        "low": "low"
+        "low": "low",
+        "unknown": "unknown"
       },
       "fixed_in_title": "Fixed in version {version}"
     },

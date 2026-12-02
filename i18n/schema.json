@@ -2751,6 +2751,9 @@
                 },
                 "low": {
                   "type": "string"
+                },
+                "unknown": {
+                  "type": "string"
                 }
               },
               "additionalProperties": false
