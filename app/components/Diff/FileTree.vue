@@ -13,6 +13,7 @@ const props = defineProps<{
   // Internal props for recursion
   treeNodes?: DiffTreeNode[]
   depth?: number
+  expandedDirs?: Set<string>
 }>()
 
 const emit = defineEmits<{
@@ -78,7 +79,8 @@ function isNodeActive(node: DiffTreeNode): boolean {
   return false
 }
 
-const expandedDirs = ref<Set<string>>(new Set())
+const localExpandedDirs = ref<Set<string>>(new Set())
+const expandedDirs = computed(() => props.expandedDirs ?? localExpandedDirs.value)
 
 function collectDirs(nodes: DiffTreeNode[]) {
   for (const node of nodes) {
@@ -157,6 +159,7 @@ function handleFileClick(node: DiffTreeNode) {
           :tree-nodes="node.children"
           :selected-path="selectedPath"
           :depth="depth + 1"
+          :expanded-dirs="expandedDirs"
           @select="emit('select', $event)"
         />
       </template>
