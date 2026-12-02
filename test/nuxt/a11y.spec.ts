@@ -307,6 +307,7 @@ import {
   PackageTimelineChartXyTooltip,
   PackageTimelineChartXySvgSlot,
   PackageVersions,
+  PackageSupplyChainAlerts,
   PackageVulnerabilityTree,
   PaginationControls,
   ProgressBar,
@@ -3035,6 +3036,19 @@ describe('component accessibility audits', () => {
   describe('PackageDeprecatedTree', () => {
     it('should have no accessibility violations in idle state', async () => {
       const component = await mountSuspended(PackageDeprecatedTree, {
+        props: {
+          packageName: 'vue',
+          version: '3.5.0',
+        },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('PackageSupplyChainAlerts', () => {
+    it('should have no accessibility violations in idle state', async () => {
+      const component = await mountSuspended(PackageSupplyChainAlerts, {
         props: {
           packageName: 'vue',
           version: '3.5.0',

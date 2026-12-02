@@ -1564,6 +1564,9 @@
             "vulns": {
               "type": "string"
             },
+            "supply_chain": {
+              "type": "string"
+            },
             "published": {
               "type": "string"
             },
@@ -2876,6 +2879,63 @@
                   "type": "string"
                 },
                 "unreachable": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "supply_chain": {
+          "type": "object",
+          "properties": {
+            "alerts_found": {
+              "type": "string"
+            },
+            "in_packages": {
+              "type": "string"
+            },
+            "scan_failed": {
+              "type": "string"
+            },
+            "not_scanned": {
+              "type": "string"
+            },
+            "show_all_packages": {
+              "type": "string"
+            },
+            "types": {
+              "type": "object",
+              "properties": {
+                "malware": {
+                  "type": "string"
+                },
+                "gptMalware": {
+                  "type": "string"
+                },
+                "didYouMean": {
+                  "type": "string"
+                },
+                "gptDidYouMean": {
+                  "type": "string"
+                },
+                "troll": {
+                  "type": "string"
+                },
+                "obfuscatedFile": {
+                  "type": "string"
+                },
+                "manifestConfusion": {
+                  "type": "string"
+                },
+                "installScripts": {
+                  "type": "string"
+                },
+                "telemetry": {
+                  "type": "string"
+                },
+                "unstableOwnership": {
                   "type": "string"
                 }
               },
