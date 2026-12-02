@@ -4993,6 +4993,18 @@
                   },
                   "additionalProperties": false
                 },
+                "supplyChainAlerts": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
                 "createdAt": {
                   "type": "object",
                   "properties": {

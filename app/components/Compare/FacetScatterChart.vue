@@ -83,8 +83,13 @@ const chartableFacets = computed(() =>
       if (isVersionComparisonComputed.value && shouldHideFacetInVersionComparison(facet.name)) {
         return false
       }
-      // Vulnerability counts are meaningless without an enabled security source
-      if (facet.name === 'vulnerabilities' && !anySecuritySourceEnabled.value) return false
+      // Security counts are meaningless without an enabled security source
+      if (
+        (facet.name === 'vulnerabilities' || facet.name === 'supplyChainAlerts') &&
+        !anySecuritySourceEnabled.value
+      ) {
+        return false
+      }
       return true
     }),
 )
