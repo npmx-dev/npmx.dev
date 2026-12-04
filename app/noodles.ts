@@ -231,6 +231,30 @@ const entries: Noodle[] = [
       },
     ],
   },
+  {
+    key: 'christmas',
+    title: 'Christmas',
+    slug: 'christmas',
+    date: '2026-12-01',
+    dateTo: '2026-12-26',
+    timezone: 'auto',
+    tagline: false,
+    occasion:
+      'Another year of open source, built together with you. Merry Christmas, npmx community!',
+    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/XXXX',
+    authors: [OUTSLEPT],
+    posterImage: '/extra/npmx-christmas.svg',
+    references: [
+      {
+        label: 'Christmas - Wikipedia',
+        url: 'https://en.wikipedia.org/wiki/Christmas',
+      },
+      {
+        label: 'merrychristmas.dev - thank open source makers',
+        url: 'https://merrychristmas.dev/',
+      },
+    ],
+  },
 ]
 
 export const noodles: Noodle[] = [...entries].sort(
