@@ -241,7 +241,7 @@ const entries: Noodle[] = [
     tagline: false,
     occasion:
       'Another year of open source, built together with you. Merry Christmas, npmx community!',
-    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/XXXX',
+    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/3514',
     authors: [OUTSLEPT],
     posterImage: '/extra/npmx-christmas.svg',
     references: [

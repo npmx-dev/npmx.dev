@@ -59,7 +59,7 @@ export const ACTIVE_NOODLES: Noodle[] = [
   {
     key: 'christmas',
     logo: NoodleChristmasLogo,
-    date: '2026-12-01',
+    date: '2026-12-04',
     timezone: 'auto',
     tagline: false,
   },
