@@ -17,10 +17,8 @@ const tools = computed(() => [
 useSeoMeta({
   title: () => t('tools.meta_title'),
   ogTitle: () => t('tools.meta_title'),
-  twitterTitle: () => t('tools.meta_title'),
   description: () => t('tools.meta_description'),
   ogDescription: () => t('tools.meta_description'),
-  twitterDescription: () => t('tools.meta_description'),
 })
 
 defineOgImage(
