@@ -1402,6 +1402,9 @@
         "copy_version": {
           "type": "string"
         },
+        "go_to_org": {
+          "type": "string"
+        },
         "deprecation": {
           "type": "object",
           "properties": {
