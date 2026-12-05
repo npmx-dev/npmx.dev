@@ -61,11 +61,11 @@ minimumReleaseAgeExcludePrune: true
 overrides:
   '@types/node': 26.6.11
   nuxt-og-image: ^7.2.1
-  sharp: 0.35.5
+  sharp: 0.35.6
   vue: 3.5.46
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
-  vue-router: 5.5.3
-  oxc-parser: 0.160.0
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.20.tsgo.7.0.2
+  vue-router: 5.6.1
+  oxc-parser: 0.161.0
   '@nuxtjs/i18n>@nuxt/kit': '4.7.0'
   'docus>@takumi-rs/core': 2.22.1
   vite@*: catalog:vite-plus
