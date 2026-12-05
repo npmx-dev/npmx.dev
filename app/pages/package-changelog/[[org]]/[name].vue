@@ -133,10 +133,8 @@ const pageDescription = computed(() =>
 useSeoMeta({
   title: () => pageTitle.value,
   ogTitle: () => pageTitle.value,
-  twitterTitle: () => pageTitle.value,
   description: () => pageDescription.value,
   ogDescription: () => pageDescription.value,
-  twitterDescription: () => pageDescription.value,
 })
 
 if (import.meta.server) {

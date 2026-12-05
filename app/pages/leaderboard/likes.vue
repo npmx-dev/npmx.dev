@@ -4,10 +4,8 @@ import type { LikesLeaderboardEntry } from '#shared/types/social'
 useSeoMeta({
   title: () => `${$t('leaderboard.likes.title')} - npmx`,
   ogTitle: () => `${$t('leaderboard.likes.title')} - npmx`,
-  twitterTitle: () => `${$t('leaderboard.likes.title')} - npmx`,
   description: () => $t('leaderboard.likes.description'),
   ogDescription: () => $t('leaderboard.likes.description'),
-  twitterDescription: () => $t('leaderboard.likes.description'),
 })
 
 const compactNumberFormatter = useCompactNumberFormatter()
