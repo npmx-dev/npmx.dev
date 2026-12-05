@@ -16,10 +16,8 @@ async function handleCreateAccount() {
 useSeoMeta({
   title: () => `${$t('pds.title')} - npmx`,
   ogTitle: () => `${$t('pds.title')} - npmx`,
-  twitterTitle: () => `${$t('pds.title')} - npmx`,
   description: () => $t('pds.meta_description'),
   ogDescription: () => $t('pds.meta_description'),
-  twitterDescription: () => $t('pds.meta_description'),
 })
 
 defineOgImage(
