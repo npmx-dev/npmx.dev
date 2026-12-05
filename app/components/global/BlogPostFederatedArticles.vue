@@ -47,7 +47,7 @@ const federatedArticles = computed(() => {
     </h2>
     <div
       v-if="federatedArticles.length"
-      class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] transition-[grid-template-cols]"
+      class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] transition-[grid-template-cols]"
     >
       <a
         :href="article.url"
