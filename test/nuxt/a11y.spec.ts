@@ -228,6 +228,8 @@ import {
   NoodleBlenderArt,
   NoodleSvelteLogo,
   NoodleSvelteArt,
+  NoodleChristmasLogo,
+  NoodleChristmasArt,
   LinkBase,
   CallToAction,
   ChangelogCard,
@@ -581,6 +583,18 @@ describe('component accessibility audits', () => {
 
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(NoodleSvelteArt)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(NoodleChristmasLogo)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(NoodleChristmasArt)
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
