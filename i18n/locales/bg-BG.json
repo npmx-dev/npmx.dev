@@ -218,10 +218,7 @@
     "skills": {
       "title": "Agent умения",
       "skills_available": "{count} налично умение | {count} налични умения",
-      "compatible_with": "Съвместимо с {tool}",
       "install": "Инсталиране",
-      "installation_method": "Метод на инсталиране",
-      "learn_more": "Научете повече",
       "available_skills": "Налични умения",
       "click_to_expand": "Кликнете за разгъване",
       "no_description": "Няма описание",

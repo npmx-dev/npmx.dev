@@ -457,10 +457,7 @@
     "skills": {
       "title": "এজেন্ট স্কিল",
       "skills_available": "{count}টি স্কিল উপলব্ধ | {count}টি স্কিল উপলব্ধ",
-      "compatible_with": "{tool} এর সাথে সামঞ্জস্যপূর্ণ",
       "install": "ইনস্টল করুন",
-      "installation_method": "ইনস্টলেশন পদ্ধতি",
-      "learn_more": "আরো জানুন",
       "available_skills": "উপলব্ধ স্কিলগুলি",
       "click_to_expand": "প্রসারিত করতে ক্লিক করুন",
       "no_description": "কোনো বিবরণ নেই",
@@ -469,8 +466,7 @@
         "refs": "{count}টি রেফ | {count}টি রেফ",
         "assets": "{count}টি অ্যাসেট | {count}টি অ্যাসেট"
       },
-      "view_source": "সোর্স দেখুন",
-      "skills_cli": "দক্ষতা CLI"
+      "view_source": "সোর্স দেখুন"
     },
     "links": {
       "main": "প্রধান",

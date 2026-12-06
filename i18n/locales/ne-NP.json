@@ -510,10 +510,7 @@
     "skills": {
       "title": "एजेन्ट स्किलहरू",
       "skills_available": "{count} स्किल उपलब्ध | {count} स्किलहरू उपलब्ध",
-      "compatible_with": "{tool} सँग कम्प्याटिबल",
       "install": "इन्स्टल",
-      "installation_method": "इन्स्टल गर्ने तरिका",
-      "learn_more": "थप जान्नुहोस्",
       "available_skills": "उपलब्ध स्किलहरू",
       "click_to_expand": "विस्तार गर्न क्लिक गर्नुहोस्",
       "no_description": "विवरण छैन",
@@ -522,8 +519,7 @@
         "refs": "{count} रेफ | {count} रेफहरू",
         "assets": "{count} एसेट | {count} एसेटहरू"
       },
-      "view_source": "सोर्स हेर्नुहोस्",
-      "skills_cli": "skills CLI"
+      "view_source": "सोर्स हेर्नुहोस्"
     },
     "links": {
       "main": "मुख्य",

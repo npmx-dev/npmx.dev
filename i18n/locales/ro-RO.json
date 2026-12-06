@@ -414,10 +414,7 @@
     "skills": {
       "title": "Competențele agentului",
       "skills_available": "{count} competență disponibilă | {count} competențe disponibile",
-      "compatible_with": "Compatibil cu {tool}",
       "install": "Instalează",
-      "installation_method": "Metoda de instalare",
-      "learn_more": "Află mai mult",
       "available_skills": "Competențe Disponibile",
       "click_to_expand": "Dă clic pentru a extinde",
       "no_description": "Fără descriere",
@@ -426,8 +423,7 @@
         "refs": "{count} ref | {count} referințe",
         "assets": "{count} resursă | {count} resurse"
       },
-      "view_source": "Vizualizează sursa",
-      "skills_cli": "skills CLI"
+      "view_source": "Vizualizează sursa"
     },
     "links": {
       "main": "principal",

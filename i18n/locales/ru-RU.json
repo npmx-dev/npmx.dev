@@ -511,10 +511,7 @@
     "skills": {
       "title": "Навыки агента",
       "skills_available": "{count} навык доступен | {count} навыка доступно | {count} навыков доступно",
-      "compatible_with": "Совместимо с {tool}",
       "install": "Установить",
-      "installation_method": "Способ установки",
-      "learn_more": "Узнать больше",
       "available_skills": "Доступные навыки",
       "click_to_expand": "Нажмите, чтобы развернуть",
       "no_description": "Нет описания",
@@ -523,8 +520,7 @@
         "refs": "{count} ссылка | {count} ссылки | {count} ссылок",
         "assets": "{count} ресурс | {count} ресурса | {count} ресурсов"
       },
-      "view_source": "Просмотреть исходный код",
-      "skills_cli": "skills CLI"
+      "view_source": "Просмотреть исходный код"
     },
     "links": {
       "main": "main",
