@@ -457,10 +457,7 @@
     "skills": {
       "title": "エージェント スキル",
       "skills_available": "{count} 個のスキルが利用可能",
-      "compatible_with": "{tool} と互換あり",
       "install": "インストール",
-      "installation_method": "インストール方法",
-      "learn_more": "詳細はこちら",
       "available_skills": "利用可能なスキル",
       "click_to_expand": "クリックして展開",
       "no_description": "説明なし",
@@ -469,8 +466,7 @@
         "refs": "{count} 個の参照",
         "assets": "{count} 個のアセット"
       },
-      "view_source": "ソースを表示",
-      "skills_cli": "skills CLI"
+      "view_source": "ソースを表示"
     },
     "links": {
       "main": "メイン",

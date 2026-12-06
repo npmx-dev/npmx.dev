@@ -290,10 +290,7 @@
     "skills": {
       "title": "Kỹ năng Agent",
       "skills_available": "Có {count} kỹ năng | Có {count} kỹ năng",
-      "compatible_with": "Tương thích với {tool}",
       "install": "Cài đặt",
-      "installation_method": "Cách cài đặt",
-      "learn_more": "Tìm hiểu thêm",
       "available_skills": "Các kỹ năng hiện có",
       "click_to_expand": "Nhấn để mở rộng",
       "no_description": "Không có mô tả",
@@ -302,8 +299,7 @@
         "refs": "{count} tham chiếu | {count} tham chiếu",
         "assets": "{count} tài nguyên | {count} tài nguyên"
       },
-      "view_source": "Xem mã nguồn",
-      "skills_cli": "skills CLI"
+      "view_source": "Xem mã nguồn"
     },
     "links": {
       "main": "main",

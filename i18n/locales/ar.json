@@ -187,10 +187,7 @@
     "skills": {
       "title": "مهارات العميل (Agent Skills)",
       "skills_available": "{count} مهارة متاحة | مهارة واحدة متاحة | ترجمتان متاحتان | {count} مهارات متاحة | {count} مهارة متاحة | {count} مهارة متاحة",
-      "compatible_with": "متوافق مع {tool}",
       "install": "تثبيت",
-      "installation_method": "طريقة التثبيت",
-      "learn_more": "اعرف المزيد",
       "available_skills": "المهارات المتاحة",
       "click_to_expand": "انقر للتوسيع",
       "no_description": "لا يوجد وصف",

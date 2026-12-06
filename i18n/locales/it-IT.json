@@ -449,10 +449,7 @@
     "skills": {
       "title": "Competenze dell'agente",
       "skills_available": "{count} competenza disponibile | {count} competenze disponibili",
-      "compatible_with": "Compatibile con {tool}",
       "install": "Installa",
-      "installation_method": "Metodo di installazione",
-      "learn_more": "Scopri di più",
       "available_skills": "Competenze disponibili",
       "click_to_expand": "Fare clic per espandere",
       "no_description": "Nessuna descrizione",
@@ -461,8 +458,7 @@
         "refs": "{count} ref | {count} ref",
         "assets": "{count} risorsa | {count} risorse"
       },
-      "view_source": "Visualizza sorgente",
-      "skills_cli": "skills CLI"
+      "view_source": "Visualizza sorgente"
     },
     "links": {
       "main": "main",

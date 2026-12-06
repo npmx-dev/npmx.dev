@@ -270,10 +270,7 @@
     "skills": {
       "title": "Umiejętności agenta",
       "skills_available": "{count} dostępnych umiejętności | {count} dostępna umiejętność | {count} dostępne umiejętności | {count} dostępnych umiejętności | {count} dostępnych umiejętności",
-      "compatible_with": "Zgodne z {tool}",
       "install": "Zainstaluj",
-      "installation_method": "Metoda instalacji",
-      "learn_more": "Dowiedz się więcej",
       "available_skills": "Dostępne umiejętności",
       "click_to_expand": "Kliknij, aby rozwinąć",
       "no_description": "Brak opisu",

@@ -398,10 +398,7 @@
     "skills": {
       "title": "代理技能",
       "skills_available": "{count} 個技能可用 | {count} 個技能可用",
-      "compatible_with": "相容 {tool}",
       "install": "安裝",
-      "installation_method": "安裝方式",
-      "learn_more": "了解更多",
       "available_skills": "可用技能",
       "click_to_expand": "點擊展開",
       "no_description": "無描述",
@@ -410,8 +407,7 @@
         "refs": "{count} 個參考 | {count} 個參考",
         "assets": "{count} 個資源 | {count} 個資源"
       },
-      "view_source": "檢視原始碼",
-      "skills_cli": "技能 CLI"
+      "view_source": "檢視原始碼"
     },
     "links": {
       "main": "main",

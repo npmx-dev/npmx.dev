@@ -290,10 +290,7 @@
     "skills": {
       "title": "Keahlian Agen",
       "skills_available": "{count} keahlian tersedia | {count} keahlian tersedia",
-      "compatible_with": "Kompatibel dengan {tool}",
       "install": "Instal",
-      "installation_method": "Metode instalasi",
-      "learn_more": "Pelajari selengkapnya",
       "available_skills": "Keahlian Tersedia",
       "click_to_expand": "Klik untuk memperluas",
       "no_description": "Tidak ada deskripsi",
@@ -302,8 +299,7 @@
         "refs": "{count} ref | {count} ref",
         "assets": "{count} aset | {count} aset"
       },
-      "view_source": "Lihat sumber",
-      "skills_cli": "CLI keahlian"
+      "view_source": "Lihat sumber"
     },
     "links": {
       "main": "utama",
