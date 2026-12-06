@@ -20,10 +20,7 @@ const props = defineProps<{
   headingId: string
 }>()
 
-const isMounted = ref(false)
-onMounted(() => {
-  isMounted.value = true
-})
+const isMounted = useMounted()
 
 const { selectedPM, showTypesInInstall, copied, copyInstallCommand } = useInstallCommand(
   () => props.packageName,

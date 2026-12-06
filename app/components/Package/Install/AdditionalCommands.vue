@@ -17,10 +17,7 @@ const props = defineProps<{
   selectedPm: PackageManagerId
 }>()
 
-const isMounted = ref(false)
-onMounted(() => {
-  isMounted.value = true
-})
+const isMounted = useMounted()
 
 const resolvedPm = computed(() => {
   return isMounted.value ? props.selectedPm : 'npm'
