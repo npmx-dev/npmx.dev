@@ -567,13 +567,8 @@
     },
     "security_downgrade": {
       "title": "신뢰도 하락",
-      "description_to_none_provenance": "이 버전은 {provenance}를 사용하지 않고 게시되었습니다.",
-      "description_to_none_trustedPublisher": "이 버전은 {trustedPublishing}를 사용하지 않고 게시되었습니다.",
-      "description_to_provenance_trustedPublisher": "이 버전은 {provenance}를 사용하지만 {trustedPublishing}를 사용하지 않습니다.",
       "fallback_install_provenance": "설치 명령은 출처가 포함된 마지막 버전인 {version}에 고정됩니다.",
-      "fallback_install_trustedPublisher": "설치 명령은 신뢰할 수 있는 게시가 포함된 마지막 버전인 {version}에 고정됩니다.",
-      "provenance_link_text": "출처",
-      "trusted_publishing_link_text": "신뢰할 수 있는 게시"
+      "fallback_install_trustedPublisher": "설치 명령은 신뢰할 수 있는 게시가 포함된 마지막 버전인 {version}에 고정됩니다."
     },
     "keywords_title": "키워드",
     "compatibility": "호환성",

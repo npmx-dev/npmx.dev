@@ -610,13 +610,8 @@
     },
     "security_downgrade": {
       "title": "विश्वसनीयता डाउनग्रेड",
-      "description_to_none_provenance": "यो संस्करण {provenance} बिना प्रकाशित गरिएको थियो।",
-      "description_to_none_trustedPublisher": "यो संस्करण {trustedPublishing} बिना प्रकाशित गरिएको थियो।",
-      "description_to_provenance_trustedPublisher": "यो संस्करणले {provenance} प्रयोग गर्छ तर {trustedPublishing} गर्दैन।",
       "fallback_install_provenance": "इन्स्टल कमाण्डहरू {version} मा पिन गरिएका छन् — प्रोभेनेन्स भएको पछिल्लो संस्करण।",
-      "fallback_install_trustedPublisher": "इन्स्टल कमाण्डहरू {version} मा पिन गरिएका छन् — विश्वसनीय प्रकाशन भएको पछिल्लो संस्करण।",
-      "provenance_link_text": "प्रोभेनेन्स",
-      "trusted_publishing_link_text": "विश्वसनीय प्रकाशन (trusted publishing)"
+      "fallback_install_trustedPublisher": "इन्स्टल कमाण्डहरू {version} मा पिन गरिएका छन् — विश्वसनीय प्रकाशन भएको पछिल्लो संस्करण।"
     },
     "keywords_title": "किवर्डहरू",
     "compatibility": "कम्प्याटिबिलिटी",

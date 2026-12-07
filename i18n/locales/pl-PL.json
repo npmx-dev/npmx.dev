@@ -345,13 +345,8 @@
     },
     "security_downgrade": {
       "title": "Obniżone zaufanie",
-      "description_to_none_provenance": "Ta wersja została opublikowana bez {provenance}.",
-      "description_to_none_trustedPublisher": "Ta wersja została opublikowana bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ta wersja wykorzystuje {provenance} ale nie {trustedPublishing}.",
       "fallback_install_provenance": "Komenda instalacyjna jest ustawiona na wersji {version}, ostatniej z poświadczonym pochodzeniem.",
-      "fallback_install_trustedPublisher": "Komenda instalacyjna jest ustawiona na wersji {version}, ostatniej z zaufaną publikacją.",
-      "provenance_link_text": "pochodzenie",
-      "trusted_publishing_link_text": "zaufana publikacja"
+      "fallback_install_trustedPublisher": "Komenda instalacyjna jest ustawiona na wersji {version}, ostatniej z zaufaną publikacją."
     },
     "keywords_title": "Słowa kluczowe",
     "compatibility": "Zgodność",

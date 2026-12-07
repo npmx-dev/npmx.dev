@@ -503,13 +503,8 @@
     },
     "security_downgrade": {
       "title": "信任度降低",
-      "description_to_none_provenance": "此版本发布时未包含 {provenance}。",
-      "description_to_none_trustedPublisher": "此版本发布时未包含 {trustedPublishing}。",
-      "description_to_provenance_trustedPublisher": "此版本使用了 {provenance} 但未包含 {trustedPublishing}。",
       "fallback_install_provenance": "安装命令已锁定为 {version}，这是最后一个具有来源的版本。",
-      "fallback_install_trustedPublisher": "安装命令已锁定为 {version}，这是最后一个具有可信发布的版本。",
-      "provenance_link_text": "来源",
-      "trusted_publishing_link_text": "可信发布"
+      "fallback_install_trustedPublisher": "安装命令已锁定为 {version}，这是最后一个具有可信发布的版本。"
     },
     "keywords_title": "关键词",
     "compatibility": "兼容性",

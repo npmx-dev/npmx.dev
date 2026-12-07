@@ -508,13 +508,8 @@
     },
     "security_downgrade": {
       "title": "Faire confiance au rétrogradage",
-      "description_to_none_provenance": "Cette version a été publiée sans {provenance}.",
-      "description_to_none_trustedPublisher": "Cette version a été publiée sans {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Cette version utilise la {provenance} mais pas la {trustedPublishing}.",
       "fallback_install_provenance": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec preuve de provenance.",
-      "fallback_install_trustedPublisher": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec vérification.",
-      "provenance_link_text": "preuve de provenance",
-      "trusted_publishing_link_text": "vérification"
+      "fallback_install_trustedPublisher": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec vérification."
     },
     "keywords_title": "Mots-clés",
     "compatibility": "Compatibilité",

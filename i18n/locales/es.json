@@ -548,13 +548,8 @@
     },
     "security_downgrade": {
       "title": "Reducción de confianza",
-      "description_to_none_provenance": "Esta versión se publicó sin {provenance}.",
-      "description_to_none_trustedPublisher": "Esta versión se publicó sin {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Esta versión usa {provenance} pero no {trustedPublishing}.",
       "fallback_install_provenance": "Los comandos de instalación están fijados a la versión {version}, la última con procedencia verificada.",
-      "fallback_install_trustedPublisher": "Los comandos de instalación están fijados a la versión {version}, la última con publicación de confianza.",
-      "provenance_link_text": "procedencia",
-      "trusted_publishing_link_text": "publicación de confianza"
+      "fallback_install_trustedPublisher": "Los comandos de instalación están fijados a la versión {version}, la última con publicación de confianza."
     },
     "keywords_title": "Palabras clave",
     "compatibility": "Compatibilidad",

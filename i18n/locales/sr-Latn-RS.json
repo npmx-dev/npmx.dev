@@ -374,13 +374,8 @@
     },
     "security_downgrade": {
       "title": "Smanjenje poverenja",
-      "description_to_none_provenance": "Ova verzija je objavljena bez {provenance}.",
-      "description_to_none_trustedPublisher": "Ova verzija je objavljena bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ova verzija koristi {provenance}, ali ne i {trustedPublishing}.",
       "fallback_install_provenance": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poreklom.",
-      "fallback_install_trustedPublisher": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poverljivim objavljivanjem.",
-      "provenance_link_text": "poreklo",
-      "trusted_publishing_link_text": "poverljivo objavljivanje"
+      "fallback_install_trustedPublisher": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poverljivim objavljivanjem."
     },
     "keywords_title": "Ključne reči",
     "compatibility": "Kompatibilnost",

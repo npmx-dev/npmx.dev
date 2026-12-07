@@ -619,14 +619,8 @@
     },
     "security_downgrade": {
       "title": "Snížení důvěryhodnosti",
-      "description_to_none_provenance": "Tato verze byla publikována bez {provenance}.",
-      "description_to_none_trustedPublisher": "Tato verze byla publikována bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Tato verze používá {provenance}, ale ne {trustedPublishing}.",
-      "description_to_trustedPublisher_without_provenance": "Tato verze používá {trustedPublishing}, ale byla publikována bez {provenance}.",
       "fallback_install_provenance": "Instalační příkazy jsou připnuty na {version}, poslední verzi s původem.",
-      "fallback_install_trustedPublisher": "Instalační příkazy jsou připnuty na {version}, poslední verzi s důvěryhodným publikováním.",
-      "provenance_link_text": "původu",
-      "trusted_publishing_link_text": "důvěryhodné publikování"
+      "fallback_install_trustedPublisher": "Instalační příkazy jsou připnuty na {version}, poslední verzi s důvěryhodným publikováním."
     },
     "keywords_title": "Klíčová slova",
     "compatibility": "Kompatibilita",

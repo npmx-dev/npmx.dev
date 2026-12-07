@@ -545,13 +545,8 @@
     },
     "security_downgrade": {
       "title": "Tillitsnedgradering",
-      "description_to_none_provenance": "Denne versjonen ble publisert uten {provenance}.",
-      "description_to_none_trustedPublisher": "Denne versjonen ble publisert uten {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Denne versjonen bruker {provenance} men ikke {trustedPublishing}.",
       "fallback_install_provenance": "Installeringskommandoer er låst til {version}, siste versjon med opprinnelse.",
-      "fallback_install_trustedPublisher": "Installeringskommandoer er låst til {version}, siste versjon med pålitelig publisering.",
-      "provenance_link_text": "opprinnelse",
-      "trusted_publishing_link_text": "pålitelig publisering"
+      "fallback_install_trustedPublisher": "Installeringskommandoer er låst til {version}, siste versjon med pålitelig publisering."
     },
     "keywords_title": "Nøkkelord",
     "compatibility": "Kompatibilitet",

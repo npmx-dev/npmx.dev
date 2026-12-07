@@ -337,13 +337,8 @@
     },
     "security_downgrade": {
       "title": "विश्वास पातळी घट",
-      "description_to_none_provenance": "ही आवृत्ती {provenance} शिवाय प्रकाशित झाली.",
-      "description_to_none_trustedPublisher": "ही आवृत्ती {trustedPublishing} शिवाय प्रकाशित झाली.",
-      "description_to_provenance_trustedPublisher": "ही आवृत्ती {provenance} वापरते पण {trustedPublishing} नाही.",
       "fallback_install_provenance": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी प्रोव्हनन्स असलेली शेवटची आवृत्ती आहे.",
-      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी trusted publishing असलेली शेवटची आवृत्ती आहे.",
-      "provenance_link_text": "प्रोव्हनन्स",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी trusted publishing असलेली शेवटची आवृत्ती आहे."
     },
     "keywords_title": "कीवर्ड",
     "compatibility": "सुसंगतता",
