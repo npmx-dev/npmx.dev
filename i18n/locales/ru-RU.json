@@ -623,13 +623,8 @@
     },
     "security_downgrade": {
       "title": "Снижение уровня доверия",
-      "description_to_none_provenance": "Эта версия была опубликована без {provenance}.",
-      "description_to_none_trustedPublisher": "Эта версия была опубликована без {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Эта версия использует {provenance}, но не {trustedPublishing}.",
       "fallback_install_provenance": "Команды установки зафиксированы на версии {version} — последней версии с подтвержденным происхождением.",
-      "fallback_install_trustedPublisher": "Команды установки зафиксированы на версии {version} — последней версии с доверенной публикацией.",
-      "provenance_link_text": "происхождения",
-      "trusted_publishing_link_text": "доверенной публикации"
+      "fallback_install_trustedPublisher": "Команды установки зафиксированы на версии {version} — последней версии с доверенной публикацией."
     },
     "keywords_title": "Ключевые слова",
     "compatibility": "Совместимость",
