@@ -437,7 +437,7 @@
     },
     "collapse": "Свернуть",
     "expand": "Развернуть",
-    "copy_section_link": "Скопировать ссылку на {name}",
+    "copy_section_link": "Скопировать ссылку на раздел «{name}»",
     "section_link_copied": "Ссылка скопирована",
     "copyMdError": "Не удалось загрузить markdown, попробуйте позже"
   },
