@@ -146,7 +146,8 @@ const numberFormatter = useNumberFormatter()
           class="flex items-center justify-between py-1 text-sm gap-2"
         >
           <LinkBase
-            :to="packageRoute(resolveDepName(dep, version))"
+            :to="dependencyNameRoute(resolveDepName(dep, version), version) ?? undefined"
+            :disabled="!dependencyNameRoute(resolveDepName(dep, version), version)"
             class="block truncate"
             dir="ltr"
           >
@@ -290,7 +291,13 @@ const numberFormatter = useNumberFormatter()
         >
           <div class="flex items-center gap-2 min-w-0 flex-1">
             <LinkBase
-              :to="packageRoute(resolveDepName(peer.name, peer.version))"
+              :to="
+                dependencyNameRoute(resolveDepName(peer.name, peer.version), peer.version) ??
+                undefined
+              "
+              :disabled="
+                !dependencyNameRoute(resolveDepName(peer.name, peer.version), peer.version)
+              "
               class="block min-w-0 break-all"
               dir="ltr"
             >
@@ -356,7 +363,8 @@ const numberFormatter = useNumberFormatter()
           class="flex items-baseline justify-between py-1 text-sm gap-2"
         >
           <LinkBase
-            :to="packageRoute(resolveDepName(dep, version))"
+            :to="dependencyNameRoute(resolveDepName(dep, version), version) ?? undefined"
+            :disabled="!dependencyNameRoute(resolveDepName(dep, version), version)"
             class="block max-w-[80%] break-words"
             dir="ltr"
           >
