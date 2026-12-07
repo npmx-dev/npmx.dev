@@ -1,4 +1,6 @@
 import type { RouteLocationRaw } from 'vue-router'
+import { normalizeGitUrl, parseRepoUrl } from '#shared/utils/git-providers'
+import { parseDependencyVersion } from '#shared/utils/npm'
 import { splitPackageName } from '~/utils/package-name'
 
 export function packageRoute(
@@ -28,6 +30,22 @@ export function packageRoute(
       name,
     },
   }
+}
+
+/**
+ * Where a dependency's name links to: its npm package page, the repo of a git
+ * dependency, or the tarball URL. Local specs like `file:` and `workspace:`
+ * have nowhere to link, so they return `null` (rendered as plain text).
+ */
+export function dependencyNameRoute(
+  packageName: string,
+  spec: string,
+): RouteLocationRaw | string | null {
+  const { name, range } = parseDependencyVersion(spec)
+  if (range) return packageRoute(name ?? packageName)
+  if (parseRepoUrl(spec)) return normalizeGitUrl(spec) ?? null
+  if (/^https?:\/\//.test(spec)) return spec
+  return null
 }
 
 /**
