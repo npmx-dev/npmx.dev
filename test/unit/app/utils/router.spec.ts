@@ -1,5 +1,39 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { docsRoute } from '~/utils/router'
+import { dependencyNameRoute, docsRoute, packageRoute } from '~/utils/router'
+
+describe('dependencyNameRoute', () => {
+  it('links a registry range to its package page', () => {
+    expect(dependencyNameRoute('react', '^1.0.0')).toEqual(packageRoute('react'))
+  })
+
+  it('links an npm alias to the real package page', () => {
+    expect(dependencyNameRoute('my-alias', 'npm:string-width@^4.2.0')).toEqual(
+      packageRoute('string-width'),
+    )
+  })
+
+  it.each([
+    [
+      'github:cwnicoletti/react-native-progress',
+      'https://github.com/cwnicoletti/react-native-progress',
+    ],
+    ['git+https://github.com/npm/cli.git', 'https://github.com/npm/cli'],
+    ['git+ssh://git@github.com/npm/cli.git', 'https://github.com/npm/cli'],
+    ['gitlab:user/repo', 'https://gitlab.com/user/repo'],
+  ])('links the git dependency %s to its repo', (spec, repoUrl) => {
+    expect(dependencyNameRoute('pkg', spec)).toBe(repoUrl)
+  })
+
+  it('links a tarball dependency to its URL', () => {
+    expect(dependencyNameRoute('pkg', 'https://example.com/pkg.tgz')).toBe(
+      'https://example.com/pkg.tgz',
+    )
+  })
+
+  it.each(['file:../local', 'link:../local', 'workspace:*'])('has no link for %s', spec => {
+    expect(dependencyNameRoute('pkg', spec)).toBeNull()
+  })
+})
 
 describe('docsRoute', () => {
   it('emits a scoped name as two path segments (literal slash, not %2F)', () => {
