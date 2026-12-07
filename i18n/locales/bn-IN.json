@@ -548,13 +548,8 @@
     },
     "security_downgrade": {
       "title": "বিশ্বাসমান হ্রাস",
-      "description_to_none_provenance": "এই সংস্করণটি {provenance} ছাড়াই প্রকাশিত হয়েছিল৷",
-      "description_to_none_trustedPublisher": "এই সংস্করণটি {trustedPublishing} ছাড়াই প্রকাশিত হয়েছিল৷",
-      "description_to_provenance_trustedPublisher": "এই সংস্করণটি {provenance} ব্যবহার করে কিন্তু {trustedPublishing} ব্যবহার করে না।",
       "fallback_install_provenance": "ইনস্টল কমান্ডগুলি {version}-এ পিন করা হয়, মূল সংস্করণ সহ শেষ সংস্করণ৷ ইনস্টল কমান্ডগুলি {version}-এ পিন করা হয়, মূল সংস্করণ সহ শেষ সংস্করণ৷",
-      "fallback_install_trustedPublisher": "ইনস্টল কমান্ডগুলি {version}-এ পিন করা হয়, মূল সংস্করণ সহ শেষ সংস্করণ৷",
-      "provenance_link_text": "প্রোভেন্যান্স",
-      "trusted_publishing_link_text": "বিশ্বস্ত প্রকাশনা"
+      "fallback_install_trustedPublisher": "ইনস্টল কমান্ডগুলি {version}-এ পিন করা হয়, মূল সংস্করণ সহ শেষ সংস্করণ৷"
     },
     "keywords_title": "কীওয়ার্ড",
     "compatibility": "সামঞ্জস্য",

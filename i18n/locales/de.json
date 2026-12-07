@@ -507,13 +507,8 @@
     },
     "security_downgrade": {
       "title": "Sicherheitsminderung",
-      "description_to_none_provenance": "Diese Version wurde ohne {provenance} veröffentlicht.",
-      "description_to_none_trustedPublisher": "Diese Version wurde ohne {trustedPublishing} veröffentlicht.",
-      "description_to_provenance_trustedPublisher": "Diese Version verwendet {provenance}, aber nicht {trustedPublishing}.",
       "fallback_install_provenance": "Installationsbefehle sind auf {version} fixiert, die letzte Version mit Herkunftsnachweis.",
-      "fallback_install_trustedPublisher": "Installationsbefehle sind auf {version} fixiert, die letzte Version mit vertrauenswürdiger Veröffentlichung.",
-      "provenance_link_text": "Herkunftsnachweis",
-      "trusted_publishing_link_text": "vertrauenswürdige Veröffentlichung"
+      "fallback_install_trustedPublisher": "Installationsbefehle sind auf {version} fixiert, die letzte Version mit vertrauenswürdiger Veröffentlichung."
     },
     "keywords_title": "Schlüsselwörter",
     "compatibility": "Kompatibilität",

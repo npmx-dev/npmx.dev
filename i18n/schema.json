@@ -1873,28 +1873,64 @@
             "title": {
               "type": "string"
             },
-            "description_to_none_provenance": {
-              "type": "string"
+            "to_none_provenance": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "provenance_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             },
-            "description_to_none_trustedPublisher": {
-              "type": "string"
+            "to_none_trustedPublisher": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "trusted_publishing_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             },
-            "description_to_provenance_trustedPublisher": {
-              "type": "string"
+            "to_provenance_trustedPublisher": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "provenance_link_text": {
+                  "type": "string"
+                },
+                "trusted_publishing_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             },
-            "description_to_trustedPublisher_without_provenance": {
-              "type": "string"
+            "to_trustedPublisher_without_provenance": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "trusted_publishing_link_text": {
+                  "type": "string"
+                },
+                "provenance_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             },
             "fallback_install_provenance": {
               "type": "string"
             },
             "fallback_install_trustedPublisher": {
-              "type": "string"
-            },
-            "provenance_link_text": {
-              "type": "string"
-            },
-            "trusted_publishing_link_text": {
               "type": "string"
             }
           },

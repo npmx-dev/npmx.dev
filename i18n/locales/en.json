@@ -623,14 +623,26 @@
     },
     "security_downgrade": {
       "title": "Trust downgrade",
-      "description_to_none_provenance": "This version was published without {provenance}.",
-      "description_to_none_trustedPublisher": "This version was published without {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "This version uses {provenance} but not {trustedPublishing}.",
-      "description_to_trustedPublisher_without_provenance": "This version uses {trustedPublishing} but was published without {provenance}.",
+      "to_none_provenance": {
+        "description": "This version was published without {provenance}.",
+        "provenance_link_text": "provenance"
+      },
+      "to_none_trustedPublisher": {
+        "description": "This version was published without {trustedPublishing}.",
+        "trusted_publishing_link_text": "trusted publishing"
+      },
+      "to_provenance_trustedPublisher": {
+        "description": "This version uses {provenance} but not {trustedPublishing}.",
+        "provenance_link_text": "provenance",
+        "trusted_publishing_link_text": "trusted publishing"
+      },
+      "to_trustedPublisher_without_provenance": {
+        "description": "This version uses {trustedPublishing} but was published without {provenance}.",
+        "trusted_publishing_link_text": "trusted publishing",
+        "provenance_link_text": "provenance"
+      },
       "fallback_install_provenance": "Install commands are pinned to {version}, the last version with provenance.",
-      "fallback_install_trustedPublisher": "Install commands are pinned to {version}, the last version with trusted publishing.",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "Install commands are pinned to {version}, the last version with trusted publishing."
     },
     "keywords_title": "Keywords",
     "compatibility": "Compatibility",

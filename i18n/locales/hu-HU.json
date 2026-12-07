@@ -293,13 +293,8 @@
     },
     "security_downgrade": {
       "title": "Bizalom csökkentés",
-      "description_to_none_provenance": "Ez a verzió {provenance} nélkül volt közzétéve.",
-      "description_to_none_trustedPublisher": "Ez a verzió {trustedPublishing} nélkül volt közzétéve.",
-      "description_to_provenance_trustedPublisher": "Ez a verzió {provenance} használ, de nem {trustedPublishing}.",
       "fallback_install_provenance": "A telepítési parancsok a {version} verzióra vannak rögzítve, az utolsó verzió eredéttel.",
-      "fallback_install_trustedPublisher": "A telepítési parancsok a {version} verzióra vannak rögzítve, az utolsó verzió megbízható közzétételsel.",
-      "provenance_link_text": "eredet",
-      "trusted_publishing_link_text": "megbízható közzététel"
+      "fallback_install_trustedPublisher": "A telepítési parancsok a {version} verzióra vannak rögzítve, az utolsó verzió megbízható közzétételsel."
     },
     "keywords_title": "Kulcsszavak",
     "compatibility": "Kompatibilitás",

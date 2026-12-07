@@ -482,13 +482,8 @@
     },
     "security_downgrade": {
       "title": "信任等級調降",
-      "description_to_none_provenance": "此版本發佈時未包含 {provenance}。",
-      "description_to_none_trustedPublisher": "此版本發佈時未包含 {trustedPublishing}。",
-      "description_to_provenance_trustedPublisher": "此版本使用了 {provenance}，但未使用 {trustedPublishing}。",
       "fallback_install_provenance": "安裝指令已固定在 {version}，這是最後一個具有來源證明 (provenance) 的版本。",
-      "fallback_install_trustedPublisher": "安裝指令已固定在 {version}，這是最後一個具有信任發佈 (trusted publishing) 的版本。",
-      "provenance_link_text": "來源證明 (provenance)",
-      "trusted_publishing_link_text": "信任發佈 (trusted publishing)"
+      "fallback_install_trustedPublisher": "安裝指令已固定在 {version}，這是最後一個具有信任發佈 (trusted publishing) 的版本。"
     },
     "keywords_title": "關鍵字",
     "compatibility": "相容性",

@@ -616,14 +616,8 @@
     },
     "security_downgrade": {
       "title": "Vertrouwensvermindering",
-      "description_to_none_provenance": "Deze versie is gepubliceerd zonder {provenance}.",
-      "description_to_none_trustedPublisher": "Deze versie is gepubliceerd zonder {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Deze versie gebruikt {provenance} maar niet {trustedPublishing}.",
-      "description_to_trustedPublisher_without_provenance": "Deze versie gebruikt {trustedPublishing} maar was gepubliceerd zonder {provenance}.",
       "fallback_install_provenance": "Installatie commands zijn vastgezet op {version}, de laatste versie met geverifieerde herkomst.",
-      "fallback_install_trustedPublisher": "Installatie commands zijn vastgezet op {version}, the last version with vertrouwd publiceren.",
-      "provenance_link_text": "herkomstverificatie",
-      "trusted_publishing_link_text": "vertrouwd publiceren"
+      "fallback_install_trustedPublisher": "Installatie commands zijn vastgezet op {version}, the last version with vertrouwd publiceren."
     },
     "keywords_title": "Trefwoorden",
     "compatibility": "Compatibiliteit",

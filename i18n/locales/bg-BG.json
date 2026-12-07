@@ -293,13 +293,8 @@
     },
     "security_downgrade": {
       "title": "Понижение на доверието",
-      "description_to_none_provenance": "Тази версия е публикувана без {provenance}.",
-      "description_to_none_trustedPublisher": "Тази версия е публикувана без {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Тази версия използва {provenance}, но не и {trustedPublishing}.",
       "fallback_install_provenance": "Командите за инсталация са фиксирани към {version}, последната версия с произход.",
-      "fallback_install_trustedPublisher": "Командите за инсталация са фиксирани към {version}, последната версия с доверено публикуване.",
-      "provenance_link_text": "произход",
-      "trusted_publishing_link_text": "доверено публикуване"
+      "fallback_install_trustedPublisher": "Командите за инсталация са фиксирани към {version}, последната версия с доверено публикуване."
     },
     "keywords_title": "Ключови думи",
     "compatibility": "Съвместимост",

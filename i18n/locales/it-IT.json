@@ -540,13 +540,8 @@
     },
     "security_downgrade": {
       "title": "Trust downgrade",
-      "description_to_none_provenance": "Question versione è stata publicata senza {provenance}.",
-      "description_to_none_trustedPublisher": "Question versione è stata publicata senza {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Questa versione usa {provenance} ma senza {trustedPublishing}.",
       "fallback_install_provenance": "Comandi di installazione fissi a {version}, l'ultima versione con provenienza.",
-      "fallback_install_trustedPublisher": "Comandi di installazione fissi a {version}, l'ultima versione con pubblicazione attendibile.",
-      "provenance_link_text": "provenienza",
-      "trusted_publishing_link_text": "pubblicazione attendibile"
+      "fallback_install_trustedPublisher": "Comandi di installazione fissi a {version}, l'ultima versione con pubblicazione attendibile."
     },
     "keywords_title": "Keywords",
     "compatibility": "Compatibilità",

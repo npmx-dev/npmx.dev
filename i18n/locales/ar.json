@@ -262,13 +262,8 @@
     },
     "security_downgrade": {
       "title": "تخفيض مستوى الثقة",
-      "description_to_none_provenance": "نُشر هذا الإصدار بدون {provenance}.",
-      "description_to_none_trustedPublisher": "نُشر هذا الإصدار بدون {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "يستخدم هذا الإصدار {provenance} لكن ليس {trustedPublishing}.",
       "fallback_install_provenance": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع إثبات المصدر.",
-      "fallback_install_trustedPublisher": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع النشر الموثوق.",
-      "provenance_link_text": "إثبات المصدر",
-      "trusted_publishing_link_text": "النشر الموثوق"
+      "fallback_install_trustedPublisher": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع النشر الموثوق."
     },
     "keywords_title": "الكلمات المفتاحية",
     "compatibility": "التوافق",

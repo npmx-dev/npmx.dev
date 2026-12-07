@@ -374,13 +374,8 @@
     },
     "security_downgrade": {
       "title": "Giảm mức độ tin cậy",
-      "description_to_none_provenance": "Phiên bản này được phát hành mà không có {provenance}.",
-      "description_to_none_trustedPublisher": "Phiên bản này được phát hành mà không có {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Phiên bản này dùng {provenance} nhưng không dùng {trustedPublishing}.",
       "fallback_install_provenance": "Lệnh cài đặt được ghim về {version}, phiên bản cuối cùng có provenance.",
-      "fallback_install_trustedPublisher": "Lệnh cài đặt được ghim về {version}, phiên bản cuối cùng có trusted publishing.",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "xuất bản đáng tin cậy"
+      "fallback_install_trustedPublisher": "Lệnh cài đặt được ghim về {version}, phiên bản cuối cùng có trusted publishing."
     },
     "keywords_title": "Từ khóa",
     "compatibility": "Tương thích",

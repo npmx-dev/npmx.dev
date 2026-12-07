@@ -548,13 +548,8 @@
     },
     "security_downgrade": {
       "title": "信頼性の低下",
-      "description_to_none_provenance": "このバージョンは {provenance} なしで公開されました。",
-      "description_to_none_trustedPublisher": "このバージョンは {trustedPublishing} なしで公開されました。",
-      "description_to_provenance_trustedPublisher": "このバージョンは {provenance} を使用していますが、{trustedPublishing} は使用していません。",
       "fallback_install_provenance": "インストールコマンドは、provenanceが付与された最後のバージョン {version} に固定されています。",
-      "fallback_install_trustedPublisher": "インストールコマンドは、trusted publishingされた最後のバージョン {version} に固定されています。",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "インストールコマンドは、trusted publishingされた最後のバージョン {version} に固定されています。"
     },
     "keywords_title": "キーワード",
     "compatibility": "互換性",

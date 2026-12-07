@@ -507,13 +507,8 @@
     },
     "security_downgrade": {
       "title": "Güvenlik düşüşü",
-      "description_to_none_provenance": "Bu sürüm {provenance} olmadan yayınlandı.",
-      "description_to_none_trustedPublisher": "Bu sürüm {trustedPublishing} olmadan yayınlandı.",
-      "description_to_provenance_trustedPublisher": "Bu sürüm {provenance} kullanıyor, ancak {trustedPublishing} yok.",
       "fallback_install_provenance": "Kurulum komutları {version} sürümüne sabitlendi — kökeni olan son sürüm.",
-      "fallback_install_trustedPublisher": "Kurulum komutları {version} sürümüne sabitlendi — güvenilir yayıncı olan son sürüm.",
-      "provenance_link_text": "köken",
-      "trusted_publishing_link_text": "güvenilir yayın"
+      "fallback_install_trustedPublisher": "Kurulum komutları {version} sürümüne sabitlendi — güvenilir yayıncı olan son sürüm."
     },
     "keywords_title": "Anahtar kelimeler",
     "compatibility": "Uyumluluk",

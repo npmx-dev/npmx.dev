@@ -374,13 +374,8 @@
     },
     "security_downgrade": {
       "title": "Ketidakpercayaan",
-      "description_to_none_provenance": "Versi ini diterbitkan tanpa {provenance}.",
-      "description_to_none_trustedPublisher": "Versi ini diterbitkan tanpa {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Versi ini menggunakan {provenance} tetapi tidak menggunakan {trustedPublishing}.",
       "fallback_install_provenance": "Perintah instal dipatok ke {version}, versi terakhir yang memiliki provenans.",
-      "fallback_install_trustedPublisher": "Perintah instal dipatok ke {version}, versi terakhir yang memiliki penerbit tepercaya.",
-      "provenance_link_text": "provenans",
-      "trusted_publishing_link_text": "penerbitan terpercaya"
+      "fallback_install_trustedPublisher": "Perintah instal dipatok ke {version}, versi terakhir yang memiliki penerbit tepercaya."
     },
     "keywords_title": "Kata Kunci",
     "compatibility": "Kompatibilitas",

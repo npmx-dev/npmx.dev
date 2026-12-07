@@ -335,13 +335,8 @@
     },
     "security_downgrade": {
       "title": "Etibar azalması",
-      "description_to_none_provenance": "Bu versiya {provenance} olmadan dərc edilib.",
-      "description_to_none_trustedPublisher": "Bu versiya {trustedPublishing} olmadan dərc edilib.",
-      "description_to_provenance_trustedPublisher": "Bu versiya {provenance} istifadə edir, lakin {trustedPublishing} yox.",
       "fallback_install_provenance": "Quraşdırma əmrləri {version} versiyasına sabitlənib — mənşəsi olan son versiya.",
-      "fallback_install_trustedPublisher": "Quraşdırma əmrləri {version} versiyasına sabitlənib — etibarlı nəşrçi olan son versiya.",
-      "provenance_link_text": "mənşə",
-      "trusted_publishing_link_text": "etibarlı nəşr"
+      "fallback_install_trustedPublisher": "Quraşdırma əmrləri {version} versiyasına sabitlənib — etibarlı nəşrçi olan son versiya."
     },
     "keywords_title": "Açar sözlər",
     "compatibility": "Uyğunluq",

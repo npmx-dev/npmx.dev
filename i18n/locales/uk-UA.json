@@ -615,13 +615,8 @@
     },
     "security_downgrade": {
       "title": "Зниження довіри",
-      "description_to_none_provenance": "Ця версія була опублікована без {provenance}.",
-      "description_to_none_trustedPublisher": "Ця версія була опублікована без {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ця версія використовує {provenance}, але не {trustedPublishing}.",
       "fallback_install_provenance": "Команди встановлення закріплені на {version}, останній версії з походженням.",
-      "fallback_install_trustedPublisher": "Команди встановлення закріплені на {version}, останній версії з довіреною публікацією.",
-      "provenance_link_text": "походження",
-      "trusted_publishing_link_text": "довірена публікація"
+      "fallback_install_trustedPublisher": "Команди встановлення закріплені на {version}, останній версії з довіреною публікацією."
     },
     "keywords_title": "Ключові слова",
     "compatibility": "Сумісність",
