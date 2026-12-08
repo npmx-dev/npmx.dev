@@ -78,6 +78,59 @@ async function usePackageComparisonInComponent(packageNames: string[]) {
   }
 }
 
+/**
+ * Same as usePackageComparisonInComponent, but takes a reactive list of package
+ * specs so a test can change it and trigger a refetch, and also exposes the
+ * per-column loading state.
+ */
+async function useReactivePackageComparison(packageNames: Ref<string[]>) {
+  let capturedPackagesData: Ref<(PackageComparisonData | null)[]>
+  let capturedStatus: Ref<'idle' | 'pending' | 'success' | 'error'>
+  let capturedIsColumnLoading: (index: number) => boolean
+
+  const WrapperComponent = defineComponent({
+    setup() {
+      const { packagesData, status, isColumnLoading } = usePackageComparison(packageNames)
+      capturedPackagesData = packagesData as Ref<(PackageComparisonData | null)[]>
+      capturedStatus = status as Ref<'idle' | 'pending' | 'success' | 'error'>
+      capturedIsColumnLoading = isColumnLoading
+
+      return () => h('div')
+    },
+  })
+
+  await mountSuspended(WrapperComponent)
+
+  return {
+    packagesData: capturedPackagesData!,
+    status: capturedStatus!,
+    isColumnLoading: (index: number) => capturedIsColumnLoading(index),
+  }
+}
+
+function packumentFor(name: string) {
+  return trimmedPackument({
+    'name': name,
+    'dist-tags': { latest: '1.0.0' },
+    'versions': {
+      '1.0.0': { dist: { unpackedSize: 1000 } },
+    },
+  })
+}
+
+/** A promise the test can resolve by hand to hold a request open. */
+function createGate() {
+  let open!: () => void
+  const promise = new Promise<void>(resolve => {
+    open = resolve
+  })
+  return { promise, open }
+}
+
+function loadedNames(data: (PackageComparisonData | null)[]) {
+  return data.map(pkg => pkg?.package.name ?? null)
+}
+
 describe('usePackageComparison', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -599,6 +652,108 @@ describe('usePackageComparison', () => {
         type: 'date',
       })
       expect(value?.status).toBeUndefined()
+    })
+  })
+
+  describe('incremental column updates', () => {
+    it('publishes a fast package while a slow package is still pending', async () => {
+      const slowGate = createGate()
+      vi.stubGlobal(
+        '$fetch',
+        vi.fn().mockImplementation(async (url: string) => {
+          if (url.startsWith('/api/registry/packument/')) {
+            const name = decodeURIComponent(url.split('/api/registry/packument/')[1]!)
+            if (name === 'slow-pkg') await slowGate.promise
+            return packumentFor(name)
+          }
+          return null
+        }),
+      )
+
+      const packages = ref(['fast-pkg', 'slow-pkg'])
+      const { packagesData, status, isColumnLoading } = await useReactivePackageComparison(packages)
+
+      await vi.waitFor(() => {
+        expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', null])
+      })
+      expect(status.value).toBe('pending')
+      expect(isColumnLoading(0)).toBe(false)
+      expect(isColumnLoading(1)).toBe(true)
+
+      slowGate.open()
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+      expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', 'slow-pkg'])
+      expect(isColumnLoading(1)).toBe(false)
+    })
+
+    it('keeps publishing other packages when one package fails', async () => {
+      const slowGate = createGate()
+      vi.stubGlobal(
+        '$fetch',
+        vi.fn().mockImplementation(async (url: string) => {
+          if (url.startsWith('/api/registry/packument/')) {
+            const name = decodeURIComponent(url.split('/api/registry/packument/')[1]!)
+            if (name === 'broken-pkg') throw new Error('registry unavailable')
+            if (name === 'slow-pkg') await slowGate.promise
+            return packumentFor(name)
+          }
+          return null
+        }),
+      )
+
+      const packages = ref(['fast-pkg', 'broken-pkg', 'slow-pkg'])
+      const { packagesData, status, isColumnLoading } = await useReactivePackageComparison(packages)
+
+      await vi.waitFor(() => {
+        expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', null, null])
+      })
+      expect(status.value).toBe('pending')
+      expect(isColumnLoading(1)).toBe(false)
+      expect(isColumnLoading(2)).toBe(true)
+
+      slowGate.open()
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+      expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', null, 'slow-pkg'])
+    })
+
+    it('publishes a newly added package without dropping cached columns', async () => {
+      const slowGate = createGate()
+      vi.stubGlobal(
+        '$fetch',
+        vi.fn().mockImplementation(async (url: string) => {
+          if (url.startsWith('/api/registry/packument/')) {
+            const name = decodeURIComponent(url.split('/api/registry/packument/')[1]!)
+            if (name === 'slow-pkg') await slowGate.promise
+            return packumentFor(name)
+          }
+          return null
+        }),
+      )
+
+      const packages = ref(['fast-pkg'])
+      const { packagesData, status } = await useReactivePackageComparison(packages)
+
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+      expect(loadedNames(packagesData.value)).toEqual(['fast-pkg'])
+
+      // Refetch with a second, slower package added
+      packages.value = ['fast-pkg', 'slow-pkg']
+      await vi.waitFor(() => {
+        expect(status.value).toBe('pending')
+      })
+      expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', null])
+
+      slowGate.open()
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+      expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', 'slow-pkg'])
     })
   })
 })

@@ -120,8 +120,9 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
 
     try {
       // First pass: fetch fast data (package info, downloads, analysis, vulns)
-      const results = await Promise.all(
+      await Promise.all(
         namesToFetch.map(async (spec): Promise<PackageComparisonData | null> => {
+          let settled: PackageComparisonData | null = null
           try {
             // A spec may include a version or dist-tag (vue@3.6.0, nuxt@next)
             const { name, version: requestedVersion } = parsePackageSpec(spec)
@@ -191,7 +192,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               vulnsSeverity = severity
             }
 
-            return {
+            settled = {
               package: {
                 name: pkg.name,
                 version: resolvedVersion,
@@ -224,20 +225,23 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               totalLikes: likes?.totalLikes,
             }
           } catch {
-            return null
+            settled = null
+          } finally {
+            // Publish this package as soon as it settles so a slow sibling
+            // does not hold back the columns that are already loaded (#3346)
+            if (settled) {
+              const updated = new Map(cache.value)
+              updated.set(spec, settled)
+              cache.value = updated
+            }
+            const stillLoading = new Set(loadingPackages.value)
+            stillLoading.delete(spec)
+            loadingPackages.value = stillLoading
           }
+          return settled
         }),
       )
 
-      // Add results to cache
-      const newCache = new Map(cache.value)
-      for (const [i, name] of namesToFetch.entries()) {
-        const data = results[i]
-        if (data) {
-          newCache.set(name, data)
-        }
-      }
-      cache.value = newCache
       loadingPackages.value = new Set()
       status.value = 'success'
 
