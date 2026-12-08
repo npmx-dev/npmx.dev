@@ -1447,6 +1447,12 @@
         "unknown_item": {
           "type": "string"
         },
+        "unavailable_collection": {
+          "type": "string"
+        },
+        "items_page": {
+          "type": "string"
+        },
         "unavailable": {
           "type": "object",
           "properties": {
@@ -1498,6 +1504,9 @@
             "add_item_hint": {
               "type": "string"
             },
+            "add": {
+              "type": "string"
+            },
             "invalid_item": {
               "type": "string"
             },
@@ -1522,7 +1531,16 @@
             "removed": {
               "type": "string"
             },
+            "added": {
+              "type": "string"
+            },
+            "already_added": {
+              "type": "string"
+            },
             "saved": {
+              "type": "string"
+            },
+            "saving": {
               "type": "string"
             },
             "save_error": {

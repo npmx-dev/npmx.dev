@@ -43,6 +43,7 @@ function onDialogTransitionEnd(event: TransitionEvent) {
 defineExpose({
   showModal: () => dialogRef.value?.showModal(),
   close: () => dialogRef.value?.close(),
+  isOpen: () => !!dialogRef.value?.open,
 })
 </script>
 

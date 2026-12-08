@@ -47,8 +47,10 @@ watch(
 <template>
   <div
     v-if="pending && items.length === 0"
+    aria-busy="true"
     class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
   >
+    <span class="sr-only">{{ $t('common.loading') }}</span>
     <SkeletonBlock v-for="i in skeletons" :key="i" class="h-32 rounded-lg" />
   </div>
   <p v-else-if="error && items.length === 0" role="alert" class="text-fg-muted">
@@ -56,7 +58,13 @@ watch(
   </p>
   <p v-else-if="items.length === 0" class="text-fg-muted">{{ emptyText }}</p>
   <template v-else>
-    <ul ref="list" class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 lg:grid-cols-3">
+    <!-- role: Safari drops list semantics from list-style: none -->
+    <ul
+      ref="list"
+      role="list"
+      :aria-busy="loadingMore || undefined"
+      class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 lg:grid-cols-3"
+    >
       <li v-for="collection in items" :key="collection.uri">
         <CollectionCard :collection :heading-level="headingLevel" />
       </li>

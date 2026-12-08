@@ -58,7 +58,8 @@ describe('collection page', () => {
     resolveCards({ objects: [card] })
     await vi.waitFor(() => expect(page.find('ol').attributes('aria-busy')).toBeUndefined())
     expect(page.findAll('article')).toHaveLength(1)
-    expect(page.findAll('ol > li h2')).toHaveLength(1)
+    // Every item keeps a heading, card or not
+    expect(page.findAll('ol > li h2')).toHaveLength(page.findAll('ol > li').length)
   })
 
   it('moves focus to the new page of items', async () => {

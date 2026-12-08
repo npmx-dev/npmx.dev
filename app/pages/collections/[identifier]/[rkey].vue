@@ -116,7 +116,7 @@ function confirmDelete() {
   deleteModal.value?.showModal()
 }
 async function remove() {
-  if (!collection.value) return
+  if (!collection.value || isDeleting.value) return
   const { did, rkey: recordKey, handle } = collection.value
   isDeleting.value = true
   deleteError.value = ''
@@ -124,6 +124,8 @@ async function remove() {
     await deleteCollection(did, recordKey, user.value?.handle)
   } catch {
     deleteError.value = $t('collections.delete_error')
+    // Closed mid-request (Cancel, Escape or a click outside): reopen so the error is seen and heard
+    if (!deleteModal.value?.isOpen()) deleteModal.value?.showModal()
     return
   } finally {
     isDeleting.value = false
@@ -248,6 +250,11 @@ defineOgImage(
         <CollectionItemList
           ref="itemList"
           tabindex="-1"
+          :aria-label="
+            pageCount > 1
+              ? $t('collections.items_page', { page: $n(currentPage), total: $n(pageCount) })
+              : undefined
+          "
           :items="pageItems"
           :packages="packageCards"
           :loading="packageCardsLoading"
@@ -276,10 +283,12 @@ defineOgImage(
       <Alert v-if="deleteError" variant="error" class="mt-4">{{ deleteError }}</Alert>
       <div class="mt-6 flex justify-end gap-3">
         <ButtonBase @click="deleteModal?.close()">{{ $t('common.cancel') }}</ButtonBase>
+        <!-- aria-disabled, not disabled: disabling the focused button would drop focus to <body> -->
         <ButtonBase
           variant="primary"
           classicon="i-lucide:trash"
-          :disabled="isDeleting"
+          :aria-disabled="isDeleting || undefined"
+          :class="{ 'opacity-40 cursor-not-allowed': isDeleting }"
           @click="remove"
         >
           {{ $t('common.delete') }}

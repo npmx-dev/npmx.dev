@@ -50,6 +50,7 @@ const isResolving = shallowRef(false)
 const isFull = computed(() => items.value.length >= MAX_COLLECTION_ITEMS)
 const addHintId = useId()
 const addErrorId = useId()
+const invalidReasonId = useId()
 
 const packageNamesInCollection = computed(() =>
   items.value.flatMap(item => {
@@ -60,11 +61,17 @@ const packageNamesInCollection = computed(() =>
 
 function pushItem(subjectRef: string) {
   if (isFull.value) return
-  if (!items.value.some(item => item.subjectRef === subjectRef)) {
-    items.value.push(toItem({ subjectRef }))
-  }
+  const existing = items.value.find(item => item.subjectRef === subjectRef)
+  const item = existing ?? toItem({ subjectRef })
+  if (!existing) items.value.push(item)
   newItemInput.value = ''
   addError.value = ''
+  // Focus stays in the cleared input, so nothing else tells a screen reader it worked
+  polite(
+    existing
+      ? $t('collections.editor.already_added', { name: item.label })
+      : $t('collections.editor.added', { name: item.label }),
+  )
 }
 
 function addPackage(packageName: string) {
@@ -97,6 +104,7 @@ async function addFromText(text: string, exactMatch: boolean) {
 
 const { polite } = useAnnouncer()
 const listRef = useTemplateRef('list')
+const typeahead = useTemplateRef('typeahead')
 const nameInput = useTemplateRef('nameInput')
 const itemControl = (key: number, action: string) =>
   listRef.value?.querySelector<HTMLElement>(
@@ -164,6 +172,7 @@ const invalidReason = computed(() => {
 })
 // Only after a save attempt, so a blank new form doesn't open with an error
 const showInvalidReason = shallowRef(false)
+const isNameInvalid = computed(() => showInvalidReason.value && !name.value.trim())
 
 function submit() {
   if (props.pending) return
@@ -180,7 +189,8 @@ defineExpose({ focus: () => nameInput.value?.focus() })
 </script>
 
 <template>
-  <form class="flex flex-col gap-6" @submit.prevent="submit">
+  <!-- novalidate: the browser's bubble would pre-empt our alert, which says what to fix -->
+  <form class="flex flex-col gap-6" novalidate @submit.prevent="submit">
     <p class="flex items-start gap-2 rounded-lg border border-border bg-bg-subtle p-4 text-sm">
       <span class="i-lucide:globe mt-0.5 size-4 shrink-0" aria-hidden="true" />
       {{ $t('collections.editor.public_notice') }}
@@ -194,6 +204,8 @@ defineExpose({ focus: () => nameInput.value?.focus() })
         required
         :maxlength="MAX_COLLECTION_NAME_LENGTH"
         :no-correct="false"
+        :aria-invalid="isNameInvalid || undefined"
+        :aria-describedby="isNameInvalid ? invalidReasonId : undefined"
       />
     </label>
 
@@ -214,7 +226,13 @@ defineExpose({ focus: () => nameInput.value?.focus() })
         </span>
       </legend>
 
-      <ol v-if="items.length > 0" ref="list" class="m-0 flex list-none flex-col gap-2 p-0">
+      <!-- role: Safari drops list semantics from list-style: none -->
+      <ol
+        v-if="items.length > 0"
+        ref="list"
+        role="list"
+        class="m-0 flex list-none flex-col gap-2 p-0"
+      >
         <li
           v-for="(item, index) in items"
           :key="item.key"
@@ -264,16 +282,27 @@ defineExpose({ focus: () => nameInput.value?.focus() })
       </ol>
 
       <div v-if="!isFull" class="flex flex-col gap-2">
-        <PackageTypeahead
-          v-model:query="newItemInput"
-          input-id="collection-add-item"
-          :label="$t('collections.editor.add_item_label')"
-          :placeholder="$t('collections.editor.add_item_placeholder')"
-          :describedby="addError ? `${addHintId} ${addErrorId}` : addHintId"
-          :exclude="packageNamesInCollection"
-          @select="addPackage"
-          @submit="addFromText"
-        />
+        <div class="flex items-end gap-2">
+          <PackageTypeahead
+            v-model:query="newItemInput"
+            input-id="collection-add-item"
+            :label="$t('collections.editor.add_item_label')"
+            :placeholder="$t('collections.editor.add_item_placeholder')"
+            :describedby="addError ? `${addHintId} ${addErrorId}` : addHintId"
+            :exclude="packageNamesInCollection"
+            ref="typeahead"
+            class="flex-1 min-w-0"
+            @select="addPackage"
+            @submit="addFromText"
+          />
+          <ButtonBase
+            :aria-disabled="isResolving || undefined"
+            :class="{ 'opacity-40 cursor-not-allowed': isResolving }"
+            @click="typeahead?.submit()"
+          >
+            {{ $t('collections.editor.add') }}
+          </ButtonBase>
+        </div>
         <p :id="addHintId" class="text-xs text-fg-subtle">
           {{ $t('collections.editor.add_item_hint') }}
         </p>
@@ -288,7 +317,9 @@ defineExpose({ focus: () => nameInput.value?.focus() })
       </div>
     </fieldset>
 
-    <Alert v-if="showInvalidReason && invalidReason" variant="error">{{ invalidReason }}</Alert>
+    <Alert v-if="showInvalidReason && invalidReason" :id="invalidReasonId" variant="error">
+      {{ invalidReason }}
+    </Alert>
     <Alert v-if="errorMessage" variant="error">{{ errorMessage }}</Alert>
 
     <div class="flex gap-3">
@@ -299,7 +330,7 @@ defineExpose({ focus: () => nameInput.value?.focus() })
         :aria-disabled="pending || undefined"
         :class="{ 'opacity-40 cursor-not-allowed': pending }"
       >
-        {{ $t('common.save') }}
+        {{ pending ? $t('collections.editor.saving') : $t('common.save') }}
       </ButtonBase>
       <ButtonBase @click="emit('cancel')">{{ $t('common.cancel') }}</ButtonBase>
     </div>
