@@ -31,6 +31,7 @@ const PDS_TIMEOUT_MS = 5_000
 const RESOLVE_CONCURRENCY = 16
 
 export type StoredRecord = { uri: string; cid: string; value: dev.npmx.collection.Main }
+type ListedRecord = StoredRecord & { rkey: string }
 
 export type CollectionsDeps = {
   cache: CacheAdapter
@@ -44,7 +45,7 @@ export type CollectionsDeps = {
     miniDoc: MiniDoc,
     limit: number,
     cursor?: string,
-  ) => Promise<{ cursor?: string; records: StoredRecord[] }>
+  ) => Promise<{ cursor?: string; records: ListedRecord[] }>
 }
 
 type IndexedCollection = Omit<CollectionSummary, 'handle'>
@@ -115,7 +116,7 @@ function defaultDeps(): CollectionsDeps {
           const rkey = record.uri.split('/').pop()
           if (!record.valid || !rkey) return []
           const uri = collectionSubjectRef(miniDoc.did, rkey)
-          return [{ uri, cid: record.cid, value: record.value }]
+          return [{ uri, rkey, cid: record.cid, value: record.value }]
         }),
       }
     },
@@ -221,7 +222,7 @@ export class CollectionsUtils {
     const { cursor: nextCursor, records } = await this.deps.listRecords(miniDoc, limit, cursor)
     return {
       cursor: nextCursor,
-      items: records.map(record => toSummary(miniDoc, record.uri.split('/').pop()!, record)),
+      items: records.map(record => toSummary(miniDoc, record.rkey, record)),
     }
   }
 
@@ -237,7 +238,7 @@ export class CollectionsUtils {
       if (!cursor) break
     }
     return records.map(record =>
-      Object.assign(toSummary(miniDoc, record.uri.split('/').pop()!, record), {
+      Object.assign(toSummary(miniDoc, record.rkey, record), {
         subjectRefs: record.value.items.map(item => item.subjectRef),
       }),
     )

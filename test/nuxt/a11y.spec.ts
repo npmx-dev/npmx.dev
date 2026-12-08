@@ -1370,8 +1370,7 @@ describe('component accessibility audits', () => {
       const component = await mountSuspended(CollectionGrid, {
         props: {
           items: [summary],
-          pending: false,
-          loadingMore: false,
+          loading: false,
           error: false,
           hasMore: true,
           emptyText: 'No collections',
