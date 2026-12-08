@@ -1905,16 +1905,13 @@ const emojis: Record<string, string> = {
   'wales': '🏴󠁧󠁢󠁷󠁬󠁳󠁿',
 }
 
-export function convertToEmoji(html: string): string {
-  return html.replace(
-    /(<code[\s>][\s\S]*?<\/code>|<pre[\s>][\s\S]*?<\/pre>)|(:[\w+-]+:)/gi,
-    (match, codeBlock: string | undefined, shortcode: string | undefined) => {
-      if (codeBlock) return codeBlock
-      if (shortcode) {
-        const key = shortcode.slice(1, -1)
-        return emojis[key] ?? shortcode
-      }
-      return match
-    },
-  )
+/**
+ * Replaces `:shortcode:` occurrences in plain text with their emoji.
+ * Unknown shortcodes are left as they are.
+ *
+ * This works on plain text, not HTML. Call it only on text that is meant to be
+ * read (such as markdown text tokens), so code is never touched.
+ */
+export function convertEmojiShortcodes(text: string): string {
+  return text.replace(/:[\w+-]+:/g, shortcode => emojis[shortcode.slice(1, -1)] ?? shortcode)
 }

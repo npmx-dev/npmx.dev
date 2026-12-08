@@ -1047,3 +1047,62 @@ describe('Issue #1323 — single-pass rendering correctness', () => {
     })
   })
 })
+
+describe('emoji shortcodes', () => {
+  it('converts shortcodes in paragraphs', async () => {
+    const result = await renderReadmeHtml('Ship it :100:', 'test-pkg')
+
+    expect(result.html).toContain('Ship it 💯')
+  })
+
+  it('converts shortcodes in headings, list items and link text', async () => {
+    const md = [
+      '## Title :100:',
+      '',
+      '- item :1234:',
+      '',
+      '[docs :100:](https://example.com)',
+    ].join('\n')
+
+    const result = await renderReadmeHtml(md, 'test-pkg')
+
+    expect(result.html).toContain('Title 💯')
+    expect(result.html).toContain('item 🔢')
+    expect(result.html).toContain('docs 💯')
+  })
+
+  it('leaves shortcodes in inline code untouched', async () => {
+    const result = await renderReadmeHtml('Use `:100:` for a hundred', 'test-pkg')
+
+    expect(result.html).toContain('<code>:100:</code>')
+    expect(result.html).not.toContain('💯')
+  })
+
+  it('leaves shortcodes in fenced code blocks untouched', async () => {
+    const md = ['```', ':100:', '```'].join('\n')
+
+    const result = await renderReadmeHtml(md, 'test-pkg')
+
+    expect(result.html).toContain(':100:')
+    expect(result.html).not.toContain('💯')
+  })
+
+  it('leaves unknown shortcodes untouched', async () => {
+    const result = await renderReadmeHtml('Config :not_an_emoji: here', 'test-pkg')
+
+    expect(result.html).toContain('Config :not_an_emoji: here')
+  })
+
+  it('converts shortcodes next to code in the same paragraph', async () => {
+    const result = await renderReadmeHtml(':100: and `:100:` and :100:', 'test-pkg')
+
+    expect(result.html).toContain('💯 and <code>:100:</code> and 💯')
+  })
+
+  it('leaves shortcode-like text in link addresses untouched', async () => {
+    const result = await renderReadmeHtml('[link](https://example.com/a:100:b)', 'test-pkg')
+
+    expect(result.html).toContain('https://example.com/a:100:b')
+    expect(result.html).not.toContain('💯')
+  })
+})
