@@ -133,6 +133,9 @@ export class CollectionsUtils {
     const hit = await this.deps.cache.get<{ value: T }>(key)
     if (hit) return hit.value
     const value = await load()
+    // A write may have cached a newer record while the PDS fetch was in flight; don't clobber it
+    const raced = await this.deps.cache.get<{ value: T }>(key)
+    if (raced) return raced.value
     await this.setCached(key, value)
     return value
   }
