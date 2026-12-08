@@ -66,6 +66,8 @@ function pushItem(subjectRef: string) {
   if (!existing) items.value.push(item)
   newItemInput.value = ''
   addError.value = ''
+  // Filling the last slot unmounts the focused add controls
+  if (isFull.value) void nextTick(() => itemControl(item.key, 'remove')?.focus())
   // Focus stays in the cleared input, so nothing else tells a screen reader it worked
   polite(
     existing
