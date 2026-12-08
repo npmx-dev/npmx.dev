@@ -720,7 +720,7 @@ describe('usePackageComparison', () => {
       expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', null, 'slow-pkg'])
     })
 
-    it('publishes a newly added package without dropping cached columns', async () => {
+    it('publishes a newly added fast package while another new package is still pending', async () => {
       const slowGate = createGate()
       vi.stubGlobal(
         '$fetch',
@@ -735,25 +735,28 @@ describe('usePackageComparison', () => {
       )
 
       const packages = ref(['fast-pkg'])
-      const { packagesData, status } = await useReactivePackageComparison(packages)
+      const { packagesData, status, isColumnLoading } = await useReactivePackageComparison(packages)
 
       await vi.waitFor(() => {
         expect(status.value).toBe('success')
       })
       expect(loadedNames(packagesData.value)).toEqual(['fast-pkg'])
 
-      // Refetch with a second, slower package added
-      packages.value = ['fast-pkg', 'slow-pkg']
+      // Refetch with a second fast package and a slow package added
+      packages.value = ['fast-pkg', 'second-fast-pkg', 'slow-pkg']
       await vi.waitFor(() => {
-        expect(status.value).toBe('pending')
+        expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', 'second-fast-pkg', null])
       })
-      expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', null])
+      expect(status.value).toBe('pending')
+      expect(isColumnLoading(1)).toBe(false)
+      expect(isColumnLoading(2)).toBe(true)
 
       slowGate.open()
       await vi.waitFor(() => {
         expect(status.value).toBe('success')
       })
-      expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', 'slow-pkg'])
+      expect(loadedNames(packagesData.value)).toEqual(['fast-pkg', 'second-fast-pkg', 'slow-pkg'])
+      expect(isColumnLoading(2)).toBe(false)
     })
   })
 })

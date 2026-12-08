@@ -121,7 +121,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
     try {
       // First pass: fetch fast data (package info, downloads, analysis, vulns)
       await Promise.all(
-        namesToFetch.map(async (spec): Promise<PackageComparisonData | null> => {
+        namesToFetch.map(async spec => {
           let settled: PackageComparisonData | null = null
           try {
             // A spec may include a version or dist-tag (vue@3.6.0, nuxt@next)
@@ -137,7 +137,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
             )
             const versionData = pkg.requestedVersion
             const resolvedVersion = versionData?.version
-            if (!versionData || !resolvedVersion) return null
+            if (!versionData || !resolvedVersion) return
 
             // Only target a specific version on the API endpoints when one was
             // explicitly requested
@@ -238,7 +238,6 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
             stillLoading.delete(spec)
             loadingPackages.value = stillLoading
           }
-          return settled
         }),
       )
 
