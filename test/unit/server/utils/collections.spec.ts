@@ -155,6 +155,7 @@ describe('CollectionsUtils.listUserCollections', () => {
           records: [
             {
               uri: COLLECTION_SUBJECT_REF(doc.did, RKEY_A),
+              rkey: RKEY_A,
               cid: 'cid',
               value: record('A', [PACKAGE_SUBJECT_REF('zod')]) as never,
             },

@@ -3,13 +3,12 @@ import type { CollectionSummary } from '#shared/types/social'
 
 const {
   items,
-  loadingMore,
+  loading,
   skeletons = 6,
 } = defineProps<{
   items: CollectionSummary[]
-  /** Shows skeletons while there are no items yet */
-  pending: boolean
-  loadingMore: boolean
+  /** Skeletons while there are no items yet, otherwise a busy Load more */
+  loading: boolean
   error: boolean
   hasMore: boolean
   emptyText: string
@@ -25,13 +24,13 @@ const listRef = useTemplateRef('list')
 let firstNewIndex = -1
 let button: EventTarget | null = null
 function loadMore(e: MouseEvent) {
-  if (loadingMore) return
+  if (loading) return
   firstNewIndex = items.length
   button = e.currentTarget
   emit('loadMore')
 }
 watch(
-  () => loadingMore,
+  () => loading,
   async isLoading => {
     if (isLoading || firstNewIndex < 0) return
     const index = firstNewIndex
@@ -46,7 +45,7 @@ watch(
 
 <template>
   <div
-    v-if="pending && items.length === 0"
+    v-if="loading && items.length === 0"
     aria-busy="true"
     class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
   >
@@ -62,7 +61,7 @@ watch(
     <ul
       ref="list"
       role="list"
-      :aria-busy="loadingMore || undefined"
+      :aria-busy="loading || undefined"
       class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 lg:grid-cols-3"
     >
       <li v-for="collection in items" :key="collection.uri">
@@ -74,11 +73,11 @@ watch(
     <ButtonBase
       v-if="hasMore"
       class="self-center"
-      :class="{ 'opacity-40 cursor-not-allowed': loadingMore }"
-      :aria-disabled="loadingMore || undefined"
+      :class="{ 'opacity-40 cursor-not-allowed': loading }"
+      :aria-disabled="loading || undefined"
       @click="loadMore"
     >
-      {{ loadingMore ? $t('common.loading_more') : $t('common.load_more') }}
+      {{ loading ? $t('common.loading_more') : $t('common.load_more') }}
     </ButtonBase>
   </template>
 </template>

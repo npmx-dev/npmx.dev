@@ -1,15 +1,15 @@
 import { FetchError } from 'ofetch'
 import type { InferInput } from 'valibot'
 import type { CollectionBodySchema } from '#shared/schemas/social'
-import type { CollectionSummary, OwnCollection } from '#shared/types/social'
+import type { CollectionSummary, CollectionWriteResult, OwnCollection } from '#shared/types/social'
 import { authRedirect, handleAuthError } from '~/utils/atproto/helpers'
+import { parseSubjectRef } from '#shared/utils/collections'
 
 export type CollectionBody = InferInput<typeof CollectionBodySchema>
-export type CollectionWriteResult = { uri: string; cid: string; did: string; rkey: string }
 export const collectionPath = (identifier: string, rkey: string) =>
   `/api/social/collections/${encodeURIComponent(identifier)}/${encodeURIComponent(rkey)}`
 
-/** Parses a `<did or handle>/<rkey>` query value, as used by `?from=` and `?includes=`. */
+/** Parses a `<did or handle>/<rkey>` query value, as used by `?from=`. */
 export function parseCollectionQuery(value: unknown) {
   const [identifier, rkey] = typeof value === 'string' ? value.split('/') : []
   return identifier && rkey ? { identifier, rkey } : null
@@ -87,14 +87,16 @@ export function fetchUserCollections(identifier: string, cursor?: string | null,
 }
 
 /**
- * Turns what a user pastes into the editor into a subjectRef: a package name, an npmx package or
- * collection URL, or a collection AT-URI. Collection page URLs may use a handle, so resolving
- * those needs the API; returns null when the input isn't recognizable.
+ * Turns a URL pasted into the editor into a subjectRef: an npmx package or collection URL, or a
+ * collection AT-URI. Collection page URLs may use a handle, so resolving those needs the API;
+ * returns null when the input isn't one we can write.
  */
 export async function resolveSubjectRefInput(input: string): Promise<string | null> {
-  const value = input.trim()
-  if (!value) return null
+  const subjectRef = await toSubjectRef(input.trim())
+  return subjectRef && parseSubjectRef(subjectRef) ? subjectRef : null
+}
 
+async function toSubjectRef(value: string): Promise<string | null> {
   if (value.startsWith('at://')) return value
 
   const collectionPage = /^https?:\/\/(?:[\w-]+\.)?npmx\.dev\/collections\/([^/]+)\/([^/?#]+)/.exec(
@@ -111,7 +113,7 @@ export async function resolveSubjectRefInput(input: string): Promise<string | nu
   }
 
   const packagePage = /^https?:\/\/(?:[\w-]+\.)?npmx\.dev\/package\/(.+?)\/?$/.exec(value)
-  if (!packagePage) return PACKAGE_SUBJECT_REF(value)
+  if (!packagePage) return null
   try {
     return PACKAGE_SUBJECT_REF(decodeURIComponent(packagePage[1]!))
   } catch {

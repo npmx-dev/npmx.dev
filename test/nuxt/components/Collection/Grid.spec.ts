@@ -17,8 +17,7 @@ const collection = (rkey: string): CollectionSummary => ({
 async function loadMore({ moveFocusAway }: { moveFocusAway: boolean }) {
   const props = {
     items: [collection('a')],
-    pending: false,
-    loadingMore: false,
+    loading: false,
     error: false,
     hasMore: true,
     emptyText: 'None',
@@ -27,9 +26,9 @@ async function loadMore({ moveFocusAway }: { moveFocusAway: boolean }) {
   const button = component.find('button')
   ;(button.element as HTMLButtonElement).focus()
   await button.trigger('click')
-  await component.setProps({ loadingMore: true })
+  await component.setProps({ loading: true })
   if (moveFocusAway) (button.element as HTMLButtonElement).blur()
-  await component.setProps({ loadingMore: false, items: [collection('a'), collection('b')] })
+  await component.setProps({ loading: false, items: [collection('a'), collection('b')] })
   await nextTick()
   return component
 }
