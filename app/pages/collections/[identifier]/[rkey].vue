@@ -296,4 +296,9 @@ defineOgImage(
       </div>
     </Modal>
   </main>
+  <!-- A failed refetch (e.g. after saving) resets `collection`, so keep a way back -->
+  <main v-else class="container flex-1 flex flex-col items-start gap-4 py-8 sm:py-12 w-full">
+    <p role="alert">{{ $t('collections.load_failed_message') }}</p>
+    <ButtonBase @click="refresh()">{{ $t('common.retry') }}</ButtonBase>
+  </main>
 </template>
