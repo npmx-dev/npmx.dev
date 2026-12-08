@@ -3,7 +3,7 @@ import type { InferOutput } from 'valibot'
 import { Client, isDatetimeString, toDatetimeString, type UriString } from '@atproto/lex'
 import * as dev from '#shared/types/lexicons/dev'
 import type { CollectionBodySchema } from '#shared/schemas/social'
-import type { MiniDoc } from '#shared/types/social'
+import type { CollectionWriteResult, MiniDoc } from '#shared/types/social'
 import { COLLECTION_SUBJECT_REF, COLLECTIONS_SCOPE } from '#shared/utils/constants'
 import { throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
 
@@ -12,7 +12,6 @@ import { throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
 type CollectionBody = InferOutput<typeof CollectionBodySchema>
 type CollectionRef = { identifier: string; rkey: string }
 type RawRecord = { cid: string; value: unknown }
-export type CollectionWriteResult = { uri: string; cid: string; did: string; rkey: string }
 
 export function requireOAuthSession(oAuthSession: OAuthSession | undefined) {
   const did = oAuthSession?.did.toString()
@@ -34,12 +33,8 @@ async function getWriter(session: OAuthSession | undefined, scope: string) {
   return { client: new Client(oAuthSession), did }
 }
 
-async function resolveOwner({ identifier }: CollectionRef) {
-  return (await new IdentityUtils().getMiniDoc(identifier)) as MiniDoc
-}
-
-async function requireOwnCollection(ref: CollectionRef, did: string) {
-  const owner = await resolveOwner(ref)
+async function requireOwnCollection({ identifier }: CollectionRef, did: string) {
+  const owner = (await new IdentityUtils().getMiniDoc(identifier)) as MiniDoc
   if (owner.did !== did) {
     throw createError({ status: 403, message: 'You can only change your own collections' })
   }

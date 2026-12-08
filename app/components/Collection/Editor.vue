@@ -92,7 +92,7 @@ async function addFromText(text: string, exactMatch: boolean) {
   isResolving.value = true
   try {
     const subjectRef = await resolveSubjectRefInput(text)
-    if (!subjectRef || !parseSubjectRef(subjectRef)) {
+    if (!subjectRef) {
       addError.value = $t('collections.editor.invalid_item')
       return
     }

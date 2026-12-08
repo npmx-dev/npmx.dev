@@ -25,11 +25,6 @@ vi.mock('#server/utils/atproto/oauth', () => ({ throwOnMissingOAuthScope }))
 const utils = {
   fetchRawRecord: vi.fn(),
   setStoredRecord: vi.fn(async () => {}),
-  getStoredRecord: vi.fn(),
-  getViewerReaction: vi.fn(),
-  getReaction: vi.fn(),
-  recordReaction: vi.fn(async () => ({ total: 1, viewerHas: true })),
-  recordUnreaction: vi.fn(async () => ({ total: 0, viewerHas: false })),
 }
 vi.stubGlobal('createError', createError)
 vi.stubGlobal(
@@ -67,8 +62,6 @@ afterAll(() => {
 beforeEach(() => {
   vi.clearAllMocks()
   utils.fetchRawRecord.mockResolvedValue(stored('cid-1', [ZOD]))
-  utils.getStoredRecord.mockResolvedValue(stored('cid-1', [ZOD]))
-  utils.getViewerReaction.mockResolvedValue(null)
   client.put.mockResolvedValue({ uri: URI, cid: 'cid-2' })
 })
 

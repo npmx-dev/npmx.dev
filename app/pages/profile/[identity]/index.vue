@@ -290,8 +290,7 @@ defineOgImage(
       </div>
       <CollectionGrid
         :items="collections.items.value"
-        :pending="collections.isLoading.value"
-        :loading-more="collections.isLoading.value"
+        :loading="collections.isLoading.value"
         :error="collections.error.value"
         :has-more="collections.hasMore.value"
         :empty-text="$t('collections.empty')"
