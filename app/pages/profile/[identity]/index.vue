@@ -268,12 +268,7 @@ defineOgImage(
     </header>
 
     <section
-      v-if="
-        collections.items.value.length > 0 ||
-        isOwnProfile ||
-        collections.isLoading.value ||
-        collections.error.value
-      "
+      v-if="collections.items.value.length > 0 || isOwnProfile || collections.error.value"
       class="flex flex-col gap-8 mb-12"
       aria-labelledby="profile-collections-heading"
     >

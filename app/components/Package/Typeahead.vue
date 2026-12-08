@@ -177,6 +177,14 @@ onClickOutside(containerRef, closeList)
 function onFocusout(e: FocusEvent) {
   if (e.relatedTarget && !containerRef.value?.contains(e.relatedTarget as Node)) closeList()
 }
+
+// For a visible submit button, so committing free text doesn't need the Enter key
+defineExpose({
+  submit: () => {
+    const trimmed = query.value.trim()
+    if (trimmed) void submitWhenSearched(trimmed)
+  },
+})
 </script>
 
 <template>
