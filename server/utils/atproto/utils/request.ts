@@ -12,7 +12,6 @@ export function getPaginationQuery(event: H3Event, defaultLimit = 20, maxLimit =
   return { cursor, limit }
 }
 
-/** The `identifier` and `rkey` params of `[identifier]/[rkey]` routes. */
 export function getCollectionRouteParams(event: H3Event) {
   // The router guarantees both; getMiniDoc validates the identifier.
   const identifier = getRouterParam(event, 'identifier')!

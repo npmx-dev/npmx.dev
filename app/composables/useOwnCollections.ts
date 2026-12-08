@@ -1,7 +1,7 @@
 import type { OwnCollection } from '#shared/types/social'
 import { fetchOwnCollections } from '~/utils/atproto/collections'
 
-/** The signed-in user's collections, for finding them from the command palette. */
+/** The signed-in user's collections. Keyed to their DID, so another account never sees them. */
 export function useOwnCollections() {
   const { user } = useAtproto()
   const state = useState<{ did: string; items: OwnCollection[] } | null>(
