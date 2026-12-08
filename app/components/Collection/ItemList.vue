@@ -21,7 +21,6 @@ function cardResult(packageName: string) {
   <!-- role: Safari drops list semantics from list-style: none -->
   <ol role="list" class="m-0 flex list-none flex-col gap-3 p-0" :aria-busy="loading || undefined">
     <li v-for="(item, index) in items" :key="`${index}:${item.subjectRef}`">
-      <!-- Package with card metadata -->
       <div v-if="item.kind === 'package' && cardResult(item.packageName)">
         <PackageCard :result="cardResult(item.packageName)!" heading-level="h2">
           <template v-if="item.note" #annotation>
@@ -56,7 +55,7 @@ function cardResult(packageName: string) {
         </div>
       </div>
 
-      <!-- Package without card metadata, e.g. not indexed yet or doesn't exist -->
+      <!-- No card metadata, e.g. not indexed yet or doesn't exist -->
       <div
         v-else-if="item.kind === 'package'"
         class="flex flex-col gap-1 rounded-lg border border-border bg-bg-subtle p-4"
@@ -72,7 +71,6 @@ function cardResult(packageName: string) {
         <CollectionItemNote v-if="item.note">{{ item.note }}</CollectionItemNote>
       </div>
 
-      <!-- Included collection: a link, not expanded -->
       <div
         v-else-if="item.kind === 'collection'"
         class="flex flex-col gap-1 rounded-lg border border-dashed border-border p-4"

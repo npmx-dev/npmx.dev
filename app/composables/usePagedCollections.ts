@@ -2,7 +2,6 @@ import type { CollectionSummary } from '#shared/types/social'
 
 type Page = { cursor?: string; items: CollectionSummary[] }
 
-/** A load-more list of collections, as used on profiles. */
 export function usePagedCollections(fetchPage: (cursor: string | undefined) => Promise<Page>) {
   const items = ref<CollectionSummary[]>([])
   // undefined = not yet fetched, string = next page cursor, null = no more pages

@@ -7,8 +7,6 @@ import type { CollectionWriteResult, MiniDoc } from '#shared/types/social'
 import { COLLECTION_SUBJECT_REF, COLLECTIONS_SCOPE } from '#shared/utils/constants'
 import { throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
 
-/** Writes to collections, as the signed-in user. */
-
 type CollectionBody = InferOutput<typeof CollectionBodySchema>
 type CollectionRef = { identifier: string; rkey: string }
 type RawRecord = { cid: string; value: unknown }

@@ -26,8 +26,8 @@ const CollectionItemSchema = v.object({
 })
 
 /**
- * Schema for creating or updating a collection through npmx.dev. Stricter than the lexicon
- * (non-empty name, known subjectRef kinds), since we only want to write records we can render.
+ * Stricter than the lexicon (non-empty name, known subjectRef kinds), since we only want to write
+ * records we can render.
  */
 export const CollectionBodySchema = v.object({
   name: v.pipe(
