@@ -487,11 +487,67 @@ describe('usePackageComparison', () => {
       })
     })
 
-    it('resolves a dist-tag spec to its concrete version', async () => {
+    it('fetches latest-version data under /v/<version> when no version is requested', async () => {
+      const requestedUrls: string[] = []
       vi.stubGlobal(
         '$fetch',
         vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+          requestedUrls.push(fullUrl)
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'test-package',
+                  'dist-tags': { latest: '2.0.0' },
+                  'time': {
+                    '1.0.0': '2022-03-20T00:00:00.000Z',
+                    '2.0.0': '2025-01-01T00:00:00.000Z',
+                  },
+                  'license': 'MIT',
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 10000 } },
+                    '2.0.0': { dist: { unpackedSize: 20000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
+          }
+          if (fullUrl.includes('/api/registry/install-size/')) {
+            return Promise.resolve({ selfSize: 1, totalSize: 2, dependencyCount: 3 })
+          }
+          return Promise.resolve(null)
+        }),
+      )
+
+      const { status } = await usePackageComparisonInComponent(['test-package'])
+
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      // Unversioned URLs are cached by name, so a new release would show stale data
+      expect(requestedUrls).toContainEqual(
+        expect.stringContaining('/api/registry/analysis/test-package/v/2.0.0'),
+      )
+      expect(requestedUrls).toContainEqual(
+        expect.stringContaining('/api/registry/vulnerabilities/test-package/v/2.0.0'),
+      )
+      await vi.waitFor(() => {
+        expect(requestedUrls).toContainEqual(
+          expect.stringContaining('/api/registry/install-size/test-package/v/2.0.0'),
+        )
+      })
+    })
+
+    it('resolves a dist-tag spec to its concrete version', async () => {
+      const requestedUrls: string[] = []
+      vi.stubGlobal(
+        '$fetch',
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
+          const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+          requestedUrls.push(fullUrl)
           if (fullUrl.startsWith('/api/registry/packument/')) {
             return Promise.resolve(
               trimmedPackument(
@@ -523,13 +579,18 @@ describe('usePackageComparison', () => {
       })
 
       expect(packagesData.value[0]?.package.version).toBe('2.0.0-beta.1')
+      expect(requestedUrls).toContainEqual(
+        expect.stringContaining('/api/registry/analysis/test-package/v/2.0.0-beta.1'),
+      )
     })
 
     it('returns null when the pinned version cannot be resolved', async () => {
+      const requestedUrls: string[] = []
       vi.stubGlobal(
         '$fetch',
         vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+          requestedUrls.push(fullUrl)
           if (fullUrl.startsWith('/api/registry/packument/')) {
             return Promise.resolve(
               trimmedPackument(
@@ -555,6 +616,8 @@ describe('usePackageComparison', () => {
       })
 
       expect(packagesData.value[0]).toBeNull()
+      // No install size request for a package that could not be resolved
+      expect(requestedUrls.some(url => url.includes('/api/registry/install-size/'))).toBe(false)
     })
   })
 
