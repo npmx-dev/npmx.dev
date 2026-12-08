@@ -10,8 +10,6 @@ import { IdentityUtils } from '#server/utils/atproto/utils/identity'
 import * as dev from '#shared/types/lexicons/dev'
 import { collectionSubjectRef, COLLECTIONS_SCOPE } from '#shared/utils/constants'
 
-/** Writes to collections, as the signed-in user. */
-
 type CollectionBody = InferOutput<typeof CollectionBodySchema>
 type CollectionRef = { identifier: string; rkey: string }
 type RawRecord = { cid: string; value: unknown }

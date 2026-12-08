@@ -60,7 +60,6 @@ export type CollectionSummary = {
   createdAt: string
 }
 
-/** Why an included collection could not be shown */
 export type CollectionUnavailableReason = 'unresolvable'
 
 export type CollectionItemView =
@@ -85,7 +84,6 @@ export type CollectionItemView =
       note?: string
     }
 
-/** What creating or updating a collection returns. */
 export type CollectionWriteResult = { uri: string; cid: string; did: string; rkey: string }
 
 /** One of the viewer's own collections, with what's in it. */
