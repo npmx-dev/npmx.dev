@@ -16,6 +16,7 @@ const authModal = useModal('auth-modal')
 const from = computed(() => parseCollectionQuery(route.query.from))
 const {
   data: source,
+  status: sourceStatus,
   error: sourceError,
   refresh: retrySource,
 } = await useAsyncData(
@@ -72,7 +73,8 @@ useSeoMeta({
   <main class="container flex-1 flex flex-col gap-8 py-12 sm:py-16 w-full max-w-3xl">
     <h1 class="font-mono text-3xl sm:text-4xl font-medium">{{ $t('collections.new') }}</h1>
 
-    <div v-if="userPending" class="flex flex-col gap-4">
+    <!-- A source that lands mid-edit would remount the editor and drop the user's input -->
+    <div v-if="userPending || (from && sourceStatus === 'pending')" class="flex flex-col gap-4">
       <SkeletonBlock v-for="i in 3" :key="i" class="h-12 rounded-lg" />
     </div>
     <div
