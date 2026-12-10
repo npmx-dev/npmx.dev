@@ -365,6 +365,12 @@ describe('CollectionsUtils.listFollowedCollections', () => {
   })
 })
 
+const backlinkPage = (cursor: string | undefined, did: string, rkey: string) => ({
+  data: { total: 2, cursor, records: [{ did, collection: 'dev.npmx.collection', rkey }] },
+  isStale: false,
+  cachedAt: null,
+})
+
 describe('CollectionsUtils.getCollectionsContaining', () => {
   it('hydrates backlinks, dedupes, and drops hidden or missing collections', async () => {
     const { utils, constellation } = setup(
@@ -409,6 +415,17 @@ describe('CollectionsUtils.getCollectionsContaining', () => {
       [],
       0,
     )
+  })
+
+  it('drops collections that no longer hold the item', async () => {
+    const { utils, constellation } = setup({
+      [key(ALICE, RKEY_A)]: record('Edited', [PACKAGE_SUBJECT_REF('valibot')]),
+    })
+    constellation.getBackLinks.mockResolvedValueOnce(backlinkPage(undefined, ALICE, RKEY_A))
+
+    const result = await utils.getCollectionsContaining(PACKAGE_SUBJECT_REF('zod'), 1)
+
+    expect(result.items).toEqual([])
   })
 })
 

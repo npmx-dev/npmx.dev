@@ -455,7 +455,7 @@ export class CollectionsUtils {
     return {
       cursor: data.cursor,
       total: data.total,
-      items: await this.hydrateBacklinks(data.records),
+      items: await this.hydrateBacklinks(data.records, subjectRef),
     }
   }
 
@@ -475,13 +475,18 @@ export class CollectionsUtils {
     })
   }
 
-  private hydrateBacklinks(backlinks: Backlink[]): Promise<CollectionSummary[]> {
+  private hydrateBacklinks(
+    backlinks: Backlink[],
+    subjectRef: string,
+  ): Promise<CollectionSummary[]> {
     const unique = new Map(
       backlinks.map(link => [COLLECTION_SUBJECT_REF(link.did, link.rkey), link]),
     ).values()
     return this.hydrate([...unique], async (miniDoc, link) => {
       const stored = await this.getStoredRecord(miniDoc, link.rkey)
-      return stored && toSummary(miniDoc, link.rkey, stored)
+      // Constellation lags edits, so it can still list a collection that dropped the item
+      if (!stored?.value.items.some(item => item.subjectRef === subjectRef)) return null
+      return toSummary(miniDoc, link.rkey, stored)
     })
   }
 
