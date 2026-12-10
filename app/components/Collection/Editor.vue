@@ -204,7 +204,6 @@ defineExpose({ focus: () => nameInput.value?.focus() })
         ref="nameInput"
         v-model="name"
         required
-        :maxlength="MAX_COLLECTION_NAME_LENGTH"
         :no-correct="false"
         :aria-invalid="isNameInvalid || undefined"
         :aria-describedby="isNameInvalid ? invalidReasonId : undefined"
@@ -213,11 +212,7 @@ defineExpose({ focus: () => nameInput.value?.focus() })
 
     <label class="flex flex-col gap-2 text-sm">
       {{ $t('collections.editor.description') }}
-      <InputBase
-        v-model="description"
-        :maxlength="MAX_COLLECTION_DESCRIPTION_LENGTH"
-        :no-correct="false"
-      />
+      <InputBase v-model="description" :no-correct="false" />
     </label>
 
     <fieldset class="flex flex-col gap-3 border-0 p-0 m-0">
@@ -275,7 +270,6 @@ defineExpose({ focus: () => nameInput.value?.focus() })
           <InputBase
             v-model="item.note"
             size="sm"
-            :maxlength="MAX_COLLECTION_NOTE_LENGTH"
             :no-correct="false"
             :placeholder="$t('collections.editor.note_placeholder')"
             :aria-label="$t('collections.editor.note_for', { name: item.label })"
