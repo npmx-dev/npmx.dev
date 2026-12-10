@@ -1531,6 +1531,9 @@
             "create_error": {
               "type": "string"
             },
+            "name_too_long": {
+              "type": "string"
+            },
             "name_placeholder": {
               "type": "string"
             },
