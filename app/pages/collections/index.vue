@@ -25,10 +25,13 @@ const baseQuery = computed(() => ({ subject: containing.value }))
 const { data, status, error } = await useFetch<Page>(endpoint, { query: baseQuery })
 
 const isLoadingMore = shallowRef(false)
+const loadMoreError = shallowRef(false)
+watch(baseQuery, () => (loadMoreError.value = false))
 async function loadMore() {
   const current = data.value
   if (!current?.cursor || isLoadingMore.value) return
   isLoadingMore.value = true
+  loadMoreError.value = false
   try {
     const page = await $fetch<Page>(endpoint, {
       query: { ...baseQuery.value, cursor: current.cursor },
@@ -37,6 +40,9 @@ async function loadMore() {
     if (data.value !== current) return
     // useFetch data is a shallow ref, so replace rather than mutate
     data.value = { ...current, cursor: page.cursor, items: [...current.items, ...page.items] }
+  } catch {
+    // The cursor is kept, so Load more retries the same page
+    if (data.value === current) loadMoreError.value = true
   } finally {
     isLoadingMore.value = false
   }
@@ -70,7 +76,7 @@ useSeoMeta({
     <CollectionGrid
       :items="data?.items ?? []"
       :loading="status === 'pending' || isLoadingMore"
-      :error="!!error"
+      :error="!!error || loadMoreError"
       :has-more="!!data?.cursor"
       :empty-text="$t('collections.empty')"
       :heading-level="2"
