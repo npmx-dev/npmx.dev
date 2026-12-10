@@ -126,4 +126,23 @@ describe('CollectionPicker', () => {
     await vi.waitFor(() => expect(checkbox(component, 'Schema libs').element.checked).toBe(true))
     expect(create).toHaveBeenCalledOnce()
   })
+
+  // Native maxlength counts UTF-16 code units, so it would cut 64 emoji off at 32
+  it('limits new names by graphemes, not the browser', async () => {
+    collections = []
+    create.mockReset()
+    create.mockImplementation(() => ({ uri: 'at://x', cid: 'c', did: DID, rkey: 'c' }))
+    const component = await mountPicker(['zod'])
+    const name = component.find('input[placeholder="Name"]')
+    expect(name.attributes('maxlength')).toBeUndefined()
+
+    await name.setValue('📦'.repeat(65))
+    await component.find('form').trigger('submit')
+    expect(component.find('[role="alert"]').text()).toContain('64')
+    expect(create).not.toHaveBeenCalled()
+
+    await name.setValue('📦'.repeat(64))
+    await component.find('form').trigger('submit')
+    await vi.waitFor(() => expect(create).toHaveBeenCalledOnce())
+  })
 })
