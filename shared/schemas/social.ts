@@ -34,11 +34,11 @@ export const CollectionBodySchema = v.object({
     v.string(),
     v.trim(),
     v.nonEmpty(),
-    v.maxLength(640),
+    v.maxBytes(640),
     v.maxGraphemes(MAX_COLLECTION_NAME_LENGTH),
   ),
   description: v.optional(
-    v.pipe(v.string(), v.maxLength(3000), v.maxGraphemes(MAX_COLLECTION_DESCRIPTION_LENGTH)),
+    v.pipe(v.string(), v.maxBytes(3000), v.maxGraphemes(MAX_COLLECTION_DESCRIPTION_LENGTH)),
   ),
   items: v.pipe(v.array(CollectionItemSchema), v.maxLength(MAX_COLLECTION_ITEMS)),
 })
