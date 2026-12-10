@@ -37,4 +37,20 @@ describe('CollectionEditor', () => {
     await component.find('form').trigger('submit')
     expect(component.emitted('submit')).toHaveLength(1)
   })
+
+  // Native maxlength counts UTF-16 code units, so it would cut 64 emoji off at 32
+  it('lets the schema, not the browser, limit text length', async () => {
+    const component = await mountSuspended(CollectionEditor)
+    expect(component.find('input[maxlength]').exists()).toBe(false)
+
+    const name = component.find('input')
+    await name.setValue('📦'.repeat(64))
+    await component.find('form').trigger('submit')
+    expect(component.emitted('submit')?.[0]?.[0]).toMatchObject({ name: '📦'.repeat(64) })
+
+    await name.setValue('📦'.repeat(65))
+    await component.find('form').trigger('submit')
+    expect(component.emitted('submit')).toHaveLength(1)
+    expect(component.find('[role="alert"]').text()).toContain('64')
+  })
 })
