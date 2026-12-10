@@ -432,19 +432,25 @@ export class CollectionsUtils {
     cursor?: string,
   ): Promise<Paginated<CollectionSummary>> {
     const miniDoc = await this.deps.resolveIdentity(identifier)
-    const { cursor: nextCursor, records } = await this.deps.listFollows(miniDoc, limit, cursor)
-    const subjects = new Map<string, { did: string; rkey: string }>()
-    for (const record of records) {
-      const subject = parseSubjectRef(record.subject)
-      if (subject?.kind === 'collection') subjects.set(subject.uri, subject)
-    }
-    return {
-      cursor: nextCursor,
-      items: await this.hydrate([...subjects.values()], async (owner, subject) => {
-        const stored = await this.getStoredRecord(owner, subject.rkey)
-        return stored && toSummary(owner, subject.rkey, stored)
-      }),
-    }
+    return await skipEmptyPages(cursor, async pageCursor => {
+      const { cursor: nextCursor, records } = await this.deps.listFollows(
+        miniDoc,
+        limit,
+        pageCursor,
+      )
+      const subjects = new Map<string, { did: string; rkey: string }>()
+      for (const record of records) {
+        const subject = parseSubjectRef(record.subject)
+        if (subject?.kind === 'collection') subjects.set(subject.uri, subject)
+      }
+      return {
+        cursor: nextCursor,
+        items: await this.hydrate([...subjects.values()], async (owner, subject) => {
+          const stored = await this.getStoredRecord(owner, subject.rkey)
+          return stored && toSummary(owner, subject.rkey, stored)
+        }),
+      }
+    })
   }
 
   /**
