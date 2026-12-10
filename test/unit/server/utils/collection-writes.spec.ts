@@ -27,6 +27,7 @@ const utils = {
   setStoredRecord: vi.fn(async () => {}),
   getStoredRecord: vi.fn(),
   getViewerReaction: vi.fn(),
+  listViewerReactions: vi.fn(async (): Promise<unknown[]> => []),
   getReaction: vi.fn(),
   getReactionTotal: vi.fn(async () => 4),
   recordReaction: vi.fn(async () => ({ total: 1, viewerHas: true })),
@@ -190,6 +191,18 @@ describe('setReaction', () => {
       { rkey: '3follow' },
     )
     expect(utils.recordUnreaction).toHaveBeenCalledWith('follow', URI, VIEWER, 4)
+  })
+
+  it('deletes every record the viewer has, so a duplicate from another tab cannot linger', async () => {
+    const like = (rkey: string) => ({ did: VIEWER, collection: 'dev.npmx.feed.like', rkey })
+    utils.getViewerReaction.mockResolvedValue(like('3new'))
+    utils.listViewerReactions.mockResolvedValue([like('3old'), like('3dupe')])
+    await writes.setReaction(sessionFor(VIEWER), REF, 'like', false)
+    expect(client.delete.mock.calls.map(([, { rkey }]) => rkey).sort()).toEqual([
+      '3dupe',
+      '3new',
+      '3old',
+    ])
   })
 
   it('refuses to follow your own collection', async () => {

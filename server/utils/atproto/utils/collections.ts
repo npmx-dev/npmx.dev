@@ -254,20 +254,31 @@ export class CollectionsUtils {
 
   /** The viewer's like or follow record for a collection, or null. */
   getViewerReaction(reaction: Reaction, uri: string, viewerDid: string): Promise<Backlink | null> {
-    const { nsid, path } = REACTIONS[reaction]
     return this.cached(CACHE_VIEWER_REACTION_KEY(reaction, uri, viewerDid), async () => {
-      const { data } = await this.deps.constellation.getBackLinks(
-        uri,
-        nsid,
-        path,
-        1,
-        undefined,
-        false,
-        [[viewerDid]],
-        0,
-      )
-      return data.records[0] ?? null
+      const [record] = await this.listViewerReactions(reaction, uri, viewerDid, 1)
+      return record ?? null
     })
+  }
+
+  /** Uncached: every like or follow record the viewer has for a collection. */
+  async listViewerReactions(
+    reaction: Reaction,
+    uri: string,
+    viewerDid: string,
+    limit = 100,
+  ): Promise<Backlink[]> {
+    const { nsid, path } = REACTIONS[reaction]
+    const { data } = await this.deps.constellation.getBackLinks(
+      uri,
+      nsid,
+      path,
+      limit,
+      undefined,
+      false,
+      [[viewerDid]],
+      0,
+    )
+    return data.records
   }
 
   // Constellation takes a few seconds to see a new record, so writes update the cache directly,
