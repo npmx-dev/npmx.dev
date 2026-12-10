@@ -311,6 +311,28 @@ describe('CollectionsUtils.listFollowedCollections', () => {
     expect(page.cursor).toBe('next')
     expect(page.items.map(c => c.name)).toEqual(['Parsers'])
   })
+
+  it('reads past pages that filtering empties, up to a cap', async () => {
+    const pages: Record<string, { cursor?: string; subject: string }> = {
+      start: { cursor: 'p2', subject: COLLECTION_SUBJECT_REF(ALICE, RKEY_B) },
+      p2: { cursor: 'p3', subject: COLLECTION_SUBJECT_REF(ALICE, RKEY_B) },
+      p3: { cursor: 'p4', subject: COLLECTION_SUBJECT_REF(ALICE, RKEY_A) },
+    }
+    const listFollows = vi.fn(async (_doc: MiniDoc, _limit: number, cursor?: string) => {
+      const { cursor: next, subject } = pages[cursor ?? 'start']!
+      return { cursor: next, records: [{ rkey: 'f', subject }] }
+    })
+    const { utils } = setup({ [key(ALICE, RKEY_A)]: record('Parsers', []) }, { listFollows })
+
+    const page = await utils.listFollowedCollections(BOB, 1)
+    expect(page).toMatchObject({ cursor: 'p4', items: [{ name: 'Parsers' }] })
+
+    pages.p3 = { cursor: 'p4', subject: COLLECTION_SUBJECT_REF(ALICE, RKEY_C) }
+    listFollows.mockClear()
+    // Gives up after three pages rather than walking an account's whole follow list
+    expect(await utils.listFollowedCollections(BOB, 1)).toEqual({ cursor: 'p4', items: [] })
+    expect(listFollows).toHaveBeenCalledTimes(3)
+  })
 })
 
 describe('CollectionsUtils.listUserCollections', () => {

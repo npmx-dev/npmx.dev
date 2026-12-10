@@ -38,6 +38,7 @@ const PDS_TIMEOUT_MS = 5_000
 const RESOLVE_CONCURRENCY = 16
 // A collection can include up to 1,000 others on slow PDSes; past this, the rest show unavailable
 const RESOLVE_BUDGET_MS = 10_000
+const MAX_EMPTY_PAGES = 3
 
 export type StoredRecord = { uri: string; cid: string; value: dev.npmx.collection.Main }
 type ListedRecord = StoredRecord & { rkey: string }
@@ -388,19 +389,37 @@ export class CollectionsUtils {
     cursor?: string,
   ): Promise<Paginated<CollectionSummary>> {
     const miniDoc = await this.deps.resolveIdentity(identifier)
-    const { cursor: nextCursor, records } = await this.deps.listFollows(miniDoc, limit, cursor)
-    const subjects = new Map<string, { did: string; rkey: string }>()
-    for (const record of records) {
-      const subject = parseSubjectRef(record.subject)
-      if (subject?.kind === 'collection') subjects.set(subject.uri, subject)
+    return await this.skipEmptyPages(cursor, async pageCursor => {
+      const { cursor: nextCursor, records } = await this.deps.listFollows(
+        miniDoc,
+        limit,
+        pageCursor,
+      )
+      const subjects = new Map<string, { did: string; rkey: string }>()
+      for (const record of records) {
+        const subject = parseSubjectRef(record.subject)
+        if (subject?.kind === 'collection') subjects.set(subject.uri, subject)
+      }
+      return {
+        cursor: nextCursor,
+        items: await this.hydrate([...subjects.values()], async (owner, subject) => {
+          const stored = await this.getStoredRecord(owner, subject.rkey)
+          return stored && toSummary(owner, subject.rkey, stored)
+        }),
+      }
+    })
+  }
+
+  // Filtering can empty a whole page; the UI reads an empty page as the end, stranding later ones
+  private async skipEmptyPages<T>(
+    cursor: string | undefined,
+    fetchPage: (cursor?: string) => Promise<Paginated<T>>,
+  ): Promise<Paginated<T>> {
+    let page = await fetchPage(cursor)
+    for (let tries = 1; !page.items.length && page.cursor && tries < MAX_EMPTY_PAGES; tries++) {
+      page = await fetchPage(page.cursor)
     }
-    return {
-      cursor: nextCursor,
-      items: await this.hydrate([...subjects.values()], async (owner, subject) => {
-        const stored = await this.getStoredRecord(owner, subject.rkey)
-        return stored && toSummary(owner, subject.rkey, stored)
-      }),
-    }
+    return page
   }
 
   /**
