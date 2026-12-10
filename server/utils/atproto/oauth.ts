@@ -158,6 +158,8 @@ export async function throwOnMissingOAuthScope(oAuthSession: OAuthSession, requi
 
 export function eventHandlerWithOAuthSession<T extends EventHandlerRequest, D>(
   handler: EventHandlerWithOAuthSession<T, D>,
+  // For public reads, where a lost session should just mean signed out
+  { optional = false }: { optional?: boolean } = {},
 ) {
   return defineEventHandler(async event => {
     const { oauthSession, serverSession } = await getOAuthSession(event)
@@ -168,6 +170,7 @@ export function eventHandlerWithOAuthSession<T extends EventHandlerRequest, D>(
       // cleans up our server side session store
       await serverSession?.clear()
       clearSessionHintCookie(event)
+      if (optional) return await handler(event, undefined, serverSession)
       throw createError({
         status: 401,
         message: 'User needs to re authenticate',
