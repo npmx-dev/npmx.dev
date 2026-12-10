@@ -23,6 +23,8 @@ const CACHE_MAX_AGE = CACHE_MAX_AGE_ONE_MINUTE * 5
 // The owner's PDS is whatever their DID doc says, so it may be slow or hostile.
 const PDS_TIMEOUT_MS = 5_000
 const RESOLVE_CONCURRENCY = 16
+// A collection can include up to 1,000 others on slow PDSes; past this, the rest show unavailable
+const RESOLVE_BUDGET_MS = 10_000
 
 export type StoredRecord = { uri: string; cid: string; value: dev.npmx.collection.Main }
 type ListedRecord = StoredRecord & { rkey: string }
@@ -172,9 +174,10 @@ export class CollectionsUtils {
     const stored = await this.getStoredRecord(miniDoc, rkey)
     if (!stored) return null
 
+    const deadline = Date.now() + RESOLVE_BUDGET_MS
     const items = await mapWithConcurrency(
       stored.value.items,
-      item => this.resolveItem(item.subjectRef, item.note),
+      item => this.resolveItem(item.subjectRef, item.note, deadline),
       RESOLVE_CONCURRENCY,
     )
     return { ...toSummary(miniDoc, rkey, stored), items }
@@ -185,6 +188,7 @@ export class CollectionsUtils {
   private async resolveItem(
     subjectRef: string,
     note: string | undefined,
+    deadline: number,
   ): Promise<CollectionItemView> {
     const subject = parseSubjectRef(subjectRef)
     if (!subject) return { kind: 'unknown', subjectRef, note }
@@ -195,7 +199,10 @@ export class CollectionsUtils {
 
     const unavailable = (unavailableReason: CollectionUnavailableReason) =>
       ({ kind: 'collection', subjectRef, note, collection: null, unavailableReason }) as const
-    try {
+    const remaining = deadline - Date.now()
+    if (remaining <= 0) return unavailable('unresolvable')
+
+    const lookup = async (): Promise<CollectionItemView> => {
       const miniDoc = await this.deps.resolveIdentity(subject.did)
       const stored = await this.getStoredRecord(miniDoc, subject.rkey)
       if (!stored) return unavailable('unresolvable')
@@ -205,8 +212,17 @@ export class CollectionsUtils {
         note,
         collection: toSummary(miniDoc, subject.rkey, stored),
       }
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timedOut = new Promise<CollectionItemView>(resolve => {
+      timer = setTimeout(() => resolve(unavailable('unresolvable')), remaining)
+    })
+    try {
+      return await Promise.race([lookup(), timedOut])
     } catch {
       return unavailable('unresolvable')
+    } finally {
+      clearTimeout(timer)
     }
   }
 

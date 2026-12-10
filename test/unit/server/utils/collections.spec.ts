@@ -135,6 +135,37 @@ describe('CollectionsUtils.getCollection', () => {
     ])
   })
 
+  it('gives up on included collections that outlast the time budget', async () => {
+    vi.useFakeTimers()
+    try {
+      const records: RecordMap = {
+        [key(ALICE, RKEY_A)]: record('A', [
+          COLLECTION_SUBJECT_REF(BOB, RKEY_B),
+          COLLECTION_SUBJECT_REF(MALLORY, RKEY_C),
+        ]),
+        [key(BOB, RKEY_B)]: record('B', []),
+      }
+      const { utils } = setup(records, {
+        fetchRecord: async (doc, rkey) => {
+          if (doc.did === MALLORY) return new Promise(() => {})
+          const value = records[key(doc.did, rkey)]
+          return { uri: COLLECTION_SUBJECT_REF(doc.did, rkey), cid: `cid-${rkey}`, value }
+        },
+      })
+
+      const pending = utils.getCollection(ALICE, RKEY_A)
+      await vi.advanceTimersByTimeAsync(10_000)
+      const view = await pending
+
+      expect(view?.items).toEqual([
+        expect.objectContaining({ collection: expect.objectContaining({ name: 'B' }) }),
+        expect.objectContaining({ collection: null, unavailableReason: 'unresolvable' }),
+      ])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('caches records, including misses', async () => {
     const { utils, fetchRecord } = setup({ [key(ALICE, RKEY_A)]: record('A', []) })
     await utils.getCollection(ALICE, RKEY_A)
