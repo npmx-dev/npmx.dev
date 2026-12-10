@@ -115,6 +115,11 @@ describe('CollectionBodySchema', () => {
   it.each([
     ['blank name', { name: '   ', items: [] }],
     ['name over 64 graphemes', { name: 'a'.repeat(65), items: [] }],
+    // 300 graphemes and 3,000 UTF-16 units, but the lexicon caps UTF-8 bytes
+    [
+      'description over 3,000 bytes',
+      { name: 'x', description: `e${'́'.repeat(9)}`.repeat(300), items: [] },
+    ],
     ['unknown subjectRef kind', { name: 'x', items: [{ subjectRef: 'https://example.com' }] }],
     [
       'note over 140 graphemes',
