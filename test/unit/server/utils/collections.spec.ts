@@ -427,6 +427,20 @@ describe('CollectionsUtils.getCollectionsContaining', () => {
 
     expect(result.items).toEqual([])
   })
+
+  it('reads past pages that filtering empties', async () => {
+    const { utils, constellation } = setup({
+      [key(BOB, RKEY_B)]: record('Still has it', [PACKAGE_SUBJECT_REF('zod')]),
+    })
+    constellation.getBackLinks
+      .mockResolvedValueOnce(backlinkPage('p2', ALICE, RKEY_A))
+      .mockResolvedValueOnce(backlinkPage('p3', BOB, RKEY_B))
+
+    const result = await utils.getCollectionsContaining(PACKAGE_SUBJECT_REF('zod'), 1)
+
+    expect(result).toMatchObject({ cursor: 'p3', items: [{ name: 'Still has it' }] })
+    expect(constellation.getBackLinks).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('CollectionsUtils.listUserCollections', () => {

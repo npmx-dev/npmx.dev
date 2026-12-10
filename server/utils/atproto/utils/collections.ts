@@ -442,21 +442,23 @@ export class CollectionsUtils {
     limit: number,
     cursor?: string,
   ): Promise<Paginated<CollectionSummary>> {
-    const { data } = await this.deps.constellation.getBackLinks(
-      subjectRef,
-      COLLECTION_NSID,
-      ITEMS_PATH,
-      limit,
-      cursor,
-      false,
-      [],
-      0,
-    )
-    return {
-      cursor: data.cursor,
-      total: data.total,
-      items: await this.hydrateBacklinks(data.records, subjectRef),
-    }
+    return await this.skipEmptyPages(cursor, async pageCursor => {
+      const { data } = await this.deps.constellation.getBackLinks(
+        subjectRef,
+        COLLECTION_NSID,
+        ITEMS_PATH,
+        limit,
+        pageCursor,
+        false,
+        [],
+        0,
+      )
+      return {
+        cursor: data.cursor,
+        total: data.total,
+        items: await this.hydrateBacklinks(data.records, subjectRef),
+      }
+    })
   }
 
   countCollectionsContaining(subjectRef: string): Promise<number> {
