@@ -180,9 +180,16 @@ export async function setReaction(
   const totalBefore = await utils.getReactionTotal(reaction, uri)
 
   if (!on) {
-    await (reaction === 'like'
-      ? client.delete(dev.npmx.feed.like, { rkey: existing!.rkey })
-      : client.delete(dev.npmx.graph.follow, { rkey: existing!.rkey }))
+    // Two tabs reacting at once can each create a record; any left behind would bring it back
+    const records = await utils.listViewerReactions(reaction, uri, did)
+    const rkeys = new Set([existing!.rkey, ...records.map(record => record.rkey)])
+    await Promise.all(
+      Array.from(rkeys, rkey =>
+        reaction === 'like'
+          ? client.delete(dev.npmx.feed.like, { rkey })
+          : client.delete(dev.npmx.graph.follow, { rkey }),
+      ),
+    )
     return await utils.recordUnreaction(reaction, uri, did, totalBefore)
   }
 
