@@ -7,8 +7,10 @@ import type {
   MiniDoc,
   OwnCollection,
 } from '#shared/types/social'
+import { createSafeFetch } from '@atproto-labs/fetch-node'
 import { Client } from '@atproto/lex'
 import { createError } from 'nuxt/server'
+import { PDS_FETCH_OPTIONS } from '#server/utils/atproto/pds-fetch'
 import { IdentityUtils } from '#server/utils/atproto/utils/identity'
 import { getCacheAdapter } from '#server/utils/cache/adapter'
 import * as com from '#shared/types/lexicons/com'
@@ -23,12 +25,20 @@ const COLLECTION_NSID = dev.npmx.collection.$nsid
 const CACHE_PREFIX = 'atproto-collections:'
 const CACHE_RECORD_KEY = (did: string, rkey: string) => `${CACHE_PREFIX}${did}:${rkey}:record`
 const CACHE_MAX_AGE = CACHE_MAX_AGE_ONE_MINUTE * 5
-// Of 100 each: bounds the request for an account with a huge number of collections
-const MAX_OWN_COLLECTION_PAGES = 10
 
 // The owner's PDS is whatever their DID doc says, so it may be slow or hostile.
 const PDS_TIMEOUT_MS = 5_000
+// pdsFetch's 512 kB suits small records. A collection can reach ~1 MB, or ~4 MB if its notes are
+// full of characters JSON escapes.
+const recordFetch = createSafeFetch({ ...PDS_FETCH_OPTIONS, responseMaxSize: 4 * 1024 * 1024 })
+// Sized so a page of large but realistic collections fits
+const LIST_PAGE_SIZE = 25
+const listFetch = createSafeFetch({ ...PDS_FETCH_OPTIONS, responseMaxSize: 32 * 1024 * 1024 })
+// Up to 1000: bounds the request for an account with a huge number of collections
+const MAX_OWN_COLLECTION_PAGES = 1000 / LIST_PAGE_SIZE
 const RESOLVE_CONCURRENCY = 16
+// A collection can include up to 1,000 others on slow PDSes; past this, the rest show unavailable
+const RESOLVE_BUDGET_MS = 10_000
 
 export type StoredRecord = { uri: string; cid: string; value: dev.npmx.collection.Main }
 type ListedRecord = StoredRecord & { rkey: string }
@@ -84,7 +94,7 @@ function defaultDeps(): CollectionsDeps {
     cache: getCacheAdapter('generic'),
     resolveIdentity: identifier => identity.getMiniDoc(identifier) as Promise<MiniDoc>,
     fetchRecord: async (miniDoc, rkey) => {
-      const client = new Client(miniDoc.pds, { headers: HEADERS })
+      const client = new Client({ service: miniDoc.pds, fetch: recordFetch }, { headers: HEADERS })
       const response = await client.xrpcSafe(com.atproto.repo.getRecord, {
         params: {
           repo: miniDoc.did as `did:${string}:${string}`,
@@ -101,16 +111,17 @@ function defaultDeps(): CollectionsDeps {
       throw createError({ status: 502, message: `Failed to fetch collection from PDS` })
     },
     listRecords: async (miniDoc, limit, cursor) => {
-      const client = new Client(miniDoc.pds, { headers: HEADERS })
+      const pageSize = Math.min(limit, LIST_PAGE_SIZE)
+      const client = new Client({ service: miniDoc.pds, fetch: listFetch }, { headers: HEADERS })
       const result = await client.list(dev.npmx.collection, {
         repo: miniDoc.did as `did:${string}:${string}`,
-        limit,
+        limit: pageSize,
         cursor,
         signal: AbortSignal.timeout(PDS_TIMEOUT_MS),
       })
       return {
         // PDSes return a cursor even on the last page; a short page means there's no more
-        cursor: result.records.length < limit ? undefined : result.cursor,
+        cursor: result.records.length < pageSize ? undefined : result.cursor,
         // Invalid records come from other clients; skip them rather than fail the list
         records: result.records.flatMap(record => {
           const rkey = record.uri.split('/').pop()
@@ -178,9 +189,10 @@ export class CollectionsUtils {
     const stored = await this.getStoredRecord(miniDoc, rkey)
     if (!stored) return null
 
+    const deadline = Date.now() + RESOLVE_BUDGET_MS
     const items = await mapWithConcurrency(
       stored.value.items,
-      item => this.resolveItem(item.subjectRef, item.note),
+      item => this.resolveItem(item.subjectRef, item.note, deadline),
       RESOLVE_CONCURRENCY,
     )
     return { ...toSummary(miniDoc, rkey, stored), items }
@@ -191,6 +203,7 @@ export class CollectionsUtils {
   private async resolveItem(
     subjectRef: string,
     note: string | undefined,
+    deadline: number,
   ): Promise<CollectionItemView> {
     const subject = parseSubjectRef(subjectRef)
     if (!subject) return { kind: 'unknown', subjectRef, note }
@@ -201,7 +214,10 @@ export class CollectionsUtils {
 
     const unavailable = (unavailableReason: CollectionUnavailableReason) =>
       ({ kind: 'collection', subjectRef, note, collection: null, unavailableReason }) as const
-    try {
+    const remaining = deadline - Date.now()
+    if (remaining <= 0) return unavailable('unresolvable')
+
+    const lookup = async (): Promise<CollectionItemView> => {
       const miniDoc = await this.deps.resolveIdentity(subject.did)
       const stored = await this.getStoredRecord(miniDoc, subject.rkey)
       if (!stored) return unavailable('unresolvable')
@@ -211,8 +227,17 @@ export class CollectionsUtils {
         note,
         collection: toSummary(miniDoc, subject.rkey, stored),
       }
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timedOut = new Promise<CollectionItemView>(resolve => {
+      timer = setTimeout(() => resolve(unavailable('unresolvable')), remaining)
+    })
+    try {
+      return await Promise.race([lookup(), timedOut])
     } catch {
       return unavailable('unresolvable')
+    } finally {
+      clearTimeout(timer)
     }
   }
 
@@ -235,7 +260,7 @@ export class CollectionsUtils {
     const records: ListedRecord[] = []
     let cursor: string | undefined
     for (let page = 0; page < MAX_OWN_COLLECTION_PAGES; page++) {
-      const result = await this.deps.listRecords(miniDoc, 100, cursor)
+      const result = await this.deps.listRecords(miniDoc, LIST_PAGE_SIZE, cursor)
       records.push(...result.records)
       cursor = result.cursor
       if (!cursor) break
