@@ -504,6 +504,7 @@
       "full_reason": "A collection holds up to {max} items.",
       "save_error": "Couldn't update this collection. Please try again.",
       "create_error": "Couldn't create the collection. Please try again.",
+      "name_too_long": "Shorten the name to {max} characters or fewer.",
       "name_placeholder": "Name",
       "create": "Create",
       "created": "Created {name}"

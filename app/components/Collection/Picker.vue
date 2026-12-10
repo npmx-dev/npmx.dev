@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import * as v from 'valibot'
+import { CollectionBodySchema } from '#shared/schemas/social'
 import type { OwnCollection } from '#shared/types/social'
 import {
   MAX_COLLECTION_ITEMS,
@@ -65,6 +67,12 @@ const createError = shallowRef('')
 async function submitNew() {
   const name = newName.value.trim()
   if (!name || isCreating.value) return
+  if (!v.is(CollectionBodySchema.entries.name, name)) {
+    createError.value = $t('collections.picker.name_too_long', {
+      max: $n(MAX_COLLECTION_NAME_LENGTH),
+    })
+    return
+  }
   isCreating.value = true
   createError.value = ''
   try {
@@ -149,7 +157,6 @@ const fullReasonId = useId()
           :id="newNameId"
           v-model="newName"
           class="min-w-0 flex-1"
-          :maxlength="MAX_COLLECTION_NAME_LENGTH"
           :no-correct="false"
           :placeholder="$t('collections.picker.name_placeholder')"
         />

@@ -410,6 +410,7 @@
       "full_reason": "Une collection peut contenir jusqu'à {max} éléments.",
       "save_error": "Impossible de mettre à jour cette collection. Veuillez réessayer.",
       "create_error": "Impossible de créer la collection. Veuillez réessayer.",
+      "name_too_long": "Raccourcissez le nom à {max} caractères maximum.",
       "name_placeholder": "Nom",
       "create": "Créer",
       "created": "{name} créée"
