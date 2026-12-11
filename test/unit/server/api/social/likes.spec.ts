@@ -200,3 +200,38 @@ describe('GET /api/social/like-status/[...pkg]', () => {
     expect(setResponseHeaderMock).toHaveBeenCalledWith(event, 'Cache-Control', 'private, no-store')
   })
 })
+
+describe('eventHandlerWithOAuthSession', () => {
+  // Signed in once, but the PDS session can no longer be restored
+  function lostSessionEvent() {
+    const event = createEvent({ h3: 'sealed-session' })
+    const clear = vi.fn()
+    useSessionMock.mockResolvedValue({ data: { public: { did: 'did:plc:alice123' } }, clear })
+    return { event, clear }
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('rejects a lost session with 401', async () => {
+    const handler = vi.fn()
+    const { event, clear } = lostSessionEvent()
+
+    await expect(eventHandlerWithOAuthSession(handler)(event)).rejects.toMatchObject({
+      status: 401,
+    })
+    expect(handler).not.toHaveBeenCalled()
+    expect(clear).toHaveBeenCalled()
+  })
+
+  it('treats a lost session as signed out when optional', async () => {
+    const handler = vi.fn(async (_event: H3Event, session: unknown) => session ?? 'anonymous')
+    const { event, clear } = lostSessionEvent()
+
+    await expect(eventHandlerWithOAuthSession(handler, { optional: true })(event)).resolves.toBe(
+      'anonymous',
+    )
+    expect(clear).toHaveBeenCalled()
+  })
+})

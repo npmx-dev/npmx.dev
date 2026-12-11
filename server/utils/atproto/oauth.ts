@@ -14,13 +14,18 @@ import {
   hasServerSessionCookie,
   useServerSession,
 } from '#server/utils/server-session'
-import { COLLECTIONS_SCOPE, LIKES_SCOPE, PROFILE_SCOPE } from '#shared/utils/constants'
+import {
+  COLLECTIONS_SCOPE,
+  FOLLOWS_SCOPE,
+  LIKES_SCOPE,
+  PROFILE_SCOPE,
+} from '#shared/utils/constants'
 import type { UserServerSession } from '#shared/types/userSession'
 // @ts-expect-error virtual file from oauth module
 import { clientUri } from '#oauth/config'
 
 // TODO: If you add writing a new record you will need to add a scope for it
-export const scope = `atproto ${LIKES_SCOPE} ${PROFILE_SCOPE} ${COLLECTIONS_SCOPE}`
+export const scope = `atproto ${LIKES_SCOPE} ${PROFILE_SCOPE} ${COLLECTIONS_SCOPE} ${FOLLOWS_SCOPE}`
 
 /**
  * Resolves a did to a handle via DoH or via the http website calls
@@ -153,6 +158,8 @@ export async function throwOnMissingOAuthScope(oAuthSession: OAuthSession, requi
 
 export function eventHandlerWithOAuthSession<T extends EventHandlerRequest, D>(
   handler: EventHandlerWithOAuthSession<T, D>,
+  // For public reads, where a lost session should just mean signed out
+  { optional = false }: { optional?: boolean } = {},
 ) {
   return defineEventHandler(async event => {
     const { oauthSession, serverSession } = await getOAuthSession(event)
@@ -163,6 +170,7 @@ export function eventHandlerWithOAuthSession<T extends EventHandlerRequest, D>(
       // cleans up our server side session store
       await serverSession?.clear()
       clearSessionHintCookie(event)
+      if (optional) return await handler(event, undefined, serverSession)
       throw createError({
         status: 401,
         message: 'User needs to re authenticate',
