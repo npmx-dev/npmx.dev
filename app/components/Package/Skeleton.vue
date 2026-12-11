@@ -2,19 +2,20 @@
 
 <template>
   <!-- Package header — matches area-header in [...name].vue -->
-  <header class="bg-bg pt-6 pb-2 pb-1 w-full container">
+  <header class="bg-bg pt-5 pb-1 w-full container">
     <!-- Package name -->
     <div class="flex items-baseline justify-between gap-x-2 gap-y-1 flex-wrap min-w-0">
       <h1 class="font-mono text-2xl sm:text-3xl font-medium">
-        <SkeletonInline class="block! h-9 w-48" />
+        <SkeletonInline class="block! h-9 w-48 max-sm:w-28" />
       </h1>
       <div class="flex gap-2 flex-wrap items-stretch">
-        <!-- Compare placeholder -->
-        <SkeletonBlock class="w-9 md:w-36 h-9 rounded" />
         <!-- Likes button placeholder -->
-        <SkeletonBlock class="w-14 h-9 rounded" />
-        <!-- Fund link placeholder -->
-        <SkeletonBlock class="w-22 h-9 rounded self-baseline" />
+        <SkeletonBlock class="w-22 h-9.5 rounded" data-testid="skeleton-likes" />
+        <!-- Social mentions placeholder -->
+        <SkeletonBlock
+          class="w-44 max-sm:w-[6.125rem] h-9.5 rounded"
+          data-testid="skeleton-mentions"
+        />
       </div>
     </div>
   </header>
@@ -27,9 +28,9 @@
       </span>
       <!-- Docs + Code + Compare nav placeholder (hidden on mobile) -->
       <div class="flex items-center gap-0.5 p-0.5">
-        <SkeletonInline class="h-7 w-22 rounded" />
-        <SkeletonInline class="h-7 w-20 rounded" />
-        <SkeletonInline class="h-7 w-26 rounded" />
+        <SkeletonInline class="h-8 w-22 rounded" />
+        <SkeletonInline class="h-8 w-20 rounded" />
+        <SkeletonInline class="h-8 w-26 rounded" />
       </div>
     </div>
   </div>

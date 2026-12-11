@@ -555,6 +555,11 @@
       "top_rank_label": "#{rank}",
       "top_rank_link_label": "View likes leaderboard. This package is ranked #{rank}."
     },
+    "social_mentions": {
+      "label": "Mentions | {count} mention | {count} mentions",
+      "link_label": "Mentions on Bluesky | {count} mention on Bluesky | {count} mentions on Bluesky",
+      "tooltip": "View mentions on Bluesky"
+    },
     "docs": {
       "contents": "Contents",
       "default_not_available": "Docs are not available for this version.",
