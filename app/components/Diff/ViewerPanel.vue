@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onClickOutside } from '@vueuse/core'
+import { onClickOutside, refDebounced } from '@vueuse/core'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 
 const bytesFormatter = useBytesFormatter()
@@ -15,6 +15,9 @@ const mergeModifiedLines = ref(true)
 const maxChangeRatio = ref(0.45)
 const maxDiffDistance = ref(30)
 const inlineMaxCharEdits = ref(2)
+const debouncedMaxChangeRatio = refDebounced(maxChangeRatio, 250)
+const debouncedMaxDiffDistance = refDebounced(maxDiffDistance, 250)
+const debouncedInlineMaxCharEdits = refDebounced(inlineMaxCharEdits, 250)
 const wordWrap = ref(false)
 const showOptions = ref(false)
 const optionsDropdownRef = useTemplateRef('optionsDropdownRef')
@@ -43,9 +46,9 @@ const apiQuery = computed(() => {
 
   return {
     mergeModifiedLines: String(mergeModifiedLines.value),
-    maxChangeRatio: String(maxChangeRatio.value),
-    maxDiffDistance: String(maxDiffDistance.value),
-    inlineMaxCharEdits: String(inlineMaxCharEdits.value),
+    maxChangeRatio: String(debouncedMaxChangeRatio.value),
+    maxDiffDistance: String(debouncedMaxDiffDistance.value),
+    inlineMaxCharEdits: String(debouncedInlineMaxCharEdits.value),
   }
 })
 
@@ -223,9 +226,7 @@ useCommandPaletteContextCommands(
               v-if="showOptions"
               class="absolute inset-ie-0 top-full mt-2 z-20 p-4 bg-bg-elevated border border-border rounded-xl shadow-2xl overflow-auto"
               :style="{
-                width: mergeModifiedLines
-                  ? 'min(420px, calc(100vw - 24px))'
-                  : 'min(320px, calc(100vw - 24px))',
+                width: 'min(420px, calc(100vw - 24px))',
                 maxWidth: 'calc(100vw - 24px)',
                 maxHeight: '70vh',
               }"
@@ -246,10 +247,7 @@ useCommandPaletteContextCommands(
                   />
 
                   <!-- Sliders -->
-                  <div
-                    class="flex flex-col gap-2 transition-opacity duration-150"
-                    :class="mergeModifiedLines ? 'opacity-100' : 'opacity-0'"
-                  >
+                  <div v-if="mergeModifiedLines" class="flex flex-col gap-2">
                     <!-- Change ratio slider -->
                     <div class="sr-only">
                       <label for="change-ratio">{{ $t('compare.change_ratio') }}</label>
