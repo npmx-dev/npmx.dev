@@ -87,8 +87,20 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
   // Track which packages are currently being fetched
   const loadingPackages = shallowRef(new Set<string>())
 
-  // Track install size loading separately (it's slower)
+  // Track install size loading separately (it's slower). Counted per spec so a
+  // later deferred request cannot clear the flag while another one is running.
   const installSizeLoading = shallowRef(false)
+  const installSizePending = new Map<string, number>()
+
+  function setInstallSizePending(spec: string, pending: boolean) {
+    const count = (installSizePending.get(spec) ?? 0) + (pending ? 1 : -1)
+    if (count > 0) {
+      installSizePending.set(spec, count)
+    } else {
+      installSizePending.delete(spec)
+    }
+    installSizeLoading.value = installSizePending.size > 0
+  }
 
   // Fetch function - only fetches packages not already in cache
   async function fetchPackages(names: string[]) {
@@ -120,8 +132,9 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
 
     try {
       // First pass: fetch fast data (package info, downloads, analysis, vulns)
-      const results = await Promise.all(
-        namesToFetch.map(async (spec): Promise<PackageComparisonData | null> => {
+      await Promise.all(
+        namesToFetch.map(async spec => {
+          let settled: PackageComparisonData | null = null
           try {
             // A spec may include a version or dist-tag (vue@3.6.0, nuxt@next)
             const { name, version: requestedVersion } = parsePackageSpec(spec)
@@ -136,7 +149,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
             )
             const versionData = pkg.requestedVersion
             const resolvedVersion = versionData?.version
-            if (!versionData || !resolvedVersion) return null
+            if (!versionData || !resolvedVersion) return
 
             // Only target a specific version on the API endpoints when one was
             // explicitly requested
@@ -191,7 +204,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               vulnsSeverity = severity
             }
 
-            return {
+            settled = {
               package: {
                 name: pkg.name,
                 version: resolvedVersion,
@@ -224,58 +237,64 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               totalLikes: likes?.totalLikes,
             }
           } catch {
-            return null
+            settled = null
+          } finally {
+            // Publish this package as soon as it settles so a slow sibling
+            // does not hold back the columns that are already loaded (#3346)
+            if (settled) {
+              const updated = new Map(cache.value)
+              updated.set(spec, settled)
+              cache.value = updated
+              // Mark the deferred facets as loading and start this package's
+              // install size request before its column stops loading, so the
+              // cells show a spinner instead of "-" while a sibling is pending
+              setInstallSizePending(spec, true)
+              void fetchInstallSize(spec)
+            }
+            const stillLoading = new Set(loadingPackages.value)
+            stillLoading.delete(spec)
+            loadingPackages.value = stillLoading
           }
         }),
       )
 
-      // Add results to cache
-      const newCache = new Map(cache.value)
-      for (const [i, name] of namesToFetch.entries()) {
-        const data = results[i]
-        if (data) {
-          newCache.set(name, data)
-        }
-      }
-      cache.value = newCache
       loadingPackages.value = new Set()
       status.value = 'success'
-
-      // Second pass: fetch slow install size data in background for new packages
-      installSizeLoading.value = true
-      Promise.all(
-        namesToFetch.map(async spec => {
-          try {
-            const { name, version: requestedVersion } = parsePackageSpec(spec)
-            // Reuse the version resolved during the first pass when one was pinned.
-            const resolvedVersion = cache.value.get(spec)?.package.version
-            const versionSuffix =
-              requestedVersion && resolvedVersion ? `/v/${encodeURIComponent(resolvedVersion)}` : ''
-
-            const installSize = await $fetch<{
-              selfSize: number
-              totalSize: number
-              dependencyCount: number
-            }>(`/api/registry/install-size/${encodePackageName(name)}${versionSuffix}`)
-
-            // Update cache with install size
-            const existing = cache.value.get(spec)
-            if (existing) {
-              const updated = new Map(cache.value)
-              updated.set(spec, { ...existing, installSize })
-              cache.value = updated
-            }
-          } catch {
-            // Install size fetch failed, leave as undefined
-          }
-        }),
-      ).finally(() => {
-        installSizeLoading.value = false
-      })
     } catch (e) {
       loadingPackages.value = new Set()
       error.value = e as Error
       status.value = 'error'
+    }
+  }
+
+  // Deferred pass: fetch slow install size data in background for one package.
+  // Started as soon as that package's first pass settles, so it does not wait
+  // for slower siblings (#3346)
+  async function fetchInstallSize(spec: string) {
+    try {
+      const { name, version: requestedVersion } = parsePackageSpec(spec)
+      // Reuse the version resolved during the first pass when one was pinned.
+      const resolvedVersion = cache.value.get(spec)?.package.version
+      const versionSuffix =
+        requestedVersion && resolvedVersion ? `/v/${encodeURIComponent(resolvedVersion)}` : ''
+
+      const installSize = await $fetch<{
+        selfSize: number
+        totalSize: number
+        dependencyCount: number
+      }>(`/api/registry/install-size/${encodePackageName(name)}${versionSuffix}`)
+
+      // Update cache with install size
+      const existing = cache.value.get(spec)
+      if (existing) {
+        const updated = new Map(cache.value)
+        updated.set(spec, { ...existing, installSize })
+        cache.value = updated
+      }
+    } catch {
+      // Install size fetch failed, leave as undefined
+    } finally {
+      setInstallSizePending(spec, false)
     }
   }
 
@@ -310,9 +329,12 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
 
   // Check if a facet depends on slow-loading data
   function isFacetLoading(facet: ComparisonFacet): boolean {
-    if (!installSizeLoading.value) return false
     // These facets depend on install-size API
-    return facet === 'installSize' || facet === 'totalDependencies'
+    if (facet !== 'installSize' && facet !== 'totalDependencies') return false
+    // Install sizes start per package, so also stay loading while a listed
+    // column is still on its first pass. Otherwise the cells would switch
+    // between a value and a spinner as siblings finish
+    return installSizeLoading.value || packages.value.some(spec => loadingPackages.value.has(spec))
   }
 
   // Check if a specific column (package) is loading
