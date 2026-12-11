@@ -157,7 +157,7 @@ const { data: skillsData } = useLazyFetch<SkillsListResponse>(
   { default: () => ({ package: '', version: '', skills: [] }) },
 )
 
-const { data: packageAnalysis } = usePackageAnalysis(packageName, requestedVersion)
+const { data: packageAnalysis } = usePackageAnalysis(packageName, resolvedVersion)
 const { data: moduleReplacement } = useModuleReplacement(packageName)
 
 if (
