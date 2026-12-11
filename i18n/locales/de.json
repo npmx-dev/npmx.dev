@@ -417,10 +417,7 @@
     "skills": {
       "title": "Agentenfähigkeiten",
       "skills_available": "{count} Fähigkeit verfügbar | {count} Fähigkeiten verfügbar",
-      "compatible_with": "Kompatibel mit {tool}",
       "install": "Installieren",
-      "installation_method": "Installationsmethode",
-      "learn_more": "Mehr erfahren",
       "available_skills": "Verfügbare Fähigkeiten",
       "click_to_expand": "Klicken zum Aufklappen",
       "no_description": "Keine Beschreibung",
@@ -429,8 +426,7 @@
         "refs": "{count} Referenz | {count} Referenzen",
         "assets": "{count} Asset | {count} Assets"
       },
-      "view_source": "Quelltext ansehen",
-      "skills_cli": "Skills-CLI"
+      "view_source": "Quelltext ansehen"
     },
     "links": {
       "main": "Hauptseite",

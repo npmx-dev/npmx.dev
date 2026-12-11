@@ -519,10 +519,7 @@
     "skills": {
       "title": "Agent Skills",
       "skills_available": "{count} skill available | {count} skills available",
-      "compatible_with": "Compatible with {tool}",
       "install": "Install",
-      "installation_method": "Installation method",
-      "learn_more": "Learn more",
       "available_skills": "Available Skills",
       "click_to_expand": "Click to expand",
       "no_description": "No description",
@@ -531,8 +528,7 @@
         "refs": "{count} ref | {count} refs",
         "assets": "{count} asset | {count} assets"
       },
-      "view_source": "View source",
-      "skills_cli": "skills CLI"
+      "view_source": "View source"
     },
     "links": {
       "main": "main",

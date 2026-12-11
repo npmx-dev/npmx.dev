@@ -253,10 +253,7 @@
     "skills": {
       "title": "एजंट कौशल्ये",
       "skills_available": "{count} कौशल्य उपलब्ध | {count} कौशल्ये उपलब्ध",
-      "compatible_with": "{tool} शी सुसंगत",
       "install": "स्थापित करा",
-      "installation_method": "स्थापना पद्धत",
-      "learn_more": "अधिक जाणून घ्या",
       "available_skills": "उपलब्ध कौशल्ये",
       "click_to_expand": "विस्तारित करण्यासाठी क्लिक करा",
       "no_description": "कोणतेही वर्णन नाही",
@@ -265,8 +262,7 @@
         "refs": "{count} संदर्भ | {count} संदर्भ",
         "assets": "{count} मालमत्ता | {count} मालमत्ता"
       },
-      "view_source": "स्रोत पहा",
-      "skills_cli": "Skills CLI"
+      "view_source": "स्रोत पहा"
     },
     "links": {
       "main": "मुख्य",

@@ -417,10 +417,7 @@
     "skills": {
       "title": "Agent Becerileri",
       "skills_available": "{count} beceri mevcut | {count} beceri mevcut",
-      "compatible_with": "{tool} ile uyumlu",
       "install": "Kur",
-      "installation_method": "Kurulum yöntemi",
-      "learn_more": "Daha fazla bilgi",
       "available_skills": "Mevcut Beceriler",
       "click_to_expand": "Genişletmek için tıklayın",
       "no_description": "Açıklama yok",
@@ -429,8 +426,7 @@
         "refs": "{count} referans | {count} referans",
         "assets": "{count} varlık | {count} varlık"
       },
-      "view_source": "Kaynağa bak",
-      "skills_cli": "skills CLI"
+      "view_source": "Kaynağa bak"
     },
     "links": {
       "main": "ana",
