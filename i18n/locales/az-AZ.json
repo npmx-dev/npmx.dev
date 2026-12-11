@@ -100,7 +100,7 @@
     "placeholder": "əmr yazın...",
     "back": "Geri",
     "empty": "Uyğun əmr yoxdur",
-    "empty_search_hint": "\"{query}\" üçün axtarmaq üçün Enter düyməsini basın.",
+    "empty_search_hint": "\"{query}\" üzrə axtarış etmək üçün Enter düyməsini basın.",
     "current": "cari",
     "here": "buradasınız",
     "connected": "qoşulub",
@@ -128,12 +128,12 @@
     },
     "actions": {
       "search": "Axtar",
-      "search_for": "\"{query}\" üçün axtar",
+      "search_for": "\"{query}\" üzrə axtar",
       "keyboard_shortcuts": "Klaviatura qısayolları",
       "help_translate": "Tərcüməyə kömək et"
     },
     "connections": {
-      "npm_connect": "npm CLI-a qoşul",
+      "npm_connect": "npm CLI-yə qoşul",
       "npm_connected": "npm CLI (~{username})",
       "npm_disconnect": "npm CLI bağlantısını kəs",
       "atmosphere_connect": "Atmosphere-ə qoşul",
@@ -164,7 +164,7 @@
       "code": "Kod",
       "diff": "Fərq",
       "compare": "Bu paketi müqayisə et",
-      "download": "Tarball-u endir",
+      "download": "Tarball arxivini endir",
       "changelog": "Dəyişiklik jurnalı",
       "stats": "Statistika"
     },
@@ -173,7 +173,7 @@
     },
     "diff": {
       "merge_modified_lines": "Dəyişdirilmiş sətirləri birləşdir",
-      "word_wrap": "Sətir keçidi"
+      "word_wrap": "Sətirlərin avtomatik bölünməsi"
     },
     "version": {
       "label": "{version}"
@@ -181,7 +181,7 @@
     "status": {
       "available_in_context": "{context}. Əmr mövcud deyil | {context}. 1 əmr mövcuddur | {context}. {count} əmr mövcuddur",
       "matching_in_context": "{context}. Uyğun əmr yoxdur | {context}. 1 uyğun əmr | {context}. {count} uyğun əmr",
-      "no_matches_search_in_context": "{context}. Uyğun əmr yoxdur. \"{query}\" üçün axtarmaq üçün Enter düyməsini basın."
+      "no_matches_search_in_context": "{context}. Uyğun əmr yoxdur. \"{query}\" üzrə axtarış etmək üçün Enter düyməsini basın."
     },
     "announcements": {
       "language_changed": "Dil {language} olaraq təyin edildi.",
@@ -191,7 +191,7 @@
       "accent_color_changed": "Vurğu rəngi {color} olaraq təyin edildi.",
       "background_theme_changed": "Fon tonu {theme} olaraq təyin edildi.",
       "foreground_theme_changed": "Ön plan tonu {theme} olaraq təyin edildi.",
-      "download_started": "{package} tarball-u endirilir.",
+      "download_started": "{package} paketinin tarball arxivi endirilir.",
       "copied_to_clipboard": "Mübadilə buferinə kopyalandı.",
       "npm_disconnected": "npm CLI bağlantısı kəsildi.",
       "atmosphere_disconnected": "Atmosphere bağlantısı kəsildi.",
@@ -221,17 +221,17 @@
     "meta_description": "Paketləri və layihə asılılıqlarını araşdırmaq üçün npmx alətlərinə baxın",
     "deps_stats": {
       "name": "asılılıq statistikası",
-      "description": "package.json yükləyin və hər asılılığın statistikasına baxın"
+      "description": "package.json faylını yükləyin və hər asılılığın statistikasına baxın"
     }
   },
   "deps_stats": {
     "title": "asılılıq statistikası",
     "meta_title": "Asılılıq statistikası - npmx",
-    "meta_description": "package.json yükləyin və hər asılılığın statistikasını araşdırın",
+    "meta_description": "package.json faylını yükləyin və hər asılılığın statistikasını araşdırın",
     "upload": {
       "section": "Package.json",
       "label": "package.json yüklə",
-      "hint": "package.json faylını bura atın və ya fayl seçin. Yalnız asılılıq sahələri oxunur — heç nə serverə yüklənmir",
+      "hint": "package.json faylını bura sürükləyin və ya fayl seçin. Yalnız asılılıq sahələri oxunur — heç nə serverə yüklənmir",
       "clear": "Təmizlə",
       "invalid_package_json": "Yanlış package.json"
     },
@@ -241,15 +241,15 @@
       "filter_label": "Asılılıqları süz",
       "filter_placeholder": "Asılılıqları süz...",
       "empty": "Bu package.json-da asılılıq tapılmadı",
-      "no_matches": "Süzgəcinizə uyğun asılılıq yoxdur",
+      "no_matches": "Filtrinizə uyğun asılılıq yoxdur",
       "non_registry": "npm reyestrindən olan paket deyil"
     },
     "stats": {
       "empty_title": "Asılılıq seçin",
       "empty_description": "Endirmələri, həcmi, zəiflikləri, trendləri və digər məlumatları görmək üçün siyahıdan paket seçin",
-      "non_registry_title": "Lokal və ya uzaq asılılıq",
-      "non_registry_description": "Bu qeyd fayl, workspace, git və ya URL asılılığına işarə edir, buna görə reyestr statistikası mövcud deyil",
-      "declared_range": "Elan edilmiş",
+      "non_registry_title": "Lokal və ya uzaq mənbəli asılılıq",
+      "non_registry_description": "Bu qeyd fayl, workspace, Git və ya URL asılılığına istinad edir, buna görə reyestr statistikası mövcud deyil",
+      "declared_range": "Göstərilən",
       "resolved_version": "Ən son",
       "open_full_stats": "Tam statistikanı aç"
     }
@@ -284,8 +284,8 @@
     "title": "noodles",
     "meta_description": "npmx-də göstərdiyimiz bütün noodle-lar — mövsümi loqolar, sürprizlər və onların arxasındakı hekayələr.",
     "latest": "Son noodle-lar",
-    "what_is": "Noodles nədir",
-    "what_is_body": "Noodles buraxılışları, bayramları, tədbirləri və qeyd etməyə dəyər digər anları qeyd etmək üçün ana səhifədə göstərdiyimiz npmx loqosunun əyləncəli variantlarıdır. Onları Google Doodles kimi düşünün, sadəcə npm paketləri üçün.",
+    "what_is": "Noodles nədir?",
+    "what_is_body": "Noodles — buraxılışlar, bayramlar, tədbirlər və digər əlamətdar anlar münasibətilə ana səhifədə göstərdiyimiz npmx loqosunun əyləncəli variantlarıdır. Bunları npm paketləri üçün Google Doodles kimi düşünün.",
     "empty": "Hələ noodle yoxdur.",
     "load_more": "Daha {count} yüklə",
     "dates": "Aktiv tarixlər",
@@ -372,9 +372,9 @@
     "keyboard_shortcuts_enabled_description": "Klaviatura qısayolları digər brauzer və ya sistem qısayolları ilə toqquşarsa deaktiv edilə bilər",
     "enable_code_ligatures": "Kodda liqaturaları aktivləşdir",
     "enable_changelog_autoscroll": "Tələb olunan versiyaya avtomatik sürüşdür",
-    "enable_changelog_autoscroll_description": "Paketin dəyişiklik jurnalında tələb olunan versiyaya və ya ona yaxın yerə avtomatik sürüşdürün",
+    "enable_changelog_autoscroll_description": "Paketin dəyişiklik jurnalını avtomatik olaraq tələb olunan versiyaya və ya ona yaxın hissəyə sürüşdürün",
     "reset_settings": "Bütün tənzimləmələri sıfırla",
-    "reset_settings_description": "Bütün tənzimləmələri standart dəyərlərinə qaytarın. Diliniz saxlanılır.",
+    "reset_settings_description": "Bütün tənzimləmələri standart dəyərlərinə qaytarın. Dil seçiminiz dəyişməyəcək.",
     "reset_settings_confirm": "Bütün tənzimləmələr standart dəyərlərə sıfırlansın?"
   },
   "i18n": {
@@ -479,19 +479,19 @@
       "deps": "{count} daha çox asılılıq"
     },
     "size_decrease": {
-      "title_size": "v{version} versiyasından bəri paket həcmi azalıb!",
+      "title_size": "v{version} versiyasından bəri paketin həcmi azalıb!",
       "title_deps": "v{version} versiyasından bəri asılılıqların sayı azalıb!",
-      "title_both": "v{version} versiyasından bəri paket həcmi və asılılıqların sayı azalıb!",
-      "size": "Quraşdırma həcmi {percent} azalıb ({size} daha kiçik)",
-      "deps": "{count} asılılıq az | {count} asılılıq az"
+      "title_both": "v{version} versiyasından bəri paketin həcmi və asılılıqların sayı azalıb!",
+      "size": "Quraşdırma həcmi {percent} azalıb (azalma: {size})",
+      "deps": "{count} asılılıq daha az | {count} asılılıq daha az"
     },
     "replacement": {
       "title": "Bu asılılığa ehtiyacınız olmaya bilər.",
       "example": "Nümunə:",
       "native": "Bu, Node {nodeVersion}-dən bəri mövcud olan {replacement} ilə əvəz edilə bilər.",
       "native_no_version": "Bu paket {replacement} ilə əvəz edilə bilər.",
-      "simple": "Bu paket lazımsız olaraq qeyd edilib, tövsiyə: {replacement}",
-      "documented": "Bu paket üçün daha performanslı alternativlər olduğu qeyd edilib.",
+      "simple": "Bu paketə ehtiyac olmadığı qeyd edilib. Tövsiyə: {replacement}",
+      "documented": "Bu paket üçün daha yüksək performansa malik alternativlərin olduğu qeyd edilib.",
       "none": "Bu paket artıq lazımsız olaraq qeyd edilib və funksionallığı bütün mühərriklərdə yerli olaraq mövcuddur.",
       "learn_more": "Ətraflı öyrən",
       "learn_more_above": "Yuxarıda ətraflı öyrənin.",
@@ -553,7 +553,7 @@
       "unlike": "Bəyənməni geri al",
       "top_rank_tooltip": "Bu, npmx-də ən çox bəyənilən ilk 10 paketdən biridir! (#{rank})",
       "top_rank_label": "#{rank}",
-      "top_rank_link_label": "Bəyənmə reytinqinə bax. Bu paket #{rank} yerdədir."
+      "top_rank_link_label": "Bəyənmə reytinqinə bax. Bu paketin reytinqdəki yeri: #{rank}."
     },
     "docs": {
       "contents": "Məzmun",
@@ -571,7 +571,7 @@
       "pm_label": "Paket meneceri",
       "copy_command": "Quraşdırma əmrini kopyala",
       "copy_dev_command": "Dev quraşdırma əmrini kopyala",
-      "copy_types_command": "Tiplərin quraşdırma əmrini kopyala",
+      "copy_types_command": "Tip paketinin quraşdırma əmrini kopyala",
       "dev_dependency_hint": "Adətən dev asılılıq olaraq quraşdırılır",
       "view_types": "{package} paketinə bax",
       "types_label": "Tiplər",
@@ -586,7 +586,7 @@
     "run": {
       "title": "İşə sal",
       "locally": "Lokal işə sal",
-      "copy_command": "Lokal işə salmaq üçün əmri kopyala"
+      "copy_command": "Lokal olaraq işə salmaq üçün əmri kopyala"
     },
     "command": {
       "copied_install": "Quraşdırma əmri kopyalandı",
@@ -626,7 +626,7 @@
       "description_to_none_provenance": "Bu versiya {provenance} olmadan dərc edilib.",
       "description_to_none_trustedPublisher": "Bu versiya {trustedPublishing} olmadan dərc edilib.",
       "description_to_provenance_trustedPublisher": "Bu versiya {provenance} istifadə edir, lakin {trustedPublishing} yox.",
-      "description_to_trustedPublisher_without_provenance": "Bu versiya {trustedPublishing} istifadə edir, lakin {provenance} olmadan dərc edilib.",
+      "description_to_trustedPublisher_without_provenance": "Bu versiya {trustedPublishing} üsulu ilə, lakin {provenance} olmadan dərc edilib.",
       "fallback_install_provenance": "Quraşdırma əmrləri {version} versiyasına sabitlənib — mənşəsi olan son versiya.",
       "fallback_install_trustedPublisher": "Quraşdırma əmrləri {version} versiyasına sabitlənib — etibarlı nəşrçi olan son versiya.",
       "provenance_link_text": "mənşə",
@@ -664,11 +664,11 @@
       "grouping_major": "Major",
       "grouping_minor": "Minor",
       "grouping_versions_title": "Versiyalar",
-      "grouping_versions_about": "Versiya qruplaşdırması haqqında",
+      "grouping_versions_about": "Versiyaların qruplaşdırılması haqqında",
       "grouping_versions_all": "Hamısı",
       "grouping_versions_only_recent": "Yalnız son",
       "grouping_usage_title": "İstifadə",
-      "grouping_usage_about": "İstifadə qruplaşdırması haqqında",
+      "grouping_usage_about": "İstifadəyə görə qruplaşdırma haqqında",
       "grouping_usage_all": "Hamısı",
       "grouping_usage_most_used": "Ən çox istifadə olunan",
       "order_by_downloads": "Endirmələrə görə sırala",
@@ -682,7 +682,7 @@
       "filter_tooltip_link": "semver aralığı",
       "license_change_help": "Lisenziya Dəyişikliyi Təfərrüatları",
       "license_change_warning": "Əvvəlki versiyadan bəri lisenziya dəyişib.",
-      "license_change_record": "Bu paketin lisenziyası \"{from}\"-dən \"{to}\"-yə dəyişib.",
+      "license_change_record": "Bu paketin lisenziyası dəyişib: \"{from}\" → \"{to}\".",
       "no_matches": "Bu aralığa uyğun versiya yoxdur",
       "copy_alt": {
         "per_version_analysis": "{version} versiyası {downloads} dəfə endirilmişdir",
@@ -690,24 +690,24 @@
       },
       "page_title": "Versiya Tarixçəsi",
       "current_tags": "Cari Teqlər",
-      "no_match_filter": "{filter} ilə uyğun versiya yoxdur"
+      "no_match_filter": "{filter} filtrinə uyğun versiya yoxdur"
     },
     "timeline": {
       "load_newer": "Daha yeni versiyaları yüklə",
       "load_more": "Daha çox yüklə",
       "load_error": "Zaman xətti yüklənə bilmədi. Bir az sonra yenidən cəhd edin.",
-      "no_stable_versions": "Göstəriləcək stabil versiya yoxdur. Öncədən buraxılışları daxil etmək üçün “yalnız stabil” seçimini söndürün.",
+      "no_stable_versions": "Göstəriləcək stabil versiya yoxdur. Ön buraxılışları daxil etmək üçün “yalnız stabil” seçimini söndürün.",
       "size_increase": "Quraşdırma həcmi {percent}% artıb ({size})",
       "size_decrease": "Quraşdırma həcmi {percent}% azalıb ({size})",
       "dep_increase": "{count} asılılıq əlavə edilib | {count} asılılıq əlavə edilib",
       "dep_decrease": "{count} asılılıq silinib | {count} asılılıq silinib",
-      "license_change": "Lisenziya {from}-dən {to}-yə dəyişib",
+      "license_change": "Lisenziya dəyişib: {from} → {to}",
       "esm_added": "Modul tipi ESM-ə dəyişib",
       "esm_removed": "Modul tipi ESM-dən CJS-ə dəyişib",
       "types_added": "TypeScript tipləri əlavə edilib",
       "types_removed": "TypeScript tipləri silinib",
       "trusted_publisher_added": "Etibarlı nəşr aktivləşdirilib",
-      "trusted_publisher_removed": "Etibarlı nəşr silinib",
+      "trusted_publisher_removed": "Etibarlı nəşr ləğv edilib",
       "provenance_added": "Mənşə aktivləşdirilib",
       "provenance_removed": "Mənşə silinib",
       "deprecated": "Köhnəlmiş",
@@ -726,11 +726,11 @@
         "copy_alt": {
           "key_changes": "Əsas dəyişikliklər: {version_events}.",
           "version_events": "versiya {version}: {events}",
-          "general_description": "{package} paketinin {metric} göstəricisini {first} versiyasından {last} versiyasına qədər göstərən xətt diaqramı. {first} versiyasında {metric} {first_value}, {last} versiyasında isə {last_value}-dir (ümumilikdə {overall_progress_percentage}%). {key_changes} {watermark}.",
+          "general_description": "{package} paketinin {first} versiyasından {last} versiyasına qədər {metric} göstəricisini əks etdirən xətt diaqramı. {first} versiyasında {metric}: {first_value}; {last} versiyasında: {last_value} (ümumilikdə {overall_progress_percentage}%). {key_changes} {watermark}.",
           "stackbar_segment_share": "{segment}: {value} ({percentage})",
           "stackbar_top_segments": "{version} versiyasında ən böyük seqmentlər bunlardır: {segments}.",
-          "stackbar_largest_increase": "Ən böyük artım {segment}-dədir, {delta} artıb.",
-          "stackbar_largest_decrease": "Ən böyük azalma {segment}-dədir, {delta} azalıb."
+          "stackbar_largest_increase": "Ən çox artan seqment: {segment} (artım: {delta}).",
+          "stackbar_largest_decrease": "Ən çox azalan seqment: {segment} (azalma: {delta})."
         }
       }
     },
@@ -745,7 +745,7 @@
       "outdated_patch": "Patch yeniləməsi mövcuddur (son: {latest})",
       "has_replacement": "Bu asılılığın tövsiyə olunan əvəzləyiciləri var",
       "vulnerabilities_count": "{count} zəiflik | {count} zəiflik",
-      "aliased_to": "{name} ləqəbi ilə"
+      "aliased_to": "Əsl paket adı: {name}"
     },
     "peer_dependencies": {
       "title": "Peer Asılılıq ({count}) | Peer Asılılıqlar ({count})",
@@ -776,7 +776,7 @@
       "chart_assistive_text": {
         "keyboard_navigation_horizontal": "Məlumat nöqtələri arasında keçid etmək üçün sol və sağ ox düymələrindən istifadə edin.",
         "keyboard_navigation_vertical": "Məlumat nöqtələri arasında keçid etmək üçün yuxarı və aşağı ox düymələrindən istifadə edin.",
-        "table_available": "Bu diaqram üçün məlumat cədvəli aşağıda mövcuddur.",
+        "table_available": "Bu diaqramın məlumat cədvəli aşağıdadır.",
         "table_caption": "Diaqramın məlumat cədvəli"
       },
       "table_view": "Cədvəl görünüşü",
@@ -796,7 +796,7 @@
       "date_range": "{start} - {end}",
       "date_range_multiline": "{start}\n- {end}",
       "download_file": "{fileType} endir",
-      "copy_file": "{fileType} kopyala",
+      "copy_file": "{fileType} faylını kopyala",
       "toggle_annotator": "Annotator keçid",
       "toggle_fullscreen": "Tam ekran rejimini dəyiş",
       "toggle_stack_mode": "Yığın rejimini dəyişdir",
@@ -833,7 +833,7 @@
         "trend_undefined": "müəyyən edilməyib (kifayət qədər məlumat yoxdur)",
         "button_label": "Alt mətni kopyala",
         "watermark": "Aşağıda su nişanı yazılıb \"./npmx npm reyestri üçün sürətli, müasir brauzer\"",
-        "watermark_top": "Yuxarıda su nişanı yazılıb \"./npmx npm reyestri üçün sürətli, müasir brauzer\"",
+        "watermark_top": "Yuxarıdakı su nişanında bu mətn yazılıb: \"./npmx npm reyestri üçün sürətli, müasir brauzer\"",
         "analysis": "{package_name} {start_value}-dən başlayır və {end_value}-də bitir, zaman intervalı başına {downloads_slope} endirmə meyli ilə {trend} trend göstərir",
         "estimation": "Son dəyər cari dövr üçün qismən məlumatlara əsaslanan təxmindir.",
         "estimations": "Son dəyərlər cari dövr üçün qismən məlumatlara əsaslanan təxminlərdir.",
@@ -841,12 +841,12 @@
         "single_package": "{package} paketi üçün endirmə xətt diaqramı.",
         "general_description": "Y oxu endirmələrin sayını təmsil edir. X oxu tarix aralığını təmsil edir, {start_date}-dən {end_date}-ə, {granularity} zaman dövrü ilə.{estimation_notice} {packages_analysis}. {watermark}.",
         "facet_bar_general_description": "{packages} üçün {facet} göstəricisini ({description}) müqayisə edən üfüqi çubuq diaqramı. {facet_analysis} {watermark}.",
-        "facet_bar_analysis": "{package_name} paketinin dəyəri {value}-dir."
+        "facet_bar_analysis": "{package_name} paketinin göstəricisi: {value}."
       },
       "embedding": {
         "chart": "Bu diaqramı yerləşdir",
         "copy_url": "Diaqramı veb saytınıza yerləşdirmək üçün bu URL-i kopyalayın",
-        "preview": "Önizləmə",
+        "preview": "Önbaxış",
         "tip": "URL-də startDate və endDate göstərilməyibsə, qrafik standart olaraq son 12 ayı göstərəcək."
       },
       "sparkline_zoom_reset": {
@@ -856,19 +856,19 @@
       "downloads_heatmap": {
         "title": "Gündəlik endirmələr: son 52 həftə, {from} - {to}",
         "legend": {
-          "anomalies": "Endirmə sayı olmayan və ya anomal olan günlər",
+          "anomalies": "Endirmə sayı barədə məlumatı olmayan və ya anomal göstəriciləri olan günlər",
           "max": "Maks: {date} tarixində {value} endirmə",
           "min": "Min: {date} tarixində {value} endirmə"
         },
-        "nav_hint": "← → ↑ ↓ istifadə edin",
+        "nav_hint": "← → ↑ ↓ düymələrindən istifadə edin",
         "copy_alt": {
           "introduction": "{package_name} paketi üçün gündəlik endirmələrin istilik xəritəsi. {date_range}.",
           "no_data": "Bu dövr üçün etibarlı endirmə məlumatı yoxdur.",
-          "summary": "{days} gün ərzində cəmi {total} endirmə qeydə alınıb, gündə orta hesabla {average} endirmə.",
+          "summary": "{days} gün ərzində cəmi {total} endirmə qeydə alınıb. Gündəlik orta göstərici: {average} endirmə.",
           "peak": "Ən yüksək gündəlik fəallıq {date} tarixində {downloads} endirmə ilə qeydə alınıb.",
           "busiest_weekday": "Həftənin ən fəal günü orta hesabla {average} endirmə ilə {weekday} olub.",
           "weekday_comparison": "Orta hesabla iş günlərində gündə {weekdays} endirmə, həftə sonlarında isə {weekends} endirmə qeydə alınıb.",
-          "weekly_trend": "Etibarlı məlumatı olan ilk və son tam həftələr arasında həftəlik endirmələr {change} dəyişib: {first}-dən {last}-ə.",
+          "weekly_trend": "Etibarlı məlumatı olan ilk və son tam həftələr arasında həftəlik endirmələr {change} dəyişib ({first} → {last}).",
           "excluded_days": "Çatışmayan, anomal və ya hələ əlçatan olmayan məlumatlara görə {count} təqvim günü bu statistikaya daxil edilməyib."
         }
       }
@@ -878,7 +878,7 @@
       "version_distribution_title": "{version} versiyası üçün həftəlik endirmələr",
       "community_distribution": "İcma adaptasiya paylanmasına bax",
       "subtitle": "Bütün versiyalar üzrə",
-      "sparkline_nav_hint": "← → istifadə edin"
+      "sparkline_nav_hint": "← → düymələrindən istifadə edin"
     },
     "install_scripts": {
       "title": "Quraşdırma Skriptləri",
@@ -971,7 +971,7 @@
     },
     "download": {
       "button": "Endir",
-      "tarball": "Tarball-u .tar.gz kimi endir"
+      "tarball": "Tarball arxivini .tar.gz formatında endir"
     }
   },
   "leaderboard": {
@@ -1190,7 +1190,7 @@
     },
     "file_path": "Fayl yolu",
     "binary_file": "Binar fayl",
-    "binary_rendering_warning": "\"{contentType}\" fayl tipi önizləmə üçün dəstəklənmir.",
+    "binary_rendering_warning": "\"{contentType}\" fayl tipi önbaxış üçün dəstəklənmir.",
     "possibly_unnecessary": "Dərc edilmiş paketdə lazımsız ola bilər"
   },
   "badges": {
@@ -1204,8 +1204,8 @@
     },
     "trusted_publishing": {
       "label": "etibarlı nəşr",
-      "title": "Etibarlı nəşr ilə dərc edilib",
-      "title_via": "{provider} vasitəsilə etibarlı nəşr ilə dərc edilib"
+      "title": "Etibarlı nəşr üsulu ilə dərc edilib",
+      "title_via": "{provider} üzərindən etibarlı nəşr üsulu ilə dərc edilib"
     },
     "jsr": {
       "title": "JSR-də də mövcuddur"
@@ -1262,7 +1262,7 @@
       "insecure": "Xəbərdarlıqlı"
     },
     "view_selected": "Seçilənlərə bax",
-    "clear_selected_label": "Seçilənləri təmizlə",
+    "clear_selected_label": "Seçimi ləğv et",
     "sort": {
       "label": "Paketləri sırala",
       "toggle_direction": "Sıralama istiqamətini dəyişdir",
@@ -1397,21 +1397,21 @@
   "sponsors_page": {
     "title": "Sponsorlar",
     "heading": "sponsorlar",
-    "meta_description": "npmx-i dəstəkləyin və təhlükəsizlik, etibar, optimallaşdırma və tədqiqat sahəsində ekosistem işimizi sürətləndirməyə kömək edin.",
-    "intro": "npmx-i dəstəkləyin və tərtibatçılar və dəstəkçilər üçün gördüyümüz ekosistem işini böyütməyə kömək edin.",
+    "meta_description": "npmx-i dəstəkləyin və təhlükəsizlik, etibar, optimallaşdırma və tədqiqat sahələrində ekosistemin inkişafı üçün gördüyümüz işləri sürətləndirməyə kömək edin.",
+    "intro": "npmx-i dəstəkləyin və tərtibatçılar və dəstəkçilər üçün ekosistemin inkişafı istiqamətində gördüyümüz işləri genişləndirməyə kömək edin.",
     "what_we_do": {
       "title": "Nə edirik",
-      "description": "Gündəlik inkişafda istifadə etdiyimiz alətlər üçün təhlükəsizlik, etibar, optimallaşdırma və tədqiqat sahəsindəki problemləri sürətlə, rahat və yüksək keyfiyyətlə həll edən ekosistem qururuq. Bu layihə tərtibatçılar tərəfindən tərtibatçılar üçün hazırlanır. Geniş istifadə olunan kitabxanaların müəllifləri olaraq komandaların ehtiyaclarını anlayırıq və dəstəkçilərin və layihələrin ən çox nəyə ehtiyac duyduğunu fəal şəkildə öyrənirik."
+      "description": "Gündəlik proqram təminatı hazırlayarkən istifadə etdiyimiz alətlərlə bağlı təhlükəsizlik, etibar, optimallaşdırma və tədqiqat problemlərini sürətlə, rahat şəkildə və yüksək keyfiyyətlə həll edən ekosistem qururuq. Bu layihə tərtibatçılar tərəfindən tərtibatçılar üçün hazırlanır. Geniş istifadə olunan kitabxanaların müəllifləri kimi komandaların ehtiyaclarını anlayır və dəstəkçilərin, eləcə də layihələrin ən çox nəyə ehtiyac duyduğunu fəal şəkildə araşdırırıq."
     },
     "what_support_means": {
       "title": "Dəstək nə deməkdir",
-      "description": "Planlarımız və əlaqələrimiz, eləcə də qurduqlarımızı paylaşmaq və başqalarından öyrənmək istəyimiz böyüməkdə davam edir. Dəstəyiniz layihəni, xarici çıxışları, konfransları və daha geniş ekosistemi maliyyələşdirməyə kömək edir və ən əsası icmamızı böyütməyə davam etməyimizə imkan verir."
+      "description": "Planlarımız və əlaqələrimiz genişlənir, yaratdıqlarımızı paylaşmaq və başqalarından öyrənmək istəyimiz isə artır. Dəstəyiniz layihəni, digər tədbirlərdəki çıxışları, konfransları və daha geniş ekosistemi maliyyələşdirməyə kömək edir. Ən əsası, icmamızı böyütməyə davam etməyimizə imkan verir."
     },
     "cta": "Sponsorluq səviyyələrinə bax",
-    "community_growth_footnote": "* {link} 2026-cı ilin I rüb tədqiqatına əsasən.",
+    "community_growth_footnote": "* 2026-cı ilin I rübü üzrə {link} tədqiqatına əsasən.",
     "what_this_means_for_you": {
       "title": "Bu sizin üçün nə deməkdir",
-      "description": "npmx təkcə tərtibatçı təcrübəsini yaxşılaşdırmaq və gündəlik kritik boşluqları aradan qaldırmaqla bağlı deyil. İlk altı ayımızda artıq minlərlə komanda və çoxsaylı tərtibatçı üçün standart mənbəyə çevrilmişik. Siz yalnız komandalarınız üçün daha stabil alət deyil, həm də daim böyüyən yüksək səviyyəli mühəndis auditoriyası qarşısında görünürlük əldə edirsiniz.",
+      "description": "npmx yalnız tərtibatçı təcrübəsinin yaxşılaşdırılmasına və gündəlik işdəki kritik çatışmazlıqların aradan qaldırılmasına xidmət etmir. İlk altı ayımızda artıq minlərlə komanda və çoxsaylı tərtibatçı üçün standart mənbəyə çevrilmişik. Komandalarınız üçün daha stabil alət əldə etməklə yanaşı, daim böyüyən yüksək səviyyəli mühəndis auditoriyasına da çata bilərsiniz.",
       "cards": {
         "people": {
           "contributors": "əməkdaş",
@@ -1433,7 +1433,7 @@
         },
         "default_source": {
           "title": "standart mənbə",
-          "description": "pnpm npmx-i standart mənbə edib, bir çox paket npmx-ə keçid verəcək şəkildə tənzimlənib"
+          "description": "pnpm npmx-i standart mənbə kimi seçib; bir çox paket npmx-ə keçid verəcək şəkildə tənzimlənib"
         }
       }
     },
@@ -1499,7 +1499,7 @@
       "empty": "Təşkilat tapılmadı",
       "view_all": "Hamısını göstər"
     },
-    "pr": "GitHub pull request #{prNumber}-i aç"
+    "pr": "GitHub-da #{prNumber} nömrəli pull request-i aç"
   },
   "compare": {
     "packages": {
@@ -1520,8 +1520,8 @@
       "table_view": "Cədvəl",
       "charts_view": "Diaqramlar",
       "no_chartable_data": "Seçilmiş aspektlər üçün diaqramda göstəriləcək məlumat yoxdur.",
-      "bar_chart_nav_hint": "↑ ↓ istifadə edin",
-      "line_chart_nav_hint": "← → istifadə edin"
+      "bar_chart_nav_hint": "↑ ↓ düymələrindən istifadə edin",
+      "line_chart_nav_hint": "← → düymələrindən istifadə edin"
     },
     "selector": {
       "search_label": "Paketləri axtar",
@@ -1534,14 +1534,14 @@
     },
     "scatter_chart": {
       "title": "{x} və {y} müqayisəsi",
-      "freshness_score": "Təravət balı",
+      "freshness_score": "Aktuallıq balı",
       "copy_alt": {
-        "analysis": "{package} : {x_name} ({x_value}) və {y_name} ({y_value})",
+        "analysis": "{package}: {x_name} ({x_value}) və {y_name} ({y_value})",
         "description": "{packages} paketləri üçün {x_name} və {y_name} göstəricilərini əks etdirən səpələnmə diaqramı. {analysis}. {watermark}"
       },
       "filename": "{x}-vs-{y}-scatter-chart",
-      "x_axis": "X-OXU ↦",
-      "y_axis": "Y-OXU ↥"
+      "x_axis": "X OXU ↦",
+      "y_axis": "Y OXU ↥"
     },
     "no_dependency": {
       "label": "(Asılılıq yoxdur)",
@@ -1635,8 +1635,8 @@
           "description": "Repozitoriyadakı forkların sayı"
         },
         "issues": {
-          "label": "Xətalar",
-          "description": "Repozitoriyadakı xətaların (issues) sayı"
+          "label": "Issue-lar",
+          "description": "Repozitoriyadakı issue-ların sayı"
         }
       },
       "values": {
@@ -1664,8 +1664,8 @@
     "version_error_message": "Versiyalar müqayisə edilə bilmədi.",
     "version_invalid_url_format": {
       "hint": "Yanlış müqayisə URL-i. Bu formatdan istifadə edin: {0}",
-      "from_version": "haradan",
-      "to_version": "haraya"
+      "from_version": "başlanğıc",
+      "to_version": "son"
     },
     "version_selector_title": "Versiya ilə müqayisə et",
     "summary": "Xülasə",
@@ -1697,9 +1697,9 @@
     "change_ratio": "Dəyişiklik nisbəti",
     "char_edits": "Simvol düzəlişləri",
     "diff_distance": "Fərq məsafəsi",
-    "diff_truncated": "Performans üçün fərq qısaldılıb. Yalnız ilk dəyişdirilmiş sətirlər göstərilir.",
-    "large_diff_mode": "Böyük faylın fərqi performans üçün sətirdaxili düzəlişlərin birləşdirilməsi söndürülmüş halda göstərilir.",
-    "large_diff_options_disabled": "Böyük fayl rejimi performans üçün sətirdaxili düzəlişlərin birləşdirilməsini söndürür.",
+    "diff_truncated": "Performansı qorumaq üçün fərq qısaldılıb. Yalnız ilk dəyişdirilmiş sətirlər göstərilir.",
+    "large_diff_mode": "Performansı qorumaq üçün böyük faylın fərqi sətirdaxili düzəlişlər birləşdirilmədən göstərilir.",
+    "large_diff_options_disabled": "Böyük fayl rejimi performansı qorumaq üçün sətirdaxili düzəlişlərin birləşdirilməsini söndürür.",
     "loading_diff": "Fərq yüklənir...",
     "loading_diff_error": "Fərq yüklənə bilmədi",
     "merge_modified_lines": "Dəyişdirilmiş sətirləri birləşdir",
@@ -1707,7 +1707,7 @@
     "options": "Seçimlər",
     "view_file": "Fayla bax",
     "view_in_code_browser": "Kod brauzerində bax",
-    "word_wrap": "Sətir keçidi"
+    "word_wrap": "Sətirlərin avtomatik bölünməsi"
   },
   "pds": {
     "title": "PDS",
@@ -1850,40 +1850,40 @@
   "translation_status": {
     "title": "tərcümə vəziyyəti",
     "generated_at": "Yaradılma tarixi: {date}",
-    "welcome": "{npmx}-i aşağıdakı dillərdən birinə tərcümə etməyə kömək etmək istəyirsinizsə, doğru yerə gəlmisiniz! Bu avtomatik yenilənən səhifə hazırda köməyinizə ehtiyacı olan bütün məzmunu həmişə göstərir.",
-    "p1": "Standart dil olaraq {lang} istifadə edirik, cəmi {count}. Tərcümə əlavə etməyə kömək etmək istəyirsinizsə, {bylang} bölməsində dili tapın və təfərrüatları açın.",
+    "welcome": "{npmx}-i aşağıdakı dillərdən birinə tərcümə etməyə kömək etmək istəyirsinizsə, düzgün ünvana gəlmisiniz! Bu avtomatik yenilənən səhifədə hazırda tərcüməsinə kömək edə biləcəyiniz bütün məzmun göstərilir.",
+    "p1": "Standart dil kimi {lang} dilindən istifadə edirik (cəmi {count}). Tərcümə əlavə etməyə kömək etmək istəyirsinizsə, {bylang} bölməsində müvafiq dili tapın və təfərrüatlarını açın.",
     "p1_lang": "Amerika ingiliscəsi (en-US)",
-    "p1_count": "0 mesaj | 1 mesaj |{count} mesaj",
-    "p2": "Başlamazdan əvvəl tərcümə prosesimizi və necə iştirak edə biləcəyinizi öyrənmək üçün {guide} oxuyun.",
+    "p1_count": "0 mesaj | 1 mesaj | {count} mesaj",
+    "p2": "Başlamazdan əvvəl tərcümə prosesimiz və ona necə qoşula biləcəyiniz barədə məlumat almaq üçün {guide} oxuyun.",
     "guide": "lokallaşdırma (i18n) bələdçimizi",
     "by_locale": "Dillər üzrə tərcümə irəliləyişi",
-    "complete_text": "Bu tərcümə tamamlanıb, möhtəşəm iş!",
+    "complete_text": "Bu tərcümə tamamlanıb. Əla iş!",
     "missing_text": "çatışmır",
     "missing_keys": "Çatışmayan tərcümə yoxdur | Çatışmayan tərcümə | Çatışmayan tərcümələr",
-    "progress_label": "{locale} üçün irəliləyiş vəziyyəti"
+    "progress_label": "{locale} üzrə tərcümə irəliləyişi"
   },
   "vacations": {
     "title": "məzuniyyətdə",
     "meta_description": "npmx komandası enerji toplayırdı. Discord bir həftə sonra yenidən açıldı.",
     "heading": "enerji toplayırıq",
-    "subtitle": "npmx-i elə bir tempdə qururduq ki, bu, {some} yuxusuna başa gəlirdi. bunun norma olmasını istəmədik! ona görə bir həftə istirahət etdik. birlikdə.",
-    "illustration_alt": "bir sıra rahat ikonlar",
+    "subtitle": "npmx-i elə sürətlə hazırlayırdıq ki, {some} yatmağa vaxtı qalmırdı. bunun normaya çevrilməsini istəmədik! ona görə bir həftə istirahət etdik. birlikdə.",
+    "illustration_alt": "rahatlıq hissi yaradan ikonlardan ibarət bir sıra",
     "poke_log": "Tonqalı qurdala",
     "what": {
       "title": "nə baş verdi",
-      "p1": "discord {dates} bağlı idi.",
+      "p1": "discord {dates} tarixlərində bağlı idi.",
       "dates": "14 – 21 fevral",
       "p2": "bütün dəvət keçidləri silinmişdi və kanallar kilidlənmişdi – söhbətə davam etmək istəyənlər üçün açıq qalan {garden} istisna olmaqla.",
       "garden": "#garden"
     },
     "meantime": {
       "title": "bu arada",
-      "p1": "{site} və {repo} açıq qaldı – insanlar yenə də araşdırdı, bir neçə xəta bildirdi, bir neçə PR açdı, amma əsasən hamı rahat bir ocağın yanında vaxt keçirdi.",
+      "p1": "{site} və {repo} açıq qaldı – insanlar yenə də layihəni araşdırdı, bir neçə xəta bildirdi, bir neçə PR açdı, amma əsasən hamı isti bir ocağın yanında vaxt keçirdi.",
       "repo_link": "repozitoriya"
     },
     "return": {
       "title": "qayıtdıq!",
-      "p1": "enerji toplayıb 3 martadək son həmləyə hazır qayıtdıq. Yeniliklər üçün {social}.",
+      "p1": "enerji toplayıb 3 martadək davam edəcək son mərhələyə hazır qayıtdıq. Yeniliklər üçün {social}.",
       "social_link": "bizi Bluesky-da izləyin"
     },
     "stats": {
@@ -1899,7 +1899,7 @@
   "action_bar": {
     "title": "əməliyyat paneli",
     "selection": "0 seçilib | 1 seçilib | {count} seçilib",
-    "shortcut": "Əməliyyatlara fokuslanmaq üçün \"{key}\" düyməsini basın",
+    "shortcut": "Fokusu əməliyyatlara keçirmək üçün \"{key}\" düyməsini basın",
     "button_close_aria_label": "Əməliyyat panelini bağla"
   },
   "logo_menu": {
@@ -1917,11 +1917,11 @@
       "title": "loqolar",
       "description": "npmx loqolarını SVG və PNG formatlarında endirin. Fonunuza uyğun variantdan istifadə edin.",
       "wordmark": "TAM YAZI LOQOSU",
-      "wordmark_alt": "Tünd fonda mavi xətli npmx tam yazı loqosu",
-      "wordmark_light_alt": "Açıq fonda vurğu rəngli xətli npmx tam yazı loqosu",
+      "wordmark_alt": "Tünd fonda mavi maili xətti olan npmx tam yazı loqosu",
+      "wordmark_light_alt": "Açıq fonda vurğu rəngində maili xətti olan npmx tam yazı loqosu",
       "mark": "LOQO İŞARƏSİ",
-      "mark_alt": "Tünd fonda nöqtə və xətli npmx loqo işarəsi",
-      "mark_light_alt": "Açıq fonda nöqtə və xətli npmx loqo işarəsi",
+      "mark_alt": "Tünd fonda nöqtə və maili xətdən ibarət npmx loqo işarəsi",
+      "mark_light_alt": "Açıq fonda nöqtə və maili xətdən ibarət npmx loqo işarəsi",
       "on_dark": "tünd fonda",
       "on_light": "açıq fonda",
       "download_svg": "SVG",
@@ -1931,7 +1931,7 @@
     },
     "customize": {
       "title": "loqonu fərdiləşdir",
-      "description": "npmx loqosuna öz vurğu rənginiz və fonunuzla baxın. Önizləmə cari tənzimləmələrinizi əks etdirir — rəng seçin, fonu dəyişin və endirin.",
+      "description": "npmx loqosunun seçdiyiniz vurğu rəngi və fonda necə görünəcəyinə baxın. Önbaxış cari tənzimləmələrinizi əks etdirir — rəng seçin, fonu dəyişin və endirin.",
       "accent_label": "vurğu",
       "bg_label": "fon",
       "download_svg_aria": "Fərdiləşdirilmiş loqonu SVG kimi endir",
@@ -1949,7 +1949,7 @@
     },
     "guidelines": {
       "title": "kiçik bir qeyd",
-      "message": "Əlçatanlıq bizim üçün vacibdir və bu baxışda bizə qoşulmağınızı çox istərdik. Qeyd olunan materiallardan istifadə edərkən fonla kifayət qədər kontrast olduğundan əmin olun və 24px-dən kiçik ölçüdən istifadə etməyin. Layihə haqqında başqa resurslara və ya əlavə məlumata ehtiyacınız olarsa, bizimlə {link} vasitəsilə əlaqə saxlayın.",
+      "message": "Əlçatanlıq bizim üçün vacibdir və sizin də bu yanaşmanı mənimsəməyinizi istərdik. Qeyd olunan materiallardan istifadə edərkən fonla kifayət qədər kontrast olduğundan əmin olun və 24px-dən kiçik ölçüdən istifadə etməyin. Layihə haqqında başqa resurslara və ya əlavə məlumata ehtiyacınız olarsa, bizimlə {link} vasitəsilə əlaqə saxlayın.",
       "discord_link_text": "chat.npmx.dev"
     }
   },
@@ -1957,7 +1957,7 @@
   "changelog": {
     "page_title": "Dəyişiklik jurnalı - {name} - npmx",
     "meta_description": "{name} üçün dəyişiklik jurnalı",
-    "pre_release": "Öncədən buraxılış",
+    "pre_release": "Ön buraxılış",
     "draft": "Qaralama",
     "no_logs": "Təəssüf ki, bu paket dəyişiklik jurnalı dərc etmir və ya onun dəyişiklik jurnalının formatı dəstəklənmir.",
     "error": {
