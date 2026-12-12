@@ -19,8 +19,8 @@
     "preview": "nuxt preview"
   },
   "dependencies": {
-    "@nuxt/ui": "4.13.1",
-    "@nuxtjs/mdc": "0.23.4",
+    "@nuxt/ui": "4.13.2",
+    "@nuxtjs/mdc": "0.23.5",
     "better-sqlite3": "13.2.0",
     "docus": "5.15.1",
     "nuxt": "4.7.0",
