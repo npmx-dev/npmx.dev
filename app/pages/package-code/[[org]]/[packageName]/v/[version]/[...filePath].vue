@@ -442,16 +442,20 @@ function getCurrentCodeUrlWithPath(path?: string): string {
   })
 }
 
+const anchorLine = shallowRef<number | null>(null)
+
 // Line number click handler - update URL hash without scrolling
 function handleLineClick(lineNum: number, event: MouseEvent) {
   let newHash: string
   if (event.shiftKey && selectedLines.value) {
     // Shift+click: select range
-    const start = Math.min(selectedLines.value.start, lineNum)
-    const end = Math.max(selectedLines.value.end, lineNum)
+    const anchor = anchorLine.value ?? selectedLines.value.start
+    const start = Math.min(anchor, lineNum)
+    const end = Math.max(anchor, lineNum)
     newHash = `#L${start}-L${end}`
   } else {
     // Single click: select line
+    anchorLine.value = lineNum
     newHash = `#L${lineNum}`
   }
 
