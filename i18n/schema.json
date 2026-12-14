@@ -2122,6 +2122,12 @@
             "types_removed": {
               "type": "string"
             },
+            "install_scripts_added": {
+              "type": "string"
+            },
+            "install_scripts_removed": {
+              "type": "string"
+            },
             "trusted_publisher_added": {
               "type": "string"
             },
