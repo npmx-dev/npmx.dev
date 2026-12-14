@@ -49,6 +49,7 @@
   "dependencies": {
     "@atcute/bluesky-richtext-segmenter": "3.0.2",
     "@atcute/tid": "1.1.4",
+    "@atproto-labs/fetch-node": "0.6.0",
     "@atproto/api": "0.20.41",
     "@atproto/lex": "0.3.6",
     "@atproto/lex-password-session": "0.2.0",
@@ -108,6 +109,7 @@
     "spdx-license-list": "6.12.0",
     "std-env": "4.3.0",
     "ufo": "1.6.4",
+    "undici": "8.14.0",
     "unocss": "66.13.0",
     "valibot": "1.5.0",
     "validate-npm-package-name": "8.0.0",
