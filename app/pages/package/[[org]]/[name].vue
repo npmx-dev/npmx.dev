@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { assertValidPackageName } from '#shared/utils/npm'
+import { CACHE_CONTROL_PAGE_DAY, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { assertValidPackageName, isExactVersion } from '#shared/utils/npm'
 import { getDependencyCount } from '~/utils/npm/dependency-count'
 
 const readmeHeader = useTemplateRef('readmeHeader')
@@ -29,6 +30,12 @@ onMounted(() => {
 })
 
 const { packageName, requestedVersion } = usePackageRoute()
+
+if (requestedVersion.value) {
+  usePageCacheControl(
+    isExactVersion(requestedVersion.value) ? CACHE_CONTROL_PAGE_DAY : CACHE_CONTROL_PAGE_TAG,
+  )
+}
 
 const { data: resolvedVersion, status: resolvedStatus } = await useResolvedVersion(
   packageName,
@@ -478,10 +485,8 @@ useHead({
 useSeoMeta({
   title: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
   ogTitle: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
-  twitterTitle: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
   description: () => pkg.value?.description ?? '',
   ogDescription: () => pkg.value?.description ?? '',
-  twitterDescription: () => pkg.value?.description ?? '',
 })
 
 const showSkeleton = shallowRef(false)

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { CACHE_CONTROL_PAGE_HOUR, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { isExactVersion } from '#shared/utils/npm'
+
 definePageMeta({
   name: 'stats',
   path: '/package-stats/:org?/:packageName/v/:version',
@@ -13,6 +16,10 @@ const packageName = computed(() =>
   route.params.org ? `${route.params.org}/${route.params.packageName}` : route.params.packageName,
 )
 const version = computed(() => route.params.version)
+
+usePageCacheControl(
+  isExactVersion(version.value) ? CACHE_CONTROL_PAGE_HOUR : CACHE_CONTROL_PAGE_TAG,
+)
 
 const { data: pkg } = usePackage(packageName, version)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
@@ -106,7 +113,7 @@ useSeoMeta({
       >
         <div v-for="row in facetRows" :key="row.id" class="py-1">
           <dt class="text-sm text-fg-muted lowercase">{{ row.label }}</dt>
-          <dd class="text-sm font-mono mt-1">
+          <dd class="text-sm font-mono mt-1 min-h-5">
             <span
               v-if="
                 row.loading || status === 'pending' || (status === 'idle' && row.value === null)

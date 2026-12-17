@@ -36,13 +36,9 @@ const hasEstimatedValues = computed(() =>
   >
     <table class="w-full border-separate border-spacing-0 text-start text-sm font-mono">
       <caption class="sr-only">
-        {{
-          $t('package.trends.title')
-        }}
+        {{ $t('package.trends.title') }}
         —
-        {{
-          metricLabel
-        }}
+        {{ metricLabel }}
       </caption>
       <thead class="sticky top-0 z-1 bg-bg-subtle">
         <tr>

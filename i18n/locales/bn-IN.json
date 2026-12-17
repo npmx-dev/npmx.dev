@@ -1403,7 +1403,6 @@
       "search_label": "প্যাকেজ অনুসন্ধান করুন",
       "search_first": "প্যাকেজ অনুসন্ধান করুন...",
       "search_add": "আরেকটি প্যাকেজ যোগ করুন...",
-      "searching": "অনুসন্ধান করা হচ্ছে...",
       "remove_package": "{package} সরান",
       "packages_selected": "{count}/{max}টি প্যাকেজ নির্বাচিত।",
       "add_hint": "তুলনা করার জন্য কমপক্ষে ২টি প্যাকেজ যোগ করুন।"
@@ -1497,18 +1496,6 @@
         "vulnerabilities": {
           "label": "নিরাপত্তা ঝুঁকি",
           "description": "পরিচিত নিরাপত্তা দুর্বলতা"
-        },
-        "githubStars": {
-          "label": "GitHub স্টার",
-          "description": "GitHub রিপোজিটরিতে স্টারের সংখ্যা"
-        },
-        "githubForks": {
-          "label": "GitHub ফর্ক",
-          "description": "GitHub রিপোজিটরিতে ফর্কের সংখ্যা"
-        },
-        "githubIssues": {
-          "label": "GitHub ইস্যু",
-          "description": "GitHub রিপোজিটরিতে ইস্যুর সংখ্যা"
         },
         "createdAt": {
           "label": "তৈরি হয়েছে",

@@ -5,6 +5,11 @@ const props = defineProps<{
   error: NuxtError
 }>()
 
+// a page can set a cdn cache header before it fails
+if (import.meta.server) {
+  useResponseHeader('cache-control').value = 'no-store'
+}
+
 const status = computed(() => props.error.status || 500)
 const statusText = computed(() => {
   if (props.error.statusText) return props.error.statusText

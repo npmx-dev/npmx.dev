@@ -82,6 +82,7 @@ export const theme = {
       'fade-in': '{from { opacity: 0 } to { opacity: 1 }}',
       'slide-up':
         '{from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) }}',
+      'rise-in': '{from { transform: translateY(8px) } to { transform: translateY(0) }}',
       'scale-in':
         '{from { opacity: 0; transform: scale(0.95) } to { opacity: 1; transform: scale(1) }}',
     },
@@ -89,12 +90,14 @@ export const theme = {
       'skeleton-pulse': '2s',
       'fade-in': '0.3s',
       'slide-up': '0.4s',
+      'rise-in': '0.4s',
       'scale-in': '0.2s',
     },
     timingFns: {
       'skeleton-pulse': 'ease-in-out',
       'fade-in': 'ease-out',
       'slide-up': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      'rise-in': 'cubic-bezier(0.22, 1, 0.36, 1)',
       'scale-in': 'cubic-bezier(0.22, 1, 0.36, 1)',
     },
     counts: {
