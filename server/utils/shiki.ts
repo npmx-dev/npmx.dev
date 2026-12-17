@@ -72,18 +72,6 @@ export async function getShikiHighlighter(): Promise<HighlighterCore> {
       import('@shikijs/langs/python'),
       import('@shikijs/langs/rust'),
       import('@shikijs/langs/go'),
-
-      // JVM, native, and build sources
-      import('@shikijs/langs/kotlin'),
-      import('@shikijs/langs/groovy'),
-      import('@shikijs/langs/java'),
-      import('@shikijs/langs/swift'),
-      import('@shikijs/langs/c'),
-      import('@shikijs/langs/cpp'),
-      import('@shikijs/langs/objective-c'),
-      import('@shikijs/langs/objective-cpp'),
-      import('@shikijs/langs/cmake'),
-      import('@shikijs/langs/properties'),
     ],
     langAlias: {
       gjs: 'glimmer-js',
@@ -101,6 +89,57 @@ export async function getShikiHighlighter(): Promise<HighlighterCore> {
     })
 
   return highlighterPromise
+}
+
+/**
+ * Grammars that rarely show up in npm packages. Each one is fetched the first
+ * time a file in that language is highlighted, not when the highlighter is created.
+ */
+// Java is not listed here: @shikijs/langs/xml embeds it, and XML is loaded up front.
+const lazyLanguages = {
+  'c': () => import('@shikijs/langs/c'),
+  'cmake': () => import('@shikijs/langs/cmake'),
+  'cpp': () => import('@shikijs/langs/cpp'),
+  'groovy': () => import('@shikijs/langs/groovy'),
+  'kotlin': () => import('@shikijs/langs/kotlin'),
+  'objective-c': () => import('@shikijs/langs/objective-c'),
+  'objective-cpp': () => import('@shikijs/langs/objective-cpp'),
+  'properties': () => import('@shikijs/langs/properties'),
+  'swift': () => import('@shikijs/langs/swift'),
+}
+
+const lazyLanguageLoads = new Map<string, Promise<void>>()
+
+function hasLoadedLanguage(shiki: HighlighterCore, language: string): boolean {
+  return shiki.getLoadedLanguages().includes(language as never)
+}
+
+/**
+ * Load a long-tail grammar if this highlighter does not already have it.
+ * Common languages are registered in getShikiHighlighter() and resolve immediately.
+ */
+export async function ensureLanguageLoaded(
+  shiki: HighlighterCore,
+  language: string,
+): Promise<void> {
+  if (hasLoadedLanguage(shiki, language)) return
+
+  const load = lazyLanguages[language as keyof typeof lazyLanguages]
+  if (!load) return
+
+  let pending = lazyLanguageLoads.get(language)
+  if (!pending) {
+    pending = shiki
+      .loadLanguage(load())
+      .then(() => undefined)
+      .catch((error: unknown) => {
+        lazyLanguageLoads.delete(language)
+        throw error
+      })
+    lazyLanguageLoads.set(language, pending)
+  }
+
+  await pending
 }
 
 /**
@@ -148,6 +187,7 @@ export function highlightCodeSync(shiki: HighlighterCore, code: string, language
  */
 export async function highlightCodeBlock(code: string, language: string): Promise<string> {
   const shiki = await getShikiHighlighter()
+  await ensureLanguageLoaded(shiki, language)
   return highlightCodeSync(shiki, code, language)
 }
 

@@ -1,4 +1,5 @@
 import { isBuiltin } from 'node:module'
+import { ensureLanguageLoaded } from './shiki'
 // File extension to language mapping
 const EXTENSION_MAP: Record<string, string> = {
   // JavaScript/TypeScript
@@ -292,6 +293,11 @@ export async function highlightCode(
   options?: HighlightOptions,
 ): Promise<string> {
   const shiki = await getShikiHighlighter()
+  try {
+    await ensureLanguageLoaded(shiki, language)
+  } catch {
+    // Fall back to plain when a grammar cannot be loaded
+  }
   const loadedLangs = shiki.getLoadedLanguages()
 
   // Use Shiki if language is loaded

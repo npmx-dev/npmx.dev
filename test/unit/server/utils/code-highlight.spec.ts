@@ -272,6 +272,22 @@ describe('highlightCode', () => {
     expect(html).not.toContain('import-link')
   })
 
+  it('highlights a long-tail language after its grammar loads', async () => {
+    const loaded = ['typescript']
+    mockGetShikiHighlighter.mockResolvedValue({
+      getLoadedLanguages: () => loaded,
+      loadLanguage: async () => {
+        loaded.push('kotlin')
+      },
+      codeToHtml: () =>
+        '<pre class="shiki"><code><span class="line">HIGHLIGHTED</span></code></pre>',
+    })
+
+    const html = await highlightCode('fun main() {}', 'kotlin')
+    expect(html).toContain('HIGHLIGHTED')
+    expect(loaded).toContain('kotlin')
+  })
+
   it('falls back to escaped wrappers when the language is not loaded', async () => {
     mockGetShikiHighlighter.mockResolvedValue({
       getLoadedLanguages: () => ['typescript'],
