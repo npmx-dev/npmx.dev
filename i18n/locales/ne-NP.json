@@ -315,7 +315,8 @@
       "display": "डिस्प्ले",
       "search": "खोज सुविधाहरू",
       "language": "भाषा",
-      "keyboard_shortcuts": "किबोर्ड सर्टकटहरू"
+      "keyboard_shortcuts": "किबोर्ड सर्टकटहरू",
+      "reset": "रिसेट"
     },
     "data_source": {
       "label": "डेटा स्रोत",
@@ -371,7 +372,10 @@
     "keyboard_shortcuts_enabled_description": "अन्य ब्राउजर वा सिस्टम सर्टकटहरूसँग बाझिएमा किबोर्ड सर्टकटहरू निष्क्रिय गर्न सकिन्छ",
     "enable_code_ligatures": "कोडमा लिगेचरहरू सक्षम गर्नुहोस्",
     "enable_changelog_autoscroll": "अनुरोध गरिएको संस्करणमा स्वतः स्क्रोल गर्नुहोस्",
-    "enable_changelog_autoscroll_description": "प्याकेज चेन्जलगमा अनुरोध गरिएको संस्करणमा वा त्यसको नजिकै स्वतः स्क्रोल गर्छ"
+    "enable_changelog_autoscroll_description": "प्याकेज चेन्जलगमा अनुरोध गरिएको संस्करणमा वा त्यसको नजिकै स्वतः स्क्रोल गर्छ",
+    "reset_settings": "सबै सेटिङ्स रिसेट गर्नुहोस्",
+    "reset_settings_description": "सबै सेटिङ्सलाई डिफल्ट मानमा फर्काउनुहोस्। तपाईंको भाषा भने परिवर्तन हुँदैन।",
+    "reset_settings_confirm": "सबै सेटिङ्स डिफल्टमा रिसेट गर्ने हो?"
   },
   "i18n": {
     "missing_keys": "{count} अनुवाद छुटेको छ | {count} अनुवादहरू छुटेका छन्",
@@ -425,6 +429,7 @@
       "forgejo": "Forgejo मा हेर्नुहोस्",
       "gitea": "Gitea मा हेर्नुहोस्",
       "gitee": "Gitee मा हेर्नुहोस्",
+      "pushin": "Pushin मा हेर्नुहोस्",
       "radicle": "Radicle मा हेर्नुहोस्",
       "socket_dev": "socket.dev मा हेर्नुहोस्",
       "sourcehut": "SourceHut मा हेर्नुहोस्",
@@ -432,6 +437,8 @@
     },
     "collapse": "समेट्नुहोस्",
     "expand": "विस्तार गर्नुहोस्",
+    "copy_section_link": "{name} को लिङ्क कपी गर्नुहोस्",
+    "section_link_copied": "लिङ्क कपी भयो",
     "copyMdError": "Markdown लोड गर्न सकिएन, पछि फेरि प्रयास गर्नुहोस्"
   },
   "profile": {
@@ -501,11 +508,13 @@
       "inspect_dependency_tree": "डिपेन्डेन्सी ट्री जाँच्नुहोस्",
       "size_tooltip": {
         "unpacked": "{size} अनप्याक्ड साइज (यो प्याकेज)",
-        "total": "{size} कुल अनप्याक्ड साइज (linux-x64 का लागि {count} डिपेन्डेन्सीसहित) | {size} कुल अनप्याक्ड साइज (linux-x64 का लागि सबै {count} डिपेन्डेन्सीहरूसहित)"
+        "total": "{size} कुल अनप्याक्ड साइज (linux-x64 का लागि {count} डिपेन्डेन्सीसहित) | {size} कुल अनप्याक्ड साइज (linux-x64 का लागि सबै {count} डिपेन्डेन्सीहरूसहित)",
+        "frozen": "{size} कुल अनप्याक्ड साइज (अर्को संस्करण रिलिज हुनुअघि)"
       },
       "main_information": "मुख्य जानकारी",
       "trends": "ट्रेन्डहरू",
-      "version_distribution": "संस्करण वितरण"
+      "version_distribution": "संस्करण वितरण",
+      "daily_downloads_heatmap": "दैनिक डाउनलोड हिटम्याप"
     },
     "skills": {
       "title": "एजेन्ट स्किलहरू",
@@ -562,8 +571,12 @@
       "pm_label": "प्याकेज म्यानेजर",
       "copy_command": "इन्स्टल कमाण्ड कपी गर्नुहोस्",
       "copy_dev_command": "डेभ इन्स्टल कमाण्ड कपी गर्नुहोस्",
+      "copy_types_command": "टाइपहरूको इन्स्टल कमाण्ड कपी गर्नुहोस्",
       "dev_dependency_hint": "प्रायः डेभ डिपेन्डेन्सीका रूपमा इन्स्टल गरिन्छ",
-      "view_types": "{package} हेर्नुहोस्"
+      "view_types": "{package} हेर्नुहोस्",
+      "types_label": "टाइपहरू",
+      "collapse_commands": "थप कमाण्डहरू लुकाउनुहोस्",
+      "expand_commands": "थप कमाण्डहरू देखाउनुहोस्"
     },
     "create": {
       "title": "नयाँ प्रोजेक्ट बनाउनुहोस्",
@@ -613,6 +626,7 @@
       "description_to_none_provenance": "यो संस्करण {provenance} बिना प्रकाशित गरिएको थियो।",
       "description_to_none_trustedPublisher": "यो संस्करण {trustedPublishing} बिना प्रकाशित गरिएको थियो।",
       "description_to_provenance_trustedPublisher": "यो संस्करणले {provenance} प्रयोग गर्छ तर {trustedPublishing} गर्दैन।",
+      "description_to_trustedPublisher_without_provenance": "यो संस्करणले {trustedPublishing} प्रयोग गर्छ तर {provenance} बिना प्रकाशित गरिएको थियो।",
       "fallback_install_provenance": "इन्स्टल कमाण्डहरू {version} मा पिन गरिएका छन् — प्रोभेनेन्स भएको पछिल्लो संस्करण।",
       "fallback_install_trustedPublisher": "इन्स्टल कमाण्डहरू {version} मा पिन गरिएका छन् — विश्वसनीय प्रकाशन भएको पछिल्लो संस्करण।",
       "provenance_link_text": "प्रोभेनेन्स",
@@ -679,6 +693,7 @@
       "no_match_filter": "{filter} सँग कुनै संस्करण मिल्दैन"
     },
     "timeline": {
+      "load_newer": "नयाँ संस्करणहरू लोड गर्नुहोस्",
       "load_more": "थप लोड गर्नुहोस्",
       "load_error": "टाइमलाइन लोड गर्न असफल। कृपया पछि फेरि प्रयास गर्नुहोस्।",
       "no_stable_versions": "देखाउन कुनै स्टेबल संस्करण छैन। प्रि-रिलिज समावेश गर्न “स्टेबल मात्र” बन्द गर्नुहोस्।",
@@ -704,6 +719,7 @@
         "zoom": "जुम",
         "reset_minimap": "मिनीम्याप रिसेट गर्नुहोस्",
         "ordered_versions": "स्टेबल मात्र",
+        "frozen_history": "फ्रोजन इतिहास",
         "sort_label": "क्रमबद्ध",
         "sort_time": "प्रकाशित समय",
         "sort_semver": "Semver",
@@ -763,9 +779,11 @@
         "table_available": "यस चार्टको डेटा तालिका तल उपलब्ध छ।",
         "table_caption": "चार्ट डेटा तालिका"
       },
+      "table_view": "तालिका दृश्य",
       "chart_view_toggle": "दृश्य टगल गर्नुहोस्",
       "chart_view_combined": "संयुक्त दृश्य",
       "chart_view_split": "छुट्टाछुट्टै दृश्य",
+      "date": "मिति",
       "granularity": "अन्तराल",
       "granularity_daily": "दैनिक",
       "granularity_weekly": "साप्ताहिक",
@@ -780,6 +798,7 @@
       "download_file": "{fileType} डाउनलोड गर्नुहोस्",
       "copy_file": "{fileType} कपी गर्नुहोस्",
       "toggle_annotator": "एनोटेटर टगल गर्नुहोस्",
+      "toggle_fullscreen": "फुलस्क्रिन टगल गर्नुहोस्",
       "toggle_stack_mode": "स्ट्याक मोड टगल गर्नुहोस्",
       "open_options": "विकल्पहरू खोल्नुहोस्",
       "close_options": "विकल्पहरू बन्द गर्नुहोस्",
@@ -833,6 +852,25 @@
       "sparkline_zoom_reset": {
         "title": "जुम रिसेट गर्नुहोस् · चार्टमा डबल-क्लिक गर्नुहोस् वा Esc थिच्नुहोस्",
         "aria_label": "जुम रिसेट गर्नुहोस्"
+      },
+      "downloads_heatmap": {
+        "title": "दैनिक डाउनलोड: पछिल्ला 52 हप्ता, {from} देखि {to} सम्म",
+        "legend": {
+          "anomalies": "डाउनलोड संख्या उपलब्ध नभएका वा विसंगतिपूर्ण दिनहरू",
+          "max": "अधिकतम: {date} मा {value} डाउनलोड",
+          "min": "न्यूनतम: {date} मा {value} डाउनलोड"
+        },
+        "nav_hint": "← → ↑ ↓ प्रयोग गर्नुहोस्",
+        "copy_alt": {
+          "introduction": "{package_name} प्याकेजको दैनिक डाउनलोड हिटम्याप। {date_range}।",
+          "no_data": "यस अवधिका लागि भरपर्दो डाउनलोड डेटा उपलब्ध छैन।",
+          "summary": "{days} दिनमा जम्मा {total} डाउनलोड रेकर्ड गरिए, अर्थात् दैनिक औसत {average} डाउनलोड।",
+          "peak": "सबैभन्दा बढी दैनिक गतिविधि {date} मा भयो, जसमा {downloads} डाउनलोड भए।",
+          "busiest_weekday": "हप्ताको सबैभन्दा व्यस्त दिन {weekday} थियो, जसमा औसत {average} डाउनलोड भए।",
+          "weekday_comparison": "औसतमा, कार्यदिनहरूमा प्रतिदिन {weekdays} डाउनलोड रेकर्ड गरिए, जबकि सप्ताहान्तमा {weekends}।",
+          "weekly_trend": "भरपर्दो डेटा भएका पहिलो र अन्तिम पूर्ण हप्ताबीच साप्ताहिक डाउनलोड {first} बाट {last} पुग्यो, अर्थात् {change} परिवर्तन।",
+          "excluded_days": "डेटा उपलब्ध नभएको, विसंगतिपूर्ण भएको वा अझै उपलब्ध नभइसकेकाले {count} क्यालेन्डर दिनलाई यो तथ्याङ्कबाट बाहिर राखिएको छ।"
+        }
       }
     },
     "downloads": {
@@ -1160,6 +1198,15 @@
       "verified": "प्रमाणित",
       "verified_title": "प्रमाणित प्रोभेनेन्स"
     },
+    "staged_publish": {
+      "label": "चरणबद्ध प्रकाशन",
+      "title": "2FA स्वीकृतिसहित चरणबद्ध प्रकाशनमार्फत प्रकाशित"
+    },
+    "trusted_publishing": {
+      "label": "विश्वसनीय प्रकाशन",
+      "title": "विश्वसनीय प्रकाशनमार्फत प्रकाशित",
+      "title_via": "{provider} मार्फत विश्वसनीय प्रकाशनद्वारा प्रकाशित"
+    },
     "jsr": {
       "title": "JSR मा पनि उपलब्ध"
     }
@@ -1482,7 +1529,8 @@
       "search_add": "अर्को प्याकेज थप्नुहोस्...",
       "remove_package": "{package} हटाउनुहोस्",
       "packages_selected": "{count}/{max} प्याकेज चयन गरिएका छन्।",
-      "add_hint": "तुलना गर्न कम्तीमा 2 प्याकेज थप्नुहोस्।"
+      "add_hint": "तुलना गर्न कम्तीमा 2 प्याकेज थप्नुहोस्।",
+      "version_hint": "{syntax} प्रयोग गरेर विशिष्ट संस्करणहरू तुलना गर्नुहोस्। उदाहरणका लागि, {first} लेखेर Enter थिच्नुहोस्, त्यसपछि {second} थप्नुहोस्।"
     },
     "scatter_chart": {
       "title": "{x} र {y} तुलना गर्नुहोस्",
@@ -1577,6 +1625,18 @@
         "createdAt": {
           "label": "बनाइएको मिति",
           "description": "प्याकेज कहिले बनाइयो"
+        },
+        "stars": {
+          "label": "स्टारहरू",
+          "description": "रिपोजिटरीमा भएका स्टारहरूको संख्या"
+        },
+        "forks": {
+          "label": "फोर्कहरू",
+          "description": "रिपोजिटरीका फोर्कहरूको संख्या"
+        },
+        "issues": {
+          "label": "इश्यूहरू",
+          "description": "रिपोजिटरीका इश्यूहरूको संख्या"
         }
       },
       "values": {
@@ -1845,7 +1905,8 @@
   "logo_menu": {
     "copy_svg": "लोगो SVG रूपमा कपी गर्नुहोस्",
     "copied": "कपी भयो!",
-    "browse_brand": "ब्रान्ड किट हेर्नुहोस्"
+    "browse_brand": "ब्रान्ड किट हेर्नुहोस्",
+    "open_new_tab": "npmx नयाँ ट्याबमा खोल्नुहोस्"
   },
   "brand": {
     "title": "ब्रान्ड",
@@ -1894,6 +1955,8 @@
   },
   "alt_logo_kawaii": "npmx लोगोको प्यारो, गोलाकार र रंगीन संस्करण।",
   "changelog": {
+    "page_title": "चेन्जलग - {name} - npmx",
+    "meta_description": "{name} को चेन्जलग",
     "pre_release": "प्रि-रिलिज",
     "draft": "ड्राफ्ट",
     "no_logs": "माफ गर्नुहोस्, यो प्याकेजले चेन्जलग प्रकाशित गर्दैन वा यसको चेन्जलग ढाँचा समर्थित छैन।",
