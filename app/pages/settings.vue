@@ -39,9 +39,7 @@ const isMounted = useMounted()
 const isResetDisabled = computed(
   () => isMounted.value && colorMode.preference === 'system' && areSettingsDefault(),
 )
-const isChartFilterResetDisabled = computed(
-  () => isMounted.value && areChartFilterDefault(),
-)
+const isChartFilterResetDisabled = computed(() => isMounted.value && areChartFilterDefault())
 
 async function startResetConfirmation() {
   isConfirmingReset.value = true
