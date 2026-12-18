@@ -8,10 +8,8 @@ definePageMeta({
 useSeoMeta({
   title: () => `${$t('noodles.title')} - npmx`,
   ogTitle: () => `${$t('noodles.title')} - npmx`,
-  twitterTitle: () => `${$t('noodles.title')} - npmx`,
   description: () => $t('noodles.meta_description'),
   ogDescription: () => $t('noodles.meta_description'),
-  twitterDescription: () => $t('noodles.meta_description'),
 })
 
 defineOgImage(

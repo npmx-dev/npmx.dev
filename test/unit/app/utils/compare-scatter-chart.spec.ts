@@ -503,6 +503,47 @@ describe('buildCompareScatterChartDataset', () => {
     ])
   })
 
+  it('maps the stars, forks, and issues facets from repository metadata', () => {
+    const packagesData = [
+      {
+        package: { name: 'some-library' },
+        metadata: { repo: { stars: 250, forks: 40, issues: 15 } },
+      },
+    ] as PackageComparisonData[]
+
+    const [starsAndForks] = buildCompareScatterChartDataset(
+      packagesData,
+      ['some-library'],
+      'stars',
+      'forks',
+    )
+
+    expect(starsAndForks?.values).toEqual([
+      { x: 250, y: 40, name: 'ellipsis(some-library,18)', fullName: 'some-library' },
+    ])
+
+    const [issuesAndStars] = buildCompareScatterChartDataset(
+      packagesData,
+      ['some-library'],
+      'issues',
+      'stars',
+    )
+
+    expect(issuesAndStars?.values).toEqual([
+      { x: 15, y: 250, name: 'ellipsis(some-library,18)', fullName: 'some-library' },
+    ])
+  })
+
+  it('skips entries when the repository metadata has no counts', () => {
+    const packagesData = [
+      { package: { name: 'some-library' }, metadata: { repo: {} } },
+    ] as PackageComparisonData[]
+
+    expect(
+      buildCompareScatterChartDataset(packagesData, ['some-library'], 'stars', 'forks'),
+    ).toEqual([])
+  })
+
   it('returns 100 freshness for a package updated just now', () => {
     const now = new Date('2026-04-11T12:00:00.000Z')
 

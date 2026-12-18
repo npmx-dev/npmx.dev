@@ -1276,7 +1276,6 @@
       "search_label": "Căută pachete",
       "search_first": "Căută pachetul...",
       "search_add": "Adaugă alt pachet...",
-      "searching": "Căutare...",
       "remove_package": "Șterge {package}",
       "packages_selected": "{count}/{max} pachete selectate.",
       "add_hint": "Adaugă cel puțin 2 pachete pentru a le compara."
@@ -1370,14 +1369,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilități",
           "description": "Vulnerabilități de securitate cunoscute"
-        },
-        "githubStars": {
-          "label": "Stele GitHub",
-          "description": "Numărul de stele din repository-ul GitHub"
-        },
-        "githubIssues": {
-          "label": "Probleme GitHub",
-          "description": "Numărul de probleme din repository-ul GitHub"
         },
         "createdAt": {
           "label": "Creat la",
