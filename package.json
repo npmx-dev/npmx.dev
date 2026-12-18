@@ -79,7 +79,7 @@
     "@upstash/redis": "1.41.1",
     "@vercel/speed-insights": "2.1.1",
     "@vite-pwa/assets-generator": "2.0.0",
-    "@vite-pwa/nuxt": "1.1.1",
+    "@vite-pwa/nuxt": "2.0.5",
     "@vueuse/core": "15.1.0",
     "@vueuse/integrations": "15.1.0",
     "@vueuse/nuxt": "15.1.0",
