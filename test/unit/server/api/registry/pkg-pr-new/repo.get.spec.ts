@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterAll } from 'vitest'
+import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
 import { createError, type H3Event } from 'h3'
 
 const fetchRawMock = vi.fn()
