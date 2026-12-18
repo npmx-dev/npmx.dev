@@ -211,6 +211,7 @@ export default defineNuxtConfig({
         allowQuery: ['version'],
       },
     },
+    '/api/registry/pkg-pr-new/**': { isr: { expiration: 60, allowQuery: [] } },
     '/:pkg/.well-known/skills/**': { isr: { expiration: 3600, allowQuery: [] } },
     '/:scope/:pkg/.well-known/skills/**': { isr: { expiration: 3600, allowQuery: [] } },
     '/_avatar/**': {
