@@ -388,9 +388,7 @@
       "tangled": "Tangled에서 보기"
     },
     "collapse": "접기",
-    "collapse_with_name": "{name} 접기",
     "expand": "펼치기",
-    "expand_with_name": "{name} 펼치기",
     "copyMdError": "Markdown을 불러오지 못했습니다. 나중에 다시 시도하세요"
   },
   "profile": {
@@ -1109,8 +1107,7 @@
   "badges": {
     "provenance": {
       "verified": "검증됨",
-      "verified_title": "검증된 출처",
-      "verified_via": "검증됨: {provider}를 통해 게시됨"
+      "verified_title": "검증된 출처"
     },
     "jsr": {
       "title": "JSR에서도 사용 가능"
@@ -1432,7 +1429,6 @@
       "search_label": "패키지 검색",
       "search_first": "패키지 검색...",
       "search_add": "다른 패키지 추가...",
-      "searching": "검색 중...",
       "remove_package": "{package} 제거",
       "packages_selected": "{count}/{max}개 패키지 선택됨.",
       "add_hint": "비교하려면 패키지를 2개 이상 추가하세요."
@@ -1526,18 +1522,6 @@
         "vulnerabilities": {
           "label": "취약점",
           "description": "알려진 보안 취약점"
-        },
-        "githubStars": {
-          "label": "GitHub 스타",
-          "description": "GitHub 저장소의 스타 수"
-        },
-        "githubForks": {
-          "label": "GitHub 포크",
-          "description": "GitHub 저장소의 포크 수"
-        },
-        "githubIssues": {
-          "label": "GitHub 이슈",
-          "description": "GitHub 저장소의 이슈 수"
         },
         "createdAt": {
           "label": "생성일",
@@ -1866,8 +1850,10 @@
       "p1": "죄송합니다. {package}의 변경 기록을 불러올 수 없습니다",
       "p2": "나중에 다시 시도하거나 {viewon}"
     },
-    "rate_limit_ungh": "죄송합니다. GitHub 요청 제한에 도달했습니다. 잠시 후 다시 시도하세요",
     "version_unavailable": "요청한 버전을 사용할 수 없습니다.",
-    "copy_as_markdown": "변경 로그를 Markdown으로 복사"
+    "copy_as_markdown": "변경 로그를 Markdown으로 복사",
+    "ungh": {
+      "rate_limit": "죄송합니다. GitHub 요청 제한에 도달했습니다. 잠시 후 다시 시도하세요"
+    }
   }
 }

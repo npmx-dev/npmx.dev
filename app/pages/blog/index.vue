@@ -10,10 +10,34 @@ definePageMeta({
 useSeoMeta({
   title: () => `${$t('blog.title')} - npmx`,
   ogTitle: () => `${$t('blog.title')} - npmx`,
-  twitterTitle: () => `${$t('blog.title')} - npmx`,
   description: () => $t('blog.meta_description'),
   ogDescription: () => $t('blog.meta_description'),
-  twitterDescription: () => $t('blog.meta_description'),
+})
+
+defineOgImage(
+  'Page.takumi',
+  {
+    title: () => $t('blog.title'),
+    description: () => $t('blog.meta_description'),
+  },
+  { alt: () => `${$t('blog.title')} - npmx` },
+)
+
+useHead({
+  link: [
+    {
+      rel: 'alternate',
+      title: 'Blog - npmx',
+      type: 'application/rss+xml',
+      href: 'https://npmx.dev/blog/rss.xml',
+    },
+    {
+      rel: 'alternate',
+      title: 'Blog - npmx',
+      type: 'application/atom+xml',
+      href: 'https://npmx.dev/blog/atom.xml',
+    },
+  ],
 })
 </script>
 

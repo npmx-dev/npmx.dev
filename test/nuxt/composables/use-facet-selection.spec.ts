@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { ref } from 'vue'
 import type { ComparisonFacet } from '#shared/types/comparison'
@@ -107,6 +107,17 @@ describe('useFacetSelection', () => {
     expect(isFacetSelected('types')).toBe(true)
     expect(isFacetSelected('license')).toBe(true)
     expect(isFacetSelected('packageSize')).toBe(false)
+  })
+
+  it('maps the facet ids that links shared before the forge-agnostic rename carry', async () => {
+    mockRouteQuery.value = 'githubStars,githubForks,githubIssues'
+
+    const { isFacetSelected, selectedFacets } = await useFacetSelectionInComponent()
+
+    expect(isFacetSelected('stars')).toBe(true)
+    expect(isFacetSelected('forks')).toBe(true)
+    expect(isFacetSelected('issues')).toBe(true)
+    expect(selectedFacets.value.map(facet => facet.id)).toEqual(['stars', 'forks', 'issues'])
   })
 
   it('filters out invalid facets from query', async () => {

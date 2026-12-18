@@ -98,7 +98,6 @@
     "current": "actuel",
     "here": "vous êtes ici",
     "connected": "connecté",
-    "keyboard_shortcuts": {},
     "state": {
       "on": "activé",
       "off": "désactivé"
@@ -201,14 +200,6 @@
     "links": "Liens",
     "tap_to_search": "Toucher pour rechercher"
   },
-  "tools": {
-    "deps_stats": {}
-  },
-  "deps_stats": {
-    "upload": {},
-    "dependencies": {},
-    "stats": {}
-  },
   "blog": {
     "title": "Blog",
     "heading": "blog",
@@ -234,9 +225,6 @@
       "repost_count": "{count} repartage | {count} repartages",
       "more_replies": "{count} réponse supplémentaire... | {count} réponses supplémentaires..."
     }
-  },
-  "noodles": {
-    "missing": {}
   },
   "settings": {
     "title": "paramètres",
@@ -293,7 +281,6 @@
       "slate": "Ardoise",
       "black": "Noir"
     },
-    "foreground_themes": {},
     "keyboard_shortcuts_enabled": "Activer les raccourcis clavier",
     "keyboard_shortcuts_enabled_description": "Les raccourcis clavier peuvent être désactivés s'ils entrent en conflit avec d'autres raccourcis du navigateur ou du système",
     "enable_code_ligatures": "Activer les ligatures de code",
@@ -358,9 +345,7 @@
       "tangled": "Voir sur Tangled"
     },
     "collapse": "Réduire",
-    "collapse_with_name": "Réduire {name}",
-    "expand": "Développer",
-    "expand_with_name": "Développer {name}"
+    "expand": "Développer"
   },
   "profile": {
     "display_name": "Nom d'affichage",
@@ -496,7 +481,6 @@
       "title": "Exécuter",
       "locally": "Exécuter localement"
     },
-    "command": {},
     "readme": {
       "title": "Readme",
       "no_readme": "Aucun README disponible.",
@@ -665,9 +649,11 @@
         "table_available": "Un tableau de données pour ce graphique est disponible ci-dessous.",
         "table_caption": "Tableau de données du graphique"
       },
+      "table_view": "Afficher le tableau",
       "chart_view_toggle": "Changer de vue",
       "chart_view_combined": "Vue groupée",
       "chart_view_split": "Vue séparée",
+      "date": "Date",
       "granularity": "Granularité",
       "granularity_daily": "Par Jour",
       "granularity_weekly": "Par Semaine",
@@ -1077,8 +1063,7 @@
   "badges": {
     "provenance": {
       "verified": "vérifié",
-      "verified_title": "Provenance vérifiée",
-      "verified_via": "Vérifié : publié via {provider}"
+      "verified_title": "Provenance vérifiée"
     },
     "jsr": {
       "title": "aussi disponible sur JSR"
@@ -1265,25 +1250,6 @@
       }
     }
   },
-  "sponsors_page": {
-    "what_we_do": {},
-    "what_support_means": {},
-    "what_this_means_for_you": {
-      "cards": {
-        "people": {},
-        "visitors": {},
-        "stars": {},
-        "community": {},
-        "adoption": {},
-        "default_source": {}
-      }
-    },
-    "tiers": {
-      "silver": {},
-      "gold": {},
-      "platinum": {}
-    }
-  },
   "account_menu": {
     "connect": "connexion",
     "account": "Compte",
@@ -1359,7 +1325,6 @@
       "search_label": "Rechercher des paquets",
       "search_first": "Rechercher un paquet...",
       "search_add": "Ajouter un autre paquet...",
-      "searching": "Recherche...",
       "remove_package": "Supprimer {package}",
       "packages_selected": "{count}/{max} paquets sélectionnés.",
       "add_hint": "Ajoutez au moins 2 paquets à comparer."
@@ -1454,18 +1419,17 @@
           "label": "Vulnérabilités",
           "description": "Vulnérabilités de sécurité connues"
         },
-        "githubStars": {
-          "label": "Étoiles GitHub",
-          "description": "Nombre d’étoiles du dépôt GitHub"
-        },
-        "githubForks": {},
-        "githubIssues": {
-          "label": "Issues GitHub",
-          "description": "Nombre d’issues ouvertes sur GitHub"
-        },
         "createdAt": {
           "label": "Date de création",
           "description": "Date de création du paquet"
+        },
+        "stars": {
+          "label": "Étoiles",
+          "description": "Nombre d’étoiles du dépôt"
+        },
+        "issues": {
+          "label": "Issues",
+          "description": "Nombre d’issues ouvertes dans le dépôt"
         }
       },
       "values": {
@@ -1787,7 +1751,9 @@
       "p1": "Désolé, les changements de {package} n'ont pas pu être chargés",
       "p2": "Veuillez réessayer plus tard ou {viewon}"
     },
-    "rate_limit_ungh": "Désolé, la limite de requêtes à l'API GitHub a été atteinte, réessayez plus tard",
-    "version_unavailable": "La version demandée n'est pas disponible."
+    "version_unavailable": "La version demandée n'est pas disponible.",
+    "ungh": {
+      "rate_limit": "Désolé, la limite de requêtes à l'API GitHub a été atteinte, réessayez plus tard"
+    }
   }
 }

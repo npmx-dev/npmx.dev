@@ -951,6 +951,9 @@
             },
             "keyboard_shortcuts": {
               "type": "string"
+            },
+            "reset": {
+              "type": "string"
             }
           },
           "additionalProperties": false
@@ -1118,6 +1121,15 @@
           "type": "string"
         },
         "enable_changelog_autoscroll_description": {
+          "type": "string"
+        },
+        "reset_settings": {
+          "type": "string"
+        },
+        "reset_settings_description": {
+          "type": "string"
+        },
+        "reset_settings_confirm": {
           "type": "string"
         }
       },
@@ -1300,13 +1312,13 @@
         "collapse": {
           "type": "string"
         },
-        "collapse_with_name": {
-          "type": "string"
-        },
         "expand": {
           "type": "string"
         },
-        "expand_with_name": {
+        "copy_section_link": {
+          "type": "string"
+        },
+        "section_link_copied": {
           "type": "string"
         },
         "copyMdError": {
@@ -1517,6 +1529,9 @@
                   "type": "string"
                 },
                 "total": {
+                  "type": "string"
+                },
+                "frozen": {
                   "type": "string"
                 }
               },
@@ -2071,6 +2086,9 @@
         "timeline": {
           "type": "object",
           "properties": {
+            "load_newer": {
+              "type": "string"
+            },
             "load_more": {
               "type": "string"
             },
@@ -2144,6 +2162,9 @@
                   "type": "string"
                 },
                 "ordered_versions": {
+                  "type": "string"
+                },
+                "frozen_history": {
                   "type": "string"
                 },
                 "sort_label": {
@@ -2323,6 +2344,9 @@
               },
               "additionalProperties": false
             },
+            "table_view": {
+              "type": "string"
+            },
             "chart_view_toggle": {
               "type": "string"
             },
@@ -2330,6 +2354,9 @@
               "type": "string"
             },
             "chart_view_split": {
+              "type": "string"
+            },
+            "date": {
               "type": "string"
             },
             "granularity": {
@@ -3570,9 +3597,6 @@
             },
             "verified_title": {
               "type": "string"
-            },
-            "verified_via": {
-              "type": "string"
             }
           },
           "additionalProperties": false
@@ -3584,6 +3608,21 @@
               "type": "string"
             },
             "title": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "trusted_publishing": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "title_via": {
               "type": "string"
             }
           },
@@ -4549,9 +4588,6 @@
             "search_add": {
               "type": "string"
             },
-            "searching": {
-              "type": "string"
-            },
             "remove_package": {
               "type": "string"
             },
@@ -4837,43 +4873,43 @@
                   },
                   "additionalProperties": false
                 },
-                "githubStars": {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "githubForks": {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "githubIssues": {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    }
-                  },
-                  "additionalProperties": false
-                },
                 "createdAt": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "stars": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "forks": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "issues": {
                   "type": "object",
                   "properties": {
                     "label": {
@@ -5836,6 +5872,12 @@
     "changelog": {
       "type": "object",
       "properties": {
+        "page_title": {
+          "type": "string"
+        },
+        "meta_description": {
+          "type": "string"
+        },
         "pre_release": {
           "type": "string"
         },
@@ -5857,14 +5899,26 @@
           },
           "additionalProperties": false
         },
-        "rate_limit_ungh": {
-          "type": "string"
-        },
         "version_unavailable": {
           "type": "string"
         },
         "copy_as_markdown": {
           "type": "string"
+        },
+        "ungh": {
+          "type": "object",
+          "properties": {
+            "rate_limit": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            },
+            "install": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

@@ -432,9 +432,7 @@
       "tangled": "Переглянути на Tangled"
     },
     "collapse": "Згорнути",
-    "collapse_with_name": "Згорнути {name}",
     "expand": "Розгорнути",
-    "expand_with_name": "Розгорнути {name}",
     "copyMdError": "Не вдалося завантажити markdown, повторіть спробу пізніше"
   },
   "profile": {
@@ -1165,8 +1163,7 @@
   "badges": {
     "provenance": {
       "verified": "перевірено",
-      "verified_title": "Перевірене походження",
-      "verified_via": "Перевірено: опубліковано через {provider}"
+      "verified_title": "Перевірене походження"
     },
     "jsr": {
       "title": "також доступно на JSR"
@@ -1488,7 +1485,6 @@
       "search_label": "Пошук пакетів",
       "search_first": "Знайти пакет...",
       "search_add": "Додати ще пакет...",
-      "searching": "Пошук...",
       "remove_package": "Видалити {package}",
       "packages_selected": "Вибрано {count}/{max} пакетів.",
       "add_hint": "Додайте щонайменше 2 пакети для порівняння."
@@ -1582,18 +1578,6 @@
         "vulnerabilities": {
           "label": "Вразливості",
           "description": "Відомі вразливості безпеки"
-        },
-        "githubStars": {
-          "label": "Зірки GitHub",
-          "description": "Кількість зірок у репозиторії GitHub"
-        },
-        "githubForks": {
-          "label": "Форки GitHub",
-          "description": "Кількість форків у репозиторії GitHub"
-        },
-        "githubIssues": {
-          "label": "Issues GitHub",
-          "description": "Кількість issues у репозиторії GitHub"
         },
         "createdAt": {
           "label": "Створено",
@@ -1923,7 +1907,6 @@
       "p1": "На жаль, не вдалося завантажити журнал змін для {package}",
       "p2": "Спробуйте пізніше або {viewon}"
     },
-    "rate_limit_ungh": "Вибачте, досягнуто обмеження кількості запитів до GitHub. Спробуйте ще раз через деякий час.",
     "version_unavailable": "Запитана версія недоступна.",
     "copy_as_markdown": "Копіювати журнал змін як Markdown"
   }

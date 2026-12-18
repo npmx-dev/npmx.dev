@@ -345,9 +345,7 @@
       "tangled": "Tangled'da görüntüle"
     },
     "collapse": "Daralt",
-    "collapse_with_name": "{name} daralt",
-    "expand": "Genişlet",
-    "expand_with_name": "{name} genişlet"
+    "expand": "Genişlet"
   },
   "profile": {
     "display_name": "Görünen ad",
@@ -1027,8 +1025,7 @@
   "badges": {
     "provenance": {
       "verified": "doğrulanmış",
-      "verified_title": "Doğrulanmış köken",
-      "verified_via": "Doğrulandı: {provider} aracılığıyla yayınlandı"
+      "verified_title": "Doğrulanmış köken"
     },
     "jsr": {
       "title": "JSR'de de mevcut"
@@ -1287,7 +1284,6 @@
       "search_label": "Paket ara",
       "search_first": "İlk paketi ara...",
       "search_add": "Paket ekle...",
-      "searching": "Aranıyor...",
       "remove_package": "{package} paketini kaldır",
       "packages_selected": "{count} paket seçildi",
       "add_hint": "Karşılaştırmak için paket ekleyin"
@@ -1381,14 +1377,6 @@
         "vulnerabilities": {
           "label": "Güvenlik açıkları",
           "description": "Bilinen güvenlik açıkları"
-        },
-        "githubStars": {
-          "label": "GitHub Yıldızları",
-          "description": "GitHub deposundaki yıldız sayısı"
-        },
-        "githubIssues": {
-          "label": "GitHub Sorunları",
-          "description": "GitHub deposundaki sorun sayısı"
         },
         "createdAt": {
           "label": "Oluşturulma Tarihi",
@@ -1714,7 +1702,9 @@
       "p1": "Üzgünüz, {package} için değişiklik günlüğü yüklenemedi",
       "p2": "Lütfen daha sonra tekrar deneyin veya {viewon}"
     },
-    "rate_limit_ungh": "Üzgünüz, GitHub'ın istek limiti aşıldı, bir süre sonra tekrar deneyin",
-    "version_unavailable": "İstenen sürüm mevcut değil."
+    "version_unavailable": "İstenen sürüm mevcut değil.",
+    "ungh": {
+      "rate_limit": "Üzgünüz, GitHub'ın istek limiti aşıldı, bir süre sonra tekrar deneyin"
+    }
   }
 }

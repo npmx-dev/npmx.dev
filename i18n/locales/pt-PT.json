@@ -342,9 +342,7 @@
       "tangled": "Ver no Tangled"
     },
     "collapse": "Recolher",
-    "collapse_with_name": "Recolher {name}",
-    "expand": "Expandir",
-    "expand_with_name": "Expandir {name}"
+    "expand": "Expandir"
   },
   "profile": {
     "display_name": "Nome a apresentar",
@@ -583,10 +581,7 @@
       "trusted_publisher_added": "Publicação de confiança ativada",
       "trusted_publisher_removed": "Publicação de confiança removida",
       "provenance_added": "Proveniência ativada",
-      "provenance_removed": "Proveniência removida",
-      "chart": {
-        "copy_alt": {}
-      }
+      "provenance_removed": "Proveniência removida"
     },
     "dependencies": {
       "title": "Dependência ({count}) | Dependências ({count})",
@@ -1011,8 +1006,7 @@
   "badges": {
     "provenance": {
       "verified": "verificado",
-      "verified_title": "Proveniência verificada",
-      "verified_via": "Verificado: publicado via {provider}"
+      "verified_title": "Proveniência verificada"
     },
     "jsr": {
       "title": "também disponível no JSR"
@@ -1271,7 +1265,6 @@
       "search_label": "Pesquisar por pacotes",
       "search_first": "Pesquisar por um pacote...",
       "search_add": "Adicionar outro pacote...",
-      "searching": "A pesquisar...",
       "remove_package": "Remover {package}",
       "packages_selected": "{count}/{max} pacotes selecionados.",
       "add_hint": "Adiciona pelo menos 2 pacotes para comparar."
@@ -1365,14 +1358,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilidades",
           "description": "Vulnerabilidades de segurança conhecidas"
-        },
-        "githubStars": {
-          "label": "Estrelas no GitHub",
-          "description": "Número de estrelas no repositório GitHub"
-        },
-        "githubIssues": {
-          "label": "Issues no GitHub",
-          "description": "Número de issues no repositório GitHub"
         },
         "createdAt": {
           "label": "Criado Em",
@@ -1689,8 +1674,5 @@
       "discord_link_text": "chat.npmx.dev"
     }
   },
-  "alt_logo_kawaii": "Uma versão fofa, arredondada e colorida do logótipo do npmx.",
-  "changelog": {
-    "error": {}
-  }
+  "alt_logo_kawaii": "Uma versão fofa, arredondada e colorida do logótipo do npmx."
 }
