@@ -150,7 +150,7 @@ onPrehydrate(el => {
               <span
                 v-for="(part, i) in getInstallCommandParts({
                   packageName: props.packageName,
-                  packageManager: resolvedPM.id,
+                  packageManager: selectedPackageManagerConfig.id,
                   version: props.installVersionOverride ?? props.requestedVersion,
                   jsrInfo: props.jsrInfo,
                 })"
