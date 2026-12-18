@@ -32,8 +32,10 @@ import {
   isLargeDownloadSeries,
   MULTI_PACKAGE_MODE_TOP_PADDING,
 } from '#shared/utils/trends-chart'
+import { parseIsoDate } from '~/utils/date'
 import { downloadFileLink } from '~/utils/download'
 import { useCopyChartPng } from '~/composables/useCopyChartPng'
+import { fetchNpmLatestDownloadsDay } from '~/utils/npm/api'
 import { getDownloadChartGaps } from '#shared/utils/download-chart-gaps'
 import { createLastDatapointLabelsSvg } from '#shared/utils/download-chart-last-label'
 
@@ -130,7 +132,7 @@ onMounted(async () => {
   resolvedMode.value = colorMode.value === 'dark' ? 'dark' : 'light'
 
   initDateRangeFromWeekly()
-  initDateRangeForMultiPackageWeekly52()
+  await initDateRangeForMultiPackageWeekly52()
   initDateRangeFallbackClient()
 
   await nextTick()
@@ -433,6 +435,7 @@ function initDateRangeFromWeekly() {
 function initDateRangeFallbackClient() {
   if (hasUserEditedDates.value) return
   if (!import.meta.client) return
+  if (isMultiPackageMode.value || props.defaultRange === '52-weeks') return
   if (startDate.value && endDate.value) return
 
   const today = new Date()
@@ -460,24 +463,25 @@ function addUtcDays(date: Date, days: number): Date {
 }
 
 /**
- * Initializes a default date range for multi-package mode using a fixed
- * 52-week rolling window.
+ * Initializes a default date range for multi-package mode and the stats chart
+ * using a fixed 52-week rolling window.
  *
  * The range is computed in UTC to ensure consistent boundaries across
  * timezones:
- * - `endDate` is set to yesterday (UTC)
- * - `startDate` is set to the first day of the 52-week window ending yesterday
+ * - `endDate` is set to the latest day npm has published, falling back to
+ *   yesterday (UTC) when that lookup fails
+ * - `startDate` is set to the first day of the 52-week window ending on that day
  *
- * This function is intended for multi-package comparisons where no explicit
- * date range or dataset-derived range is available.
+ * This function is intended for multi-package comparisons and the stats chart
+ * where no explicit date range or dataset-derived range is available.
  *
  * This function is a no-op when:
  * - the user has already edited the date range
  * - the code is running on the server
- * - the component is not in multi-package mode
+ * - the component is not in multi-package mode or default 52-week range
  * - both `startDate` and `endDate` are already defined
  */
-function initDateRangeForMultiPackageWeekly52() {
+async function initDateRangeForMultiPackageWeekly52() {
   if (hasUserEditedDates.value) return
   if (!import.meta.client) return
   if (!isMultiPackageMode.value && props.defaultRange === 'auto') return
@@ -488,16 +492,28 @@ function initDateRangeForMultiPackageWeekly52() {
     Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 1),
   )
 
-  endDate.value = toUtcDateOnly(yesterday)
-  startDate.value = toUtcDateOnly(addUtcDays(yesterday, -(52 * 7) + 1))
+  let end = yesterday
+  try {
+    const latestDayIso = await fetchNpmLatestDownloadsDay()
+    if (isValidIsoDateOnly(latestDayIso)) {
+      const latestDay = parseIsoDate(latestDayIso)
+      if (latestDay.getTime() < yesterday.getTime()) end = latestDay
+    }
+  } catch {
+    // Fall back to yesterday if the latest published day cannot be fetched.
+  }
+
+  if (hasUserEditedDates.value || (startDate.value && endDate.value)) return
+
+  endDate.value = toUtcDateOnly(end)
+  startDate.value = toUtcDateOnly(addUtcDays(end, -(52 * 7) + 1))
 }
 
 watch(
   () => (props.packageNames ?? []).length || props.defaultRange === '52-weeks',
   () => {
-    initDateRangeForMultiPackageWeekly52()
+    void initDateRangeForMultiPackageWeekly52()
   },
-  { immediate: true },
 )
 
 const initialStartDate = shallowRef<string>('') // YYYY-MM-DD
@@ -523,12 +539,12 @@ const showResetButton = computed(() => {
   return startDate.value !== initialStartDate.value || endDate.value !== initialEndDate.value
 })
 
-function resetDateRange() {
+async function resetDateRange() {
   hasUserEditedDates.value = false
   startDate.value = ''
   endDate.value = ''
   initDateRangeFromWeekly()
-  initDateRangeForMultiPackageWeekly52()
+  await initDateRangeForMultiPackageWeekly52()
   initDateRangeFallbackClient()
 }
 
