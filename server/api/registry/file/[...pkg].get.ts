@@ -3,12 +3,12 @@ import type { InternalImportsMap, PackageExportsMap } from '#server/utils/import
 import { publishedRevision } from '#server/utils/readme-loaders'
 import { PackageFileQuerySchema } from '#shared/schemas/package'
 import type { ReadmeResponse } from '#shared/types/readme'
-import {
-  CACHE_MAX_AGE_ONE_YEAR,
-  ERROR_PACKAGE_VERSION_AND_FILE_FAILED,
-} from '#shared/utils/constants'
+import { ERROR_PACKAGE_VERSION_AND_FILE_FAILED } from '#shared/utils/constants'
+import { isExactVersion } from '#shared/utils/npm'
 
-const CACHE_VERSION = 3
+const CACHE_CONTROL_IMMUTABLE =
+  'public, max-age=0, s-maxage=31536000, stale-while-revalidate=31536000'
+const CACHE_CONTROL_MUTABLE_VERSION = 'public, max-age=0, s-maxage=300'
 
 // Maximum file size to fetch and highlight (500KB)
 const MAX_FILE_SIZE = 500 * 1024
@@ -99,129 +99,125 @@ async function fetchFileContent(
  * - /api/registry/file/packageName/v/1.2.3/path/to/file.ts
  * - /api/registry/file/@scope/packageName/v/1.2.3/path/to/file.ts
  */
-export default defineCachedEventHandler(
-  async event => {
-    // Parse: [pkg, 'v', version, ...filePath] or [@scope, pkg, 'v', version, ...filePath]
-    const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
+export default defineEventHandler(async event => {
+  // Parse: [pkg, 'v', version, ...filePath] or [@scope, pkg, 'v', version, ...filePath]
+  const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
 
-    const { rawPackageName, rawVersion: fullPathAfterV } = parsePackageParams(pkgParamSegments)
+  const { rawPackageName, rawVersion: fullPathAfterV } = parsePackageParams(pkgParamSegments)
 
-    // Since version AND path route are required, we split the remainder
-    // fullPathAfterV => "1.2.3/dist/index.mjs"
-    const versionSegments = fullPathAfterV?.split('/') ?? []
+  // Since version AND path route are required, we split the remainder
+  // fullPathAfterV => "1.2.3/dist/index.mjs"
+  const versionSegments = fullPathAfterV?.split('/') ?? []
 
-    if (versionSegments.length < 2) {
-      throw createError({
-        // TODO: throwing 404 rather than 400 as it's cacheable
-        statusCode: 404,
-        message: ERROR_PACKAGE_VERSION_AND_FILE_FAILED,
-      })
-    }
+  if (versionSegments.length < 2) {
+    throw createError({
+      // TODO: throwing 404 rather than 400 as it's cacheable
+      statusCode: 404,
+      message: ERROR_PACKAGE_VERSION_AND_FILE_FAILED,
+    })
+  }
 
-    // The version is the first segment after 'v', and everything else is the file path
-    const rawVersion = versionSegments[0]
-    const rawFilePath = versionSegments.slice(1).join('/')
+  // The version is the first segment after 'v', and everything else is the file path
+  const rawVersion = versionSegments[0]
+  const rawFilePath = versionSegments.slice(1).join('/')
 
-    try {
-      const { packageName, version, filePath } = v.parse(PackageFileQuerySchema, {
-        packageName: rawPackageName,
-        version: rawVersion,
-        filePath: rawFilePath,
-      })
+  try {
+    const { packageName, version, filePath } = v.parse(PackageFileQuerySchema, {
+      packageName: rawPackageName,
+      version: rawVersion,
+      filePath: rawFilePath,
+    })
 
-      const { content, contentType } = await fetchFileContent(packageName, version, filePath)
-      const language = getLanguageFromPath(filePath)
+    const { content, contentType } = await fetchFileContent(packageName, version, filePath)
+    const language = getLanguageFromPath(filePath)
 
-      // For JS/TS files, resolve dependency versions and relative imports for linking
-      let dependencies: Record<string, { version: string }> | undefined
-      let resolveRelative: ((specifier: string) => string | null) | undefined
+    // For JS/TS files, resolve dependency versions and relative imports for linking
+    let dependencies: Record<string, { version: string }> | undefined
+    let resolveRelative: ((specifier: string) => string | null) | undefined
 
-      if (IMPORT_LANGUAGES.has(language)) {
-        // Fetch package.json and file tree in parallel
-        const [pkgJson, fileTreeResponse] = await Promise.all([
-          fetchPackageJson(packageName, version),
-          getPackageFileTree(packageName, version).catch(() => null),
-        ])
+    if (IMPORT_LANGUAGES.has(language)) {
+      // Fetch package.json and file tree in parallel
+      const [pkgJson, fileTreeResponse] = await Promise.all([
+        fetchPackageJson(packageName, version),
+        getPackageFileTree(packageName, version).catch(() => null),
+      ])
 
-        // Resolve npm dependency versions
-        if (pkgJson) {
-          // Merge all dependency types
-          const allDeps: Record<string, string> = {
-            ...pkgJson.dependencies,
-            ...pkgJson.peerDependencies,
-            ...pkgJson.optionalDependencies,
-            // Note: excluding devDependencies as they're less likely to be imported in dist files
-          }
+      // Resolve npm dependency versions
+      if (pkgJson) {
+        // Merge all dependency types
+        const allDeps: Record<string, string> = {
+          ...pkgJson.dependencies,
+          ...pkgJson.peerDependencies,
+          ...pkgJson.optionalDependencies,
+          // Note: excluding devDependencies as they're less likely to be imported in dist files
+        }
 
-          if (Object.keys(allDeps).length > 0) {
-            const resolved: Record<string, string> = await resolveDependencyVersions(allDeps)
-            dependencies = {}
-            for (const [name, ver] of Object.entries(resolved)) {
-              dependencies[name] = { version: ver }
-            }
+        if (Object.keys(allDeps).length > 0) {
+          const resolved: Record<string, string> = await resolveDependencyVersions(allDeps)
+          dependencies = {}
+          for (const [name, ver] of Object.entries(resolved)) {
+            dependencies[name] = { version: ver }
           }
         }
-
-        // Create resolver for relative imports
-        if (fileTreeResponse) {
-          const files = flattenFileTree(fileTreeResponse.tree)
-          resolveRelative = createImportResolver(
-            files,
-            filePath,
-            packageName,
-            version,
-            pkgJson?.imports,
-            pkgJson?.exports,
-          )
-        }
       }
 
-      const html = await highlightCode(content, language, {
-        dependencies,
-        resolveRelative,
-      })
-
-      let markdownHtml: ReadmeResponse | undefined
-      if (language === 'markdown') {
-        // Best-effort: markdown preview is optional; never block code view
-        try {
-          const packageData = await fetchNpmPackage(rawPackageName)
-          const repoInfo = parseRepositoryInfo(packageData.repository)
-          markdownHtml = await renderReadmeHtml(
-            content,
-            rawPackageName,
-            repoInfo,
-            publishedRevision(packageData, version),
-          )
-        } catch {
-          markdownHtml = undefined
-        }
+      // Create resolver for relative imports
+      if (fileTreeResponse) {
+        const files = flattenFileTree(fileTreeResponse.tree)
+        resolveRelative = createImportResolver(
+          files,
+          filePath,
+          packageName,
+          version,
+          pkgJson?.imports,
+          pkgJson?.exports,
+        )
       }
-
-      return {
-        package: packageName,
-        version,
-        path: filePath,
-        language,
-        contentType,
-        content,
-        html,
-        lines: content.split('\n').length,
-        markdownHtml,
-      }
-    } catch (error: unknown) {
-      handleApiError(error, {
-        statusCode: 502,
-        message: 'Failed to fetch file content',
-      })
     }
-  },
-  {
-    // File content for a specific version never changes - cache permanently
-    maxAge: CACHE_MAX_AGE_ONE_YEAR, // 1 year
-    getKey: event => {
-      const pkg = getRouterParam(event, 'pkg') ?? ''
-      return `file:v${CACHE_VERSION}:${pkg.replace(/\/+$/, '').trim()}`
-    },
-  },
-)
+
+    const html = await highlightCode(content, language, {
+      dependencies,
+      resolveRelative,
+    })
+
+    let markdownHtml: ReadmeResponse | undefined
+    if (language === 'markdown') {
+      // Best-effort: markdown preview is optional; never block code view
+      try {
+        const packageData = await fetchNpmPackage(rawPackageName)
+        const repoInfo = parseRepositoryInfo(packageData.repository)
+        markdownHtml = await renderReadmeHtml(
+          content,
+          rawPackageName,
+          repoInfo,
+          publishedRevision(packageData, version),
+        )
+      } catch {
+        markdownHtml = undefined
+      }
+    }
+
+    setHeader(
+      event,
+      'Cache-Control',
+      isExactVersion(version) ? CACHE_CONTROL_IMMUTABLE : CACHE_CONTROL_MUTABLE_VERSION,
+    )
+
+    return {
+      package: packageName,
+      version,
+      path: filePath,
+      language,
+      contentType,
+      content,
+      html,
+      lines: content.split('\n').length,
+      markdownHtml,
+    }
+  } catch (error: unknown) {
+    handleApiError(error, {
+      statusCode: 502,
+      message: 'Failed to fetch file content',
+    })
+  }
+})

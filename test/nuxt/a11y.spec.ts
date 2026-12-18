@@ -226,6 +226,8 @@ import {
   NoodleIojsNodejsLogo,
   NoodleBlenderLogo,
   NoodleBlenderArt,
+  NoodleSvelteLogo,
+  NoodleSvelteArt,
   LinkBase,
   CallToAction,
   ChangelogCard,
@@ -277,6 +279,7 @@ import {
   PackageKeywords,
   PackageList,
   PackageListControls,
+  PackageListSkeleton,
   PackageListToolbar,
   PackageMaintainers,
   PackageInstallDownloadTarball,
@@ -360,6 +363,7 @@ import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
 import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
 import PackageLikeCard from '~/components/Package/LikeCard.vue'
+import PackageTypeahead from '~/components/Package/Typeahead.vue'
 import SizeIncrease from '~/components/Package/SizeIncrease.vue'
 import SizeDecrease from '~/components/Package/SizeDecrease.vue'
 import Likes from '~/components/Package/Likes.vue'
@@ -565,6 +569,18 @@ describe('component accessibility audits', () => {
 
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(NoodleBlenderArt)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(NoodleSvelteLogo)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(NoodleSvelteArt)
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
@@ -929,7 +945,6 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations with the top-liked badge visible', async () => {
       registerEndpoint('/api/social/likes/lodash', () => ({
         totalLikes: 42,
-        userHasLiked: false,
         topLikedRank: 3,
       }))
 
@@ -2039,6 +2054,14 @@ describe('component accessibility audits', () => {
           },
         },
       })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('PackageListSkeleton', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(PackageListSkeleton)
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
@@ -3198,6 +3221,77 @@ describe('component accessibility audits', () => {
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('PackageTypeahead', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(PackageTypeahead, {
+        props: { inputId: 'typeahead-a11y', label: 'Search for packages' },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations with the list open', async () => {
+      const component = await mountSuspended(PackageTypeahead, {
+        props: {
+          inputId: 'typeahead-a11y-open',
+          label: 'Search for packages',
+          leadingOptions: [{ value: 'special', label: 'Special' }],
+        },
+      })
+      const input = component.find('input')
+      await input.trigger('focus')
+      await input.trigger('keydown', { key: 'ArrowDown' })
+      expect(input.attributes('aria-activedescendant')).toBeTruthy()
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations with search results', async () => {
+      vi.stubGlobal(
+        '$fetch',
+        vi.fn().mockResolvedValue({
+          objects: [
+            { package: { name: 'zod', description: 'TypeScript-first schema validation' } },
+          ],
+          total: 1,
+          time: new Date().toISOString(),
+        }),
+      )
+      try {
+        const component = await mountSuspended(PackageTypeahead, {
+          props: { inputId: 'typeahead-a11y-results', label: 'Search for packages' },
+        })
+        const input = component.find('input')
+        await input.trigger('focus')
+        await input.setValue('zod')
+        await vi.waitFor(() =>
+          expect(component.findAll('[role="option"]').length).toBeGreaterThan(0),
+        )
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
+    it('should have no accessibility violations while a search is in flight', async () => {
+      vi.stubGlobal('$fetch', vi.fn().mockReturnValue(new Promise(() => {})))
+      try {
+        const component = await mountSuspended(PackageTypeahead, {
+          props: { inputId: 'typeahead-a11y-pending', label: 'Search for packages' },
+        })
+        const input = component.find('input')
+        await input.trigger('focus')
+        await input.setValue('svelte')
+        await vi.waitFor(() => expect(component.find('[role="status"]').exists()).toBe(true))
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        vi.unstubAllGlobals()
+      }
     })
   })
 

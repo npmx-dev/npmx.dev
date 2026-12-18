@@ -4,10 +4,8 @@ import type { LikesLeaderboardEntry } from '#shared/types/social'
 useSeoMeta({
   title: () => `${$t('leaderboard.likes.title')} - npmx`,
   ogTitle: () => `${$t('leaderboard.likes.title')} - npmx`,
-  twitterTitle: () => `${$t('leaderboard.likes.title')} - npmx`,
   description: () => $t('leaderboard.likes.description'),
   ogDescription: () => $t('leaderboard.likes.description'),
-  twitterDescription: () => $t('leaderboard.likes.description'),
 })
 
 const compactNumberFormatter = useCompactNumberFormatter()
@@ -146,6 +144,7 @@ function getEntryAnimationStyle(index: number): Record<string, string> {
 
               <NuxtLink
                 :to="packageRoute(entry.packageName)"
+                prefetch-on="interaction"
                 class="leaderboard-package-link block w-full rounded-lg no-underline text-inherit hover:no-underline focus-visible:outline-none"
               >
                 <BaseCard
@@ -247,6 +246,7 @@ function getEntryAnimationStyle(index: number): Record<string, string> {
 
               <NuxtLink
                 :to="packageRoute(entry.packageName)"
+                prefetch-on="interaction"
                 class="leaderboard-package-link block h-full w-full rounded-lg no-underline text-inherit hover:no-underline focus-visible:outline-none"
               >
                 <BaseCard
@@ -334,6 +334,7 @@ function getEntryAnimationStyle(index: number): Record<string, string> {
           >
             <NuxtLink
               :to="packageRoute(entry.packageName)"
+              prefetch-on="interaction"
               class="leaderboard-package-link block w-full rounded-lg no-underline hover:no-underline focus-visible:outline-none"
             >
               <BaseCard

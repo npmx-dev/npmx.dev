@@ -1,6 +1,7 @@
 import { getLatestVersion } from 'fast-npm-meta'
 import { createError } from 'h3'
 import validatePackageName from 'validate-npm-package-name'
+import { isValid } from 'verkit'
 import type { PackumentLicense } from '#shared/types/npm-registry'
 
 /**
@@ -45,6 +46,15 @@ export function assertValidPackageName(name: string): void {
       message: `Invalid package name: ${errors[0] ?? 'unknown error'}`,
     })
   }
+}
+
+/**
+ * Whether the version names one published release, rather than a dist-tag (`latest`) or a
+ * partial version (`1`, `1.2`), which resolve to whatever is tagged today. Only SemVer is
+ * accepted, so a tag that merely looks like a version does not qualify.
+ */
+export function isExactVersion(version: string): boolean {
+  return isValid(version)
 }
 
 /** Parsed result of an npm dependency version value */

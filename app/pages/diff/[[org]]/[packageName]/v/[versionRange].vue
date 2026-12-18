@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
+import { CACHE_CONTROL_PAGE_DAY, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { isExactVersion } from '#shared/utils/npm'
 
 definePageMeta({
   name: 'diff',
@@ -25,6 +27,14 @@ const versionRange = computed(() => {
 
 const fromVersion = computed(() => versionRange.value?.from ?? '')
 const toVersion = computed(() => versionRange.value?.to ?? '')
+
+if (fromVersion.value && toVersion.value) {
+  usePageCacheControl(
+    isExactVersion(fromVersion.value) && isExactVersion(toVersion.value)
+      ? CACHE_CONTROL_PAGE_DAY
+      : CACHE_CONTROL_PAGE_TAG,
+  )
+}
 
 const router = useRouter()
 const { data: pkg } = usePackage(packageName)
@@ -162,7 +172,7 @@ useSeoMeta({
           }}...{{ $t('compare.version_invalid_url_format.to_version') }}</code
         >
       </i18n-t>
-      <NuxtLink :to="packageRoute(packageName)" class="btn">{{
+      <NuxtLink :to="packageRoute(packageName)" prefetch-on="interaction" class="btn">{{
         $t('compare.version_back_to_package')
       }}</NuxtLink>
     </div>
@@ -176,7 +186,7 @@ useSeoMeta({
     <!-- Error state -->
     <div v-else-if="compareStatus === 'error'" class="container py-20 text-center" role="alert">
       <p class="text-fg-muted mb-4">{{ $t('compare.version_error_message') }}</p>
-      <NuxtLink :to="packageRoute(packageName)" class="btn">{{
+      <NuxtLink :to="packageRoute(packageName)" prefetch-on="interaction" class="btn">{{
         $t('compare.version_back_to_package')
       }}</NuxtLink>
     </div>
