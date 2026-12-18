@@ -26,7 +26,7 @@ catalogs:
     '@storybook/addon-themes': '^10.6.0'
     'msw-storybook-addon': '^3.0.0'
     'storybook': '^10.6.0'
-    'storybook-i18n': '^10.1.1'
+    'storybook-i18n': '^11.0.0'
 
   vite-plus:
     'vite': npm:@voidzero-dev/vite-plus-core@8.3.8001
