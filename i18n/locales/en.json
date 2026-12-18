@@ -316,6 +316,7 @@
       "search": "Search features",
       "language": "Language",
       "keyboard_shortcuts": "Keyboard shortcuts",
+      "data_correction": "Data correction",
       "reset": "Reset"
     },
     "data_source": {
@@ -375,7 +376,9 @@
     "enable_changelog_autoscroll_description": "Auto scroll to or close to the requested version at package changelog",
     "reset_settings": "Reset all settings",
     "reset_settings_description": "Restore all settings to their default values. Your language is kept.",
-    "reset_settings_confirm": "Reset all settings to their defaults?"
+    "reset_settings_confirm": "Reset all settings to their defaults?",
+    "reset_data_correction": "Reset data correction",
+    "data_correction_description": "Download chart data correction settings (smoothing, anomaly fixing, and prediction) can be adjusted in the package downloads chart modal or on the compare page."
   },
   "i18n": {
     "missing_keys": "{count} missing translation | {count} missing translations",

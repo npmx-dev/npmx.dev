@@ -136,4 +136,26 @@ describe('useSettings - resetSettings', () => {
     resetSettings()
     expect(areSettingsDefault()).toBe(true)
   })
+
+  it('reports whether chartFilter settings are default and resets them', async () => {
+    const { useSettings } = await import('~/composables/useSettings')
+    const { settings, resetChartFilter, areChartFilterDefault } = useSettings()
+
+    expect(areChartFilterDefault()).toBe(true)
+
+    settings.value.chartFilter.averageWindow = 3
+    settings.value.chartFilter.smoothingTau = 2
+    settings.value.chartFilter.anomaliesFixed = false
+    settings.value.chartFilter.predictionPoints = 8
+    expect(areChartFilterDefault()).toBe(false)
+
+    resetChartFilter()
+    expect(areChartFilterDefault()).toBe(true)
+    expect(settings.value.chartFilter).toEqual({
+      averageWindow: 0,
+      smoothingTau: 0,
+      anomaliesFixed: true,
+      predictionPoints: 4,
+    })
+  })
 })
