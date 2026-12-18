@@ -124,8 +124,10 @@ export async function ensureLanguageLoaded(
 ): Promise<void> {
   if (hasLoadedLanguage(shiki, language)) return
 
+  // Own properties only: names like "__proto__" and "constructor" are not grammars.
+  if (!Object.hasOwn(lazyLanguages, language)) return
+
   const load = lazyLanguages[language as keyof typeof lazyLanguages]
-  if (!load) return
 
   let pending = lazyLanguageLoads.get(language)
   if (!pending) {

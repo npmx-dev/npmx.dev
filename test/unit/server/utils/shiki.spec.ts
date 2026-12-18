@@ -134,6 +134,17 @@ describe('highlightCodeBlock', () => {
     expect(html).toContain('&gt;')
   })
 
+  it.each(['__proto__', 'constructor'])(
+    'falls back to plain text for prototype language name %s',
+    async language => {
+      const html = await highlightCodeBlock('plain fallback', language)
+
+      expect(html).toContain(`language-${language}`)
+      expect(html).toContain('plain fallback')
+      expect(html).not.toContain('shiki')
+    },
+  )
+
   it('should fall back to plain code for unknown languages', async () => {
     const code = 'some random code > with special < chars'
     const html = await highlightCodeBlock(code, 'unknownlang123')
