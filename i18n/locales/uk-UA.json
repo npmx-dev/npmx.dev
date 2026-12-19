@@ -511,10 +511,7 @@
     "skills": {
       "title": "Навички агента",
       "skills_available": "{count} навичка доступна | {count} навички доступні | {count} навичок доступно",
-      "compatible_with": "Сумісний з {tool}",
       "install": "Встановити",
-      "installation_method": "Метод встановлення",
-      "learn_more": "Дізнатися більше",
       "available_skills": "Доступні навички",
       "click_to_expand": "Клікніть, щоб розгорнути",
       "no_description": "Немає опису",
@@ -523,8 +520,7 @@
         "refs": "{count} посилання | {count} посилання | {count} посилань",
         "assets": "{count} ресурс | {count} ресурси | {count} ресурсів"
       },
-      "view_source": "Переглянути код",
-      "skills_cli": "CLI навичок"
+      "view_source": "Переглянути код"
     },
     "links": {
       "main": "огляд",

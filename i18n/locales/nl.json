@@ -512,10 +512,7 @@
     "skills": {
       "title": "Agent Skills",
       "skills_available": "{count} skill beschikbaar | {count} skills beschikbaar",
-      "compatible_with": "Compatibel met {tool}",
       "install": "Installeer",
-      "installation_method": "Installatie methode",
-      "learn_more": "Leer meer",
       "available_skills": "Beschikbare Skills",
       "click_to_expand": "Klik om uit te vouwen",
       "no_description": "Geen beschrijving",
@@ -524,8 +521,7 @@
         "refs": "{count} verwijzing | {count} verwijzingen",
         "assets": "{count} bestand | {count} bestanden"
       },
-      "view_source": "Bekijk bron",
-      "skills_cli": "skills CLI"
+      "view_source": "Bekijk bron"
     },
     "links": {
       "main": "Overzicht",

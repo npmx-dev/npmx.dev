@@ -1570,16 +1570,7 @@
             "skills_available": {
               "type": "string"
             },
-            "compatible_with": {
-              "type": "string"
-            },
             "install": {
-              "type": "string"
-            },
-            "installation_method": {
-              "type": "string"
-            },
-            "learn_more": {
               "type": "string"
             },
             "available_skills": {
@@ -1607,9 +1598,6 @@
               "additionalProperties": false
             },
             "view_source": {
-              "type": "string"
-            },
-            "skills_cli": {
               "type": "string"
             }
           },
