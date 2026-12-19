@@ -3,11 +3,13 @@ import {
   type RendererApi,
   type Renderer,
   type TokenizerObject,
+  type MarkedExtension,
   type Marked,
   marked,
 } from 'marked'
 import { highlightCodeSync } from './shiki'
 import { decodeHtmlEntities, stripHtmlTags, slugify } from '#shared/utils/html'
+import { convertEmojiShortcodes } from '#shared/utils/emoji'
 import { escapeHtml } from './docs/text'
 import sanitizeHtml, { type IOptions } from 'sanitize-html'
 import { hasProtocol } from 'ufo'
@@ -150,6 +152,26 @@ export const createImage = function (processImageUrl: ProcessImageUrlFn): Render
     const titleAttr = title ? ` title="${escapeHtml(title)}"` : ''
     const altAttr = text ? ` alt="${escapeHtml(text)}"` : ''
     return `<img src="${resolvedHref}"${altAttr}${titleAttr}>`
+  }
+}
+
+// emoji
+
+/**
+ * Converts `:shortcode:` emoji in the text of a markdown document.
+ *
+ * Only plain `text` tokens are changed. Code spans, code blocks and raw HTML
+ * are other token types, so they are never converted and no HTML needs to be
+ * parsed to skip them.
+ */
+export function createMarkedEmojiExtension(): MarkedExtension {
+  return {
+    walkTokens(token) {
+      // A text token with child tokens is only a wrapper, its children are walked on their own
+      if (token.type === 'text' && !('tokens' in token && token.tokens)) {
+        token.text = convertEmojiShortcodes(token.text)
+      }
+    },
   }
 }
 

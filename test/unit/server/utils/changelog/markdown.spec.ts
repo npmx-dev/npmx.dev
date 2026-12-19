@@ -1198,3 +1198,13 @@ https://gitee.com/vueuse/vueuse/compare/v14.2.1...v14.3.0`
 `)
   })
 })
+
+describe('emoji shortcodes', () => {
+  it('converts shortcodes in text but not in code', async () => {
+    const render = await changelogRenderer(changelogMdinfo())
+
+    const { html } = render('Fixed :100: and `:100:` too')
+
+    expect(html).toContain('Fixed 💯 and <code>:100:</code> too')
+  })
+})

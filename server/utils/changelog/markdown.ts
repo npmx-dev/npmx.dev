@@ -14,6 +14,7 @@ import {
   createLink,
   decodeHashFragment,
   isNpmJsUrlThatCanBeRedirected,
+  createMarkedEmojiExtension,
   createMarkedHeadingExtension,
   renderToRawHtml,
   sanitizeRawHTML,
@@ -21,7 +22,6 @@ import {
 import { slugify } from '#shared/utils/html'
 import { Marked } from 'marked'
 import { hasProtocol, joinRelativeURL, joinURL, parseFilename } from 'ufo'
-import { convertToEmoji } from '#shared/utils/emoji'
 import sanitize from 'sanitize-html'
 import { ALLOWED_ATTR } from '../mdKit'
 
@@ -33,6 +33,7 @@ clMarked.use({
     heading: createMarkedHeadingExtension(true),
   },
 })
+clMarked.use(createMarkedEmojiExtension())
 
 export async function changelogRenderer(mdRepoInfo: MarkdownRepoInfo) {
   const renderer = new clMarked.Renderer({
@@ -96,7 +97,7 @@ export async function changelogRenderer(mdRepoInfo: MarkdownRepoInfo) {
     const rawHtml = renderToRawHtml({ renderer, markdownBody, markedInstance: clMarked })
 
     return {
-      html: sanitizeRawHTML(convertToEmoji(rawHtml), {
+      html: sanitizeRawHTML(rawHtml, {
         processImageUrl,
         processLink,
         toUserContentId,

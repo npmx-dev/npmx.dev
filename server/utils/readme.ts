@@ -9,6 +9,7 @@ import {
   createHeading,
   createHtml,
   USER_CONTENT_PREFIX,
+  createMarkedEmojiExtension,
   createMarkedHeadingExtension,
   renderToRawHtml,
   createImage,
@@ -22,7 +23,6 @@ import { hasProtocol } from 'ufo'
 import { convertBlobOrFileToRawUrl, forgeWeb, toForgeRepoRef } from '#shared/utils/forges'
 import type { RepositoryInfo } from '#shared/utils/git-providers'
 import { decodeHtmlEntities, slugify } from '#shared/utils/html'
-import { convertToEmoji } from '#shared/utils/emoji'
 import { toProxiedImageUrl } from '#server/utils/image-proxy'
 import { escapeHtml } from './docs/text'
 
@@ -172,6 +172,7 @@ marked.use({
     heading: createMarkedHeadingExtension(),
   },
 })
+marked.use(createMarkedEmojiExtension())
 
 function withUserContentPrefix(value: string): string {
   return value.startsWith(USER_CONTENT_PREFIX) ? value : `${USER_CONTENT_PREFIX}${value}`
@@ -430,7 +431,7 @@ export async function renderReadmeHtml(
   })
 
   return {
-    html: convertToEmoji(sanitized),
+    html: sanitized,
     mdExists: Boolean(content),
     playgroundLinks: collectedLinks,
     toc,
