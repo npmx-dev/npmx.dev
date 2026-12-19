@@ -222,19 +222,13 @@ useShortcuts({
         :title="packageName"
         dir="ltr"
       >
-        <span v-if="orgName" class="group relative">
+        <TooltipApp
+          v-if="orgName"
+          :text="$t('package.go_to_org', { org: `@${orgName}` })"
+          position="bottom"
+        >
           <LinkBase :to="{ name: 'org', params: { org: orgName } }">@{{ orgName }}</LinkBase>
-          <NuxtLink
-            :to="{ name: 'org', params: { org: orgName } }"
-            tabindex="-1"
-            aria-hidden="true"
-            :data-label="$t('package.go_to_org', { org: `@${orgName}` })"
-            class="absolute z-70 inset-is-0 top-full inline-flex items-center gap-1 px-2 py-1 rounded border border-border bg-bg text-fg-muted text-xs font-mono whitespace-nowrap decoration-none opacity-0 -translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto"
-            :class="$style.orgLinkPill"
-          >
-            <span class="i-lucide:building-2 w-3.5 h-3.5" aria-hidden="true" />
-          </NuxtLink>
-        </span>
+        </TooltipApp>
         <span v-if="orgName">/</span>
         <CopyToClipboardButton
           :copied="copiedPkgName"
@@ -454,42 +448,6 @@ useShortcuts({
 
 .packageNav::-webkit-scrollbar {
   display: none;
-}
-
-.orgLinkPill {
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  width: 1px;
-  transition:
-    opacity 0.25s 0.1s,
-    translate 0.15s 0.1s,
-    clip 0.01s 0.34s allow-discrete,
-    clip-path 0.01s 0.34s allow-discrete,
-    height 0.01s 0.34s allow-discrete,
-    width 0.01s 0.34s allow-discrete;
-}
-
-.orgLinkPill::after {
-  content: attr(data-label);
-}
-
-:global(.group):hover .orgLinkPill {
-  clip: auto;
-  clip-path: none;
-  height: auto;
-  overflow: visible;
-  width: auto;
-  transition:
-    opacity 0.15s,
-    translate 0.15s;
-}
-
-@media (hover: none) {
-  .orgLinkPill {
-    display: none;
-  }
 }
 
 @media (max-width: 639.9px) {
