@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { ensureLanguageLoaded } from '#server/utils/shiki'
 import { PackageFileDiffQuerySchema } from '#shared/schemas/package'
 import {
   countDiffStats,
@@ -262,6 +263,13 @@ export default defineCachedEventHandler(
         // Syntax-highlight diff segments using server-side Shiki
         const language = getLanguageFromPath(filePath)
         const shiki = shouldHighlight ? await getShikiHighlighter() : null
+        if (shiki) {
+          try {
+            await ensureLanguageLoaded(shiki, language)
+          } catch {
+            // Leave the diff unhighlighted when a grammar cannot be loaded
+          }
+        }
         const loadedLangs = shiki?.getLoadedLanguages() ?? []
 
         if (shiki && loadedLangs.includes(language as never)) {
