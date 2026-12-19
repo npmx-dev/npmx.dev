@@ -122,6 +122,7 @@ describe('PackageHeader version display', () => {
   it('renders a hover pill outside the copy package button for scoped packages', async () => {
     setRoute({ orgName: 'nuxt' })
     wrapper = await mountSuspended(PackageHeader, {
+      attachTo: document.body,
       props: {
         ...baseProps,
         pkg: { ...baseProps.pkg, name: '@nuxt/kit' },
@@ -138,6 +139,14 @@ describe('PackageHeader version display', () => {
     expect(orgPill.attributes('aria-hidden')).toBe('true')
     expect(orgPill.classes()).toContain('group-hover:pointer-events-auto')
     expect(orgPill.find('.i-lucide\\:building-2').exists()).toBe(true)
+
+    const orgLink = h1.find('a[href="/org/nuxt"]:not([data-label])')
+    expect(orgLink.exists()).toBe(true)
+    ;(orgLink.element as HTMLElement).focus()
+    expect(document.activeElement).toBe(orgLink.element)
+    await vi.waitFor(() => {
+      expect(getComputedStyle(orgPill.element).opacity).toBe('1')
+    })
 
     const copyNameButton = h1.findAll('button').find(b => b.text().includes('Copy package name'))
     expect(copyNameButton).toBeDefined()

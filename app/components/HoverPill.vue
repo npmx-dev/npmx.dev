@@ -65,11 +65,14 @@ const tag = computed(() => (props.to ? nuxtLinkComponent : props.as))
 }
 
 :global(.group):hover .pill,
+:global(.group):focus-within .pill,
 .pill:focus-visible {
   clip: auto;
   clip-path: none;
   height: auto;
   overflow: visible;
+  opacity: 1;
+  translate: 0 0;
   width: auto;
   transition:
     opacity 0.15s,
