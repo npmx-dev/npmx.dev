@@ -386,17 +386,23 @@ watch(
 
 // Track hash manually since we update it via history API to avoid scroll
 const currentHash = shallowRef('')
+const anchorLine = shallowRef<number | null>(null)
 
 onMounted(() => {
   currentHash.value = window.location.hash
 })
 
-useEventListener('popstate', () => (currentHash.value = window.location.hash))
+// External navigation (back/forward) replaces the selection, so the old anchor no longer applies
+useEventListener('popstate', () => {
+  anchorLine.value = null
+  currentHash.value = window.location.hash
+})
 
 // Also sync when route changes (e.g., navigating to a different file)
 watch(
   () => route.hash,
   hash => {
+    anchorLine.value = null
     currentHash.value = hash
   },
 )
@@ -441,8 +447,6 @@ function getCurrentCodeUrlWithPath(path?: string): string {
     filePath: path,
   })
 }
-
-const anchorLine = shallowRef<number | null>(null)
 
 // Line number click handler - update URL hash without scrolling
 function handleLineClick(lineNum: number, event: MouseEvent) {
