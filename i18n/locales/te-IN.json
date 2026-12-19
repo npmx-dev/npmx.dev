@@ -144,10 +144,7 @@
     "skills": {
       "title": "ఏజెంట్ స్కిల్స్",
       "skills_available": "{count} స్కిల్ అందుబాటులో ఉంది | {count} స్కిల్స్ అందుబాటులో ఉన్నాయి",
-      "compatible_with": "{tool} తో అనుకూలమైనది",
       "install": "ఇన్‌స్టాల్ చేయండి",
-      "installation_method": "ఇన్‌స్టాలేషన్ పద్ధతి",
-      "learn_more": "మరిన్ని తెలుసుకోండి",
       "available_skills": "అందుబాటులో ఉన్న స్కిల్స్",
       "click_to_expand": "విస్తరించడానికి క్లిక్ చేయండి",
       "no_description": "వివరణ లేదు",

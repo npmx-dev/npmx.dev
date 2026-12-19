@@ -144,10 +144,7 @@
     "skills": {
       "title": "ಏಜೆಂಟ್ ಕೌಶಲ್ಯಗಳು",
       "skills_available": "{count} ಕೌಶಲ್ಯ ಲಭ್ಯವಿದೆ | {count} ಕೌಶಲ್ಯಗಳು ಲಭ್ಯವಿವೆ",
-      "compatible_with": "{tool} ಜೊತೆ ಹೊಂದಿಕೊಳ್ಳುತ್ತದೆ",
       "install": "ಸ್ಥಾಪಿಸಿ",
-      "installation_method": "ಸ್ಥಾಪನೆ ವಿಧಾನ",
-      "learn_more": "ಇನ್ನಷ್ಟು ತಿಳಿದುಕೊಳ್ಳಿ",
       "available_skills": "ಲಭ್ಯವಿರುವ ಕೌಶಲ್ಯಗಳು",
       "click_to_expand": "ವಿಸ್ತರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ",
       "no_description": "ವಿವರಣೆ ಇಲ್ಲ",
