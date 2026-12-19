@@ -357,8 +357,8 @@ describe('timeline API', () => {
     [{ prepare: 'node prepare.js', build: 'vite build' }, undefined],
     [{ install: '' }, undefined],
   ] as const)('returns only install script presence for %o', async (scripts, expected) => {
-    routerParam = 'my-pkg'
-    fetchNpmPackageMock.mockResolvedValue(
+    mocks.routerParam = 'my-pkg'
+    mocks.fetchNpmPackage.mockResolvedValue(
       makePackument({
         versions: { '1.0.0': { scripts } },
         time: { '1.0.0': '2024-01-01T00:00:00Z' },

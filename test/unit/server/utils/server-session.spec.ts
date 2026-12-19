@@ -1,6 +1,7 @@
 import type { AddressInfo } from 'node:net'
+import type * as NuxtServer from 'nuxt/server'
 import { createServer } from 'node:http'
-import { createApp, eventHandler, toNodeListener } from 'h3'
+import { createApp, eventHandler, toNodeListener } from 'nitro/h3'
 import { afterAll, describe, expect, it, vi } from 'vite-plus/test'
 import {
   clearSessionHintCookie,
@@ -10,8 +11,9 @@ import {
 } from '#server/utils/server-session'
 import { CACHE_MAX_AGE_ONE_DAY, SESSION_HINT_COOKIE } from '#shared/utils/constants'
 
-vi.stubGlobal('useRuntimeConfig', () => ({
-  sessionPassword: 'test-session-password-32-chars-long',
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<typeof NuxtServer>()),
+  useRuntimeConfig: () => ({ sessionPassword: 'test-session-password-32-chars-long' }),
 }))
 
 afterAll(() => {
@@ -28,7 +30,7 @@ describe('server-session', () => {
 
     const app = createApp().use(
       eventHandler(async event => {
-        if (event.path === '/login') {
+        if (event.url.pathname === '/login') {
           const session = await useServerSession(event)
           await session.update({ public: user })
           setSessionHintCookie(event)
@@ -36,7 +38,7 @@ describe('server-session', () => {
         }
         if (!hasServerSessionCookie(event)) return null
         const session = await useServerSession(event)
-        if (event.path === '/logout') {
+        if (event.url.pathname === '/logout') {
           await session.clear()
           clearSessionHintCookie(event)
           return 'ok'
@@ -51,7 +53,8 @@ describe('server-session', () => {
       const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 
       const anonymous = await fetch(origin)
-      expect(anonymous.status).toBe(204)
+      // h3 v2 no longer maps a null return to 204
+      expect(anonymous.status).toBe(200)
       expect(anonymous.headers.getSetCookie()).toEqual([])
 
       const login = await fetch(`${origin}/login`)

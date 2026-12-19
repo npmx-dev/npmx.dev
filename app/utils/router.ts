@@ -82,7 +82,7 @@ export function changelogRoute(
     return {
       name: 'changelog-version',
       params: {
-        org,
+        org: org || null,
         name,
         // remove spaces to be correctly resolved by router
         version: version.replace(/\s+/g, ''),
@@ -94,7 +94,7 @@ export function changelogRoute(
   return {
     name: 'changelog',
     params: {
-      org,
+      org: org || null,
       name,
     },
   }

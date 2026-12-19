@@ -5,7 +5,7 @@ import { parsePackageSpec } from '#shared/utils/parse-package-param'
 import { createFetch } from 'ofetch'
 import type { $fetch as OfetchType } from 'ofetch'
 import { createError } from 'nuxt/server'
-import { definePlugin } from 'nitro'
+import { definePlugin, serverFetch } from 'nitro'
 import type { H3Event } from 'nitro/h3'
 import { useKV } from 'nitro/kv'
 
@@ -504,7 +504,7 @@ async function handleGitHubApi(
 
 async function handleNpmVersionDownloads(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'api.npmjs.org') return null
@@ -527,7 +527,7 @@ async function handleNpmVersionDownloads(
 
 async function handleUnghReleases(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'ungh.cc') return null
@@ -675,7 +675,7 @@ async function handleJsdelivrDataApi(
  */
 async function handleJsdelivrCdnFile(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<Response | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'cdn.jsdelivr.net') return null
@@ -1003,7 +1003,7 @@ export default definePlugin(nitroApp => {
   }
 
   const originalFetch = globalThis.fetch
-  const original$fetch = (globalThis as typeof globalThis & { $fetch: typeof OfetchType }).$fetch
+  let original$fetch = (globalThis as typeof globalThis & { $fetch: typeof OfetchType }).$fetch
 
   // Override native fetch for esm.sh requests and to inject test fixture responses
   globalThis.fetch = async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
@@ -1051,9 +1051,17 @@ export default definePlugin(nitroApp => {
     }
   }
 
+  // Nitro 3 has no global $fetch at plugin init; relative requests need serverFetch.
   const $fetch = createFetch({
-    fetch: globalThis.fetch,
+    fetch: ((input: RequestInfo | URL, init?: RequestInit) => {
+      const url =
+        typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+      return url.startsWith('/')
+        ? serverFetch(url, init)
+        : globalThis.fetch(input as RequestInfo, init)
+    }) as typeof globalThis.fetch,
   })
+  original$fetch ??= $fetch
 
   // Create the wrapper function for globalThis.$fetch
   const fetchWrapper = async <T = unknown>(

@@ -41,7 +41,7 @@ export default defineNuxtModule({
         }
       } else {
         // function filesystems are read-only
-        nitroConfig.storage[FETCH_CACHE_STORAGE_BASE] = {
+        nitroConfig.kv[FETCH_CACHE_STORAGE_BASE] = {
           driver: 'lru-cache',
           max: 5_000,
           maxSize: 32 * MB,

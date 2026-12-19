@@ -1,4 +1,7 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
+import { createError, getRouterParam } from 'nuxt/server'
+import { $fetch } from 'ofetch'
+import { defineCachedEventHandler } from '#server/utils/cached-handler'
 
 const PKG_PR_NEW_TTL_SECONDS = 60
 const PKG_PR_NEW_TIMEOUT_MS = 3000
@@ -9,7 +12,7 @@ function toSegment(value: string | undefined): string {
   return value?.trim() ?? ''
 }
 
-function getRepoParams(event: H3Event) {
+function getRepoParams(event: RequestEvent) {
   return {
     owner: toSegment(getRouterParam(event, 'owner', { decode: true })),
     repo: toSegment(getRouterParam(event, 'repo', { decode: true })),
@@ -22,8 +25,8 @@ export default defineCachedEventHandler(
 
     if (!GITHUB_NAME_RE.test(owner) || !GITHUB_NAME_RE.test(repo)) {
       throw createError({
-        statusCode: 400,
-        statusMessage: 'Invalid owner/repo',
+        status: 400,
+        statusText: 'Invalid owner/repo',
       })
     }
 

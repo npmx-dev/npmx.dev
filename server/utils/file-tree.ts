@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer'
 import { getLatestVersion } from 'fast-npm-meta'
 import { flattenFileTree } from '#server/utils/import-resolver'
 import { createError } from 'nuxt/server'
+import { $fetch } from 'ofetch'
 
 export const FILE_TREE_CACHE_MAX_BYTES = 8 * 1024 * 1024
 export const FILE_TREE_CACHE_MAX_ENTRIES = 32

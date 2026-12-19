@@ -107,7 +107,9 @@ export default defineEventHandler(async event => {
   }
 
   const routeRules = getRouteRules(event)
-  if (Object.keys(routeRules).length > 1) {
+  // Nitro 3 includes the global `ssr` and security-header rules on every route.
+  const hasSpecificRule = Object.keys(routeRules).some(key => key !== 'ssr' && key !== 'headers')
+  if (hasSpecificRule) {
     return
   }
 

@@ -84,11 +84,12 @@ function deselectAllFacet(category: string) {
           size="sm"
           data-facet-category-action="all"
           :data-facet-category="category"
-          :aria-label="
-            $t('compare.facets.select_all_category_facets', {
+          :aria-label="`${$t('compare.facets.all')} — ${$t(
+            'compare.facets.select_all_category_facets',
+            {
               category: getCategoryLabel(category),
-            })
-          "
+            },
+          )}`"
           :aria-disabled="isCategoryAllSelected(category)"
           class="aria-disabled:(opacity-40 border-transparent)"
           @click="selectAllFacet(category)"
@@ -102,11 +103,12 @@ function deselectAllFacet(category: string) {
           size="sm"
           data-facet-category-action="none"
           :data-facet-category="category"
-          :aria-label="
-            $t('compare.facets.deselect_all_category_facets', {
+          :aria-label="`${$t('compare.facets.none')} — ${$t(
+            'compare.facets.deselect_all_category_facets',
+            {
               category: getCategoryLabel(category),
-            })
-          "
+            },
+          )}`"
           :aria-disabled="isCategoryNoneSelected(category)"
           class="aria-disabled:(opacity-40 border-transparent)"
           @click="deselectAllFacet(category)"

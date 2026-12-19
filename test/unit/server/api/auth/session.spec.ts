@@ -1,18 +1,29 @@
-import type { H3Event } from 'h3'
+import type { H3Event } from 'nitro/h3'
+import type * as NuxtServer from 'nuxt/server'
+import type * as NitroH3 from 'nitro/h3'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { SESSION_HINT_COOKIE, SESSION_HINT_VALUE } from '#shared/utils/constants'
 
 const getCookieMock = vi.hoisted(() => vi.fn())
-const getHeaderMock = vi.hoisted(() => vi.fn())
+const getRequestHeaderMock = vi.hoisted(() => vi.fn())
 const setCookieMock = vi.hoisted(() => vi.fn())
 const deleteCookieMock = vi.hoisted(() => vi.fn())
 const useSessionMock = vi.hoisted(() => vi.fn())
 
-vi.mock('h3', () => ({
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<typeof NuxtServer>()),
+  defineEventHandler: (fn: Function) => fn,
+  useRuntimeConfig: () => ({ sessionPassword: 'test-session-password-32-chars-long' }),
+  createError: (options: { status?: number; message?: string }) =>
+    Object.assign(new Error(options.message ?? 'error'), options),
   getCookie: getCookieMock,
-  getHeader: getHeaderMock,
+  getRequestHeader: getRequestHeaderMock,
   setCookie: setCookieMock,
   deleteCookie: deleteCookieMock,
+}))
+
+vi.mock('nitro/h3', async importOriginal => ({
+  ...(await importOriginal<typeof NitroH3>()),
   useSession: useSessionMock,
 }))
 
@@ -28,16 +39,6 @@ vi.mock('#server/utils/atproto/storage', () => ({
   useOAuthStorage: vi.fn(() => ({ stateStore: {}, sessionStore: {} })),
 }))
 
-vi.stubGlobal('defineEventHandler', (fn: Function) => fn)
-vi.stubGlobal('useRuntimeConfig', () => ({
-  sessionPassword: 'test-session-password-32-chars-long',
-}))
-vi.stubGlobal(
-  'createError',
-  (options: { status?: number; statusCode?: number; message?: string }) =>
-    Object.assign(new Error(options.message ?? 'error'), options),
-)
-
 const sessionGetHandler = (await import('#server/api/auth/session.get')).default
 const sessionDeleteHandler = (await import('#server/api/auth/session.delete')).default
 
@@ -49,7 +50,7 @@ const validPublicUser = {
 
 function createEvent(cookies: Record<string, string> = {}, oauthRestore?: () => Promise<unknown>) {
   getCookieMock.mockImplementation((_event: unknown, name: string) => cookies[name])
-  getHeaderMock.mockReturnValue(undefined)
+  getRequestHeaderMock.mockReturnValue(undefined)
   return {
     context: {
       oauthClient: {

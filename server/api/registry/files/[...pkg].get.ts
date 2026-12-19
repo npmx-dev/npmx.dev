@@ -2,7 +2,6 @@ import * as v from 'valibot'
 import { PackageFileTreeQuerySchema } from '#shared/schemas/package'
 import { isExactVersion } from '#shared/utils/npm'
 import { createError, defineEventHandler, getQuery, getRouterParam } from 'nuxt/server'
-import { setHeader } from 'nitro/h3'
 
 const CACHE_CONTROL_IMMUTABLE =
   'public, max-age=0, s-maxage=31536000, stale-while-revalidate=31536000'
@@ -45,8 +44,7 @@ export default defineEventHandler(async event => {
       throw createError({ status: 404, message: 'Directory not found' })
     }
 
-    setHeader(
-      event,
+    event.res.headers.set(
       'Cache-Control',
       isExactVersion(version) ? CACHE_CONTROL_IMMUTABLE : CACHE_CONTROL_MUTABLE_VERSION,
     )
@@ -58,7 +56,7 @@ export default defineEventHandler(async event => {
       tree,
     } satisfies PackageFileTreeWireResponse
   } catch (error: unknown) {
-    setHeader(event, 'Cache-Control', 'no-cache')
+    event.res.headers.set('Cache-Control', 'no-cache')
     handleApiError(error, {
       status: 502,
       message: ERROR_FILE_LIST_FETCH_FAILED,

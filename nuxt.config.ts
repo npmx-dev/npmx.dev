@@ -340,27 +340,15 @@ export default defineNuxtConfig({
   nitro: {
     // Node 26 uses Undici 8. Resolve fetch-node's static imports before Nitro drops the aliases.
     alias: { undici_v6: undici, undici_v7: undici, undici_v8: undici },
-    externals: {
-      inline: [
-        '@atproto-labs/fetch-node',
-        'shiki',
-        '@shikijs/langs',
-        '@shikijs/themes',
-        '@shikijs/types',
-        '@shikijs/engine-javascript',
-        '@shikijs/core',
-      ],
-      external: ['@deno/doc'],
-    },
-    esbuild: {
-      options: {
-        target: 'es2024',
-        // HACK: Excluding node_modules is the default. Here, we exempt
-        // .cache/nuxt/.nuxt/blog/posts.ts from that so that #blog/posts can be
-        // imported, parsed and executed as TS in server/utils/feeds.ts by esbuild
-        exclude: /node_modules\/(?!\.cache\/nuxt\/\.nuxt\/blog\/posts\.ts)/,
-      },
-    },
+    noExternals: [
+      '@atproto-labs/fetch-node',
+      'shiki',
+      '@shikijs/langs',
+      '@shikijs/themes',
+      '@shikijs/types',
+      '@shikijs/engine-javascript',
+      '@shikijs/core',
+    ],
     // `site.standard.publication` is a route path segment, not a file suffix
     scanSuffixes: ['publication'],
     rollupConfig: {

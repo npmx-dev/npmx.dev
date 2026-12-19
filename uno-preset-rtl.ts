@@ -1,4 +1,5 @@
 import type { CSSEntries, DynamicMatcher, Preset, RuleContext } from 'unocss'
+import type { Theme } from '@unocss/preset-wind4'
 import { cornerMap, directionSize, h } from '@unocss/preset-wind4/utils'
 
 type CollectorChecker = (warning: string, rule: string) => void
@@ -50,7 +51,7 @@ function directionSizeRTL(
   propertyPrefix: string,
   prefixMap?: { l: string; r: string },
   checker?: CollectorChecker,
-): DynamicMatcher {
+): DynamicMatcher<Theme> {
   const matcher = directionSize(propertyPrefix)
   return ([match, direction, size], context) => {
     if (!size) return undefined
@@ -71,7 +72,7 @@ function directionSizeRTL(
 
 function handlerRounded(
   [, a = '', s = 'DEFAULT']: string[],
-  { theme }: RuleContext<any>,
+  { theme }: RuleContext<Theme>,
 ): CSSEntries | undefined {
   const corners = cornerMap[a]
   if (!corners) return undefined
@@ -94,7 +95,7 @@ function handlerBorderSize([, a = '', b = '1']: string[]): CSSEntries | undefine
 function handlerForceDirectionSize(
   propertyPrefix: string,
   [, direction, size]: string[],
-  { theme }: RuleContext<any>,
+  { theme }: RuleContext<Theme>,
 ): CSSEntries | undefined {
   const v =
     theme.spacing?.[size || 'DEFAULT'] ?? h.bracket?.cssvar?.global?.auto?.fraction?.rem?.(size!)
@@ -188,7 +189,10 @@ export function presetRtl(checker?: CollectorChecker): Preset {
 
           reportWarning(fullClass, suggestedClass, checker)
 
-          return directionSize('inset')(['', direction === 'left' ? 'is' : 'ie', size], context)
+          return directionSize('inset')(
+            ['', direction === 'left' ? 'is' : 'ie', size],
+            context as Readonly<RuleContext<Theme>>,
+          )
         },
         { autocomplete: '(left|right)-<num>' },
       ],

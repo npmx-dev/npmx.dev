@@ -28,7 +28,6 @@ export default defineNuxtModule({
 
     const isDevtoolsRuntime =
       nuxt.options.dev &&
-      devtools !== false &&
       (devtools == null || typeof devtools !== 'object' || devtools.enabled !== false) &&
       !process.env.TEST
 

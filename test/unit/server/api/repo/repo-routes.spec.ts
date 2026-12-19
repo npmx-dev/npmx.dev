@@ -1,11 +1,13 @@
+import type * as NuxtServer from 'nuxt/server'
+import type { H3Event } from 'nitro/h3'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import type { H3Event } from 'h3'
 
 const createForgeProviderMock = vi.hoisted(() => vi.fn())
 const getRouterParamMock = vi.hoisted(() => vi.fn())
 const getQueryMock = vi.hoisted(() => vi.fn())
 
-vi.mock('h3', () => ({
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<typeof NuxtServer>()),
   createError: vi.fn((options: unknown) => options),
   getRouterParam: getRouterParamMock,
   getQuery: getQueryMock,
@@ -16,14 +18,9 @@ vi.mock('#shared/utils/forges', () => ({
   toForgeRepoRef: (ref: unknown) => ref,
 }))
 
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
-// The routes use Nuxt's auto-imported h3 helpers, which unit tests do not get.
-vi.stubGlobal('getRouterParam', getRouterParamMock)
-vi.stubGlobal('getQuery', getQueryMock)
-vi.stubGlobal(
-  'createError',
-  vi.fn((options: unknown) => options),
-)
+vi.mock('#server/utils/cached-handler', () => ({
+  defineCachedEventHandler: (fn: Function) => fn,
+}))
 
 const issuesHandler = (await import('#server/api/repo/[provider]/[owner]/[repo]/issues.get'))
   .default
@@ -65,8 +62,8 @@ describe('issues route', () => {
     params({ provider: 'not-a-forge' })
 
     await expect(issuesHandler(fakeEvent)).rejects.toEqual({
-      statusCode: 400,
-      statusMessage: 'Unknown git provider.',
+      status: 400,
+      statusText: 'Unknown git provider.',
     })
     expect(createForgeProviderMock).not.toHaveBeenCalled()
   })
@@ -75,8 +72,8 @@ describe('issues route', () => {
     getQueryMock.mockReturnValue({ host: 'evil.test' })
 
     await expect(issuesHandler(fakeEvent)).rejects.toEqual({
-      statusCode: 400,
-      statusMessage: 'Invalid repository host.',
+      status: 400,
+      statusText: 'Invalid repository host.',
     })
     expect(createForgeProviderMock).not.toHaveBeenCalled()
   })
@@ -128,8 +125,8 @@ describe('issues route', () => {
     createForgeProviderMock.mockResolvedValue({ can: () => true, search: { threads } })
 
     await expect(issuesHandler(fakeEvent)).rejects.toEqual({
-      statusCode: 502,
-      statusMessage: 'Failed to fetch issue count from gitlab',
+      status: 502,
+      statusText: 'Failed to fetch issue count from gitlab',
       cause,
     })
   })

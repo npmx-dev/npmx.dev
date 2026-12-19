@@ -1,6 +1,8 @@
 import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 import { createForgeProvider, toForgeRepoRef } from '#shared/utils/forges'
 import { getRepoRef, repoCacheKey } from '#server/utils/repo-route'
+import { createError } from 'nuxt/server'
+import { defineCachedEventHandler } from '#server/utils/cached-handler'
 
 export interface RepoIssueCountResponse {
   owner: string
@@ -31,8 +33,8 @@ export default defineCachedEventHandler(
       return { owner: ref.owner, repo: ref.repo, issues: page.total ?? null }
     } catch (error) {
       throw createError({
-        statusCode: 502,
-        statusMessage: `Failed to fetch issue count from ${ref.provider}`,
+        status: 502,
+        statusText: `Failed to fetch issue count from ${ref.provider}`,
         cause: error,
       })
     }

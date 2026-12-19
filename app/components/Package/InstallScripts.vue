@@ -21,7 +21,7 @@ function getCodeLink(filePath: string): RouteLocationRaw {
       org: split.length === 2 ? split[0] : null,
       packageName: split.length === 2 ? split[1]! : split[0]!,
       version: props.version,
-      filePath: filePath,
+      filePath: filePath || null,
     },
   }
 }

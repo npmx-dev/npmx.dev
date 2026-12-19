@@ -6,7 +6,6 @@ import type { ReadmeResponse } from '#shared/types/readme'
 import { ERROR_PACKAGE_VERSION_AND_FILE_FAILED } from '#shared/utils/constants'
 import { isExactVersion } from '#shared/utils/npm'
 import { createError, defineEventHandler, getRouterParam } from 'nuxt/server'
-import { setHeader } from 'nitro/h3'
 
 const CACHE_CONTROL_IMMUTABLE =
   'public, max-age=0, s-maxage=31536000, stale-while-revalidate=31536000'
@@ -199,8 +198,7 @@ export default defineEventHandler(async event => {
       }
     }
 
-    setHeader(
-      event,
+    event.res.headers.set(
       'Cache-Control',
       isExactVersion(version) ? CACHE_CONTROL_IMMUTABLE : CACHE_CONTROL_MUTABLE_VERSION,
     )

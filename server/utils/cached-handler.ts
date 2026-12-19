@@ -20,8 +20,9 @@ export function defineCachedEventHandler<Result>(
   handler: CachedEventHandler<Result>,
   options?: CachedHandlerOptions,
 ): CachedEventHandler<Result> {
-  return defineCachedHandler(
-    handler,
-    options as Parameters<typeof defineCachedHandler>[1],
-  ) as CachedEventHandler<Result>
+  return defineCachedHandler(handler, {
+    // Ocaché strips query params by default; every getKey in this app expects them.
+    allowQuery: true,
+    ...options,
+  } as Parameters<typeof defineCachedHandler>[1]) as unknown as CachedEventHandler<Result>
 }

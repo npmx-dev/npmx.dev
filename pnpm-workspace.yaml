@@ -20,20 +20,20 @@ catalogs:
     'msw': '^3.0.0'
 
   storybook:
-    '@storybook-vue/nuxt': '^10.0.0'
-    '@storybook/addon-a11y': '^10.6.0'
-    '@storybook/addon-docs': '^10.6.0'
-    '@storybook/addon-themes': '^10.6.0'
+    '@storybook-vue/nuxt': '^11.0.0'
+    '@storybook/addon-a11y': '^11.0.0'
+    '@storybook/addon-docs': '^11.0.0'
+    '@storybook/addon-themes': '^11.0.0'
     'msw-storybook-addon': '^3.0.0'
-    'storybook': '^10.6.0'
-    'storybook-i18n': '^10.1.1'
+    'storybook': '^11.0.0'
+    'storybook-i18n': '^11.0.0'
 
   vite-plus:
-    'vite': npm:@voidzero-dev/vite-plus-core@8.3.8001
-    'vite-plus': 1.8.0
-    'vitest': 5.1.1
-    '@vitest/browser-playwright': 5.1.1
-    '@vitest/coverage-v8': 5.1.1
+    'vite': npm:@voidzero-dev/vite-plus-core@8.4.4001
+    'vite-plus': 1.11.1
+    'vitest': 5.1.2
+    '@vitest/browser-playwright': 5.1.2
+    '@vitest/coverage-v8': 5.1.2
 
 dedupePeers: true
 
@@ -50,11 +50,6 @@ minimumReleaseAgeExclude:
   - '@nuxt/vite-builder@4.7.0'
   - '@nuxt/vite-server@4.7.0'
   - nitropack@2.14.0
-  - nuxt-og-image@7.2.1
-  - vue@3.5.46
-  - '@nuxt/fonts@1.2.1'
-  - fontaine@1.1.0
-  - fontless@1.4.0
   - '@nuxt/kit-nightly@5.0.0-2612191551-e3d1c2e'
   - '@nuxt/nitro-server-nightly@5.0.0-2612191551-e3d1c2e'
   - '@nuxt/schema-nightly@5.0.0-2612191551-e3d1c2e'
@@ -62,23 +57,23 @@ minimumReleaseAgeExclude:
   - '@nuxt/vite-server-nightly@5.0.0-2612191551-e3d1c2e'
   - nitro@3.0.261211-rc
   - nuxt-nightly@5.0.0-2612191551-e3d1c2e
-  - '@nuxtjs/i18n@10.7.0'
-  - unocss@66.13.0
   - '@nuxt/nitro-compat-nightly@5.0.0-2612191551-e3d1c2e'
   - lru-cache@11.6.3
+  - globster@1.0.2
+  - knip@6.57.0
 
 minimumReleaseAgeExcludePrune: true
 
 overrides:
-  '@types/node': 26.6.11
-  nuxt-og-image: ^7.2.1
+  '@types/node': 26.6.12
+  nuxt-og-image: ^7.4.1
   sharp: 0.35.5
-  vue: 3.5.46
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
-  vue-router: 5.5.3
-  oxc-parser: 0.160.0
+  vue: 3.5.48
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
+  vue-router: 5.7.6
+  oxc-parser: 0.163.0
   '@nuxtjs/i18n>@nuxt/kit': '4.7.0'
-  'docus>@takumi-rs/core': 2.22.1
+  'docus>@takumi-rs/core': 2.23.2
   vite@*: catalog:vite-plus
   vitest@*: catalog:vite-plus
 
@@ -100,12 +95,18 @@ peerDependencyRules:
   allowedVersions:
     vite: '*'
     vitest: '*'
-    vite-plus: 1.8.0
+    nuxt: '*'
+    typescript: '*'
+    msw: '*'
+    vite-plus: 1.11.1
     'vite-plugin-vue-devtools>@vitejs/devtools': 0.8.3
     unstorage: 2.0.0-beta.0
     '@unocss/webpack': 66.11.0
     zod: 4.6.5
     '@devframes/agentic': 1.4.0
+    '@nuxt/vite-builder>nuxt': '*'
+    '@storybook-vue/nuxt>nuxt': '*'
+    '@nuxt/cli-nightly>@nuxt/schema': '*'
     '@vite-pwa/assets-generator': 2.0.0
     cac: 7.0.0
     devframe>cac: 6.7.14
@@ -114,4 +115,6 @@ permissions:
   fast-npm-meta:
     skills: false
   nuxt-og-image:
+    skills: false
+  vue-router:
     skills: false

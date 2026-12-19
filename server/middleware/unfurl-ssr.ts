@@ -1,16 +1,27 @@
+import type { NormalizedRouteRules } from 'nitro/types'
+import { serverFetch } from 'nitro'
+import { defineEventHandler, getRequestHeader, getRouteRules } from 'nuxt/server'
+import { isClientOnlyRoute, isUnfurlUserAgent } from '#shared/utils/unfurl'
+
 /**
- * Server-render client-only pages for link preview bots, so shared links get meta tags.
- * The response is only read for its head, so it skips scripts and the app chrome.
+ * Client-only pages get the prerendered shell for browsers, and a server-rendered
+ * head (no scripts, no app chrome) for link preview bots.
  */
-export default defineEventHandler(event => {
+export default defineEventHandler(async event => {
+  if (!isClientOnlyRoute(event.url.pathname)) return
+
+  if (!isUnfurlUserAgent(getRequestHeader(event, 'user-agent'))) {
+    const shell = await serverFetch('/_spa.html')
+    const headers = new Headers(shell.headers)
+    headers.set('x-robots-tag', 'noindex')
+    return new Response(shell.body, { status: shell.status, headers })
+  }
+
   const routeRules = getRouteRules(event)
-  if (routeRules.ssr !== false || !isUnfurlUserAgent(getRequestHeader(event, 'user-agent'))) {
-    return
-  }
-  event.context._nitro = {
-    ...event.context._nitro,
-    routeRules: { ...routeRules, ssr: true, noScripts: true },
-  }
+  event.context.routeRules = {
+    ...routeRules,
+    noScripts: true,
+  } as unknown as NormalizedRouteRules
   event.context.unfurl = true
 })
 

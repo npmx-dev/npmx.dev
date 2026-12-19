@@ -1,6 +1,7 @@
 import type * as AtprotoLex from '@atproto/lex'
+import type * as NuxtServer from 'nuxt/server'
+import type { H3Event } from 'nitro/h3'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import type { H3Event } from 'h3'
 
 const callMock = vi.hoisted(() => vi.fn())
 const getQueryMock = vi.hoisted(() => vi.fn())
@@ -12,13 +13,14 @@ vi.mock('@atproto/lex', async importOriginal => ({
   },
 }))
 
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
-// The route uses Nuxt's auto-imported h3 helpers, which unit tests do not get.
-vi.stubGlobal('getQuery', getQueryMock)
-vi.stubGlobal(
-  'createError',
-  vi.fn((options: unknown) => options),
-)
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<typeof NuxtServer>()),
+  getQuery: getQueryMock,
+}))
+
+vi.mock('#server/utils/cached-handler', () => ({
+  defineCachedEventHandler: (fn: Function) => fn,
+}))
 
 const handler = (await import('#server/api/atproto/bluesky-author-profiles.get')).default
 const fakeEvent = {} as H3Event

@@ -1,11 +1,9 @@
 import type { PublicPackageLikes } from '#shared/types/social'
-import { setResponseHeader } from 'h3'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { PACKAGE_SUBJECT_REF } from '#shared/utils/constants'
 import { getTopLikedRank } from '#server/utils/likes-leaderboard'
-import { createError, getRouterParam } from 'nuxt/server'
-import { eventHandlerWithOAuthSession } from '#server/utils/atproto/oauth'
+import { createError, defineEventHandler, getRouterParam } from 'nuxt/server'
 import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
 
 /**
@@ -35,8 +33,7 @@ export default defineEventHandler(async (event): Promise<PublicPackageLikes> => 
       getTopLikedRank(event, PACKAGE_SUBJECT_REF(packageName)),
     ])
 
-    setResponseHeader(
-      event,
+    event.res.headers.set(
       'Cache-Control',
       'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
     )

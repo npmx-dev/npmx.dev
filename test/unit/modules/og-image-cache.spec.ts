@@ -1,9 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { IncomingMessage, ServerResponse } from 'node:http'
-import { Socket } from 'node:net'
-import { createError, createEvent } from 'h3'
+import { createError, type H3Event } from 'nitro/h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 vi.mock('nuxt/kit', () => ({
@@ -30,29 +28,8 @@ import { OG_FALLBACK_IMAGE_PNG } from '../../../modules/runtime/server/og-image-
 
 const fallbackImage = Buffer.from(OG_FALLBACK_IMAGE_PNG, 'base64')
 
-function createMockEvent(path: string, initialHeaders: Record<string, string> = {}) {
-  const req = new IncomingMessage(new Socket())
-  req.url = path
-  req.method = 'GET'
-  const res = new ServerResponse(req)
-  const chunks: Buffer[] = []
-  const origEnd = res.end.bind(res)
-  res.end = ((chunk?: unknown, ...rest: unknown[]) => {
-    if (chunk !== undefined) {
-      chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : Buffer.from(chunk as Uint8Array))
-    }
-    return origEnd(chunk as never, ...(rest as []))
-  }) as typeof res.end
-  const event = createEvent(req, res)
-  for (const [key, value] of Object.entries(initialHeaders)) {
-    res.setHeader(key, value)
-  }
-  return {
-    event,
-    res,
-    getBody: () => Buffer.concat(chunks).toString('utf8'),
-    getBodyBuffer: () => Buffer.concat(chunks),
-  }
+function createMockEvent(path: string, _initialHeaders: Record<string, string> = {}) {
+  return { event: { url: new URL(path, 'http://localhost') } as H3Event }
 }
 
 describe('addOgImageEdgeRules', () => {
@@ -206,7 +183,12 @@ describe('og-image-cache module setup', () => {
       './runtime/server/og-image-error-handler',
       '/nuxt/error-handler',
     ])
-    expect(nitroConfig.handlers).toEqual([{ route: '/_og/d/**', handler: 'image' }])
+    expect(nitroConfig.handlers).toEqual([
+      { route: '/_og/d/**', handler: 'image' },
+      { route: '/_og/r', handler: './runtime/server/og-image-resolver-disabled' },
+      { route: '/_og/r/**', handler: './runtime/server/og-image-resolver-disabled' },
+      { route: '/_og/r.png', handler: './runtime/server/og-image-resolver-disabled' },
+    ])
     expect(nitroConfig.routeRules['/_og/d/**'].headers).toEqual({ 'x-custom': 'keep' })
     expect(nitroConfig.routeRules['/other'].headers['cache-control']).toBe('public, max-age=60')
   })
@@ -238,89 +220,76 @@ describe('handleOgImageError', () => {
 
   it('ignores non-OG paths so Nuxt handles them normally', async () => {
     const { event } = createMockEvent('/package/nonexistent')
-    await handleOgImageError(createError({ statusCode: 404 }), event)
-    expect(event.handled).toBe(false)
+    await expect(handleOgImageError(createError({ status: 404 }), event)).resolves.toBeUndefined()
   })
 
   it('maps 403 signature errors on /_og/d to cacheable 404 plain text without Vary', async () => {
-    const { event, res, getBody } = createMockEvent('/_og/d/c_Splash.takumi.png', {
-      vary: 'accept, sec-fetch-mode',
-    })
-    await handleOgImageError(
-      createError({ statusCode: 403, statusMessage: 'Missing URL signature' }),
+    const { event } = createMockEvent('/_og/d/c_Splash.takumi.png')
+    const response = await handleOgImageError(
+      createError({ status: 403, statusText: 'Missing URL signature' }),
       event,
     )
 
-    expect(event.handled).toBe(true)
-    expect(res.statusCode).toBe(404)
-    expect(res.getHeader('cache-control')).toBe(OG_INVALID_CACHE_CONTROL)
-    expect(res.getHeader('content-type')).toBe('text/plain; charset=utf-8')
-    expect(res.getHeader('vary')).toBeUndefined()
-    expect(getBody()).toBe('Not Found')
+    expect(response?.status).toBe(404)
+    expect(response?.headers.get('cache-control')).toBe(OG_INVALID_CACHE_CONTROL)
+    expect(response?.headers.get('content-type')).toBe('text/plain; charset=utf-8')
+    expect(response?.headers.get('vary')).toBeNull()
+    expect(await response?.text()).toBe('Not Found')
   })
 
   it('maps 400 malformed requests on /_og/d to cacheable 404 plain text', async () => {
-    const { event, res, getBody } = createMockEvent('/_og/d/o_1234.png')
-    await handleOgImageError(createError({ statusCode: 400 }), event)
+    const { event } = createMockEvent('/_og/d/o_1234.png')
+    const response = await handleOgImageError(createError({ status: 400 }), event)
 
-    expect(event.handled).toBe(true)
-    expect(res.statusCode).toBe(404)
-    expect(res.getHeader('cache-control')).toBe(OG_INVALID_CACHE_CONTROL)
-    expect(getBody()).toBe('Not Found')
+    expect(response?.status).toBe(404)
+    expect(response?.headers.get('cache-control')).toBe(OG_INVALID_CACHE_CONTROL)
+    expect(await response?.text()).toBe('Not Found')
   })
 
   it('caches 404 responses on /_og/d for 5 minutes', async () => {
-    const { event, res, getBody } = createMockEvent('/_og/d/c_Package.takumi,name_missing.png')
-    await handleOgImageError(createError({ statusCode: 404 }), event)
+    const { event } = createMockEvent('/_og/d/c_Package.takumi,name_missing.png')
+    const response = await handleOgImageError(createError({ status: 404 }), event)
 
-    expect(event.handled).toBe(true)
-    expect(res.statusCode).toBe(404)
-    expect(res.getHeader('cache-control')).toBe(OG_NOT_FOUND_CACHE_CONTROL)
-    expect(getBody()).toBe('Not Found')
+    expect(response?.status).toBe(404)
+    expect(response?.headers.get('cache-control')).toBe(OG_NOT_FOUND_CACHE_CONTROL)
+    expect(await response?.text()).toBe('Not Found')
   })
 
   it('serves the fallback image for 500 and 408 errors on dynamic images', async () => {
-    for (const statusCode of [500, 502, 408]) {
-      const { event, res, getBodyBuffer } = createMockEvent(
-        '/_og/d/c_Package.takumi,name_vue.png',
-        {
-          vary: 'accept-encoding, host',
-        },
-      )
-      await handleOgImageError(createError({ statusCode }), event)
+    for (const status of [500, 502, 408]) {
+      const { event } = createMockEvent('/_og/d/c_Package.takumi,name_vue.png')
+      const response = await handleOgImageError(createError({ status }), event)
 
-      expect(event.handled).toBe(true)
-      expect(res.statusCode).toBe(200)
-      expect(res.getHeader('content-type')).toBe('image/png')
-      expect(res.getHeader('cache-control')).toBe(OG_RENDER_FAILURE_CACHE_CONTROL)
-      expect(res.getHeader('cdn-cache-control')).toBe(OG_RENDER_FAILURE_CDN_CACHE_CONTROL)
-      expect(res.getHeader('x-og-image-fallback')).toBe(String(statusCode))
-      expect(res.getHeader('vary')).toBeUndefined()
-      expect(getBodyBuffer()).toEqual(fallbackImage)
+      expect(response?.status).toBe(200)
+      expect(response?.headers.get('content-type')).toBe('image/png')
+      expect(response?.headers.get('cache-control')).toBe(OG_RENDER_FAILURE_CACHE_CONTROL)
+      expect(response?.headers.get('cdn-cache-control')).toBe(OG_RENDER_FAILURE_CDN_CACHE_CONTROL)
+      expect(response?.headers.get('x-og-image-fallback')).toBe(String(status))
+      expect(response?.headers.get('vary')).toBeNull()
+      expect(Buffer.from(await response!.arrayBuffer())).toEqual(fallbackImage)
     }
   })
 
   it('does not cache 5xx errors on other image paths', async () => {
-    const { event, res, getBody } = createMockEvent('/_og/r/package/vue')
-    await handleOgImageError(createError({ statusCode: 500 }), event)
+    const { event } = createMockEvent('/_og/r/package/vue')
+    const response = await handleOgImageError(createError({ status: 500 }), event)
 
-    expect(event.handled).toBe(true)
-    expect(res.statusCode).toBe(500)
-    expect(res.getHeader('cache-control')).toBe('no-store')
-    expect(getBody()).toBe('Error')
+    expect(response?.status).toBe(500)
+    expect(response?.headers.get('cache-control')).toBe('no-store')
+    expect(await response?.text()).toBe('Error')
   })
 
   it('logs each failing dynamic image once per status', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     await handleOgImageError(
-      createError({ statusCode: 500, message: 'Failed to load font' }),
+      createError({ status: 500, message: 'Failed to load font' }),
       failingEvent(),
     )
     await handleOgImageError(
-      createError({ statusCode: 500, message: 'Failed to load font' }),
+      createError({ status: 500, message: 'Failed to load font' }),
       failingEvent(),
     )
-    await handleOgImageError(createError({ statusCode: 408 }), failingEvent())
+    await handleOgImageError(createError({ status: 408 }), failingEvent())
 
     expect(consoleError.mock.calls.map(([message]) => message)).toEqual([
       '[og-image-error-handler] served the fallback image for 500 /_og/d/c_Compare.takumi.png: Failed to load font',
@@ -335,7 +304,7 @@ describe('handleOgImageError', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     const fail = (name: string) =>
       fresh.handleOgImageError(
-        createError({ statusCode: 500 }),
+        createError({ status: 500 }),
         createMockEvent(`/_og/d/${name}.takumi.png`).event,
       )
 

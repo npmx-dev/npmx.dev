@@ -1,14 +1,23 @@
+import type * as NuxtServer from 'nuxt/server'
+import type { H3Event } from 'nitro/h3'
 import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
-import { createError, type H3Event } from 'h3'
 
-const fetchRawMock = vi.fn()
-
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
-vi.stubGlobal('createError', createError)
-vi.stubGlobal('$fetch', { raw: fetchRawMock })
+const fetchRawMock = vi.hoisted(() => vi.fn())
 
 let routerParams: Record<string, string> = {}
-vi.stubGlobal('getRouterParam', (_event: H3Event, name: string) => routerParams[name])
+
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<typeof NuxtServer>()),
+  getRouterParam: (_event: H3Event, name: string) => routerParams[name],
+}))
+
+vi.mock('ofetch', () => ({
+  $fetch: { raw: fetchRawMock },
+}))
+
+vi.mock('#server/utils/cached-handler', () => ({
+  defineCachedEventHandler: (fn: Function) => fn,
+}))
 
 const handler = (await import('#server/api/registry/pkg-pr-new/[owner]/[repo].get')).default
 
@@ -26,7 +35,7 @@ describe('pkg-pr-new availability API', () => {
 
   it('throws 400 when owner/repo are missing', async () => {
     routerParams = { owner: 'vitejs' }
-    await expect(handler(fakeEvent)).rejects.toMatchObject({ statusCode: 400 })
+    await expect(handler(fakeEvent)).rejects.toMatchObject({ status: 400 })
   })
 
   it.each([
@@ -36,7 +45,7 @@ describe('pkg-pr-new availability API', () => {
     { owner: 'vitejs', repo: 'vite/../x' },
   ])('throws 400 for invalid owner/repo $owner/$repo', async params => {
     routerParams = params
-    await expect(handler(fakeEvent)).rejects.toMatchObject({ statusCode: 400 })
+    await expect(handler(fakeEvent)).rejects.toMatchObject({ status: 400 })
     expect(fetchRawMock).not.toHaveBeenCalled()
   })
 

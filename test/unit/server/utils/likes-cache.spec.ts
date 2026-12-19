@@ -1,3 +1,4 @@
+import type { CacheAdapter } from '#server/utils/cache/shared'
 import type { Redis } from '@upstash/redis'
 import type { ConstellationLike } from '#server/utils/atproto/utils/likes'
 import { afterAll, describe, expect, it, vi } from 'vite-plus/test'
