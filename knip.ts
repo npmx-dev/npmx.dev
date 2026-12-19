@@ -28,13 +28,7 @@ const config: KnipConfig = {
       msw: {
         entry: ['.storybook/.public/mockServiceWorker.js'],
       },
-      ignoreDependencies: [
-        '@iconify-json/*',
-        'puppeteer',
-        'vite-plugin-pwa',
-        '@vueuse/shared',
-        '@nuxt/devtools',
-      ],
+      ignoreDependencies: ['puppeteer', 'vite-plugin-pwa', '@vueuse/shared', '@nuxt/devtools'],
       ignoreUnresolved: ['#oauth/config'],
       ignoreFiles: ['app/components/UserCombobox.vue'],
     },
