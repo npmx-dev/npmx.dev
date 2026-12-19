@@ -66,12 +66,12 @@ export const analyzeDependencyTree = defineCachedFunction(
         OSV_DETAIL_CONCURRENCY,
       )
 
-      for (const result of detailResults) {
-        if (!result) {
-          failedQueries++
-        } else if (result.counts.total > 0) {
-          vulnerablePackages.push(result)
-        }
+      for (const { info, complete } of detailResults) {
+        if (info && info.counts.total > 0) vulnerablePackages.push(info)
+        // findings already fetched are still shown, but the package also counts
+        // as failed: the UI's only incompleteness warning is driven by
+        // failedQueries, and the partial status keeps the result cached briefly
+        if (!complete) failedQueries++
       }
     }
 
@@ -205,12 +205,14 @@ export async function analyzeDirectDependencyHealth(
     OSV_DETAIL_CONCURRENCY,
   )
 
-  for (const result of detailResults) {
-    if (!result?.counts.total) continue
-    vulnerable[result.name] = {
-      name: result.name,
-      version: result.version,
-      counts: result.counts,
+  // findings from incomplete detail queries are kept: a partial warning is
+  // more useful than none, and this result carries no completeness status
+  for (const { info } of detailResults) {
+    if (!info?.counts.total) continue
+    vulnerable[info.name] = {
+      name: info.name,
+      version: info.version,
+      counts: info.counts,
     }
   }
 

@@ -4,9 +4,12 @@ import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 vi.stubGlobal('defineCachedFunction', (fn: Function) => fn)
 const $fetchMock = vi.fn()
 vi.stubGlobal('$fetch', $fetchMock)
+const fetchNpmPackageAbbreviatedMock = vi.fn()
+vi.stubGlobal('fetchNpmPackageAbbreviated', fetchNpmPackageAbbreviatedMock)
 
 // Import module under test
-const { analyzeDependencyTree } = await import('#server/utils/dependency-analysis')
+const { analyzeDependencyTree, analyzeDirectDependencyHealth } =
+  await import('#server/utils/dependency-analysis')
 
 // Mock the dependency resolver
 vi.mock('#server/utils/dependency-resolver', () => ({
@@ -152,6 +155,14 @@ function mockBatchedOsv(
     throw new Error(`Unexpected fetch to ${url}`)
   })
   return calls
+}
+
+function mockDirectOsv(detail: (request?: { body?: unknown }) => unknown) {
+  $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) =>
+    url === 'https://api.osv.dev/v1/querybatch'
+      ? { results: [{ vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }] }] }
+      : detail(request),
+  )
 }
 
 describe('dependency-analysis', () => {
@@ -1491,6 +1502,32 @@ describe('dependency-analysis', () => {
 
       expect(result.failedQueries).toBe(1)
       expect(result.sourceStatus.osv).toBe('partial')
+      // the findings that were fetched are still shown
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['a'])
+    })
+
+    it('keeps findings from earlier pages when a detail continuation request fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a']))
+      $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) => {
+        if (url === 'https://api.osv.dev/v1/querybatch') {
+          return { results: [{ vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }] }] }
+        }
+        if ((request?.body as { page_token?: string } | undefined)?.page_token) {
+          throw new Error('OSV continuation failed')
+        }
+        return {
+          vulns: [{ id: 'GHSA-a', summary: 'A', database_specific: { severity: 'HIGH' } }],
+          next_page_token: 'page-2',
+        }
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.failedQueries).toBe(1)
+      expect(result.sourceStatus.osv).toBe('partial')
+      expect(result.vulnerablePackages[0]?.vulnerabilities.map(vuln => vuln.id)).toEqual(['GHSA-a'])
     })
 
     it('bounds every OSV request, response body included, with an abort signal', async () => {
@@ -1510,6 +1547,48 @@ describe('dependency-analysis', () => {
         expect(options.signal).toBeInstanceOf(AbortSignal)
         expect(options).not.toHaveProperty('timeout')
       }
+    })
+  })
+
+  describe('analyzeDirectDependencyHealth', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      fetchNpmPackageAbbreviatedMock.mockImplementation(async (name: string) => ({
+        'dist-tags': { latest: '1.0.0' },
+        'versions': { '1.0.0': { name, version: '1.0.0' } },
+      }))
+    })
+
+    const page = {
+      vulns: [{ id: 'GHSA-a', summary: 'A', database_specific: { severity: 'HIGH' } }],
+    }
+
+    it('keeps the warning when detail results are still paginated at the page cap', async () => {
+      let pages = 0
+      mockDirectOsv(() => {
+        pages++
+        return {
+          vulns: [{ id: `GHSA-${pages}`, database_specific: { severity: 'HIGH' } }],
+          next_page_token: 'more',
+        }
+      })
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest' })
+
+      expect(result.vulnerable.a?.counts.high).toBe(5)
+    })
+
+    it('keeps the warning when a detail continuation request fails', async () => {
+      mockDirectOsv(request => {
+        if ((request?.body as { page_token?: string } | undefined)?.page_token) {
+          throw new Error('OSV continuation failed')
+        }
+        return { ...page, next_page_token: 'page-2' }
+      })
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest' })
+
+      expect(result.vulnerable.a?.counts.high).toBe(1)
     })
   })
 })

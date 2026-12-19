@@ -149,45 +149,67 @@ export async function queryOsvBatch(
   return { vulnerableIndices, failedPackages }
 }
 
-/**
- * Query OSV for full vulnerability details for a single package, following
- * pagination tokens. Only called for packages known to have vulnerabilities.
- * Returns null when the details could not be fetched in full.
- */
-export async function queryOsvDetails(
-  pkg: PackageQueryInfo,
-): Promise<PackageVulnerabilityInfo | null> {
-  try {
-    const allVulns: OsvVulnerability[] = []
-    let pageToken: string | undefined
-    for (let page = 0; ; page++) {
-      if (page >= OSV_DETAIL_MAX_PAGES) {
-        // a truncated finding list would otherwise be reported (and cached) as
-        // complete; failing the query marks the scan partial instead
-        // oxlint-disable-next-line no-console -- warn about paginated results
-        console.warn(
-          `[dep-analysis] OSV details for ${pkg.name}@${pkg.version} still paginated after ` +
-            `${OSV_DETAIL_MAX_PAGES} pages`,
-        )
-        return null
-      }
+/** Findings fetched from OSV for a package version, and whether that was all of them */
+interface OsvVulnPages {
+  vulns: OsvVulnerability[]
+  /** False when a request failed or results were still paginated at the cap */
+  complete: boolean
+}
 
+/**
+ * Fetch every page of OSV's findings for a single package version. Never
+ * throws: a failed or truncated fetch keeps the findings already received
+ * and reports itself incomplete, so callers can show what is known while
+ * still treating the result as unfinished.
+ */
+async function fetchOsvVulnPages(name: string, version: string): Promise<OsvVulnPages> {
+  const vulns: OsvVulnerability[] = []
+  let pageToken: string | undefined
+  try {
+    for (let page = 0; page < OSV_DETAIL_MAX_PAGES; page++) {
       const response = await $fetch<OsvQueryResponse>(OSV_QUERY_API, {
         method: 'POST',
         signal: AbortSignal.timeout(OSV_FETCH_TIMEOUT_MS),
         body: {
-          package: { name: pkg.name, ecosystem: 'npm' },
-          version: pkg.version,
+          package: { name, ecosystem: 'npm' },
+          version,
           ...(pageToken ? { page_token: pageToken } : {}),
         },
       })
 
-      allVulns.push(...(response.vulns ?? []))
+      vulns.push(...(response.vulns ?? []))
       pageToken = response.next_page_token
-      if (!pageToken) break
+      if (!pageToken) return { vulns, complete: true }
     }
+    // oxlint-disable-next-line no-console -- warn about paginated results
+    console.warn(
+      `[osv] results for ${name}@${version} still paginated after ${OSV_DETAIL_MAX_PAGES} pages`,
+    )
+  } catch (error) {
+    // oxlint-disable-next-line no-console -- log OSV API failures for debugging
+    console.warn(`[osv] query failed for ${name}@${version}:`, error)
+  }
+  return { vulns, complete: false }
+}
 
-    if (!allVulns.length) return null
+/** A package's OSV details, and whether every page of its findings was fetched */
+export interface OsvDetailsResult {
+  /** The summarized findings, or null when there are none usable (none fetched, or summarizing them failed) */
+  info: PackageVulnerabilityInfo | null
+  complete: boolean
+}
+
+/**
+ * Query OSV for full vulnerability details for a single package, following
+ * pagination tokens. Only called for packages known to have vulnerabilities.
+ */
+export async function queryOsvDetails(pkg: PackageQueryInfo): Promise<OsvDetailsResult> {
+  const { vulns: allVulns, complete } = await fetchOsvVulnPages(pkg.name, pkg.version)
+  // the batch query already reported findings for this package, so an empty
+  // list means its details are missing, not that it has none
+  if (!allVulns.length) return { info: null, complete: false }
+
+  try {
     const vulns = allVulns.filter(
       vuln => !isExcludedByLastKnownAffectedRange(vuln, pkg.name, pkg.version),
     )
@@ -226,17 +248,25 @@ export async function queryOsvDetails(
     }
 
     return {
-      name: pkg.name,
-      version: pkg.version,
-      depth: pkg.depth,
-      path: pkg.path,
-      vulnerabilities,
-      counts,
+      info: {
+        name: pkg.name,
+        version: pkg.version,
+        depth: pkg.depth,
+        path: pkg.path,
+        vulnerabilities,
+        counts,
+      },
+      complete,
     }
   } catch (error) {
-    // oxlint-disable-next-line no-console -- log OSV API failures for debugging
-    console.warn(`[dep-analysis] OSV detail query failed for ${pkg.name}@${pkg.version}:`, error)
-    return null
+    // e.g. a malformed advisory breaking the fixed-version lookup; network
+    // failures are already handled (and logged) by fetchOsvVulnPages
+    // oxlint-disable-next-line no-console -- log summarization failures for debugging
+    console.warn(
+      `[dep-analysis] could not summarize OSV findings for ${pkg.name}@${pkg.version}:`,
+      error,
+    )
+    return { info: null, complete: false }
   }
 }
 
