@@ -29,7 +29,6 @@ const config: KnipConfig = {
         entry: ['.storybook/.public/mockServiceWorker.js'],
       },
       ignoreDependencies: [
-        '@iconify-json/*',
         'puppeteer',
         'vite-plugin-pwa',
         '@vueuse/shared',
