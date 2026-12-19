@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "data": {
+    "image": null,
+    "logo": {
+      "url": "data:image/png;base64,iVBORw0KGgo=",
+      "width": 184,
+      "height": 38
+    },
+    "icon": "https://www.typescriptlang.org/favicon-32x32.png",
+    "touchIcon": "https://www.typescriptlang.org/icons/icon-48x48.png"
+  }
+}
