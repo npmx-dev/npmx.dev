@@ -1,4 +1,5 @@
 import type { Component } from 'vue'
+
 import NoodleArtemisLogo from './Artemis/Logo.vue'
 import NoodleKawaiiLogo from './Kawaii/Logo.vue'
 import NoodleNodejsLogo from './Nodejs/Logo.vue'
@@ -13,6 +14,7 @@ import NoodleGifDayLogo from './GifDay/Logo.vue'
 import NoodleIojsNodejsLogo from './IojsNodejs/Logo.vue'
 import NoodleBlenderLogo from './Blender/Logo.vue'
 import NoodleSvelteLogo from './Svelte/Logo.vue'
+import NoodleChristmasLogo from './Christmas/Logo.vue'
 
 export type Noodle = {
   // Unique identifier for the noodle
@@ -54,6 +56,14 @@ export const ACTIVE_NOODLES: Noodle[] = [
     timezone: 'auto',
     tagline: false,
   },
+  {
+    key: 'christmas',
+    logo: NoodleChristmasLogo,
+    date: '2026-12-01',
+    dateTo: '2026-12-26',
+    timezone: 'auto',
+    tagline: false,
+  },
 ]
 
 // Logo registry for the /noodles archive, keyed by the entry's `key` in
@@ -74,6 +84,7 @@ const NOODLE_LOGOS: Record<string, Component> = {
   'iojs-nodejs-merge': NoodleIojsNodejsLogo,
   'blender': NoodleBlenderLogo,
   'svelte': NoodleSvelteLogo,
+  'christmas': NoodleChristmasLogo,
 }
 
 export function resolveNoodleLogo(key: string): Component | undefined {
