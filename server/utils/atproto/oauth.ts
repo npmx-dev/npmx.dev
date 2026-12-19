@@ -8,6 +8,7 @@ import { JoseKey, Keyset, oauthRedirectUriSchema, webUriSchema } from '@atproto/
 import type { EventHandlerRequest, H3Event, SessionManager } from 'h3'
 import { NodeOAuthClient, AtprotoDohHandleResolver } from '@atproto/oauth-client-node'
 import { getOAuthLock } from '#server/utils/atproto/lock'
+import { oauthFetch, pdsFetch } from '#server/utils/atproto/pds-fetch'
 import { useOAuthStorage } from '#server/utils/atproto/storage'
 import {
   clearSessionHintCookie,
@@ -27,6 +28,8 @@ export const scope = `atproto ${LIKES_SCOPE} ${PROFILE_SCOPE}`
  */
 const handleResolver = new AtprotoDohHandleResolver({
   dohEndpoint: 'https://cloudflare-dns.com/dns-query',
+  // Well-known handle resolution fetches https://<handle>/.well-known/atproto-did.
+  fetch: pdsFetch,
 })
 
 /**
@@ -87,6 +90,11 @@ export async function getNodeOAuthClient(): Promise<NodeOAuthClient> {
     requestLock: getOAuthLock(),
     handleResolver,
     keyset,
+    // Resolves user-supplied identifiers (e.g. `did:web:internal-host`) and
+    // fetches their OAuth metadata, so it must be SSRF-safe.
+    fetch: oauthFetch,
+    // Local dev may run an http PDS.
+    allowHttp: !!import.meta.dev,
   })
 }
 

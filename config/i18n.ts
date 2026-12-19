@@ -160,15 +160,15 @@ const locales: (LocaleObjectData | (Omit<LocaleObjectData, 'code'> & { code: str
     },
   },
   {
-    code: 'ca',
-    file: 'ca.json',
-    name: 'Català',
-  },
-  {
     code: 'el-GR',
     file: 'el-GR.json',
     name: 'Ελληνικά',
   },*/
+  {
+    code: 'ca-ES',
+    file: 'ca-ES.json',
+    name: 'Català',
+  },
   {
     code: 'de',
     file: 'de.json',
