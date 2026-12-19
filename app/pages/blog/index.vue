@@ -10,10 +10,8 @@ definePageMeta({
 useSeoMeta({
   title: () => `${$t('blog.title')} - npmx`,
   ogTitle: () => `${$t('blog.title')} - npmx`,
-  twitterTitle: () => `${$t('blog.title')} - npmx`,
   description: () => $t('blog.meta_description'),
   ogDescription: () => $t('blog.meta_description'),
-  twitterDescription: () => $t('blog.meta_description'),
 })
 
 defineOgImage(

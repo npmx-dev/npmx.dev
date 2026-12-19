@@ -157,7 +157,7 @@ const { data: skillsData } = useLazyFetch<SkillsListResponse>(
   { default: () => ({ package: '', version: '', skills: [] }) },
 )
 
-const { data: packageAnalysis } = usePackageAnalysis(packageName, requestedVersion)
+const { data: packageAnalysis } = usePackageAnalysis(packageName, resolvedVersion)
 const { data: moduleReplacement } = useModuleReplacement(packageName)
 
 if (
@@ -409,6 +409,33 @@ const { repositoryUrl } = useRepositoryUrl(displayVersion)
 const { repoRef } = useRepoMeta(repositoryUrl)
 
 const viewOnGitProvider = useViewOnGitProvider(() => repoRef.value?.provider)
+const githubRepoRef = computed(() => {
+  const ref = repoRef.value
+  if (ref?.provider !== 'github' || !ref.owner || !ref.repo) return null
+  return ref
+})
+// Client-only: a link at the bottom of the versions list isn't worth blocking SSR on pkg.pr.new
+const { data: previewReleasesAvailability, status: previewReleasesStatus } =
+  useLazyFetch<PkgPrNewAvailability | null>(
+    () => {
+      const ref = githubRepoRef.value
+      if (!ref) return ''
+      return `/api/registry/pkg-pr-new/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}`
+    },
+    {
+      enabled: () => !!githubRepoRef.value,
+      server: false,
+      default: () => null,
+    },
+  )
+// Nuxt carries the previous repository's data over to the new key until its request settles,
+// so only trust a response that succeeded for the current repository
+const previewReleasesUrl = computed(() => {
+  if (previewReleasesStatus.value !== 'success') return null
+  return previewReleasesAvailability.value?.hasReleases
+    ? previewReleasesAvailability.value.url
+    : null
+})
 
 // Check if a version has provenance/attestations
 // The dist object may have attestations that aren't in the base type
@@ -485,10 +512,8 @@ useHead({
 useSeoMeta({
   title: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
   ogTitle: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
-  twitterTitle: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
   description: () => pkg.value?.description ?? '',
   ogDescription: () => pkg.value?.description ?? '',
-  twitterDescription: () => pkg.value?.description ?? '',
 })
 
 const showSkeleton = shallowRef(false)
@@ -858,6 +883,7 @@ const showSkeleton = shallowRef(false)
               :dist-tags="pkg['dist-tags'] ?? {}"
               :time="pkg.time"
               :selected-version="resolvedVersion ?? pkg['dist-tags']?.['latest']"
+              :preview-releases-url="previewReleasesUrl"
             />
 
             <!-- Install Scripts Warning -->

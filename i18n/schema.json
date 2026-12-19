@@ -952,6 +952,9 @@
             "keyboard_shortcuts": {
               "type": "string"
             },
+            "data_correction": {
+              "type": "string"
+            },
             "reset": {
               "type": "string"
             }
@@ -1130,6 +1133,12 @@
           "type": "string"
         },
         "reset_settings_confirm": {
+          "type": "string"
+        },
+        "reset_data_correction": {
+          "type": "string"
+        },
+        "data_correction_description": {
           "type": "string"
         }
       },
@@ -1561,16 +1570,7 @@
             "skills_available": {
               "type": "string"
             },
-            "compatible_with": {
-              "type": "string"
-            },
             "install": {
-              "type": "string"
-            },
-            "installation_method": {
-              "type": "string"
-            },
-            "learn_more": {
               "type": "string"
             },
             "available_skills": {
@@ -1598,9 +1598,6 @@
               "additionalProperties": false
             },
             "view_source": {
-              "type": "string"
-            },
-            "skills_cli": {
               "type": "string"
             }
           },
@@ -1978,6 +1975,9 @@
             "view_all_versions": {
               "type": "string"
             },
+            "preview_releases": {
+              "type": "string"
+            },
             "distribution_title": {
               "type": "string"
             },
@@ -2120,6 +2120,12 @@
               "type": "string"
             },
             "types_removed": {
+              "type": "string"
+            },
+            "install_scripts_added": {
+              "type": "string"
+            },
+            "install_scripts_removed": {
               "type": "string"
             },
             "trusted_publisher_added": {
@@ -2750,6 +2756,9 @@
                   "type": "string"
                 },
                 "low": {
+                  "type": "string"
+                },
+                "unknown": {
                   "type": "string"
                 }
               },

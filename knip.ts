@@ -13,6 +13,7 @@ const config: KnipConfig = {
         'lighthouse-setup.cjs',
         'uno-preset-*.ts!',
         'scripts/**/*.ts',
+        'server/atproto-undici.ts!', // Loaded through Nitro aliases in nuxt.config.ts.
         'test/e2e-vercel/{playwright.config,serve}.ts',
         '{*,.github/*,app/pages/blog/**}.md',
       ],

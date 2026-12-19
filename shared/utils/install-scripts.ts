@@ -12,6 +12,14 @@ import type { InstallScriptsInfo } from '#shared/types/npm-registry'
 // Scripts that run when installing a package as a dependency
 const INSTALL_SCRIPTS = new Set(['preinstall', 'install', 'postinstall'])
 
+export function hasInstallScripts(scripts: Record<string, string> | undefined): boolean {
+  if (!scripts) return false
+  for (const scriptName of INSTALL_SCRIPTS) {
+    if (scripts[scriptName]) return true
+  }
+  return false
+}
+
 // Pattern to match npx commands with various flags
 // Captures the package name (with optional scope and version)
 const NPX_PATTERN = /\bnpx\s+(?:--?\w+(?:=\S+)?\s+)*(@?[\w.-]+(?:\/[\w.-]+)?(?:@[\w.^~<>=|-]+)?)/g

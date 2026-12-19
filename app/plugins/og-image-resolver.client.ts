@@ -3,26 +3,16 @@ interface HeadTag {
   props: Record<string, unknown>
 }
 
-const RESOLVER_URL_RE = /\/_og\/r(?:\/|\.png)/
-
 function isImageMeta(tag: HeadTag): boolean {
   if (tag.tag !== 'meta') return false
-  const property = tag.props.property
   const name = tag.props.name
-  return (
-    (typeof property === 'string' && property.startsWith('og:image')) ||
-    (typeof name === 'string' && name.startsWith('twitter:image'))
-  )
+  // Drop twitter:image always (deadhead flags it, duplicates og:image).
+  // Keep twitter:card / twitter:data / twitter:label and all og:image tags.
+  return typeof name === 'string' && name === 'twitter:image'
 }
 
 export function dropResolverOgImageTags(tags: HeadTag[]): HeadTag[] {
-  const usesResolver = tags.some(
-    tag =>
-      isImageMeta(tag) &&
-      typeof tag.props.content === 'string' &&
-      RESOLVER_URL_RE.test(tag.props.content),
-  )
-  return usesResolver ? tags.filter(tag => !isImageMeta(tag)) : tags
+  return tags.filter(tag => !isImageMeta(tag))
 }
 
 export default defineNuxtPlugin(nuxtApp => {

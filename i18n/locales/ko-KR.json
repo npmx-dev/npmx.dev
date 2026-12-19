@@ -467,10 +467,7 @@
     "skills": {
       "title": "에이전트 스킬",
       "skills_available": "사용 가능한 스킬 {count}개 | 사용 가능한 스킬 {count}개",
-      "compatible_with": "{tool}와 호환",
       "install": "설치",
-      "installation_method": "설치 방법",
-      "learn_more": "자세히 알아보기",
       "available_skills": "사용 가능한 스킬",
       "click_to_expand": "클릭해서 펼치기",
       "no_description": "설명 없음",
@@ -479,8 +476,7 @@
         "refs": "참조 {count}개 | 참조 {count}개",
         "assets": "에셋 {count}개 | 에셋 {count}개"
       },
-      "view_source": "소스 보기",
-      "skills_cli": "스킬 CLI"
+      "view_source": "소스 보기"
     },
     "links": {
       "main": "메인",
