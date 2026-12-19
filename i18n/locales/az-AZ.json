@@ -528,8 +528,7 @@
         "refs": "{count} istinad | {count} istinad",
         "assets": "{count} resurs | {count} resurs"
       },
-      "view_source": "Mənbəyə bax",
-      "skills_cli": "skills CLI"
+      "view_source": "Mənbəyə bax"
     },
     "links": {
       "main": "əsas",
