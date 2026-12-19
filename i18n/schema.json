@@ -952,6 +952,9 @@
             "keyboard_shortcuts": {
               "type": "string"
             },
+            "data_correction": {
+              "type": "string"
+            },
             "reset": {
               "type": "string"
             }
@@ -1130,6 +1133,12 @@
           "type": "string"
         },
         "reset_settings_confirm": {
+          "type": "string"
+        },
+        "reset_data_correction": {
+          "type": "string"
+        },
+        "data_correction_description": {
           "type": "string"
         }
       },
