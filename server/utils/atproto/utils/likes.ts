@@ -4,6 +4,7 @@ import type * as blue from '#shared/types/lexicons/blue'
 import * as dev from '#shared/types/lexicons/dev'
 import { Client } from '@atproto/lex'
 import * as TID from '@atcute/tid'
+import { pdsFetch } from '#server/utils/atproto/pds-fetch'
 
 //Cache keys and helpers
 const CACHE_PREFIX = 'atproto-likes:'
@@ -287,9 +288,10 @@ export class PackageLikesUtils {
     limit: number = 10,
     cursor?: string,
   ) {
-    const client = new Client(miniDoc.pds, {
-      headers: { 'User-Agent': 'npmx' },
-    })
+    const client = new Client(
+      { service: miniDoc.pds, fetch: pdsFetch },
+      { headers: { 'User-Agent': 'npmx' } },
+    )
     const result = await client.list(dev.npmx.feed.like, {
       limit,
       repo: miniDoc.did,

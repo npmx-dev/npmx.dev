@@ -185,10 +185,7 @@
     "skills": {
       "title": "Agent திறன்கள்",
       "skills_available": "{count} திறன் கிடைக்கிறது | {count} திறன்கள் கிடைக்கின்றன",
-      "compatible_with": "{tool} உடன் இணக்கமானது",
       "install": "நிறுவு",
-      "installation_method": "நிறுவல் முறை",
-      "learn_more": "மேலும் அறிக",
       "available_skills": "கிடைக்கும் திறன்கள்",
       "click_to_expand": "விரிவாக்க கிளிக் செய்யவும்",
       "no_description": "விளக்கம் இல்லை",

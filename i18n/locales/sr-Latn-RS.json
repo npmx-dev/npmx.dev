@@ -290,10 +290,7 @@
     "skills": {
       "title": "Agent veštine",
       "skills_available": "{count} veština dostupna | {count} veštine dostupne | {count} veština dostupno",
-      "compatible_with": "Kompatibilno sa {tool}",
       "install": "Instalirajte",
-      "installation_method": "Metoda instalacije",
-      "learn_more": "Saznajte više",
       "available_skills": "Dostupne veštine",
       "click_to_expand": "Kliknite za proširenje",
       "no_description": "Nema opisa",
@@ -302,8 +299,7 @@
         "refs": "{count} referenca | {count} reference | {count} referenci",
         "assets": "{count} stavka | {count} stavke | {count} stavki"
       },
-      "view_source": "Pogledajte izvorni kod",
-      "skills_cli": "skills CLI"
+      "view_source": "Pogledajte izvorni kod"
     },
     "links": {
       "main": "glavno",

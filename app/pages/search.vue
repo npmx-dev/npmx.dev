@@ -458,8 +458,8 @@ const pendingEnterQuery = shallowRef<string | null>(null)
 watch(displayResults, newResults => {
   if (!pendingEnterQuery.value) return
 
-  // Check if input is still focused (user hasn't started navigating or clicked elsewhere)
-  if (document.activeElement?.tagName !== 'INPUT') {
+  // Check if search input is still focused (user hasn't started navigating or clicked elsewhere)
+  if ((document.activeElement as HTMLInputElement | null)?.type !== 'search') {
     pendingEnterQuery.value = null
     return
   }
@@ -493,8 +493,9 @@ function handleResultsKeydown(e: KeyboardEvent) {
   if (!keyboardShortcuts.value) {
     return
   }
-  // If the active element is an input, navigate to exact match or wait for results
-  if (e.key === 'Enter' && document.activeElement?.tagName === 'INPUT') {
+
+  // If the active element is the search input, navigate to exact match or wait for results
+  if (e.key === 'Enter' && (document.activeElement as HTMLInputElement | null)?.type === 'search') {
     // Get value directly from input (not from route query, which may be debounced)
     const inputValue = (document.activeElement as HTMLInputElement).value.trim()
     if (!inputValue) return
@@ -562,17 +563,11 @@ useSeoMeta({
     `${query.value ? $t('search.title_search', { search: query.value }) : $t('search.title_packages')} - npmx`,
   ogTitle: () =>
     `${query.value ? $t('search.title_search', { search: query.value }) : $t('search.title_packages')} - npmx`,
-  twitterTitle: () =>
-    `${query.value ? $t('search.title_search', { search: query.value }) : $t('search.title_packages')} - npmx`,
   description: () =>
     query.value
       ? $t('search.meta_description', { search: query.value })
       : $t('search.meta_description_packages'),
   ogDescription: () =>
-    query.value
-      ? $t('search.meta_description', { search: query.value })
-      : $t('search.meta_description_packages'),
-  twitterDescription: () =>
     query.value
       ? $t('search.meta_description', { search: query.value })
       : $t('search.meta_description_packages'),

@@ -316,6 +316,7 @@ import {
   SettingsAccentColorPicker,
   SettingsBgThemePicker,
   SettingsFgThemePicker,
+  SettingsSwitch,
   SettingsToggle,
   TagStatic,
   TagRadioButton,
@@ -4397,6 +4398,16 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations when checked', async () => {
       const component = await mountSuspended(SettingsToggle, {
         props: { label: 'Enable feature', modelValue: true },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('Switch', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SettingsSwitch, {
+        props: { ariaLabel: 'Enable feature', modelValue: false },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
