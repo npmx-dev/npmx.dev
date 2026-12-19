@@ -2,7 +2,7 @@ export default defineNuxtConfig({
   extends: ['docus'],
   vite: {
     resolve: {
-      // The root workspace uses Nuxt 5 nightly; without this, Vite resolves
+      // The root workspace uses Nuxt 5; without this, Vite resolves
       // Nuxt 5 app modules inside this Nuxt 4 / Docus build.
       dedupe: ['nuxt'],
     },

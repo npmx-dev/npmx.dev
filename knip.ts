@@ -30,7 +30,6 @@ const config: KnipConfig = {
       },
       ignoreDependencies: [
         'lru-cache',
-        'nuxt-nightly',
         'puppeteer',
         'vite-plugin-pwa',
         '@vueuse/shared',

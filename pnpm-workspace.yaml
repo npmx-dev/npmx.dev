@@ -50,14 +50,14 @@ minimumReleaseAgeExclude:
   - '@nuxt/vite-builder@4.7.0'
   - '@nuxt/vite-server@4.7.0'
   - nitropack@2.14.0
-  - '@nuxt/kit-nightly@5.0.0-2612191551-e3d1c2e'
-  - '@nuxt/nitro-server-nightly@5.0.0-2612191551-e3d1c2e'
-  - '@nuxt/schema-nightly@5.0.0-2612191551-e3d1c2e'
-  - '@nuxt/vite-builder-nightly@5.0.0-2612191551-e3d1c2e'
-  - '@nuxt/vite-server-nightly@5.0.0-2612191551-e3d1c2e'
+  - '@nuxt/kit@5.0.0-alpha.0'
+  - '@nuxt/nitro-server@5.0.0-alpha.0'
+  - '@nuxt/schema@5.0.0-alpha.0'
+  - '@nuxt/vite-builder@5.0.0-alpha.0'
+  - '@nuxt/vite-server@5.0.0-alpha.0'
+  - '@nuxt/nitro-compat@5.0.0-alpha.0'
+  - nuxt@5.0.0-alpha.0
   - nitro@3.0.261211-rc
-  - nuxt-nightly@5.0.0-2612191551-e3d1c2e
-  - '@nuxt/nitro-compat-nightly@5.0.0-2612191551-e3d1c2e'
   - lru-cache@11.6.3
   - globster@1.0.2
   - knip@6.57.0
@@ -106,7 +106,6 @@ peerDependencyRules:
     '@devframes/agentic': 1.4.0
     '@nuxt/vite-builder>nuxt': '*'
     '@storybook-vue/nuxt>nuxt': '*'
-    '@nuxt/cli-nightly>@nuxt/schema': '*'
     '@vite-pwa/assets-generator': 2.0.0
     cac: 7.0.0
     devframe>cac: 6.7.14

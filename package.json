@@ -98,7 +98,7 @@
     "lru-cache": "11.6.3",
     "marked": "18.4.2",
     "module-replacements": "3.5.0",
-    "nuxt": "npm:nuxt-nightly@5.0.0-2612191551-e3d1c2e",
+    "nuxt": "5.0.0-alpha.0",
     "nuxt-og-image": "7.4.1",
     "ofetch": "1.5.1",
     "ohash": "2.0.12",
