@@ -23,8 +23,8 @@ describe('InstantSearch', () => {
     const { settings } = useSettings()
     wrapper = await mountSuspended(InstantSearch, { attachTo: document.body })
 
-    const onButton = wrapper.get('[data-instant-search-on] button')
-    const offButton = wrapper.get('[data-instant-search-off] button')
+    const onButton = wrapper.get<HTMLButtonElement>('[data-instant-search-on] button')
+    const offButton = wrapper.get<HTMLButtonElement>('[data-instant-search-off] button')
     const status = wrapper.get('[role="status"]')
 
     onButton.element.focus()
