@@ -519,10 +519,7 @@
     "skills": {
       "title": "Habilitats d'agent",
       "skills_available": "{count} habilitat disponible | {count} habilitats disponibles",
-      "compatible_with": "Compatible amb {tool}",
       "install": "Instal·la",
-      "installation_method": "Mètode d'instal·lació",
-      "learn_more": "Més informació",
       "available_skills": "Habilitats disponibles",
       "click_to_expand": "Fes clic per desplegar",
       "no_description": "Sense descripció",
@@ -531,8 +528,7 @@
         "refs": "{count} referència | {count} referències",
         "assets": "{count} recurs | {count} recursos"
       },
-      "view_source": "Veure el codi font",
-      "skills_cli": "CLI de skills"
+      "view_source": "Veure el codi font"
     },
     "links": {
       "main": "principal",

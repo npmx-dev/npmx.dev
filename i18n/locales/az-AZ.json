@@ -260,10 +260,7 @@
     "skills": {
       "title": "Agent Bacarıqları",
       "skills_available": "{count} bacarıq mövcuddur | {count} bacarıq mövcuddur",
-      "compatible_with": "{tool} ilə uyğundur",
       "install": "Quraşdır",
-      "installation_method": "Quraşdırma üsulu",
-      "learn_more": "Ətraflı öyrən",
       "available_skills": "Mövcud Bacarıqlar",
       "click_to_expand": "Genişləndirmək üçün klikləyin",
       "no_description": "Təsvir yoxdur",
