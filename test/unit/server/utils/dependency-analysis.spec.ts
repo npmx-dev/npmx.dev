@@ -1420,5 +1420,96 @@ describe('dependency-analysis', () => {
       expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['a'])
       expect(result.failedQueries).toBe(0)
     })
+
+    it('counts queries left unanswered at the page cap as failed', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a', 'b']))
+      $fetchMock.mockImplementation(async (_url: string, request?: { body?: unknown }) => ({
+        // 'b' keeps returning empty pages with a continuation token
+        results: batchQueries(request).map(query =>
+          query.package.name === 'b'
+            ? { vulns: [], next_page_token: 'another-page' }
+            : { vulns: [] },
+        ),
+      }))
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.failedQueries).toBe(1)
+      expect(result.sourceStatus.osv).toBe('partial')
+    })
+
+    it('follows pagination tokens on the detail query, including past an empty page', async () => {
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a']))
+      // OSV may answer with an empty page plus a token when it hits its time limit
+      const detailPages: Record<string, { vulns: unknown[]; next_page_token?: string }> = {
+        'first': { vulns: [], next_page_token: 'page-2' },
+        'page-2': {
+          vulns: [{ id: 'GHSA-low', summary: 'Low', database_specific: { severity: 'LOW' } }],
+          next_page_token: 'page-3',
+        },
+        'page-3': {
+          vulns: [{ id: 'GHSA-high', summary: 'High', database_specific: { severity: 'HIGH' } }],
+        },
+      }
+      const detailTokens: Array<string | undefined> = []
+      $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) => {
+        if (url === 'https://api.osv.dev/v1/querybatch') {
+          return { results: [{ vulns: [{ id: 'GHSA-low', modified: '2024-01-01' }] }] }
+        }
+        const token = (request?.body as { page_token?: string } | undefined)?.page_token
+        detailTokens.push(token)
+        return detailPages[token ?? 'first']
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(detailTokens).toEqual([undefined, 'page-2', 'page-3'])
+      // findings from every page are merged, then sorted by severity
+      expect(result.vulnerablePackages[0]?.vulnerabilities.map(vuln => vuln.id)).toEqual([
+        'GHSA-high',
+        'GHSA-low',
+      ])
+      expect(result.sourceStatus.osv).toBe('ok')
+    })
+
+    it('reports a scan as partial when detail results are still paginated at the page cap', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a']))
+      $fetchMock.mockImplementation(async (url: string) =>
+        url === 'https://api.osv.dev/v1/querybatch'
+          ? { results: [{ vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }] }] }
+          : {
+              vulns: [{ id: 'GHSA-a', summary: 'A', database_specific: { severity: 'HIGH' } }],
+              next_page_token: 'more',
+            },
+      )
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.failedQueries).toBe(1)
+      expect(result.sourceStatus.osv).toBe('partial')
+    })
+
+    it('bounds every OSV request, response body included, with an abort signal', async () => {
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a', 'b']))
+      mockBatchedOsv(new Set(['a']))
+
+      await analyzeDependencyTree('root', '1.0.0')
+
+      const osvCalls = $fetchMock.mock.calls.filter(([url]) =>
+        String(url).startsWith('https://api.osv.dev/'),
+      )
+      expect(osvCalls.map(([url]) => url)).toEqual([
+        'https://api.osv.dev/v1/querybatch',
+        'https://api.osv.dev/v1/query',
+      ])
+      for (const [, options] of osvCalls) {
+        expect(options.signal).toBeInstanceOf(AbortSignal)
+        expect(options).not.toHaveProperty('timeout')
+      }
+    })
   })
 })

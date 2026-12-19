@@ -2,11 +2,12 @@ import type { SecuritySourceId, SecuritySourceStatus } from '../types/dependency
 
 /**
  * Whether any source failed for a (possibly transient) reason, e.g. an
- * outage. Used to cache such results for a much shorter time than complete
- * ones, so a blip doesn't strip findings from caches for an hour.
+ * outage or a partially-completed scan. Used to cache such results for a much
+ * shorter time than complete ones, so a blip doesn't strip findings from
+ * caches for an hour.
  */
 export function hasTransientSourceFailure(
   sourceStatus: Partial<Record<SecuritySourceId, SecuritySourceStatus>>,
 ): boolean {
-  return Object.values(sourceStatus).some(status => status === 'failed')
+  return Object.values(sourceStatus).some(status => status === 'failed' || status === 'partial')
 }

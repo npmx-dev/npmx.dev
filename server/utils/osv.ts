@@ -23,7 +23,9 @@ const OSV_QUERY_API = 'https://api.osv.dev/v1/query'
 const OSV_QUERY_BATCH_API = 'https://api.osv.dev/v1/querybatch'
 
 // a stalled OSV connection would otherwise hang the whole security scan until
-// the platform request limit fires; degrade to the failed-source path instead
+// the platform request limit fires; degrade to the failed-source path instead.
+// Passed as an abort signal rather than ofetch's `timeout` option, which is
+// cleared once response headers arrive and so would not cover a stalled body.
 const OSV_FETCH_TIMEOUT_MS = 10_000
 
 /** OSV rejects querybatch requests with more than 1000 queries */
@@ -34,6 +36,9 @@ const OSV_BATCH_CONCURRENCY = 3
 
 /** Bound on paginated querybatch requests per chunk */
 const OSV_BATCH_MAX_PAGES = 5
+
+/** Bound on paginated query requests for a single package's details */
+const OSV_DETAIL_MAX_PAGES = 5
 
 /** Package info needed for OSV queries */
 export interface PackageQueryInfo {
@@ -46,7 +51,7 @@ export interface PackageQueryInfo {
 /**
  * Query a single OSV batch chunk, following per-query pagination tokens.
  * Returns indices within the chunk that have vulnerabilities, plus the number of
- * queries left without a result because a request failed.
+ * queries left without a result because a request failed or the page cap was hit.
  * @see https://google.github.io/osv.dev/post-v1-querybatch/
  */
 async function queryOsvBatchChunk(
@@ -56,6 +61,10 @@ async function queryOsvBatchChunk(
   let pending: Array<{ index: number; pageToken?: string }> = packages.map((_, index) => ({
     index,
   }))
+  // A query that already found a vulnerability is complete for discovery
+  // purposes (its full findings come from the paginated detail query), so only
+  // queries with no result yet count as unanswered
+  const countUnanswered = () => pending.filter(({ index }) => !vulnerableIndices.has(index)).length
 
   try {
     for (let page = 0; pending.length > 0; page++) {
@@ -70,7 +79,7 @@ async function queryOsvBatchChunk(
 
       const response = await $fetch<OsvBatchResponse>(OSV_QUERY_BATCH_API, {
         method: 'POST',
-        timeout: OSV_FETCH_TIMEOUT_MS,
+        signal: AbortSignal.timeout(OSV_FETCH_TIMEOUT_MS),
         body: {
           queries: pending.map(({ index, pageToken }) => {
             const pkg = packages[index]!
@@ -96,13 +105,17 @@ async function queryOsvBatchChunk(
       pending = next
     }
 
-    return { vulnerableIndices: [...vulnerableIndices].sort((a, b) => a - b), failedQueries: 0 }
+    // empty after normal completion; non-empty only when the page cap was hit
+    return {
+      vulnerableIndices: [...vulnerableIndices].sort((a, b) => a - b),
+      failedQueries: countUnanswered(),
+    }
   } catch (error) {
     // oxlint-disable-next-line no-console -- log OSV API failures for debugging
     console.warn(`[dep-analysis] OSV batch query failed:`, error)
     return {
       vulnerableIndices: [...vulnerableIndices].sort((a, b) => a - b),
-      failedQueries: pending.filter(({ index }) => !vulnerableIndices.has(index)).length,
+      failedQueries: countUnanswered(),
     }
   }
 }
@@ -137,24 +150,45 @@ export async function queryOsvBatch(
 }
 
 /**
- * Query OSV for full vulnerability details for a single package.
- * Only called for packages known to have vulnerabilities.
+ * Query OSV for full vulnerability details for a single package, following
+ * pagination tokens. Only called for packages known to have vulnerabilities.
+ * Returns null when the details could not be fetched in full.
  */
 export async function queryOsvDetails(
   pkg: PackageQueryInfo,
 ): Promise<PackageVulnerabilityInfo | null> {
   try {
-    const response = await $fetch<OsvQueryResponse>(OSV_QUERY_API, {
-      method: 'POST',
-      timeout: OSV_FETCH_TIMEOUT_MS,
-      body: {
-        package: { name: pkg.name, ecosystem: 'npm' },
-        version: pkg.version,
-      },
-    })
+    const allVulns: OsvVulnerability[] = []
+    let pageToken: string | undefined
+    for (let page = 0; ; page++) {
+      if (page >= OSV_DETAIL_MAX_PAGES) {
+        // a truncated finding list would otherwise be reported (and cached) as
+        // complete; failing the query marks the scan partial instead
+        // oxlint-disable-next-line no-console -- warn about paginated results
+        console.warn(
+          `[dep-analysis] OSV details for ${pkg.name}@${pkg.version} still paginated after ` +
+            `${OSV_DETAIL_MAX_PAGES} pages`,
+        )
+        return null
+      }
 
-    if (!response.vulns?.length) return null
-    const vulns = response.vulns.filter(
+      const response = await $fetch<OsvQueryResponse>(OSV_QUERY_API, {
+        method: 'POST',
+        signal: AbortSignal.timeout(OSV_FETCH_TIMEOUT_MS),
+        body: {
+          package: { name: pkg.name, ecosystem: 'npm' },
+          version: pkg.version,
+          ...(pageToken ? { page_token: pageToken } : {}),
+        },
+      })
+
+      allVulns.push(...(response.vulns ?? []))
+      pageToken = response.next_page_token
+      if (!pageToken) break
+    }
+
+    if (!allVulns.length) return null
+    const vulns = allVulns.filter(
       vuln => !isExcludedByLastKnownAffectedRange(vuln, pkg.name, pkg.version),
     )
 
