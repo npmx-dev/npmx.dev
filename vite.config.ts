@@ -48,6 +48,9 @@ export default defineConfig({
       'knip': {
         command: 'knip && knip --production --exclude dependencies',
       },
+      'check:vite-plus': {
+        command: 'node scripts/check-vite-plus-pins.ts',
+      },
       'generate:lexicons': {
         command: 'lex build --lexicons lexicons --out shared/types/lexicons --clear',
       },

@@ -14,7 +14,7 @@ import type {
 import { mapWithConcurrency } from '#shared/utils/async'
 import { resolveDependencyTree, resolveVersion } from './dependency-resolver'
 import { isExcludedByLastKnownAffectedRange, parseRangeIntervals } from './osv'
-import { compare, isGreaterOrEqual, isLess } from 'verkit'
+import { compare, isGreaterThanOrEqual, isLessThan } from 'verkit'
 
 /** Maximum concurrent requests for fetching vulnerability details */
 const OSV_DETAIL_CONCURRENCY = 25
@@ -237,8 +237,8 @@ function getFixedVersion(
       for (const interval of intervals) {
         const introVersion = interval.introduced === '0' ? '0.0.0' : interval.introduced
         try {
-          const afterIntro = isGreaterOrEqual(currentVersion, introVersion)
-          const beforeFixed = !interval.fixed || isLess(currentVersion, interval.fixed)
+          const afterIntro = isGreaterThanOrEqual(currentVersion, introVersion)
+          const beforeFixed = !interval.fixed || isLessThan(currentVersion, interval.fixed)
           if (afterIntro && beforeFixed && interval.fixed) {
             matchingFixedVersions.push(interval.fixed)
           }

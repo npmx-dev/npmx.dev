@@ -245,7 +245,7 @@ describe('useCommandPaletteCommands', () => {
     expect(flatCommands.value.find(command => command.id === 'package-timeline')?.to).toEqual({
       name: 'timeline',
       params: {
-        org: undefined,
+        org: null,
         packageName: 'vue',
         version: '3.4.0',
       },
@@ -546,7 +546,7 @@ describe('useCommandPaletteCommands', () => {
         org: '@scope',
         packageName: 'pkg',
         version: '1.0.0',
-        filePath: '',
+        filePath: null,
       },
     })
     expect(flatCommands.value.find(command => command.id === 'package-docs')?.to).toEqual({

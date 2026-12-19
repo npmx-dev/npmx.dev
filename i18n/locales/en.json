@@ -231,7 +231,7 @@
     "upload": {
       "section": "Package.json",
       "label": "Upload package.json",
-      "hint": "Drop a package.json here, or choose a file. Only the dependency fields are read — nothing is uploaded to a server",
+      "hint": "Drop a package.json here, or choose a file. The file itself is never uploaded — only dependency names are sent to npm, dependency names and version ranges are sent to npmx, and GitHub repository owner and name are sent to UNGH to look up stats",
       "clear": "Clear",
       "invalid_package_json": "Invalid package.json"
     },
@@ -663,6 +663,7 @@
       "deprecated_title": "{version} (deprecated)",
       "view_all": "View {count} version | View all {count} versions",
       "view_all_versions": "View all versions",
+      "preview_releases": "Preview releases",
       "distribution_title": "Semver Group",
       "distribution_range_date_same_year": "from {from} to {to}, {endYear}",
       "distribution_range_date_multiple_years": "from {from}, {startYear} to {to}, {endYear}",
@@ -1532,7 +1533,6 @@
       "search_label": "Search for packages",
       "search_first": "Search for a package...",
       "search_add": "Add another package...",
-      "searching": "Searching...",
       "remove_package": "Remove {package}",
       "packages_selected": "{count}/{max} packages selected.",
       "add_hint": "Add at least 2 packages to compare.",
@@ -1628,21 +1628,21 @@
           "label": "Vulnerabilities",
           "description": "Known security vulnerabilities"
         },
-        "githubStars": {
-          "label": "GitHub Stars",
-          "description": "Number of stars on the GitHub repository"
-        },
-        "githubForks": {
-          "label": "GitHub Forks",
-          "description": "Number of forks on the GitHub repository"
-        },
-        "githubIssues": {
-          "label": "GitHub Issues",
-          "description": "Number of issues on the GitHub repository"
-        },
         "createdAt": {
           "label": "Created At",
           "description": "When the package was created"
+        },
+        "stars": {
+          "label": "Stars",
+          "description": "Number of stars on the repository"
+        },
+        "forks": {
+          "label": "Forks",
+          "description": "Number of forks on the repository"
+        },
+        "issues": {
+          "label": "Issues",
+          "description": "Number of issues on the repository"
         }
       },
       "values": {

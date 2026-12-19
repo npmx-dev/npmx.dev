@@ -40,10 +40,8 @@ function selectDependency(dep: PackageJsonDependency) {
 useSeoMeta({
   title: () => t('deps_stats.meta_title'),
   ogTitle: () => t('deps_stats.meta_title'),
-  twitterTitle: () => t('deps_stats.meta_title'),
   description: () => t('deps_stats.meta_description'),
   ogDescription: () => t('deps_stats.meta_description'),
-  twitterDescription: () => t('deps_stats.meta_description'),
 })
 
 defineOgImage(
