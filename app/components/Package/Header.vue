@@ -222,15 +222,25 @@ useShortcuts({
         :title="packageName"
         dir="ltr"
       >
+        <span v-if="orgName" class="group relative inline-flex">
+          <LinkBase :to="{ name: 'org', params: { org: orgName } }">@{{ orgName }}</LinkBase>
+          <HoverPill
+            :to="{ name: 'org', params: { org: orgName } }"
+            interactive
+            tabindex="-1"
+            aria-hidden="true"
+            :label="$t('package.go_to_org', { org: `@${orgName}` })"
+            class="border-border bg-bg text-fg-muted"
+          >
+            <span class="i-lucide:building-2 w-3.5 h-3.5" aria-hidden="true" />
+          </HoverPill>
+        </span>
+        <span v-if="orgName">/</span>
         <CopyToClipboardButton
           :copied="copiedPkgName"
           :copy-text="$t('package.copy_name')"
           @click="copyPkgName()"
         >
-          <LinkBase v-if="orgName" :to="{ name: 'org', params: { org: orgName } }">
-            @{{ orgName }}
-          </LinkBase>
-          <span v-if="orgName">/</span>
           <span :class="{ 'text-fg-muted': !requestedVersion }">
             {{ orgName ? packageName.replace(`@${orgName}/`, '') : packageName }}
           </span>
