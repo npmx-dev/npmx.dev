@@ -251,6 +251,9 @@ importers:
       '@atcute/tid':
         specifier: 1.1.4
         version: 1.1.4
+      '@atproto-labs/fetch-node':
+        specifier: 0.6.0
+        version: 0.6.0
       '@atproto/api':
         specifier: 0.20.41
         version: 0.20.41
@@ -428,6 +431,9 @@ importers:
       ufo:
         specifier: 1.6.4
         version: 1.6.4
+      undici:
+        specifier: 8.14.0
+        version: 8.14.0
       unocss:
         specifier: 66.13.0
         version: 66.13.0(@devframes/agentic@1.4.0)(@oxc-project/types@0.160.0)(@unocss/webpack@66.13.0)(@voidzero-dev/vite-plus-core@8.3.8001)(cac@7.1.1)(rolldown@1.2.4)(rollup@4.68.9)(srvx@1.0.8)
@@ -753,6 +759,10 @@ packages:
   '@atproto-labs/fetch-node@0.2.0':
     resolution: {integrity: sha512-Krq09nH/aeoiU2s9xdHA0FjTEFWG9B5FFenipv1iRixCcPc7V3DhTNDawxG9gI8Ny0k4dBVS9WTRN/IDzBx86Q==}
     engines: {node: '>=18.7.0'}
+
+  '@atproto-labs/fetch-node@0.6.0':
+    resolution: {integrity: sha512-oG1616t3sidZliEuwkvhQ21GYzYuo6jy+7Ts8WdLcQCbwMk2IG7khrAp0bO5N29IP3mSW7YYAr1T6N5QzgbSSw==}
+    engines: {node: '>=22'}
 
   '@atproto-labs/fetch@0.2.3':
     resolution: {integrity: sha512-NZtbJOCbxKUFRFKMpamT38PUQMY0hX0p7TG5AEYOPhZKZEP7dHZ1K2s1aB8MdVH0qxmqX7nQleNrrvLf09Zfdw==}
@@ -10243,6 +10253,10 @@ packages:
     resolution: {integrity: sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==}
     engines: {node: '>=18.17'}
 
+  undici@7.30.5:
+    resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
+    engines: {node: '>=20.18.1'}
+
   undici@8.14.0:
     resolution: {integrity: sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==}
     engines: {node: '>=22.19.0'}
@@ -11315,6 +11329,15 @@ snapshots:
       '@atproto-labs/pipe': 0.1.1
       ipaddr.js: 2.5.0
       undici: 6.29.1
+
+  '@atproto-labs/fetch-node@0.6.0':
+    dependencies:
+      '@atproto-labs/fetch': 0.5.0
+      '@atproto-labs/pipe': 0.2.5
+      ipaddr.js: 2.5.0
+      undici_v6: undici@6.29.1
+      undici_v7: undici@7.30.5
+      undici_v8: undici@8.14.0
 
   '@atproto-labs/fetch@0.2.3':
     dependencies:
@@ -22975,6 +22998,8 @@ snapshots:
   undici-types@8.9.0: {}
 
   undici@6.29.1: {}
+
+  undici@7.30.5: {}
 
   undici@8.14.0: {}
 

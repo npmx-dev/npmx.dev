@@ -4,6 +4,8 @@ import { isCI, isTest, provider } from 'std-env'
 
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
 
+const undici = '~~/server/atproto-undici.ts'
+
 export default defineNuxtConfig({
   modules: [
     '@unocss/nuxt',
@@ -336,8 +338,11 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-01-31',
 
   nitro: {
+    // Node 26 uses Undici 8. Resolve fetch-node's static imports before Nitro drops the aliases.
+    alias: { undici_v6: undici, undici_v7: undici, undici_v8: undici },
     externals: {
       inline: [
+        '@atproto-labs/fetch-node',
         'shiki',
         '@shikijs/langs',
         '@shikijs/themes',
