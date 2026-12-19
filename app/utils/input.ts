@@ -15,6 +15,21 @@ export function isEditableElement(target: EventTarget | null): boolean {
 }
 
 /**
+ * Check if an event target is a form control that handles its own keyboard interactions.
+ * Text inputs, textareas, selects and radio/checkbox groups use arrow keys natively, so
+ * global result navigation should leave those keys alone. Search inputs stay exempt because
+ * they act as comboboxes.
+ */
+export function isFormControl(target: EventTarget | null): boolean {
+  if (!target || !(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  if (target instanceof HTMLInputElement) return target.type !== 'search'
+  return Boolean(
+    target.closest('select, textarea, [role="combobox"], [role="listbox"], [role="radiogroup"]'),
+  )
+}
+
+/**
  * Check if a keyboard event matches a specific key without any modifier keys.
  */
 export function isKeyWithoutModifiers(event: KeyboardEvent, key: string): boolean {
