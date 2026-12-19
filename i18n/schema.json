@@ -1672,9 +1672,6 @@
         "social_mentions": {
           "type": "object",
           "properties": {
-            "label": {
-              "type": "string"
-            },
             "link_label": {
               "type": "string"
             },

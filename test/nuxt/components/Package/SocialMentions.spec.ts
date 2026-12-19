@@ -33,19 +33,20 @@ describe('PackageSocialMentions', () => {
     const link = wrapper.get('[data-testid="social-mentions"]')
     expect(link.find('[class*="ring-resize"]').exists()).toBe(true)
     expect(link.text()).toBe('')
-    expect(link.attributes('aria-label')).toBe('Loading...')
+    expect(link.attributes('aria-label')).toBe('View mentions on Bluesky')
+    expect(link.attributes('aria-busy')).toBe('true')
 
     resolveMentions({ totalMentions: 5 })
 
     await vi.waitFor(() => {
-      expect(wrapper?.text()).toContain('5 mentions')
+      expect(wrapper?.get('[data-testid="social-mentions"]').text()).toBe('5')
     })
-    expect(wrapper.find('[data-testid="social-mentions"] [class*="ring-resize"]').exists()).toBe(
-      false,
-    )
+    const loadedLink = wrapper.get('[data-testid="social-mentions"]')
+    expect(loadedLink.attributes('aria-busy')).toBe('false')
+    expect(loadedLink.find('[class*="ring-resize"]').exists()).toBe(false)
   })
 
-  it('shows "Mentions" without a count when there are none', async () => {
+  it('shows 0 when there are no mentions', async () => {
     registerEndpoint('/api/social/mentions/zero-pkg', () => ({ totalMentions: 0 }))
 
     wrapper = await mountSuspended(SocialMentions, {
@@ -55,10 +56,10 @@ describe('PackageSocialMentions', () => {
 
     await vi.waitFor(() => {
       expect(wrapper?.get('[data-testid="social-mentions"]').attributes('aria-label')).toBe(
-        'Mentions on Bluesky',
+        '0 mentions on Bluesky',
       )
     })
-    expect(wrapper.get('[data-testid="social-mentions"]').text()).toBe('Mentions')
+    expect(wrapper.get('[data-testid="social-mentions"]').text()).toBe('0')
   })
 
   it('renders 99+ for capped counts', async () => {
@@ -73,7 +74,7 @@ describe('PackageSocialMentions', () => {
     })
 
     await vi.waitFor(() => {
-      expect(wrapper?.text()).toContain('99+ mentions')
+      expect(wrapper?.text()).toContain('99+')
     })
   })
 
@@ -86,7 +87,7 @@ describe('PackageSocialMentions', () => {
     })
 
     await vi.waitFor(() => {
-      expect(wrapper?.text()).toContain('12 mentions')
+      expect(wrapper?.text()).toContain('12')
     })
 
     const link = wrapper.get('[data-testid="social-mentions"]')
@@ -129,13 +130,13 @@ describe('PackageSocialMentions', () => {
     })
 
     await vi.waitFor(() => {
-      expect(wrapper?.text()).toContain('2 mentions')
+      expect(wrapper?.text()).toContain('2')
     })
 
     await wrapper.setProps({ packageName: 'second-pkg' })
 
     await vi.waitFor(() => {
-      expect(wrapper?.text()).toContain('7 mentions')
+      expect(wrapper?.text()).toContain('7')
     })
 
     expect(wrapper.get('[data-testid="social-mentions"]').attributes('href')).toBe(

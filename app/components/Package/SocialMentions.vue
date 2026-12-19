@@ -46,9 +46,6 @@ const searchQuery = computed(() => packageSubjectRef(props.packageName).replace(
 const searchUrl = computed(
   () => `https://bsky.app/search?q=${encodeURIComponent(searchQuery.value)}`,
 )
-const label = computed(() =>
-  $t('package.social_mentions.label', { count: displayCount.value }, totalMentions.value),
-)
 const linkLabel = computed(() =>
   $t('package.social_mentions.link_label', { count: displayCount.value }, totalMentions.value),
 )
@@ -65,18 +62,15 @@ const linkLabel = computed(() =>
     <LinkBase
       variant="button-secondary"
       :to="searchUrl"
-      :aria-label="isLoading ? $t('common.loading') : linkLabel"
+      :aria-label="isLoading ? $t('package.social_mentions.tooltip') : linkLabel"
+      :aria-busy="isLoading"
       data-testid="social-mentions"
-      class="min-w-[11rem] max-sm:min-w-0"
     >
       <span class="i-lucide:message-circle size-[1em]" aria-hidden="true" />
-      <span class="relative inline-flex h-5 w-[6.5rem] items-center justify-center max-sm:w-7">
-        <span v-if="!isLoading" class="max-sm:hidden">{{ label }}</span>
-        <span v-if="!isLoading && totalMentions > 0" class="hidden max-sm:inline">
-          {{ displayCount }}
-        </span>
+      <span class="relative inline-flex h-5 w-7 items-center justify-center">
+        <span v-if="!isLoading">{{ displayCount }}</span>
         <span
-          v-else-if="isLoading"
+          v-else
           class="i-svg-spinners:ring-resize absolute inset-0 m-auto w-3 h-3"
           aria-hidden="true"
         />

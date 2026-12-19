@@ -12,10 +12,7 @@
         <!-- Likes button placeholder -->
         <SkeletonBlock class="w-22 h-9.5 rounded" data-testid="skeleton-likes" />
         <!-- Social mentions placeholder -->
-        <SkeletonBlock
-          class="w-44 max-sm:w-[6.125rem] h-9.5 rounded"
-          data-testid="skeleton-mentions"
-        />
+        <SkeletonBlock class="w-[6.125rem] h-9.5 rounded" data-testid="skeleton-mentions" />
       </div>
     </div>
   </header>

@@ -974,7 +974,7 @@ describe('component accessibility audits', () => {
 
       await vi.waitFor(
         () => {
-          expect(component.text()).toContain('12 mentions')
+          expect(component.text()).toContain('12')
         },
         { timeout: 3000 },
       )
