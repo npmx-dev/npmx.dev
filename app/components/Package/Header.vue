@@ -222,13 +222,19 @@ useShortcuts({
         :title="packageName"
         dir="ltr"
       >
-        <TooltipApp
-          v-if="orgName"
-          :text="$t('package.go_to_org', { org: `@${orgName}` })"
-          position="bottom"
-        >
+        <span v-if="orgName" class="group relative inline-flex">
           <LinkBase :to="{ name: 'org', params: { org: orgName } }">@{{ orgName }}</LinkBase>
-        </TooltipApp>
+          <HoverPill
+            :to="{ name: 'org', params: { org: orgName } }"
+            interactive
+            tabindex="-1"
+            aria-hidden="true"
+            :label="$t('package.go_to_org', { org: `@${orgName}` })"
+            class="border-border bg-bg text-fg-muted"
+          >
+            <span class="i-lucide:building-2 w-3.5 h-3.5" aria-hidden="true" />
+          </HoverPill>
+        </span>
         <span v-if="orgName">/</span>
         <CopyToClipboardButton
           :copied="copiedPkgName"

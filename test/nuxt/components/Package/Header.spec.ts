@@ -119,7 +119,7 @@ describe('PackageHeader version display', () => {
     expect(commandIds).not.toContain('package-copy-version')
   })
 
-  it('shows an org tooltip outside the copy package button for scoped packages', async () => {
+  it('renders a hover pill outside the copy package button for scoped packages', async () => {
     setRoute({ orgName: 'nuxt' })
     wrapper = await mountSuspended(PackageHeader, {
       props: {
@@ -130,16 +130,14 @@ describe('PackageHeader version display', () => {
     })
     const h1 = wrapper.get('h1')
     expect(h1.text()).toContain('@nuxt/kit')
-    expect(h1.text()).not.toContain('Go to @nuxt org')
 
-    const orgTooltip = h1.findComponent({ name: 'TooltipApp' })
-    expect(orgTooltip.exists()).toBe(true)
-    expect(orgTooltip.props('text')).toBe('Go to @nuxt org')
-
-    await orgTooltip.find('div').trigger('mouseenter')
-    await vi.waitFor(() => {
-      expect(document.querySelector('[role="tooltip"]')?.textContent).toContain('Go to @nuxt org')
-    })
+    const orgPill = h1.find('[data-label="Go to @nuxt org"]')
+    expect(orgPill.exists()).toBe(true)
+    expect(orgPill.element.tagName).toBe('A')
+    expect(orgPill.attributes('href')).toBe('/org/nuxt')
+    expect(orgPill.attributes('aria-hidden')).toBe('true')
+    expect(orgPill.classes()).toContain('group-hover:pointer-events-auto')
+    expect(orgPill.find('.i-lucide\\:building-2').exists()).toBe(true)
 
     const copyNameButton = h1.findAll('button').find(b => b.text().includes('Copy package name'))
     expect(copyNameButton).toBeDefined()
