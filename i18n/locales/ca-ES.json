@@ -1,0 +1,1971 @@
+{
+  "$schema": "../schema.json",
+  "seo": {
+    "home": {
+      "title": "npmx - Explorador de paquets per al registre npm",
+      "description": "un explorador ràpid i modern per al registre npm. Cerca, navega i explora paquets amb una interfície moderna."
+    }
+  },
+  "built_at": "compilat {0}",
+  "alt_logo": "logotip de npmx",
+  "tagline": "un explorador ràpid i modern per al registre npm",
+  "non_affiliation_disclaimer": "no afiliat a npm, Inc.",
+  "trademark_disclaimer": "npm és una marca registrada de npm, Inc. Aquest lloc no està afiliat a npm, Inc.",
+  "footer": {
+    "about": "quant a",
+    "sponsors": "patrocinadors",
+    "blog": "blog",
+    "docs": "documentació",
+    "source": "codi font",
+    "social": "xarxes",
+    "chat": "xat",
+    "builders_chat": "constructors",
+    "keyboard_shortcuts": "dreceres de teclat",
+    "brand": "marca",
+    "resources": "Recursos",
+    "features": "Funcionalitats",
+    "tools": "eines",
+    "other": "Altres",
+    "sponsored_by": "Patrocinat per {list}"
+  },
+  "shortcuts": {
+    "section": {
+      "global": "Global",
+      "search": "Cerca",
+      "package": "Paquet"
+    },
+    "ctrl_key": "Ctrl",
+    "command_palette": "Obrir la paleta d'ordres",
+    "command_palette_description": "Fes servir la paleta d'ordres per saltar entre pàgines, vistes de paquets, configuració i enllaços externs sense deixar el teclat. A macOS, prem ⌘K. A Windows i Linux, prem {ctrlKey}+K.",
+    "focus_search": "Enfocar la cerca",
+    "show_kbd_hints": "Ressaltar les pistes de teclat",
+    "settings": "Obrir la configuració",
+    "compare": "Obrir la comparació",
+    "deps_stats": "Obrir l'eina d'estadístiques de dependències",
+    "compare_from_package": "Obrir la comparació (amb el paquet actual)",
+    "changelog": "Obrir el registre de canvis",
+    "navigate_results": "Navegar pels resultats",
+    "go_to_result": "Anar al resultat",
+    "open_code_view": "Obrir la vista de codi",
+    "open_docs": "Obrir la documentació",
+    "disable_shortcuts": "Pots desactivar les dreceres de teclat a {settings}.",
+    "open_main": "Obrir la informació principal",
+    "open_diff": "Obrir les diferències entre versions",
+    "open_timeline": "Obrir la cronologia",
+    "open_stats": "Obrir les estadístiques"
+  },
+  "search": {
+    "label": "Cerca paquets npm",
+    "placeholder": "cerca paquets...",
+    "button": "cerca",
+    "searching": "Cercant...",
+    "found_packages": "No s'ha trobat cap paquet | S'ha trobat 1 paquet | S'han trobat {count} paquets",
+    "found_packages_sorted": "No s'ha trobat cap resultat | Ordenant {count} resultat principal | Ordenant els {count} resultats principals",
+    "updating": "(actualitzant...)",
+    "no_results": "No s'ha trobat cap paquet per a \"{query}\"",
+    "rate_limited": "S'ha arribat al límit de peticions de npm, torna-ho a provar d'aquí a un moment",
+    "title": "cerca",
+    "title_search": "cerca: {search}",
+    "title_packages": "cerca paquets",
+    "meta_description": "Resultats de la cerca de '{search}'",
+    "meta_description_packages": "Cerca paquets npm",
+    "not_taken": "{name} està disponible",
+    "claim_prompt": "Reclama aquest nom de paquet a npm",
+    "claim_button": "Reclama \"{name}\"",
+    "want_to_claim": "Vols reclamar aquest nom de paquet?",
+    "start_typing": "Comença a escriure per cercar paquets",
+    "algolia_disclaimer": "Amb la tecnologia d'Algolia",
+    "exact_match": "exacte",
+    "suggestion": {
+      "user": "usuari",
+      "org": "org",
+      "view_user_packages": "Veure els paquets d'aquest usuari",
+      "view_org_packages": "Veure els paquets d'aquesta organització"
+    },
+    "instant_search": "Cerca instantània",
+    "instant_search_on": "activada",
+    "instant_search_off": "desactivada",
+    "instant_search_turn_on": "activa-la",
+    "instant_search_turn_off": "desactiva-la",
+    "instant_search_advisory": "{label} {state} — {action}"
+  },
+  "command_palette": {
+    "title": "paleta d'ordres",
+    "quick_actions": "anar a...",
+    "subtitle": "navega per npmx i canvia la configuració ràpidament",
+    "subtitle_languages": "tria un idioma o ajuda a millorar les traduccions",
+    "instructions": "Escriu per filtrar ordres. Fes servir les fletxes per moure't pels resultats i Retorn per executar una ordre.",
+    "input_label": "Cerca a la paleta d'ordres",
+    "results_label": "Resultats d'ordres",
+    "placeholder": "escriu una ordre...",
+    "back": "Enrere",
+    "empty": "Cap ordre coincident",
+    "empty_search_hint": "Prem Retorn per cercar \"{query}\".",
+    "current": "actual",
+    "here": "ets aquí",
+    "connected": "connectat",
+    "keyboard_shortcuts": {
+      "navigate": "per navegar",
+      "select": "per seleccionar",
+      "close": "per tancar"
+    },
+    "state": {
+      "on": "activat",
+      "off": "desactivat"
+    },
+    "groups": {
+      "actions": "Accions",
+      "help": "Ajuda",
+      "language": "Idioma",
+      "connections": "Connexions",
+      "navigation": "Navegació",
+      "links": "Enllaços",
+      "npmx": "npmx",
+      "package": "Paquet",
+      "package_with_name": "Paquet ({name})",
+      "versions": "Versions",
+      "versions_with_name": "Versions de {name}"
+    },
+    "actions": {
+      "search": "Cerca",
+      "search_for": "Cerca \"{query}\"",
+      "keyboard_shortcuts": "Dreceres de teclat",
+      "help_translate": "Ajuda a traduir"
+    },
+    "connections": {
+      "npm_connect": "Connectar a l'npm CLI",
+      "npm_connected": "npm CLI (~{username})",
+      "npm_disconnect": "Desconnectar l'npm CLI",
+      "atmosphere_connect": "Connectar a Atmosphere",
+      "atmosphere_connected": "atmosphere ({'@'}{handle})",
+      "atmosphere_disconnect": "Desconnectar Atmosphere"
+    },
+    "navigation": {
+      "home": "inici",
+      "packages": "paquets (~{username})",
+      "orgs": "organitzacions (~{username})",
+      "profile": "perfil ({'@'}{handle})"
+    },
+    "links": {
+      "external": "Enllaç extern"
+    },
+    "package_links": {
+      "stars": "Estrelles del repositori",
+      "forks": "Forks del repositori"
+    },
+    "theme": {
+      "system": "Fes servir el tema del sistema",
+      "light": "Fes servir el tema clar",
+      "dark": "Fes servir el tema fosc"
+    },
+    "package": {
+      "main": "Pàgina del paquet",
+      "docs": "Documentació",
+      "code": "Codi",
+      "diff": "Diferències",
+      "compare": "Compara aquest paquet",
+      "download": "Descarrega el tarball",
+      "changelog": "Registre de canvis",
+      "stats": "Estadístiques"
+    },
+    "code": {
+      "copy_file": "Copia el contingut del fitxer"
+    },
+    "diff": {
+      "merge_modified_lines": "Fusiona les línies modificades",
+      "word_wrap": "Ajust de línia"
+    },
+    "version": {
+      "label": "{version}"
+    },
+    "status": {
+      "available_in_context": "{context}. Cap ordre disponible | {context}. 1 ordre disponible | {context}. {count} ordres disponibles",
+      "matching_in_context": "{context}. Cap ordre coincident | {context}. 1 ordre coincident | {context}. {count} ordres coincidents",
+      "no_matches_search_in_context": "{context}. Cap ordre coincident. Prem Retorn per cercar \"{query}\"."
+    },
+    "announcements": {
+      "language_changed": "Idioma canviat a {language}.",
+      "relative_dates_on": "Dates relatives activades.",
+      "relative_dates_off": "Dates relatives desactivades.",
+      "theme_changed": "Tema canviat a {theme}.",
+      "accent_color_changed": "Color d'accent canviat a {color}.",
+      "background_theme_changed": "To de fons canviat a {theme}.",
+      "foreground_theme_changed": "To de primer pla canviat a {theme}.",
+      "download_started": "Descarregant el tarball de {package}.",
+      "copied_to_clipboard": "Copiat al porta-retalls.",
+      "npm_disconnected": "npm CLI desconnectat.",
+      "atmosphere_disconnected": "Atmosphere desconnectat.",
+      "facets_all_selected": "Totes les facetes seleccionades.",
+      "facets_all_deselected": "Totes les facetes desseleccionades.",
+      "view_switched": "Canviat a la vista {view}.",
+      "setting_toggled": "{setting} {state}."
+    }
+  },
+  "nav": {
+    "main_navigation": "Principal",
+    "popular_packages": "Paquets populars",
+    "settings": "configuració",
+    "compare": "comparar",
+    "tools": "eines",
+    "back": "enrere",
+    "menu": "Menú",
+    "mobile_menu": "Menú de navegació",
+    "open_menu": "Obrir el menú",
+    "links": "Enllaços",
+    "tap_to_search": "Toca per cercar"
+  },
+  "tools": {
+    "title": "eines",
+    "tagline": "utilitats per explorar paquets i dependències de projectes",
+    "meta_title": "Eines - npmx",
+    "meta_description": "Explora les eines de npmx per analitzar paquets i dependències de projectes",
+    "deps_stats": {
+      "name": "estadístiques de dependències",
+      "description": "Puja un package.json i consulta les estadístiques de cada dependència"
+    }
+  },
+  "deps_stats": {
+    "title": "estadístiques de dependències",
+    "meta_title": "Estadístiques de dependències - npmx",
+    "meta_description": "Puja un package.json i explora les estadístiques de cada dependència",
+    "upload": {
+      "section": "Package.json",
+      "label": "Puja un package.json",
+      "hint": "Deixa anar un package.json aquí o tria un fitxer. Només es llegeixen els camps de dependències — no es puja res a cap servidor",
+      "clear": "Esborra",
+      "invalid_package_json": "package.json no vàlid"
+    },
+    "dependencies": {
+      "title": "Dependències",
+      "count": "Cap dependència | 1 dependència | {count} dependències",
+      "filter_label": "Filtra les dependències",
+      "filter_placeholder": "Filtra les dependències...",
+      "empty": "No s'ha trobat cap dependència en aquest package.json",
+      "no_matches": "Cap dependència coincideix amb el filtre",
+      "non_registry": "No és un paquet del registre npm"
+    },
+    "stats": {
+      "empty_title": "Selecciona una dependència",
+      "empty_description": "Tria un paquet de la llista per veure'n les descàrregues, la mida, les vulnerabilitats, les tendències i més",
+      "non_registry_title": "Dependència local o remota",
+      "non_registry_description": "Aquesta entrada apunta a una dependència de fitxer, workspace, git o URL, així que les estadístiques del registre no estan disponibles",
+      "declared_range": "Declarada",
+      "resolved_version": "Darrera",
+      "open_full_stats": "Obre les estadístiques completes"
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "heading": "blog",
+    "meta_description": "Novetats i reflexions de la comunitat npmx",
+    "author": {
+      "view_profile": "Veure el perfil de {name} a Bluesky"
+    },
+    "draft_badge": "Esborrany",
+    "draft_banner": "Aquest és un esborrany no publicat. Pot estar incomplet o contenir imprecisions.",
+    "no_posts": "No s'ha trobat cap publicació.",
+    "atproto": {
+      "view_on_bluesky": "Veure a Bluesky",
+      "reply_on_bluesky": "Respon a Bluesky",
+      "likes_on_bluesky": "M'agrades a Bluesky",
+      "like_or_reply_on_bluesky": "Fes m'agrada a aquesta publicació o afegeix el teu comentari a Bluesky",
+      "no_comments_yet": "Encara no hi ha comentaris.",
+      "could_not_load_comments": "No s'han pogut carregar els comentaris.",
+      "comments": "Comentaris",
+      "loading_comments": "Carregant comentaris...",
+      "updating": "Actualitzant...",
+      "reply_count": "{count} resposta | {count} respostes",
+      "like_count": "{count} m'agrada | {count} m'agrades",
+      "repost_count": "{count} republicació | {count} republicacions",
+      "more_replies": "{count} resposta més... | {count} respostes més..."
+    }
+  },
+  "noodles": {
+    "title": "noodles",
+    "meta_description": "Tots els noodles que hem mostrat mai a npmx — els logotips de temporada, els easter eggs i les històries que hi ha darrere.",
+    "latest": "Darrers noodles",
+    "what_is": "Què són els noodles",
+    "what_is_body": "Els noodles són les variants juganeres del logotip de npmx que mostrem a la pàgina d'inici per celebrar llançaments, festes, esdeveniments i altres moments que val la pena celebrar. Pensa-hi com els Google Doodles, però per a paquets npm.",
+    "empty": "Encara no hi ha noodles.",
+    "load_more": "Carrega'n {count} més",
+    "dates": "Dates actives",
+    "shipped_in": "Publicat a",
+    "credits": "Crèdits",
+    "learn_more": "Més informació",
+    "carousel_prev": "Imatge anterior",
+    "carousel_next": "Imatge següent",
+    "carousel_dots": "Navegació d'imatges de la variant",
+    "carousel_jump": "Anar a la imatge {index}",
+    "lens_label": "{title} — galeria d'imatges",
+    "lens_slide": "imatge {index}",
+    "lens_slide_position": "Diapositiva {index} de {total}",
+    "back_to_archive": "Tornar a tots els noodles",
+    "missing": {
+      "title": "Aquest noodle no va arribar a sortir del bol.",
+      "body": "No tenim cap noodle “{slug}” al menú. O encara s'està emplatant, o no es va escriure mai. En tot cas — tornem a l'arxiu.",
+      "empty_bowl": "bol buit"
+    }
+  },
+  "settings": {
+    "title": "configuració",
+    "tagline": "personalitza la teva experiència a npmx",
+    "meta_description": "Personalitza la teva experiència a npmx.dev amb preferències de tema, idioma i visualització.",
+    "sections": {
+      "appearance": "Aparença",
+      "display": "Visualització",
+      "search": "Funcions de cerca",
+      "language": "Idioma",
+      "keyboard_shortcuts": "Dreceres de teclat",
+      "reset": "Restablir"
+    },
+    "data_source": {
+      "label": "Font de dades",
+      "description": "Tria d'on obté npmx les dades de cerca. Les pàgines de cada paquet sempre fan servir directament el registre npm.",
+      "npm": "Registre npm",
+      "npm_description": "Obté les cerques i els llistats d'organitzacions i usuaris directament del registre oficial de npm. És la font de referència, però pot ser més lent.",
+      "algolia": "Algolia",
+      "algolia_description": "Fa servir Algolia per a cerques i pàgines d'organitzacions i usuaris més ràpides."
+    },
+    "instant_search": "Cerca instantània",
+    "instant_search_description": "Navega a la pàgina de cerca i actualitza els resultats mentre escrius.",
+    "relative_dates": "Dates relatives",
+    "include_types": "Inclou {'@'}types a la instal·lació",
+    "include_types_description": "Afegeix el paquet {'@'}types a les ordres d'instal·lació dels paquets sense tipus",
+    "hide_platform_packages": "Amaga els paquets específics de plataforma a la cerca",
+    "hide_platform_packages_description": "Amaga dels resultats els paquets de binaris natius com {'@'}esbuild/linux-x64",
+    "enable_graph_pulse_loop": "Activa la repetició de l'efecte de pulsació al minigràfic",
+    "enable_graph_pulse_loop_description": "Activa una animació de pulsació contínua al gràfic de descàrregues setmanals. Aquesta animació pot distreure alguns usuaris.",
+    "theme": "Tema",
+    "theme_light": "Clar",
+    "theme_dark": "Fosc",
+    "theme_system": "Sistema",
+    "language": "Idioma",
+    "help_translate": "Ajuda a traduir npmx",
+    "translation_status": "Consulta l'estat global de les traduccions",
+    "accent_colors": {
+      "label": "Colors d'accent",
+      "neutral": "Neutre",
+      "sky": "Cel",
+      "coral": "Corall",
+      "amber": "Ambre",
+      "emerald": "Maragda",
+      "violet": "Violeta",
+      "magenta": "Magenta"
+    },
+    "clear_accent": "Esborra el color d'accent",
+    "translation_progress": "Progrés de la traducció",
+    "background_themes": {
+      "label": "To de fons",
+      "neutral": "Neutre",
+      "stone": "Pedra",
+      "zinc": "Zinc",
+      "slate": "Pissarra",
+      "black": "Negre"
+    },
+    "foreground_themes": {
+      "label": "To de primer pla",
+      "contrast": "Contrast",
+      "standard": "Estàndard",
+      "muted": "Atenuat"
+    },
+    "keyboard_shortcuts_enabled": "Activa les dreceres de teclat",
+    "keyboard_shortcuts_enabled_description": "Pots desactivar les dreceres de teclat si entren en conflicte amb altres dreceres del navegador o del sistema",
+    "enable_code_ligatures": "Activa les lligadures al codi",
+    "enable_changelog_autoscroll": "Desplaçament automàtic a la versió sol·licitada",
+    "enable_changelog_autoscroll_description": "Desplaça't automàticament a la versió sol·licitada (o a prop) al registre de canvis del paquet",
+    "reset_settings": "Restableix tota la configuració",
+    "reset_settings_description": "Restaura tota la configuració als valors per defecte. L'idioma es manté.",
+    "reset_settings_confirm": "Vols restablir tota la configuració als valors per defecte?"
+  },
+  "i18n": {
+    "missing_keys": "Falta {count} traducció | Falten {count} traduccions",
+    "copy_keys": "Copia les claus",
+    "show_more_keys": "Mostra'n {count} més...",
+    "contribute_hint": "Ajuda a millorar aquesta traducció afegint les claus que falten.",
+    "edit_on_github": "Edita a GitHub",
+    "view_guide": "Guia de traducció"
+  },
+  "error": {
+    "401": "No autoritzat",
+    "404": "Pàgina no trobada",
+    "500": "Error intern del servidor",
+    "503": "Servei no disponible",
+    "default": "Alguna cosa ha anat malament"
+  },
+  "common": {
+    "loading": "Carregant...",
+    "loading_more": "Carregant-ne més...",
+    "loading_packages": "Carregant paquets...",
+    "end_of_results": "Fi dels resultats",
+    "try_again": "Torna-ho a provar",
+    "close": "Tanca",
+    "or": "o",
+    "retry": "Reintenta",
+    "copy": "copia",
+    "copied": "copiat!",
+    "skip_link": "Salta al contingut principal",
+    "warnings": "Avisos:",
+    "go_back_home": "Torna a l'inici",
+    "per_week": "/ setmana",
+    "per_week_short": "/setm.",
+    "vanity_downloads_hint": "Xifra de vanitat: no es mostra cap paquet | Xifra de vanitat: del paquet mostrat | Xifra de vanitat: suma dels {count} paquets mostrats",
+    "sort": {
+      "name": "nom",
+      "role": "rol",
+      "members": "membres"
+    },
+    "scroll_to_top": "Torna a dalt",
+    "cancel": "Cancel·la",
+    "save": "Desa",
+    "edit": "Edita",
+    "error": "Error",
+    "view_on": {
+      "npm": "Veure a npm",
+      "github": "Veure a GitHub",
+      "gitlab": "Veure a GitLab",
+      "bitbucket": "Veure a Bitbucket",
+      "codeberg": "Veure a Codeberg",
+      "git_repo": "Veure al repositori Git",
+      "forgejo": "Veure a Forgejo",
+      "gitea": "Veure a Gitea",
+      "gitee": "Veure a Gitee",
+      "pushin": "Veure a Pushin",
+      "radicle": "Veure a Radicle",
+      "socket_dev": "Veure a socket.dev",
+      "sourcehut": "Veure a SourceHut",
+      "tangled": "Veure a Tangled"
+    },
+    "collapse": "Redueix",
+    "expand": "Desplega",
+    "copy_section_link": "Copia l'enllaç a {name}",
+    "section_link_copied": "Enllaç copiat",
+    "copyMdError": "No s'ha pogut carregar el markdown, torna-ho a provar més tard"
+  },
+  "profile": {
+    "display_name": "Nom visible",
+    "description": "Descripció",
+    "no_description": "Sense descripció",
+    "website": "Lloc web",
+    "website_placeholder": "https://example.com",
+    "likes": "M'agrades",
+    "seo_title": "{handle} - npmx",
+    "seo_description": "Perfil de npmx de {handle}",
+    "not_found": "Perfil no trobat",
+    "not_found_message": "No s'ha pogut trobar el perfil de {handle}.",
+    "invite": {
+      "message": "Sembla que encara no fa servir npmx. Vols explicar-l'hi?",
+      "share_button": "Comparteix a Bluesky",
+      "compose_text": "Ei {'@'}{handle}! Ja has provat npmx.dev? És un explorador del registre npm ràpid, modern i de codi obert.\nhttps://npmx.dev"
+    }
+  },
+  "package": {
+    "not_found": "Paquet no trobat",
+    "not_found_message": "No s'ha pogut trobar el paquet.",
+    "no_description": "Sense descripció",
+    "verified_provenance": "Procedència verificada",
+    "navigation": "Paquet",
+    "copy_name": "Copia el nom del paquet",
+    "copy_version": "Copia la versió del paquet",
+    "deprecation": {
+      "package": "Aquest paquet està obsolet.",
+      "version": "Aquesta versió està obsoleta.",
+      "no_reason": "No s'ha indicat cap motiu"
+    },
+    "size_increase": {
+      "title_size": "Augment significatiu de mida des de la v{version}",
+      "title_deps": "Augment significatiu del nombre de dependències des de la v{version}",
+      "title_both": "Augment significatiu de mida i de dependències des de la v{version}",
+      "size": "La mida d'instal·lació ha augmentat un {percent} ({size} més)",
+      "deps": "{count} dependència més | {count} dependències més"
+    },
+    "size_decrease": {
+      "title_size": "La mida del paquet s'ha reduït des de la v{version}!",
+      "title_deps": "El nombre de dependències s'ha reduït des de la v{version}!",
+      "title_both": "La mida del paquet i el nombre de dependències s'han reduït des de la v{version}!",
+      "size": "La mida d'instal·lació s'ha reduït un {percent} ({size} menys)",
+      "deps": "{count} dependència menys | {count} dependències menys"
+    },
+    "replacement": {
+      "title": "Potser no necessites aquesta dependència.",
+      "example": "Exemple:",
+      "native": "Aquest paquet es pot substituir per {replacement}, disponible des de Node {nodeVersion}.",
+      "native_no_version": "Aquest paquet es pot substituir per {replacement}.",
+      "simple": "Aquest paquet s'ha marcat com a redundant, amb aquest consell: {replacement}",
+      "documented": "Aquest paquet s'ha marcat perquè té alternatives amb més rendiment.",
+      "none": "Aquest paquet s'ha marcat com a innecessari: probablement la seva funcionalitat ja està disponible de manera nativa a tots els motors.",
+      "learn_more": "Més informació",
+      "learn_more_above": "Més informació a dalt.",
+      "consider_no_dep": "+ I si no fas servir cap dependència?"
+    },
+    "stats": {
+      "license": "Llicència",
+      "deps": "Dependències",
+      "install_size": "Mida d'instal·lació",
+      "vulns": "Vulnerabilitats",
+      "published": "Publicat",
+      "published_tooltip": "Data de publicació de {package}{'@'}{version}",
+      "view_dependency_graph": "Veure el graf de dependències",
+      "inspect_dependency_tree": "Inspecciona l'arbre de dependències",
+      "size_tooltip": {
+        "unpacked": "{size} de mida desempaquetada (aquest paquet)",
+        "total": "{size} de mida total desempaquetada (incloent {count} dependència per a linux-x64) | {size} de mida total desempaquetada (incloent les {count} dependències per a linux-x64)",
+        "frozen": "{size} de mida total desempaquetada abans de publicar-se la versió següent"
+      },
+      "main_information": "Informació principal",
+      "trends": "Tendències",
+      "version_distribution": "Distribució de versions",
+      "daily_downloads_heatmap": "Mapa de calor de descàrregues diàries"
+    },
+    "skills": {
+      "title": "Habilitats d'agent",
+      "skills_available": "{count} habilitat disponible | {count} habilitats disponibles",
+      "install": "Instal·la",
+      "available_skills": "Habilitats disponibles",
+      "click_to_expand": "Fes clic per desplegar",
+      "no_description": "Sense descripció",
+      "file_counts": {
+        "scripts": "{count} script | {count} scripts",
+        "refs": "{count} referència | {count} referències",
+        "assets": "{count} recurs | {count} recursos"
+      },
+      "view_source": "Veure el codi font"
+    },
+    "links": {
+      "main": "principal",
+      "repo": "repositori",
+      "homepage": "web",
+      "issues": "incidències",
+      "jsr": "jsr",
+      "code": "codi",
+      "docs": "documentació",
+      "fund": "finança",
+      "compare": "compara",
+      "timeline": "cronologia",
+      "stats": "estadístiques",
+      "changelog": "canvis"
+    },
+    "likes": {
+      "like": "M'agrada aquest paquet",
+      "unlike": "Ja no m'agrada aquest paquet",
+      "top_rank_tooltip": "És un dels 10 paquets amb més m'agrades a npmx! (#{rank})",
+      "top_rank_label": "#{rank}",
+      "top_rank_link_label": "Veure la classificació de m'agrades. Aquest paquet és el número {rank}."
+    },
+    "docs": {
+      "contents": "Continguts",
+      "default_not_available": "No hi ha documentació disponible per a aquesta versió.",
+      "not_available": "Documentació no disponible",
+      "not_available_detail": "No hem pogut generar la documentació d'aquesta versió.",
+      "page_title": "Documentació de l'API - npmx",
+      "page_title_name": "Documentació de {name} - npmx",
+      "page_title_version": "Documentació de {name} - npmx",
+      "og_title": "{name} - Documentació",
+      "view_package": "Veure el paquet"
+    },
+    "get_started": {
+      "title": "Primers passos",
+      "pm_label": "Gestor de paquets",
+      "copy_command": "Copia l'ordre d'instal·lació",
+      "copy_dev_command": "Copia l'ordre d'instal·lació de desenvolupament",
+      "copy_types_command": "Copia l'ordre d'instal·lació dels tipus",
+      "dev_dependency_hint": "Normalment s'instal·la com a dependència de desenvolupament",
+      "view_types": "Veure {package}",
+      "types_label": "Tipus",
+      "collapse_commands": "Amaga les ordres addicionals",
+      "expand_commands": "Mostra les ordres addicionals"
+    },
+    "create": {
+      "title": "Crea un projecte nou",
+      "copy_command": "Copia l'ordre de creació",
+      "view": "{packageName} té el mateix mantenidor. Fes clic per a més detalls."
+    },
+    "run": {
+      "title": "Executa",
+      "locally": "Executa en local",
+      "copy_command": "Copia l'ordre per executar en local"
+    },
+    "command": {
+      "copied_install": "Ordre d'instal·lació copiada",
+      "copied_dev_install": "Ordre d'instal·lació de desenvolupament copiada",
+      "copied_run": "Ordre d'execució copiada",
+      "copied_create": "Ordre de creació copiada",
+      "copied_execute": "Ordre d'execució copiada",
+      "copied_skills": "Ordre de skills copiada"
+    },
+    "readme": {
+      "title": "Readme",
+      "no_readme": "No hi ha README disponible.",
+      "toc_title": "Índex",
+      "callout": {
+        "note": "Nota",
+        "tip": "Consell",
+        "important": "Important",
+        "warning": "Avís",
+        "caution": "Precaució"
+      },
+      "copy_as_markdown": "Copia el README com a Markdown",
+      "error_loading": "No s'han pogut carregar els detalls del README"
+    },
+    "provenance_section": {
+      "title": "Procedència",
+      "built_and_signed_on": "Compilat i signat a {provider}",
+      "view_build_summary": "Veure el resum de la compilació",
+      "source_commit": "Commit d'origen",
+      "build_file": "Fitxer de compilació",
+      "public_ledger": "Registre públic",
+      "transparency_log_entry": "Entrada del registre de transparència",
+      "view_more_details": "Veure més detalls",
+      "error_loading": "No s'han pogut carregar els detalls de procedència"
+    },
+    "security_downgrade": {
+      "title": "Pèrdua de confiança",
+      "description_to_none_provenance": "Aquesta versió s'ha publicat sense {provenance}.",
+      "description_to_none_trustedPublisher": "Aquesta versió s'ha publicat sense {trustedPublishing}.",
+      "description_to_provenance_trustedPublisher": "Aquesta versió fa servir {provenance} però no {trustedPublishing}.",
+      "description_to_trustedPublisher_without_provenance": "Aquesta versió fa servir {trustedPublishing} però s'ha publicat sense {provenance}.",
+      "fallback_install_provenance": "Les ordres d'instal·lació estan fixades a {version}, la darrera versió amb procedència.",
+      "fallback_install_trustedPublisher": "Les ordres d'instal·lació estan fixades a {version}, la darrera versió amb publicació de confiança.",
+      "provenance_link_text": "procedència",
+      "trusted_publishing_link_text": "publicació de confiança"
+    },
+    "keywords_title": "Paraules clau",
+    "compatibility": "Compatibilitat",
+    "card": {
+      "publisher": "Publicador",
+      "published": "Publicat",
+      "weekly_downloads": "Descàrregues setmanals",
+      "keywords": "Paraules clau",
+      "license": "Llicència",
+      "version": "Versió",
+      "select": "Selecciona el paquet",
+      "select_maximum": "Es poden seleccionar com a màxim {count} paquets"
+    },
+    "versions": {
+      "title": "Versions",
+      "collapse": "Redueix {tag}",
+      "expand": "Desplega {tag}",
+      "collapse_other": "Redueix les altres versions",
+      "expand_other": "Desplega les altres versions",
+      "collapse_major": "Redueix la major {major}",
+      "expand_major": "Desplega la major {major}",
+      "other_versions": "Altres versions",
+      "more_tagged": "{count} etiquetades més",
+      "all_covered": "Totes les versions estan cobertes per les etiquetes de dalt",
+      "deprecated_title": "{version} (obsoleta)",
+      "view_all": "Veure {count} versió | Veure les {count} versions",
+      "view_all_versions": "Veure totes les versions",
+      "distribution_title": "Grup semver",
+      "distribution_range_date_same_year": "del {from} al {to} de {endYear}",
+      "distribution_range_date_multiple_years": "del {from} de {startYear} al {to} de {endYear}",
+      "grouping_major": "Major",
+      "grouping_minor": "Menor",
+      "grouping_versions_title": "Versions",
+      "grouping_versions_about": "Sobre l'agrupació de versions",
+      "grouping_versions_all": "Totes",
+      "grouping_versions_only_recent": "Només recents",
+      "grouping_usage_title": "Ús",
+      "grouping_usage_about": "Sobre l'agrupació per ús",
+      "grouping_usage_all": "Totes",
+      "grouping_usage_most_used": "Més utilitzades",
+      "order_by_downloads": "Ordena per descàrregues",
+      "recent_versions_only_tooltip": "Mostra només les versions publicades durant l'últim any.",
+      "show_low_usage_tooltip": "Inclou els grups de versions amb menys de l'1% del total de descàrregues.",
+      "y_axis_label": "Descàrregues",
+      "filter_placeholder": "Filtra per semver (p. ex. ^3.0.0)",
+      "filter_invalid": "Rang semver no vàlid",
+      "filter_help": "Ajuda del filtre de rang semver",
+      "filter_tooltip": "Filtra les versions amb un {link}. Per exemple, ^3.0.0 mostra totes les versions 3.x.",
+      "filter_tooltip_link": "rang semver",
+      "license_change_help": "Detalls del canvi de llicència",
+      "license_change_warning": "La llicència ha canviat des de la versió anterior.",
+      "license_change_record": "La llicència d'aquest paquet ha canviat de \"{from}\" a \"{to}\".",
+      "no_matches": "Cap versió coincideix amb aquest rang",
+      "copy_alt": {
+        "per_version_analysis": "La versió {version} s'ha descarregat {downloads} vegades",
+        "general_description": "Gràfic de barres que mostra les descàrregues per versió de {versions_count} versions {semver_grouping_mode} del paquet {package_name}, {date_range_label}, des de la versió {first_version} fins a la versió {last_version}. La versió més descarregada és la {max_downloaded_version}, amb {max_version_downloads} descàrregues. {per_version_analysis}. {watermark}."
+      },
+      "page_title": "Historial de versions",
+      "current_tags": "Etiquetes actuals",
+      "no_match_filter": "Cap versió coincideix amb {filter}"
+    },
+    "timeline": {
+      "load_newer": "Carrega versions més noves",
+      "load_more": "Carrega'n més",
+      "load_error": "No s'ha pogut carregar la cronologia. Torna-ho a provar més tard.",
+      "no_stable_versions": "No hi ha versions estables per mostrar. Desactiva “només estables” per incloure les prellançaments.",
+      "size_increase": "La mida d'instal·lació ha augmentat un {percent}% ({size})",
+      "size_decrease": "La mida d'instal·lació s'ha reduït un {percent}% ({size})",
+      "dep_increase": "{count} dependència afegida | {count} dependències afegides",
+      "dep_decrease": "{count} dependència eliminada | {count} dependències eliminades",
+      "license_change": "La llicència ha canviat de {from} a {to}",
+      "esm_added": "El tipus de mòdul ha canviat a ESM",
+      "esm_removed": "El tipus de mòdul ha canviat d'ESM a CJS",
+      "types_added": "S'han afegit tipus de TypeScript",
+      "types_removed": "S'han eliminat els tipus de TypeScript",
+      "trusted_publisher_added": "Publicació de confiança activada",
+      "trusted_publisher_removed": "Publicació de confiança eliminada",
+      "provenance_added": "Procedència activada",
+      "provenance_removed": "Procedència eliminada",
+      "deprecated": "Obsoleta",
+      "chart": {
+        "tab_aria_label": "Selecció de mètrica",
+        "dependency_size": "Mida de les dependències",
+        "other_dependencies": "Altres",
+        "base_scale": "comença l'eix Y a zero",
+        "zoom": "zoom",
+        "reset_minimap": "restableix el minimapa",
+        "ordered_versions": "només estables",
+        "frozen_history": "historial congelat",
+        "sort_label": "Ordena per",
+        "sort_time": "Data de publicació",
+        "sort_semver": "Semver",
+        "copy_alt": {
+          "key_changes": "Canvis clau: {version_events}.",
+          "version_events": "versió {version}: {events}",
+          "general_description": "Gràfic de línies que mostra {metric} del paquet {package}, de la versió {first} a la {last}. {metric} a la versió {first} és {first_value} i a la versió {last} és {last_value} ({overall_progress_percentage}% en total). {key_changes} {watermark}.",
+          "stackbar_segment_share": "{segment}: {value} ({percentage})",
+          "stackbar_top_segments": "A la {version}, els segments més grans són {segments}.",
+          "stackbar_largest_increase": "L'augment més gran és {segment}, amb {delta} més.",
+          "stackbar_largest_decrease": "La reducció més gran és {segment}, amb {delta} menys."
+        }
+      }
+    },
+    "dependencies": {
+      "title": "Dependència ({count}) | Dependències ({count})",
+      "list_label": "Dependències del paquet",
+      "show_all": "mostra {count} dependència | mostra les {count} dependències",
+      "optional": "opcional",
+      "view_vulnerabilities": "Veure les vulnerabilitats",
+      "outdated_major": "{count} versió major per darrere (darrera: {latest}) | {count} versions majors per darrere (darrera: {latest})",
+      "outdated_minor": "{count} versió menor per darrere (darrera: {latest}) | {count} versions menors per darrere (darrera: {latest})",
+      "outdated_patch": "Hi ha un pegat disponible (darrera: {latest})",
+      "has_replacement": "Aquesta dependència té substituts suggerits",
+      "vulnerabilities_count": "{count} vulnerabilitat | {count} vulnerabilitats",
+      "aliased_to": "Àlies de {name}"
+    },
+    "peer_dependencies": {
+      "title": "Dependència peer ({count}) | Dependències peer ({count})",
+      "list_label": "Dependències peer del paquet",
+      "show_all": "mostra {count} dependència peer | mostra les {count} dependències peer"
+    },
+    "optional_dependencies": {
+      "title": "Dependència opcional ({count}) | Dependències opcionals ({count})",
+      "list_label": "Dependències opcionals del paquet",
+      "show_all": "mostra {count} dependència opcional | mostra les {count} dependències opcionals"
+    },
+    "maintainers": {
+      "title": "Mantenidors",
+      "list_label": "Mantenidors del paquet",
+      "you": "(tu)",
+      "via": "via {teams}",
+      "remove_owner": "Elimina {name} com a propietari",
+      "username_to_add": "Nom d'usuari per afegir com a propietari",
+      "username_placeholder": "nom d'usuari...",
+      "add_button": "afegeix",
+      "cancel_add": "Cancel·la l'addició del propietari",
+      "add_owner": "+ Afegeix un propietari",
+      "show_more": "(mostra'n {count} més)",
+      "show_less": "(mostra'n menys)",
+      "maintainer_template": "{avatar} {char126}{name}"
+    },
+    "trends": {
+      "chart_assistive_text": {
+        "keyboard_navigation_horizontal": "Fes servir les fletxes esquerra i dreta per recórrer els punts de dades.",
+        "keyboard_navigation_vertical": "Fes servir les fletxes amunt i avall per recórrer els punts de dades.",
+        "table_available": "A sota hi ha disponible una taula de dades d'aquest gràfic.",
+        "table_caption": "Taula de dades del gràfic"
+      },
+      "table_view": "Vista de taula",
+      "chart_view_toggle": "Canvia la vista",
+      "chart_view_combined": "Vista combinada",
+      "chart_view_split": "Vista dividida",
+      "date": "Data",
+      "granularity": "Granularitat",
+      "granularity_daily": "Diària",
+      "granularity_weekly": "Setmanal",
+      "granularity_monthly": "Mensual",
+      "granularity_yearly": "Anual",
+      "start_date": "Inici",
+      "end_date": "Fi",
+      "last_recorded_value": "* Darrer valor registrat",
+      "loading": "Carregant...",
+      "date_range": "{start} a {end}",
+      "date_range_multiline": "{start}\na {end}",
+      "download_file": "Descarrega {fileType}",
+      "copy_file": "Copia {fileType}",
+      "toggle_annotator": "Activa/desactiva l'anotador",
+      "toggle_fullscreen": "Activa/desactiva la pantalla completa",
+      "toggle_stack_mode": "Activa/desactiva el mode apilat",
+      "open_options": "Obre les opcions",
+      "close_options": "Tanca les opcions",
+      "legend_estimation": "Estimació",
+      "no_data": "No hi ha dades disponibles",
+      "no_data_short": "Sense dades",
+      "y_axis_label": "{facet} {granularity}",
+      "facet": "Faceta",
+      "title": "Tendències",
+      "contributors_skip": "No es mostra a Col·laboradors (sense repositori de GitHub):",
+      "items": {
+        "downloads": "Descàrregues",
+        "likes": "M'agrades",
+        "contributors": "Col·laboradors"
+      },
+      "data_correction": "Correcció de dades",
+      "average_window": "Finestra de mitjana",
+      "smoothing": "Suavitzat",
+      "prediction": "Predicció",
+      "known_anomalies": "Anomalies conegudes",
+      "known_anomalies_description": "Interpola sobre els pics de descàrregues coneguts causats per bots o problemes de CI.",
+      "known_anomalies_ranges": "Rangs d'anomalies",
+      "known_anomalies_range": "Del {start} al {end}",
+      "known_anomalies_range_named": "{packageName}: del {start} al {end}",
+      "known_anomalies_none": "No hi ha anomalies conegudes per a aquest paquet. | No hi ha anomalies conegudes per a aquests paquets.",
+      "known_anomalies_contribute": "Aporta dades d'anomalies",
+      "apply_correction": "Aplica la correcció",
+      "copy_alt": {
+        "trend_none": "majoritàriament plana",
+        "trend_strong": "forta",
+        "trend_weak": "feble",
+        "trend_undefined": "indefinida (dades insuficients)",
+        "button_label": "Copia el text alternatiu",
+        "watermark": "A la part inferior, una marca d'aigua diu \"./npmx a fast, modern browser for the npm registry\"",
+        "watermark_top": "A la part superior, una marca d'aigua diu \"./npmx a fast, modern browser for the npm registry\"",
+        "analysis": "{package_name} comença a {start_value} i acaba a {end_value}, amb una tendència {trend} i un pendent de {downloads_slope} descàrregues per interval de temps",
+        "estimation": "El valor final és una estimació basada en dades parcials del període actual.",
+        "estimations": "Els valors finals són estimacions basades en dades parcials del període actual.",
+        "compare": "Gràfic de línies comparant les descàrregues dels paquets: {packages}.",
+        "single_package": "Gràfic de línies de descàrregues del paquet {package}.",
+        "general_description": "L'eix Y representa el nombre de descàrregues. L'eix X representa el rang de dates, del {start_date} al {end_date}, amb un període {granularity}.{estimation_notice} {packages_analysis}. {watermark}.",
+        "facet_bar_general_description": "Gràfic de barres horitzontals de: {packages}, comparant {facet} ({description}). {facet_analysis} {watermark}.",
+        "facet_bar_analysis": "{package_name} té un valor de {value}."
+      },
+      "embedding": {
+        "chart": "Insereix aquest gràfic",
+        "copy_url": "Copia aquest URL per inserir el gràfic al teu lloc web",
+        "preview": "Previsualització",
+        "tip": "Si l'URL no inclou startDate i endDate, el gràfic mostrarà els darrers 12 mesos per defecte."
+      },
+      "sparkline_zoom_reset": {
+        "title": "Restableix el zoom · fes doble clic al gràfic o prem Esc",
+        "aria_label": "Restableix el zoom"
+      },
+      "downloads_heatmap": {
+        "title": "Descàrregues diàries: darreres 52 setmanes, del {from} al {to}",
+        "legend": {
+          "anomalies": "Dies amb recomptes de descàrregues absents o anòmals",
+          "max": "Màx.: {value} descàrregues el {date}",
+          "min": "Mín.: {value} descàrregues el {date}"
+        },
+        "nav_hint": "Fes servir ← → ↑ ↓",
+        "copy_alt": {
+          "introduction": "Mapa de calor de descàrregues diàries del paquet {package_name}. {date_range}.",
+          "no_data": "No hi ha dades fiables de descàrregues per a aquest període.",
+          "summary": "S'han registrat un total de {total} descàrregues en {days} dies, amb una mitjana de {average} descàrregues diàries.",
+          "peak": "El dia amb més activitat va ser el {date}, amb {downloads} descàrregues.",
+          "busiest_weekday": "El dia de la setmana amb més activitat va ser el {weekday}, amb una mitjana de {average} descàrregues.",
+          "weekday_comparison": "De mitjana, els dies feiners van registrar {weekdays} descàrregues diàries, davant de {weekends} els caps de setmana.",
+          "weekly_trend": "Entre la primera i la darrera setmana completa amb dades fiables, les descàrregues setmanals van canviar {change}, de {first} a {last}.",
+          "excluded_days": "S'han exclòs {count} dies naturals d'aquestes estadístiques per dades absents, anòmales o encara no disponibles."
+        }
+      }
+    },
+    "downloads": {
+      "title": "Descàrregues setmanals",
+      "version_distribution_title": "descàrregues setmanals de la versió {version}",
+      "community_distribution": "Veure la distribució d'adopció de la comunitat",
+      "subtitle": "De totes les versions",
+      "sparkline_nav_hint": "Fes servir ← →"
+    },
+    "install_scripts": {
+      "title": "Scripts d'instal·lació",
+      "script_label": "(script)",
+      "npx_packages": "{count} paquet npx | {count} paquets npx",
+      "currently": "actualment {version}"
+    },
+    "playgrounds": {
+      "title": "Prova-ho",
+      "choose": "tria un playground"
+    },
+    "metrics": {
+      "esm": "Compatible amb ES Modules",
+      "cjs": "Compatible amb CommonJS",
+      "no_esm": "No compatible amb ES Modules",
+      "wasm": "Inclou WebAssembly",
+      "types_label": "Tipus",
+      "types_included": "Tipus inclosos",
+      "types_available": "Tipus disponibles a {package}",
+      "no_types": "Sense tipus"
+    },
+    "license": {
+      "view_spdx": "Veure el text de la llicència a SPDX",
+      "none": "Cap"
+    },
+    "vulnerabilities": {
+      "tree_found": "{vulns} vulnerabilitat en {packages}/{total} paquets | {vulns} vulnerabilitats en {packages}/{total} paquets",
+      "show_all_packages": "mostra {count} paquet afectat | mostra els {count} paquets afectats",
+      "path": "camí",
+      "more": "+{count} més",
+      "packages_failed": "No s'ha pogut comprovar {count} paquet | No s'han pogut comprovar {count} paquets",
+      "scan_failed": "No s'han pogut analitzar les vulnerabilitats",
+      "severity": {
+        "critical": "crítica",
+        "high": "alta",
+        "moderate": "moderada",
+        "low": "baixa"
+      },
+      "fixed_in_title": "Corregida a la versió {version}"
+    },
+    "deprecated": {
+      "label": "Obsolet",
+      "tree_found": "{count} dependència obsoleta | {count} dependències obsoletes",
+      "show_all": "mostra {count} paquet obsolet | mostra els {count} paquets obsolets"
+    },
+    "access": {
+      "title": "Accés d'equips",
+      "refresh": "Actualitza l'accés d'equips",
+      "list_label": "Llista d'accés d'equips",
+      "owner": "propietari",
+      "rw": "lect.-escr.",
+      "ro": "lectura",
+      "revoke_access": "Revoca l'accés de {name}",
+      "no_access": "No hi ha cap accés d'equip configurat",
+      "select_team_label": "Selecciona un equip",
+      "loading_teams": "Carregant equips...",
+      "select_team": "Selecciona un equip",
+      "permission_label": "Nivell de permís",
+      "permission": {
+        "read_only": "només lectura",
+        "read_write": "lectura i escriptura"
+      },
+      "grant_button": "concedeix",
+      "cancel_grant": "Cancel·la la concessió d'accés",
+      "grant_access": "+ Concedeix accés a un equip"
+    },
+    "list": {
+      "filter_label": "Filtra els paquets",
+      "filter_placeholder": "Filtra els paquets...",
+      "sort_label": "Ordena els paquets",
+      "showing_count": "Es mostren {filtered} de {total} paquets"
+    },
+    "skeleton": {
+      "loading": "Carregant els detalls del paquet",
+      "maintainers": "Mantenidors",
+      "keywords": "Paraules clau",
+      "versions": "Versions",
+      "dependencies": "Dependències"
+    },
+    "sort": {
+      "downloads": "Més descarregats",
+      "published": "Publicats recentment",
+      "name_asc": "Nom (A-Z)",
+      "name_desc": "Nom (Z-A)"
+    },
+    "size": {
+      "b": "{size} B",
+      "kb": "{size} kB",
+      "mb": "{size} MB"
+    },
+    "download": {
+      "button": "Descarrega",
+      "tarball": "Descarrega el tarball com a .tar.gz"
+    }
+  },
+  "leaderboard": {
+    "likes": {
+      "title": "Classificació de m'agrades",
+      "description": "Els 10 paquets amb més m'agrades a npmx ara mateix.",
+      "rank": "Posició",
+      "likes": "M'agrades",
+      "unavailable_title": "Encara no hi ha classificació de m'agrades",
+      "unavailable_description": "Ara mateix no tenim cap classificació de m'agrades per mostrar."
+    }
+  },
+  "connector": {
+    "modal": {
+      "title": "Connector local",
+      "connected": "Connectat",
+      "connected_as_user": "Connectat com a ~{user}",
+      "connected_hint": "Ara pots gestionar paquets i organitzacions des de la interfície web.",
+      "disconnect": "Desconnecta",
+      "run_hint": "Executa el connector a la teva màquina per activar les funcions d'administració.",
+      "copy_command": "Copia l'ordre",
+      "copied": "Copiat",
+      "paste_token": "Després enganxa el token a sota per connectar-te:",
+      "token_label": "Token",
+      "token_placeholder": "enganxa el token aquí...",
+      "advanced": "Opcions avançades",
+      "port_label": "Port",
+      "warning": "AVÍS",
+      "warning_text": "Això permet a npmx accedir al teu npm CLI. Connecta't només a llocs de confiança.",
+      "connect": "Connecta",
+      "connecting": "Connectant...",
+      "auto_open_url": "Obre automàticament la pàgina d'autenticació"
+    }
+  },
+  "operations": {
+    "queue": {
+      "title": "Cua d'operacions",
+      "clear_all": "esborra-ho tot",
+      "refresh": "Actualitza les operacions",
+      "empty": "No hi ha cap operació a la cua",
+      "empty_hint": "Afegeix operacions des de les pàgines de paquets o organitzacions",
+      "active_label": "Operacions actives",
+      "otp_required": "Cal un OTP",
+      "otp_prompt": "Introdueix l'OTP per continuar",
+      "otp_placeholder": "Introdueix el codi OTP...",
+      "otp_label": "Contrasenya d'un sol ús",
+      "retry_otp": "Reintenta amb OTP",
+      "retry_web_auth": "Reintenta amb autenticació web",
+      "retrying": "Reintentant...",
+      "open_web_auth": "Obre l'enllaç d'autenticació web",
+      "approve_operation": "Aprova l'operació",
+      "remove_operation": "Elimina l'operació",
+      "approve_all": "Aprova-ho tot",
+      "execute": "Executa",
+      "executing": "Executant...",
+      "log": "Registre",
+      "log_label": "Registre d'operacions completades",
+      "remove_from_log": "Elimina del registre"
+    }
+  },
+  "org": {
+    "teams": {
+      "title": "Equips",
+      "refresh": "Actualitza els equips",
+      "filter_label": "Filtra els equips",
+      "filter_placeholder": "Filtra els equips...",
+      "sort_by": "Ordena per",
+      "loading": "Carregant equips...",
+      "no_teams": "No s'ha trobat cap equip",
+      "list_label": "Equips de l'organització",
+      "delete_team": "Elimina l'equip {name}",
+      "member_count": "{count} membre | {count} membres",
+      "members_of": "Membres de {team}",
+      "no_members": "Sense membres",
+      "remove_user": "Elimina {user} de l'equip",
+      "username_to_add": "Nom d'usuari per afegir a {team}",
+      "username_placeholder": "nom d'usuari...",
+      "add_button": "afegeix",
+      "cancel_add_user": "Cancel·la l'addició de l'usuari",
+      "add_member": "+ Afegeix un membre",
+      "team_name_label": "Nom de l'equip",
+      "team_name_placeholder": "nom-de-l-equip...",
+      "create_button": "crea",
+      "no_match": "Cap equip coincideix amb \"{query}\"",
+      "cancel_create": "Cancel·la la creació de l'equip",
+      "create_team": "+ Crea un equip"
+    },
+    "members": {
+      "title": "Membres",
+      "refresh": "Actualitza els membres",
+      "filter_label": "Filtra els membres",
+      "filter_placeholder": "Filtra els membres...",
+      "filter_by_role": "Filtra per rol",
+      "filter_by_team": "Filtra per equip",
+      "all_teams": "tots els equips",
+      "sort_by": "Ordena per",
+      "loading": "Carregant membres...",
+      "no_members": "No s'ha trobat cap membre",
+      "list_label": "Membres de l'organització",
+      "change_role_for": "Canvia el rol de {name}",
+      "remove_from_org": "Elimina {name} de l'organització",
+      "view_team": "Veure l'equip {team}",
+      "no_match": "Cap membre coincideix amb els filtres",
+      "username_label": "Nom d'usuari",
+      "username_placeholder": "nom d'usuari...",
+      "role_label": "Rol",
+      "role": {
+        "all": "tots",
+        "developer": "desenvolupador",
+        "admin": "administrador",
+        "owner": "propietari"
+      },
+      "team_label": "Equip",
+      "no_team": "sense equip",
+      "add_button": "afegeix",
+      "cancel_add": "Cancel·la l'addició del membre",
+      "add_member": "+ Afegeix un membre"
+    },
+    "public_packages": "{count} paquet públic | {count} paquets públics",
+    "page": {
+      "packages_title": "Paquets",
+      "members_tab": "Membres",
+      "teams_tab": "Equips",
+      "no_packages": "No s'ha trobat cap paquet públic per a",
+      "no_packages_hint": "Pot ser que aquesta organització no existeixi o que no tingui paquets públics.",
+      "failed_to_load": "No s'han pogut carregar els paquets de l'organització",
+      "no_match": "Cap paquet coincideix amb \"{query}\"",
+      "not_found": "Organització no trobada",
+      "not_found_message": "L'organització {'@'}{name} no existeix a npm"
+    }
+  },
+  "user": {
+    "combobox": {
+      "add_to_org_hint": "(també s'afegirà a l'organització)",
+      "press_enter_to_add": "Prem Retorn per afegir {'@'}{username}",
+      "default_placeholder": "nom d'usuari...",
+      "suggestions_label": "Suggeriments d'usuaris"
+    },
+    "page": {
+      "packages_title": "Paquets",
+      "no_packages": "No s'ha trobat cap paquet públic per a",
+      "no_packages_hint": "Pot ser que aquest usuari no existeixi o que no tingui paquets públics.",
+      "failed_to_load": "No s'han pogut carregar els paquets de l'usuari",
+      "no_match": "Cap paquet coincideix amb \"{query}\"",
+      "filter_placeholder": "Filtra {count} paquet... | Filtra {count} paquets..."
+    },
+    "orgs_page": {
+      "title": "Organitzacions",
+      "back_to_profile": "Torna al perfil",
+      "connect_required": "Connecta el CLI local per veure les teves organitzacions.",
+      "connect_hint_prefix": "Executa",
+      "connect_hint_suffix": "per començar.",
+      "own_orgs_only": "Només pots veure les teves pròpies organitzacions.",
+      "view_your_orgs": "Veure les teves organitzacions",
+      "loading": "Carregant organitzacions...",
+      "empty": "No s'ha trobat cap organització.",
+      "empty_hint": "Les organitzacions es detecten a partir dels teus paquets amb àmbit.",
+      "count": "{count} organització | {count} organitzacions",
+      "packages_count": "{count} paquet | {count} paquets"
+    }
+  },
+  "claim": {
+    "modal": {
+      "title": "Reclama el nom del paquet",
+      "success": "Paquet reclamat!",
+      "success_detail": "S'ha publicat {name}{'@'}0.0.0 a npm.",
+      "success_hint": "Ara pots publicar noves versions d'aquest paquet amb npm publish.",
+      "view_package": "Veure el paquet",
+      "invalid_name": "Nom de paquet no vàlid:",
+      "available": "Aquest nom està disponible!",
+      "taken": "Aquest nom ja està agafat.",
+      "missing_permission": "No tens permís per afegir paquets a l'àmbit {'@'}{scope}.",
+      "similar_warning": "Hi ha paquets similars - és possible que npm rebutgi aquest nom:",
+      "related": "Paquets relacionats:",
+      "scope_warning_title": "Considera fer servir un paquet amb àmbit",
+      "scope_warning_text": "Els noms de paquet sense àmbit són un recurs compartit. Reclama un nom només si tens intenció de publicar i mantenir un paquet. Per a projectes personals o d'organització, fes servir un nom amb àmbit com {'@'}{username}/{name}.",
+      "connect_required": "Connecta't al connector local per reclamar aquest nom de paquet.",
+      "connect_button": "Connecta al connector",
+      "publish_hint": "Això publicarà un paquet mínim de reserva.",
+      "preview_json": "Previsualitza el package.json",
+      "claim_button": "Reclama el nom del paquet",
+      "publishing": "Publicant...",
+      "checking": "Comprovant la disponibilitat...",
+      "failed_to_check": "No s'ha pogut comprovar la disponibilitat del nom",
+      "failed_to_claim": "No s'ha pogut reclamar el paquet"
+    }
+  },
+  "code": {
+    "files_label": "Fitxers",
+    "no_files": "No hi ha fitxers en aquest directori",
+    "lines": "{count} línia | {count} línies",
+    "toggle_tree": "Mostra/amaga l'arbre de fitxers",
+    "close_tree": "Tanca l'arbre de fitxers",
+    "copy_content": "Copia el contingut del fitxer",
+    "copy_link": "Copia l'enllaç",
+    "view_raw": "Veure el fitxer en brut",
+    "toggle_container": "Canvia l'amplada del contenidor de codi",
+    "open_raw_file": "Obre el fitxer en brut",
+    "open_path_dropdown": "Obre el desplegable de segments de la ruta",
+    "file_too_large": "El fitxer és massa gran per previsualitzar-lo",
+    "file_size_warning": "{size} supera el límit de 500KB per al ressaltat de sintaxi",
+    "failed_to_load": "No s'ha pogut carregar el fitxer",
+    "unavailable_hint": "Pot ser que el fitxer sigui massa gran o que no estigui disponible",
+    "version_required": "Cal una versió per explorar el codi",
+    "go_to_package": "Anar al paquet",
+    "loading_tree": "Carregant l'arbre de fitxers...",
+    "failed_to_load_tree": "No s'han pogut carregar els fitxers d'aquesta versió del paquet",
+    "back_to_package": "Torna al paquet",
+    "table": {
+      "name": "Nom",
+      "size": "Mida"
+    },
+    "markdown_view_mode": {
+      "preview": "Previsualització",
+      "code": "Codi"
+    },
+    "file_path": "Ruta del fitxer",
+    "binary_file": "Fitxer binari",
+    "binary_rendering_warning": "El tipus de fitxer \"{contentType}\" no es pot previsualitzar.",
+    "possibly_unnecessary": "Pot ser innecessari en un paquet publicat"
+  },
+  "badges": {
+    "provenance": {
+      "verified": "verificat",
+      "verified_title": "Procedència verificada"
+    },
+    "staged_publish": {
+      "label": "publicació per fases",
+      "title": "Publicat mitjançant publicació per fases amb aprovació 2FA"
+    },
+    "trusted_publishing": {
+      "label": "publicació de confiança",
+      "title": "Publicat amb publicació de confiança",
+      "title_via": "Publicat amb publicació de confiança via {provider}"
+    },
+    "jsr": {
+      "title": "també disponible a JSR"
+    }
+  },
+  "filters": {
+    "title": "Filtres",
+    "search": "Cerca",
+    "search_scope": "Àmbit de cerca",
+    "search_placeholder_name": "Filtra per nom de paquet...",
+    "search_placeholder_description": "Filtra per descripció...",
+    "search_placeholder_keywords": "Filtra per paraules clau...",
+    "search_placeholder_all": "Cerca-ho tot o fes servir name: desc: kw:",
+    "scope_name": "Nom",
+    "scope_name_description": "Cerca només als noms de paquet",
+    "scope_description": "Descripció",
+    "scope_description_description": "Cerca només a les descripcions",
+    "scope_keywords": "Paraules clau",
+    "scope_keywords_description": "Cerca només a les paraules clau",
+    "scope_all": "Tot",
+    "scope_all_description": "Cerca a tots els camps, admet els operadors name: desc: kw:",
+    "weekly_downloads": "Descàrregues setmanals",
+    "updated_within": "Actualitzat en",
+    "security": "Seguretat",
+    "keywords": "Paraules clau",
+    "more_keywords": "+{count} més",
+    "clear_all": "Esborra-ho tot",
+    "remove_filter": "Elimina el filtre {label}",
+    "chips": {
+      "search": "Cerca",
+      "downloads": "Descàrregues",
+      "keyword": "Paraula clau",
+      "security": "Seguretat",
+      "updated": "Actualitzat"
+    },
+    "download_range": {
+      "any": "Qualsevol",
+      "lt100": "< 100",
+      "100_1k": "100 - 1K",
+      "1k_10k": "1K - 10K",
+      "10k_100k": "10K - 100K",
+      "gt100k": "> 100K"
+    },
+    "updated": {
+      "any": "Qualsevol moment",
+      "week": "Última setmana",
+      "month": "Últim mes",
+      "quarter": "Últims 3 mesos",
+      "year": "Últim any"
+    },
+    "security_options": {
+      "all": "Tots els paquets",
+      "secure": "Sense avisos",
+      "insecure": "Amb avisos"
+    },
+    "view_selected": "Veure la selecció",
+    "clear_selected_label": "Esborra la selecció",
+    "sort": {
+      "label": "Ordena els paquets",
+      "toggle_direction": "Canvia el sentit de l'ordenació",
+      "ascending": "Ascendent",
+      "descending": "Descendent",
+      "relevance": "Rellevància",
+      "downloads_week": "Descàrregues/setm.",
+      "downloads_day": "Descàrregues/dia",
+      "downloads_month": "Descàrregues/mes",
+      "downloads_year": "Descàrregues/any",
+      "published": "Darrera publicació",
+      "name": "Nom"
+    },
+    "columns": {
+      "title": "Columnes",
+      "show": "Mostra les columnes",
+      "reset": "Restableix els valors per defecte",
+      "coming_soon": "Properament",
+      "name": "Nom",
+      "version": "Versió",
+      "description": "Descripció",
+      "downloads": "Descàrregues/setm.",
+      "published": "Darrera publicació",
+      "maintainers": "Mantenidors",
+      "keywords": "Paraules clau",
+      "security": "Seguretat",
+      "selection": "Selecciona el paquet"
+    },
+    "view_mode": {
+      "label": "Mode de visualització",
+      "cards": "Vista de targetes",
+      "table": "Vista de taula"
+    },
+    "pagination": {
+      "mode_label": "Mode de paginació",
+      "infinite": "Infinita",
+      "paginated": "Paginada",
+      "items_per_page": "Elements per pàgina",
+      "per_page": "{count} / pàgina",
+      "showing": "{range} de {total}",
+      "previous": "Pàgina anterior",
+      "next": "Pàgina següent",
+      "nav_label": "Paginació"
+    },
+    "count": {
+      "showing_filtered": "{filtered} de {count} paquet | {filtered} de {count} paquets",
+      "showing_all": "{count} paquet | {count} paquets",
+      "showing_paginated": "{pageSize} de {count} paquet | {pageSize} de {count} paquets"
+    },
+    "table": {
+      "security_warning": "Avís de seguretat",
+      "secure": "Segur",
+      "no_packages": "No s'ha trobat cap paquet"
+    }
+  },
+  "about": {
+    "title": "Quant a",
+    "heading": "quant a",
+    "meta_description": "npmx és un explorador ràpid i modern per al registre npm. Una gran UX/DX per explorar paquets npm.",
+    "what_we_are": {
+      "title": "Què som",
+      "better_ux_dx": "gran UX/DX",
+      "admin_ui": "interfície d'administració",
+      "description": "npmx és una {betterUxDx} per al registre de paquets npm i les seves eines. Volem oferir una interfície ràpida i moderna per explorar paquets, amb funcions com el mode fosc, la navegació amb teclat, l'exploració de codi i connexions amb registres alternatius com {jsr}.",
+      "admin_description": "També volem oferir una bona {adminUi} per gestionar els teus paquets, equips i organitzacions — tot des del navegador, gràcies al teu npm CLI local."
+    },
+    "what_we_are_not": {
+      "title": "Què no som",
+      "not_package_manager": "No som un gestor de paquets.",
+      "not_registry": "No som un registre.",
+      "registry_description": "No allotgem paquets. Només som una manera ràpida i moderna d'explorar-los.",
+      "package_managers_exist": "{already} {people} {building} {really} {cool} {package} {managers}.",
+      "words": {
+        "already": "Ja hi ha",
+        "people": "gent",
+        "building": "creant",
+        "really": "gestors de",
+        "cool": "paquets",
+        "package": "realment",
+        "managers": "genials"
+      }
+    },
+    "sponsors": {
+      "title": "Patrocinadors",
+      "gold": "Patrocinadors d'or",
+      "silver": "Patrocinadors de plata"
+    },
+    "oss_partners": {
+      "title": "Socis de codi obert"
+    },
+    "team": {
+      "title": "Equip",
+      "core": "Nucli",
+      "maintainers": "Mantenidors",
+      "role_core": "nucli",
+      "role_steward": "custodi",
+      "role_maintainer": "mantenidor",
+      "sponsor": "patrocina",
+      "sponsor_aria": "Patrocina {name} a GitHub"
+    },
+    "contributors": {
+      "title": "... i {count} col·laborador més | ... i {count} col·laboradors més",
+      "description": "npmx és completament de codi obert, creat per una comunitat increïble de col·laboradors. Uneix-t'hi i construïm junts l'experiència d'exploració de npm que sempre hem volgut.",
+      "loading": "Carregant col·laboradors...",
+      "error": "No s'han pogut carregar els col·laboradors",
+      "view_profile": "Veure el perfil de GitHub de {name}"
+    },
+    "get_involved": {
+      "title": "Participa",
+      "contribute": {
+        "title": "Contribueix",
+        "description": "Ajuda'ns a construir l'experiència de npm que tots volem.",
+        "cta": "Veure a GitHub"
+      },
+      "community": {
+        "title": "Uneix-te a la comunitat",
+        "description": "Xerra, fes preguntes i comparteix idees.",
+        "cta": "Uneix-te a Discord"
+      },
+      "builders": {
+        "title": "Ajuda a construir npmx",
+        "description": "Uneix-te als constructors que donen forma al futur de npmx.",
+        "cta": "Uneix-te al Discord de constructors"
+      },
+      "follow": {
+        "title": "Estigues al dia",
+        "description": "Assabenta't de les novetats de npmx.",
+        "cta": "Segueix-nos a Bluesky"
+      }
+    }
+  },
+  "sponsors_page": {
+    "title": "Patrocinadors",
+    "heading": "patrocinadors",
+    "meta_description": "Dona suport a npmx i ajuda'ns a accelerar la feina a l'ecosistema en seguretat, confiança, optimització i recerca.",
+    "intro": "Dona suport a npmx i ajuda'ns a fer créixer la feina que fem a l'ecosistema per a desenvolupadors i mantenidors.",
+    "what_we_do": {
+      "title": "Què fem",
+      "description": "Estem construint un ecosistema que resol problemes de seguretat, confiança, optimització i recerca a les eines que fem servir en el desenvolupament diari - de manera ràpida, còmoda i amb alta qualitat. Aquest projecte el fan desenvolupadors per a desenvolupadors. Com a autors de llibreries molt utilitzades, entenem les necessitats dels equips i estudiem activament què és el que més necessiten els mantenidors i els projectes."
+    },
+    "what_support_means": {
+      "title": "Què implica el teu suport",
+      "description": "Els nostres plans i connexions no paren de créixer, igual que les ganes de compartir el que hem construït i d'aprendre dels altres. El teu suport ajuda a finançar el projecte, xerrades externes, conferències i l'ecosistema en general i, sobretot, ens permet continuar fent créixer la nostra comunitat."
+    },
+    "cta": "Veure els nivells de patrocini",
+    "community_growth_footnote": "* Segons la recerca de {link} del primer trimestre de 2026.",
+    "what_this_means_for_you": {
+      "title": "Què significa per a tu",
+      "description": "npmx no només tracta de millorar l'experiència dels desenvolupadors i tancar mancances crítiques del dia a dia. En els nostres primers sis mesos ja ens hem convertit en la font per defecte de milers d'equips i d'un gran nombre de desenvolupadors. No només obtens una eina més estable per als teus equips, sinó també visibilitat davant d'una audiència d'enginyers de primer nivell que no para de créixer.",
+      "cards": {
+        "people": {
+          "contributors": "col·laboradors",
+          "community_members": "membres de la comunitat"
+        },
+        "visitors": {
+          "description": "visitants únics mensuals"
+        },
+        "stars": {
+          "title": "estrelles"
+        },
+        "community": {
+          "title": "creixement ràpid",
+          "description": "Som una de les comunitats que creixen més ràpid a l'ecosistema"
+        },
+        "adoption": {
+          "title": "adopció",
+          "description": "gràfics de conferències, xerrades i articles es basen en les nostres dades"
+        },
+        "default_source": {
+          "title": "font per defecte",
+          "description": "pnpm ha fet de npmx la seva font per defecte, i molts paquets s'han configurat per enllaçar a npmx"
+        }
+      }
+    },
+    "tiers": {
+      "title": "Nivells de patrocini",
+      "per_month": "/mes",
+      "custom": "Personalitzat",
+      "silver": {
+        "name": "Plata"
+      },
+      "gold": {
+        "name": "Or"
+      },
+      "platinum": {
+        "name": "Platí"
+      }
+    }
+  },
+  "account_menu": {
+    "connect": "connecta",
+    "account": "Compte",
+    "npm_cli": "npm CLI",
+    "atmosphere": "Atmosphere",
+    "npm_cli_desc": "Gestiona paquets i organitzacions",
+    "atmosphere_desc": "Funcions socials i identitat",
+    "connect_npm_cli": "Connecta a l'npm CLI",
+    "connect_atmosphere": "Connecta a Atmosphere",
+    "connecting": "Connectant...",
+    "ops": "{count} operació | {count} operacions"
+  },
+  "auth": {
+    "modal": {
+      "title": "Atmosphere",
+      "connected_as": "Connectat com a {'@'}{handle}",
+      "disconnect": "Desconnecta",
+      "connect_prompt": "Connecta't amb el teu compte d'Atmosphere",
+      "handle_label": "Identificador",
+      "handle_placeholder": "alice.npmx.social",
+      "connect": "Connecta",
+      "create_account": "Crea un compte nou",
+      "connect_bluesky": "Connecta't amb Bluesky",
+      "what_is_atmosphere": "Què és un compte d'Atmosphere?",
+      "atmosphere_explanation": "{npmx} fa servir l'{atproto} per a moltes de les seves funcions socials, cosa que permet als usuaris ser propietaris de les seves dades i fer servir un sol compte per a totes les aplicacions compatibles. Un cop creat el compte, pots fer servir altres aplicacions com {bluesky} i {tangled} amb el mateix compte.",
+      "default_input_error": "Introdueix un identificador, un DID o un URL de PDS complet vàlid",
+      "profile": "Perfil"
+    }
+  },
+  "header": {
+    "home": "inici de npmx",
+    "packages": "paquets",
+    "packages_dropdown": {
+      "title": "Els teus paquets",
+      "loading": "Carregant...",
+      "error": "No s'han pogut carregar els paquets",
+      "empty": "No s'ha trobat cap paquet",
+      "view_all": "Veure-ho tot"
+    },
+    "orgs": "organitzacions",
+    "orgs_dropdown": {
+      "title": "Les teves organitzacions",
+      "loading": "Carregant...",
+      "error": "No s'han pogut carregar les organitzacions",
+      "empty": "No s'ha trobat cap organització",
+      "view_all": "Veure-ho tot"
+    },
+    "pr": "Obre la pull request #{prNumber} de GitHub"
+  },
+  "compare": {
+    "packages": {
+      "title": "compara paquets",
+      "tagline": "compara paquets npm un al costat de l'altre per triar el més adequat.",
+      "meta_title": "Compara {packages} - npmx",
+      "meta_title_empty": "Compara paquets - npmx",
+      "meta_description": "Comparació en paral·lel de {packages}",
+      "meta_description_empty": "Compara paquets npm en paral·lel",
+      "section_packages": "Paquets",
+      "section_facets": "Facetes",
+      "section_comparison": "Comparació",
+      "copy_as_markdown": "Copia la taula",
+      "loading": "Carregant les dades dels paquets...",
+      "error": "No s'han pogut carregar les dades dels paquets. Torna-ho a provar.",
+      "empty_title": "Selecciona paquets per comparar",
+      "empty_description": "Cerca i afegeix almenys 2 paquets a dalt per veure una comparació en paral·lel de les seves mètriques.",
+      "table_view": "Taula",
+      "charts_view": "Gràfics",
+      "no_chartable_data": "No hi ha dades representables per a les facetes seleccionades.",
+      "bar_chart_nav_hint": "Fes servir ↑ ↓",
+      "line_chart_nav_hint": "Fes servir ← →"
+    },
+    "selector": {
+      "search_label": "Cerca paquets",
+      "search_first": "Cerca un paquet...",
+      "search_add": "Afegeix un altre paquet...",
+      "remove_package": "Elimina {package}",
+      "packages_selected": "{count}/{max} paquets seleccionats.",
+      "add_hint": "Afegeix almenys 2 paquets per comparar.",
+      "version_hint": "Compara versions concretes amb {syntax}. Per exemple, escriu {first} i prem Retorn, i després afegeix {second}."
+    },
+    "scatter_chart": {
+      "title": "Compara {x} amb {y}",
+      "freshness_score": "Puntuació d'actualitat",
+      "copy_alt": {
+        "analysis": "{package} : {x_name} ({x_value}) i {y_name} ({y_value})",
+        "description": "Gràfic de dispersió que relaciona {x_name} amb {y_name} per als paquets {packages}. {analysis}. {watermark}"
+      },
+      "filename": "{x}-vs-{y}-grafic-dispersio",
+      "x_axis": "EIX X ↦",
+      "y_axis": "EIX Y ↥"
+    },
+    "no_dependency": {
+      "label": "(Sense dependència)",
+      "typeahead_title": "Què faria en James?",
+      "typeahead_description": "Compara amb no fer servir cap dependència! Aprovat per e18e.",
+      "tooltip_title": "Potser no necessites cap dependència",
+      "tooltip_description": "Compara amb no fer servir cap dependència! La {link} manté una llista de paquets que es poden substituir per API natives o alternatives més senzilles.",
+      "e18e_community": "comunitat e18e",
+      "add_column": "Afegeix una columna sense dependència a la comparació"
+    },
+    "facets": {
+      "all": "totes",
+      "none": "cap",
+      "select_all_category_facets": "Selecciona totes les facetes de {category}",
+      "deselect_all_category_facets": "Desselecciona totes les facetes de {category}",
+      "selected_all_category_facets": "S'han seleccionat totes les facetes de {category}",
+      "deselected_all_category_facets": "S'han desseleccionat totes les facetes de {category}",
+      "coming_soon": "Properament",
+      "select_all": "Selecciona totes les facetes",
+      "deselect_all": "Desselecciona totes les facetes",
+      "binary_only_tooltip": "Aquest paquet exposa binaris i cap export",
+      "categories": {
+        "performance": "Rendiment",
+        "health": "Salut",
+        "compatibility": "Compatibilitat",
+        "security": "Seguretat i compliment"
+      },
+      "items": {
+        "packageSize": {
+          "label": "Mida del paquet",
+          "description": "Mida del paquet en si (desempaquetat)"
+        },
+        "installSize": {
+          "label": "Mida d'instal·lació",
+          "description": "Mida total d'instal·lació incloent totes les dependències"
+        },
+        "dependencies": {
+          "label": "Dependències directes",
+          "description": "Nombre de dependències directes"
+        },
+        "totalDependencies": {
+          "label": "Dependències totals",
+          "description": "Nombre total de dependències, incloent les transitives"
+        },
+        "downloads": {
+          "label": "Descàrregues/setm.",
+          "description": "Nombre de descàrregues setmanals"
+        },
+        "totalLikes": {
+          "label": "M'agrades",
+          "description": "Nombre de m'agrades"
+        },
+        "lastUpdated": {
+          "label": "Publicat",
+          "description": "Quan es va publicar aquesta versió"
+        },
+        "deprecated": {
+          "label": "Obsolet?",
+          "description": "Si el paquet està obsolet"
+        },
+        "engines": {
+          "label": "Motors",
+          "description": "Requisits de versió de Node.js"
+        },
+        "types": {
+          "label": "Tipus",
+          "description": "Definicions de tipus de TypeScript"
+        },
+        "moduleFormat": {
+          "label": "Format de mòdul",
+          "description": "Compatibilitat ESM/CJS"
+        },
+        "license": {
+          "label": "Llicència",
+          "description": "Llicència del paquet"
+        },
+        "vulnerabilities": {
+          "label": "Vulnerabilitats",
+          "description": "Vulnerabilitats de seguretat conegudes"
+        },
+        "createdAt": {
+          "label": "Data de creació",
+          "description": "Quan es va crear el paquet"
+        },
+        "stars": {
+          "label": "Estrelles",
+          "description": "Nombre d'estrelles del repositori"
+        },
+        "forks": {
+          "label": "Forks",
+          "description": "Nombre de forks del repositori"
+        },
+        "issues": {
+          "label": "Incidències",
+          "description": "Nombre d'incidències del repositori"
+        }
+      },
+      "values": {
+        "any": "Qualsevol",
+        "none": "Cap",
+        "unknown": "Desconegut",
+        "deprecated": "Obsolet",
+        "not_deprecated": "No",
+        "types_included": "Inclosos",
+        "types_none": "Cap",
+        "vulnerabilities_summary": "{count} ({critical}C/{high}A)",
+        "up_to_you": "Tu decideixes!"
+      },
+      "trends": {
+        "title": "Compara les tendències"
+      }
+    },
+    "file_changes": "Canvis de fitxers",
+    "files_count": "{count} fitxer | {count} fitxers",
+    "lines_hidden": "{count} línia amagada | {count} línies amagades",
+    "compare_versions": "diff",
+    "compare_versions_title": "Compara amb la darrera versió",
+    "comparing_versions_label": "Comparant versions...",
+    "version_back_to_package": "Torna al paquet",
+    "version_error_message": "No s'han pogut comparar les versions.",
+    "version_invalid_url_format": {
+      "hint": "URL de comparació no vàlid. Fes servir el format: {0}",
+      "from_version": "des de",
+      "to_version": "fins a"
+    },
+    "version_selector_title": "Compara amb la versió",
+    "summary": "Resum",
+    "deps_count": "{count} dependència | {count} dependències",
+    "dependencies": "Dependències",
+    "dev_dependencies": "Dependències de desenvolupament",
+    "peer_dependencies": "Dependències peer",
+    "optional_dependencies": "Dependències opcionals",
+    "no_dependency_changes": "No hi ha canvis de dependències",
+    "file_filter_option": {
+      "all": "Tots ({count})",
+      "added": "Afegits ({count})",
+      "removed": "Eliminats ({count})",
+      "modified": "Modificats ({count})"
+    },
+    "search_files_placeholder": "Cerca fitxers...",
+    "no_files_all": "No hi ha fitxers",
+    "no_files_search": "Cap fitxer coincideix amb \"{query}\"",
+    "no_files_filtered": "No hi ha fitxers {filter}",
+    "filter": {
+      "added": "afegits",
+      "removed": "eliminats",
+      "modified": "modificats"
+    },
+    "files_button": "Fitxers",
+    "select_file_prompt": "Selecciona un fitxer de la barra lateral per veure'n les diferències",
+    "close_files_panel": "Tanca el panell de fitxers",
+    "filter_files_label": "Filtra els fitxers per tipus de canvi",
+    "change_ratio": "Ràtio de canvi",
+    "char_edits": "Edicions de caràcters",
+    "diff_distance": "Distància de diff",
+    "diff_truncated": "Diff truncat per rendiment. Només es mostren les primeres línies modificades.",
+    "large_diff_mode": "Diff de fitxer gran mostrat amb la fusió d'edicions en línia desactivada per rendiment.",
+    "large_diff_options_disabled": "El mode de fitxer gran desactiva la fusió d'edicions en línia per rendiment.",
+    "loading_diff": "Carregant el diff...",
+    "loading_diff_error": "No s'ha pogut carregar el diff",
+    "merge_modified_lines": "Fusiona les línies modificades",
+    "no_content_changes": "No s'ha detectat cap canvi de contingut",
+    "options": "Opcions",
+    "view_file": "Veure el fitxer",
+    "view_in_code_browser": "Veure a l'explorador de codi",
+    "word_wrap": "Ajust de línia"
+  },
+  "pds": {
+    "title": "npmx.social",
+    "meta_description": "El servidor de dades personals (PDS) oficial d'AT Protocol per a la comunitat npmx.",
+    "join": {
+      "title": "Uneix-te a la comunitat",
+      "description": "Tant si crees el teu primer compte a l'atmosphere com si en migres un d'existent, aquest és el teu lloc. Pots migrar el teu compte actual sense perdre el teu identificador, les teves publicacions ni els teus seguidors.",
+      "migrate": "Migra amb PDS MOOver"
+    },
+    "server": {
+      "title": "Detalls del servidor",
+      "location_label": "Ubicació:",
+      "location_value": "Nuremberg, Alemanya",
+      "infrastructure_label": "Infraestructura:",
+      "infrastructure_value": "Allotjat a Hetzner",
+      "privacy_label": "Privadesa:",
+      "privacy_value": "Subjecte a les estrictes lleis de protecció de dades de la UE",
+      "learn_more": "Descobreix com fa servir npmx l'Atmosphere"
+    },
+    "community": {
+      "title": "Qui hi ha",
+      "description": "Alguns dels {count} comptes que ja tenen npmx.social com a casa:",
+      "loading": "Carregant la comunitat del PDS...",
+      "error": "No s'ha pogut carregar la comunitat del PDS.",
+      "empty": "No hi ha membres de la comunitat per mostrar.",
+      "view_profile": "Veure el perfil de {handle}",
+      "new_accounts": "...i {count} més que són nous a l'atmosphere"
+    }
+  },
+  "privacy_policy": {
+    "title": "política de privadesa",
+    "last_updated": "Última actualització: {date}",
+    "welcome": "Et donem la benvinguda a {app}. Ens comprometem a protegir la teva privadesa. Aquesta política explica quines dades recollim, com les fem servir i quins drets tens sobre la teva informació.",
+    "cookies": {
+      "what_are": {
+        "title": "Què són les galetes?",
+        "p1": "Les galetes són petits fitxers de text que es desen al teu dispositiu quan visites un lloc web. La seva finalitat és millorar la teva experiència de navegació recordant certes preferències i configuracions."
+      },
+      "types": {
+        "title": "Quines galetes fem servir?",
+        "p1": "Només fem servir {bold} per a finalitats estrictament necessàries per al funcionament del lloc. No fem servir galetes de tercers ni publicitàries.",
+        "bold": "galetes tècniques essencials",
+        "li1": "{li11}{separator} {li12}",
+        "li2": "{li21}{separator} {li22}",
+        "separator": ":",
+        "cookie_vdpl": "__vdpl",
+        "cookie_vdpl_desc": "El nostre proveïdor d'allotjament (Vercel) fa servir aquesta galeta per a la protecció contra desfasaments. Garanteix que obtinguis els recursos de la versió de desplegament correcta si es publica una actualització mentre navegues. No et fa cap seguiment.",
+        "cookie_h3": "h3",
+        "cookie_h3_desc": "Aquesta és la nostra galeta de sessió segura. Desa el token d'accés OAuth quan connectes el teu compte d'Atmosphere. És essencial per mantenir la teva sessió autenticada."
+      },
+      "local_storage": {
+        "title": "Emmagatzematge local",
+        "p1": "A més de les galetes de sessió, fem servir el {bold} del teu navegador per desar les teves preferències de visualització. Això ens permet recordar el tema (clar/fosc) i altres {settings} que hagis seleccionat, perquè no les hagis de tornar a configurar a cada visita.",
+        "bold": "Local Storage",
+        "p2": "Aquesta informació és purament funcional, només es desa al teu dispositiu i {bold2}. La fem servir exclusivament per millorar la teva experiència al nostre lloc web.",
+        "bold2": "no conté dades personals ni s'utilitza per fer-te cap seguiment",
+        "settings": "opcions de configuració"
+      },
+      "management": {
+        "title": "Gestió de les galetes",
+        "p1": "Pots configurar el navegador per acceptar, rebutjar o eliminar galetes segons les teves preferències. Tanmateix, tingues en compte que {bold}.",
+        "bold": "rebutjar les galetes essencials pot impedir l'accés complet a l'aplicació",
+        "p2": "A continuació tens enllaços amb instruccions per gestionar les galetes als navegadors més utilitzats:",
+        "chrome": "Google Chrome (s'obre en una finestra nova)",
+        "firefox": "Mozilla Firefox (s'obre en una finestra nova)",
+        "edge": "Microsoft Edge (s'obre en una finestra nova)"
+      }
+    },
+    "analytics": {
+      "title": "Analítica",
+      "p1": "Fem servir {bold} per entendre com fan servir els visitants el nostre lloc web. Això ens ajuda a millorar l'experiència d'usuari i a identificar problemes.",
+      "bold": "Vercel Web Analytics",
+      "p2": "Vercel Analytics està dissenyat pensant en la privadesa:",
+      "li1": "No fa servir galetes",
+      "li2": "No recull identificadors personals",
+      "li3": "No fa seguiment dels usuaris entre llocs web",
+      "li4": "Totes les dades són agregades i anonimitzades",
+      "p3": "L'única informació que es recull és: URL de les pàgines, referent, país/regió, tipus de dispositiu, navegador i sistema operatiu. Aquestes dades no es poden fer servir per identificar usuaris individuals."
+    },
+    "authenticated": {
+      "title": "Usuaris autenticats",
+      "p1": "Quan connectes el teu compte d'{bold} a npmx, desem el teu token d'accés OAuth en una galeta de sessió segura i només HTTP. Aquest token només s'utilitza per autenticar peticions en nom teu.",
+      "bold": "Atmosphere",
+      "p2": "No desem les teves credencials i no accedim a cap dada més enllà del que és necessari per oferir les funcions que fas servir. Pots desconnectar el teu compte en qualsevol moment des de la pàgina de {settings}.",
+      "settings": "configuració"
+    },
+    "data_retention": {
+      "title": "Conservació de dades",
+      "p1": "Les galetes de sessió s'eliminen automàticament quan tanques el navegador o després d'un període d'inactivitat. Les preferències de l'emmagatzematge local es mantenen al teu dispositiu fins que esborris les dades del navegador. Les dades d'analítica es conserven de forma agregada i no es poden vincular a usuaris individuals."
+    },
+    "your_rights": {
+      "title": "Els teus drets",
+      "p1": "Tens dret a:",
+      "li1": "Accedir a la informació sobre quines dades recollim",
+      "li2": "Esborrar l'emmagatzematge local i les galetes en qualsevol moment",
+      "li3": "Desconnectar la teva sessió autenticada",
+      "li4": "Sol·licitar informació sobre les nostres pràctiques de dades",
+      "p2": "Com que no recollim dades personals, normalment no hi ha cap informació personal per eliminar o exportar."
+    },
+    "contact": {
+      "title": "Contacte",
+      "p1": "Per a qualsevol pregunta o dubte sobre aquesta política de privadesa, pots contactar-nos obrint una incidència al nostre {link}.",
+      "link": "repositori de GitHub"
+    },
+    "changes": {
+      "title": "Canvis en aquesta política",
+      "p1": "Podem actualitzar aquesta política de privadesa de tant en tant. Qualsevol canvi es publicarà en aquesta pàgina amb una data de revisió actualitzada."
+    }
+  },
+  "a11y": {
+    "title": "accessibilitat",
+    "footer_title": "a11y",
+    "welcome": "Volem que {app} sigui usable pel màxim nombre de persones possible.",
+    "approach": {
+      "title": "El nostre enfocament",
+      "p1": "Intentem seguir les Pautes d'Accessibilitat per al Contingut Web (WCAG) 2.2 i les fem servir com a referència quan creem funcionalitats. No afirmem complir plenament cap nivell de les WCAG — l'accessibilitat és un procés continu i sempre hi ha més feina per fer.",
+      "p2": "Aquest lloc és un {about}. Les millores d'accessibilitat es fan de manera incremental com a part del nostre desenvolupament habitual.",
+      "about_link": "projecte de codi obert impulsat per la comunitat"
+    },
+    "measures": {
+      "title": "Què fem",
+      "p1": "Algunes de les coses que intentem fer a tot el lloc:",
+      "li1": "Fer servir HTML semàntic i atributs ARIA quan correspon.",
+      "li2": "Fer servir mides de text relatives perquè les puguis ajustar al navegador.",
+      "li3": "Admetre la navegació amb teclat a tota la interfície.",
+      "li4": "Respectar les media queries prefers-reduced-motion i prefers-color-scheme.",
+      "li5": "Dissenyar tenint en compte un contrast de color suficient.",
+      "li6": "Garantir que el contingut essencial estigui disponible sense JavaScript, tot i que algunes funcions interactives el necessiten."
+    },
+    "limitations": {
+      "title": "Limitacions conegudes",
+      "p1": "Algunes parts del lloc — especialment el contingut de tercers, com els README dels paquets — poden no complir els estàndards d'accessibilitat. Hi estem treballant per millorar aquestes àrees amb el temps."
+    },
+    "contact": {
+      "title": "Comentaris",
+      "p1": "Si trobes una barrera d'accessibilitat a {app}, fes-nos-ho saber obrint una incidència al nostre {link}. Ens prenem seriosament aquests informes i farem tot el possible per resoldre'ls.",
+      "link": "repositori de GitHub"
+    }
+  },
+  "translation_status": {
+    "title": "estat de les traduccions",
+    "generated_at": "Data de generació: {date}",
+    "welcome": "Si t'interessa ajudar-nos a traduir {npmx} a un dels idiomes de la llista, ets al lloc adequat! Aquesta pàgina s'actualitza automàticament i sempre mostra tot el contingut on ara mateix ens aniria bé la teva ajuda.",
+    "p1": "Fem servir {lang} com a idioma per defecte, amb un total de {count}. Si vols ajudar a afegir traduccions, busca l'idioma a {bylang} i desplega'n els detalls.",
+    "p1_lang": "anglès americà (en-US)",
+    "p1_count": "0 missatges | 1 missatge |{count} missatges",
+    "p2": "Abans de començar, llegeix la nostra {guide} per conèixer el procés de traducció i com hi pots participar.",
+    "guide": "guia de localització (i18n)",
+    "by_locale": "Progrés de la traducció per idioma",
+    "complete_text": "Aquesta traducció està completa, feina increïble!",
+    "missing_text": "falten",
+    "missing_keys": "No falta cap traducció | Falta una traducció | Falten traduccions",
+    "progress_label": "Estat del progrés de {locale}"
+  },
+  "vacations": {
+    "title": "de vacances",
+    "meta_description": "L'equip de npmx estava recarregant les piles. El Discord va tornar a obrir al cap d'una setmana.",
+    "heading": "recarregant les piles",
+    "subtitle": "estàvem construint npmx a un ritme que a {some} ens estava costant hores de son. no volíem que això fos la norma! així que ens vam agafar una setmana de descans. tots junts.",
+    "illustration_alt": "una fila d'icones acollidores",
+    "poke_log": "Remena la foguera",
+    "what": {
+      "title": "què va passar",
+      "p1": "el discord va estar tancat del {dates}.",
+      "dates": "14 al 21 de febrer",
+      "p2": "tots els enllaços d'invitació van desaparèixer i els canals es van bloquejar – excepte {garden}, que va continuar obert per a qui volgués seguir passant l'estona.",
+      "garden": "#garden"
+    },
+    "meantime": {
+      "title": "mentrestant",
+      "p1": "{site} i {repo} van seguir oberts – la gent hi va continuar remenant, va obrir algunes incidències i unes quantes PR, però sobretot tothom va passar l'estona a prop d'una llar de foc ben acollidora.",
+      "repo_link": "el repositori"
+    },
+    "return": {
+      "title": "hem tornat!",
+      "p1": "hem tornat amb les piles carregades i a punt per a l'esprint final fins al 3 de març. {social} per estar al dia.",
+      "social_link": "segueix-nos a Bluesky"
+    },
+    "stats": {
+      "contributors": "Col·laboradors",
+      "commits": "Commits",
+      "pr": "PR fusionades",
+      "subtitle": {
+        "some": "alguns",
+        "all": "tots"
+      }
+    }
+  },
+  "action_bar": {
+    "title": "barra d'accions",
+    "selection": "0 seleccionats | 1 seleccionat | {count} seleccionats",
+    "shortcut": "Prem \"{key}\" per enfocar les accions",
+    "button_close_aria_label": "Tanca la barra d'accions"
+  },
+  "logo_menu": {
+    "copy_svg": "Copia el logotip com a SVG",
+    "copied": "Copiat!",
+    "browse_brand": "Explora el kit de marca",
+    "open_new_tab": "Obre npmx en una pestanya nova"
+  },
+  "brand": {
+    "title": "Marca",
+    "heading": "marca",
+    "meta_description": "Guia de marca de npmx: logotips, colors i tipografia per a premsa i mitjans.",
+    "intro": "Recursos i pautes per fer servir la marca npmx als teus projectes, articles i mitjans.",
+    "logos": {
+      "title": "logotips",
+      "description": "Descarrega els logotips de npmx en format SVG i PNG. Fes servir la variant adequada per al teu fons.",
+      "wordmark": "LOGOTIP COMPLET",
+      "wordmark_alt": "logotip complet de npmx amb barra blava sobre fons fosc",
+      "wordmark_light_alt": "logotip complet de npmx amb barra d'accent sobre fons clar",
+      "mark": "SÍMBOL",
+      "mark_alt": "símbol de npmx amb punt i barra sobre fons fosc",
+      "mark_light_alt": "símbol de npmx amb punt i barra sobre fons clar",
+      "on_dark": "sobre fosc",
+      "on_light": "sobre clar",
+      "download_svg": "SVG",
+      "download_png": "PNG",
+      "download_svg_aria": "Descarrega {name} com a SVG",
+      "download_png_aria": "Descarrega {name} com a PNG"
+    },
+    "customize": {
+      "title": "personalitza el teu logotip",
+      "description": "Previsualitza el logotip de npmx amb el teu color d'accent i fons. La previsualització reflecteix la teva configuració actual — tria un color, canvia el fons i descarrega'l.",
+      "accent_label": "accent",
+      "bg_label": "fons",
+      "download_svg_aria": "Descarrega el logotip personalitzat com a SVG",
+      "download_png_aria": "Descarrega el logotip personalitzat com a PNG"
+    },
+    "typography": {
+      "title": "tipografia",
+      "description": "npmx fa servir la família tipogràfica Geist de Vercel tant per al text de la interfície com per al codi.",
+      "sans": "Geist Sans",
+      "sans_desc": "Es fa servir per al text del cos i els elements de la interfície.",
+      "mono": "Geist Mono",
+      "mono_desc": "Es fa servir per al codi, els títols i el contingut tècnic.",
+      "pangram": "Jove xef, porti whisky amb quinze glaçons d'hidrogen, coi!",
+      "numbers": "0123456789"
+    },
+    "guidelines": {
+      "title": "només una nota",
+      "message": "L'accessibilitat ens importa i ens encantaria que ens acompanyessis en aquesta visió. Quan facis servir aquests recursos, assegura't que hi hagi prou contrast amb el fons i no baixis de 24px. Si necessites altres recursos o més informació sobre el projecte, no dubtis a contactar-nos a {link}.",
+      "discord_link_text": "chat.npmx.dev"
+    }
+  },
+  "alt_logo_kawaii": "Una versió bufona, arrodonida i colorida del logotip de npmx.",
+  "changelog": {
+    "page_title": "Registre de canvis - {name} - npmx",
+    "meta_description": "Registre de canvis de {name}",
+    "pre_release": "Prellançament",
+    "draft": "Esborrany",
+    "no_logs": "Ho sentim, aquest paquet no publica registres de canvis o el seu format no és compatible.",
+    "error": {
+      "p1": "Ho sentim, no s'ha pogut carregar el registre de canvis de {package}",
+      "p2": "Torna-ho a provar més tard o {viewon}"
+    },
+    "version_unavailable": "La versió sol·licitada no està disponible.",
+    "copy_as_markdown": "Copia el registre de canvis com a Markdown",
+    "ungh": {
+      "rate_limit": "Ho sentim, s'ha arribat al límit de peticions de GitHub, torna-ho a provar d'aquí a un moment",
+      "hint": "Pots ajudar a augmentar la quota de peticions instal·lant l'aplicació UNGH de GitHub",
+      "install": "Instal·la l'aplicació UNGH de GitHub"
+    }
+  }
+}

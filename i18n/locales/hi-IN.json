@@ -273,10 +273,7 @@
     "skills": {
       "title": "एजेंट स्किल्स",
       "skills_available": "{count} स्किल उपलब्ध है | {count} स्किल्स उपलब्ध हैं",
-      "compatible_with": "{tool} के साथ संगत",
       "install": "इंस्टॉल करें",
-      "installation_method": "इंस्टॉलेशन विधि",
-      "learn_more": "और जानें",
       "available_skills": "उपलब्ध स्किल्स",
       "click_to_expand": "विस्तृत करने के लिए क्लिक करें",
       "no_description": "कोई विवरण नहीं",
@@ -285,8 +282,7 @@
         "refs": "{count} रेफ | {count} रेफ्स",
         "assets": "{count} एसेट | {count} एसेट्स"
       },
-      "view_source": "स्रोत देखें",
-      "skills_cli": "skills CLI"
+      "view_source": "स्रोत देखें"
     },
     "links": {
       "main": "मुख्य",

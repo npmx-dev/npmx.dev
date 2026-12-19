@@ -231,7 +231,7 @@
     "upload": {
       "section": "Package.json",
       "label": "Загрузить package.json",
-      "hint": "Перетащите package.json сюда или выберите файл. Считываются только поля зависимостей — данные не отправляются на сервер",
+      "hint": "Перетащите package.json сюда или выберите файл. Сам файл никогда не загружается — для получения статистики в npm отправляются только имена зависимостей, в npmx — имена зависимостей и диапазоны версий, а в UNGH — владелец и название GitHub-репозитория",
       "clear": "Очистить",
       "invalid_package_json": "Некорректный package.json"
     },
@@ -519,10 +519,7 @@
     "skills": {
       "title": "Навыки агента",
       "skills_available": "{count} навык доступен | {count} навыка доступно | {count} навыков доступно",
-      "compatible_with": "Совместимо с {tool}",
       "install": "Установить",
-      "installation_method": "Способ установки",
-      "learn_more": "Узнать больше",
       "available_skills": "Доступные навыки",
       "click_to_expand": "Нажмите, чтобы развернуть",
       "no_description": "Нет описания",
@@ -531,8 +528,7 @@
         "refs": "{count} ссылка | {count} ссылки | {count} ссылок",
         "assets": "{count} ресурс | {count} ресурса | {count} ресурсов"
       },
-      "view_source": "Просмотреть исходный код",
-      "skills_cli": "skills CLI"
+      "view_source": "Просмотреть исходный код"
     },
     "links": {
       "main": "main",

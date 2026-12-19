@@ -457,10 +457,7 @@
     "skills": {
       "title": "Habilidades del Agente",
       "skills_available": "{count} habilidad disponible | {count} habilidades disponibles",
-      "compatible_with": "Compatible con {tool}",
       "install": "Instalar",
-      "installation_method": "Método de instalación",
-      "learn_more": "Más información",
       "available_skills": "Habilidades Disponibles",
       "click_to_expand": "Clic para expandir",
       "no_description": "Sin descripción",
@@ -469,8 +466,7 @@
         "refs": "{count} referencia | {count} referencias",
         "assets": "{count} recurso | {count} recursos"
       },
-      "view_source": "Ver fuente",
-      "skills_cli": "CLI de habilidades"
+      "view_source": "Ver fuente"
     },
     "links": {
       "main": "principal",
