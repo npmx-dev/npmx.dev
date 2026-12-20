@@ -70,6 +70,47 @@ describe('getHomepageMetadata', () => {
     })
   })
 
+  it('prefers the declared site icon over the Microlink logo', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ imageProxySecret: '' }))
+    const cachedFetch = createMicrolinkCachedFetch()
+    const result = await getHomepageMetadata(createEvent(cachedFetch), 'https://astro.build')
+
+    expect(result).toMatchObject({
+      homepageLogoUrl: 'https://astro.build/favicon.svg',
+      homepageLogoWidth: null,
+      homepageLogoHeight: null,
+    })
+  })
+
+  it('keeps small inline site icons', async () => {
+    const cachedFetch = createMicrolinkCachedFetch()
+    const result = await getHomepageMetadata(createEvent(cachedFetch), 'https://nitro.build')
+
+    expect(result.homepageLogoUrl).toMatch(/^data:image\/svg\+xml,/)
+  })
+
+  it('requests the site icons from Microlink', async () => {
+    const cachedFetch = createMicrolinkCachedFetch()
+    await getHomepageMetadata(createEvent(cachedFetch), 'https://astro.build')
+
+    const requestUrl = new URL(vi.mocked(cachedFetch).mock.calls[0]![0])
+    expect(requestUrl.searchParams.get('data.icon.selector')).toBe('link[rel~="icon"]')
+    expect(requestUrl.searchParams.get('data.touchIcon.selector')).toBe(
+      'link[rel~="apple-touch-icon"]',
+    )
+  })
+
+  it('uses the site icon when Microlink returns its logo as a data URI', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ imageProxySecret: '' }))
+    const cachedFetch = createMicrolinkCachedFetch()
+    const result = await getHomepageMetadata(
+      createEvent(cachedFetch),
+      'https://www.typescriptlang.org/',
+    )
+
+    expect(result.homepageLogoUrl).toBe('https://www.typescriptlang.org/favicon-32x32.png')
+  })
+
   it('returns empty metadata when homepage is missing', async () => {
     const cachedFetch = vi.fn() as TestCachedFetch
 

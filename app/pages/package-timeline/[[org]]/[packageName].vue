@@ -454,6 +454,17 @@ const versionSubEvents = computed(() => {
       })
     }
 
+    if (Boolean(current.hasInstallScripts) !== Boolean(previous.hasInstallScripts)) {
+      events.push({
+        key: 'installScript',
+        state: current.hasInstallScripts ? 'warn' : 'success',
+        icon: 'i-lucide:terminal',
+        text: current.hasInstallScripts
+          ? t('package.timeline.install_scripts_added')
+          : t('package.timeline.install_scripts_removed'),
+      })
+    }
+
     // Trusted publisher changes
     if (current.hasTrustedPublisher && !previous.hasTrustedPublisher) {
       events.push({

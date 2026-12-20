@@ -198,6 +198,7 @@ import {
   AuthorAvatar,
   AuthorList,
   BackButton,
+  BlogPostFederatedArticle,
   BlogPostFederatedArticles,
   BlogPostListCard,
   BlogPostWrapper,
@@ -228,6 +229,8 @@ import {
   NoodleBlenderArt,
   NoodleSvelteLogo,
   NoodleSvelteArt,
+  NoodleChristmasLogo,
+  NoodleChristmasArt,
   LinkBase,
   CallToAction,
   ChangelogCard,
@@ -292,6 +295,7 @@ import {
   PackagePlaygrounds,
   PackageReplacement,
   PackageSidebar,
+  PackageSocialMentions,
   PackageSkeleton,
   PackageSkillsCard,
   PackageTable,
@@ -316,6 +320,7 @@ import {
   SettingsAccentColorPicker,
   SettingsBgThemePicker,
   SettingsFgThemePicker,
+  SettingsSwitch,
   SettingsToggle,
   TagStatic,
   TagRadioButton,
@@ -581,6 +586,18 @@ describe('component accessibility audits', () => {
 
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(NoodleSvelteArt)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(NoodleChristmasLogo)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(NoodleChristmasArt)
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
@@ -957,6 +974,26 @@ describe('component accessibility audits', () => {
       await vi.waitFor(() => {
         expect(component.text()).toContain('#3')
       })
+
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('PackageSocialMentions', () => {
+    it('should have no accessibility violations', async () => {
+      registerEndpoint('/api/social/mentions/vue', () => ({ totalMentions: 12 }))
+
+      const component = await mountSuspended(PackageSocialMentions, {
+        props: { packageName: 'vue' },
+      })
+
+      await vi.waitFor(
+        () => {
+          expect(component.text()).toContain('12')
+        },
+        { timeout: 3000 },
+      )
 
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
@@ -3975,6 +4012,28 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('BlogPostFederatedArticle', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(BlogPostFederatedArticle, {
+        props: {
+          article: {
+            url: 'https://example.com/post-1',
+            title: 'Federated Testing Patterns',
+            description: 'How to keep accessibility checks simple and maintainable.',
+            author: {
+              name: 'Daniel Roe',
+              blueskyHandle: 'danielroe.dev',
+              avatar: null,
+              profileUrl: null,
+            },
+          },
+        },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
   describe('BlogPostFederatedArticles', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(BlogPostFederatedArticles, {
@@ -3998,6 +4057,29 @@ describe('component accessibility audits', () => {
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations with collapsed articles', async () => {
+      const component = await mountSuspended(BlogPostFederatedArticles, {
+        props: {
+          headline: 'Read more on Bluesky',
+          articles: Array.from({ length: 8 }, (_, index) => ({
+            url: `https://example.com/post-${index + 1}`,
+            title: `Article ${index + 1}`,
+            description: 'How to keep accessibility checks simple and maintainable.',
+            authorHandle: 'danielroe.dev',
+          })),
+        },
+      })
+      expect(component.findAll('a[href^="https://example.com/"]')).toHaveLength(8)
+      expect(component.findAll('details a[href^="https://example.com/"]')).toHaveLength(2)
+
+      const collapsedResults = await runAxe(component)
+      expect(collapsedResults.violations).toEqual([])
+
+      component.get('details').element.setAttribute('open', '')
+      const expandedResults = await runAxe(component)
+      expect(expandedResults.violations).toEqual([])
     })
   })
 
@@ -4397,6 +4479,16 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations when checked', async () => {
       const component = await mountSuspended(SettingsToggle, {
         props: { label: 'Enable feature', modelValue: true },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('Switch', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SettingsSwitch, {
+        props: { ariaLabel: 'Enable feature', modelValue: false },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
