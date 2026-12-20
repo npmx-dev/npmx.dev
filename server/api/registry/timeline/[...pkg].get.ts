@@ -1,5 +1,6 @@
 import { enrichTimelineVersionTypes } from '#server/utils/package-timeline'
 import { compare, tryParse } from 'verkit'
+import { hasInstallScripts } from '#shared/utils/install-scripts'
 import { normalizeLicense } from '#shared/utils/npm'
 import { hasBuiltInTypes } from '~~/shared/utils/package-analysis'
 
@@ -26,6 +27,7 @@ export interface TimelineVersion {
   license?: string
   type?: string
   hasTypes?: boolean
+  hasInstallScripts?: boolean
   hasTrustedPublisher?: boolean
   hasProvenance?: boolean
   deprecated?: string
@@ -126,6 +128,7 @@ export default defineCachedEventHandler(
             license: normalizeLicense(version.license),
             type: typeof version.type === 'string' ? version.type : undefined,
             hasTypes: hasBuiltInTypes(version) || undefined,
+            hasInstallScripts: hasInstallScripts(version.scripts) || undefined,
             // oxlint-disable-next-line eslint/no-underscore-dangle
             hasTrustedPublisher: version._npmUser?.trustedPublisher ? true : undefined,
             hasProvenance: version.dist?.attestations ? true : undefined,

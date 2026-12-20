@@ -38,6 +38,11 @@ const federatedArticles = computed(() => {
     }
   })
 })
+
+const INITIAL_SHOW_COUNT = 6
+
+const visibleArticles = computed(() => federatedArticles.value.slice(0, INITIAL_SHOW_COUNT))
+const collapsedArticles = computed(() => federatedArticles.value.slice(INITIAL_SHOW_COUNT))
 </script>
 
 <template>
@@ -45,31 +50,24 @@ const federatedArticles = computed(() => {
     <h2 class="font-mono text-xl font-medium text-fg mt-0">
       {{ headline }}
     </h2>
-    <div
-      v-if="federatedArticles.length"
-      class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] transition-[grid-template-cols]"
-    >
-      <a
-        :href="article.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        v-for="article in federatedArticles"
+    <div v-if="visibleArticles.length">
+      <BlogPostFederatedArticle
+        v-for="article in visibleArticles"
         :key="article.url"
-        class="grid grid-cols-[auto_1fr] gap-x-5 no-underline hover:no-underline rounded-lg border border-border p-4 transition-all hover:shadow-md hover:shadow-fg/5 hover:border-border-hover"
-      >
-        <AuthorAvatar v-if="article.author" :author="article.author" size="md" class="row-span-2" />
-        <div class="flex flex-col">
-          <p class="text-lg text-fg leading-tight m-0">
-            {{ article.title }}
-          </p>
-          <p class="text-md font-semibold text-fg-muted leading-none mt-2">
-            {{ article.author.name }}
-          </p>
-          <p class="text-sm text-fg-subtle leading-snug m-0">
-            {{ article.description }}
-          </p>
-        </div>
-      </a>
+        :article="article"
+      />
     </div>
+    <details v-if="collapsedArticles.length" class="group/more">
+      <summary
+        class="list-none [&::-webkit-details-marker]:hidden w-fit mx-auto mt-6 group-open/more:hidden px-4 py-2 font-mono text-sm text-fg border border-border-elevated/60 rounded-md cursor-pointer transition-colors duration-200 hover:bg-bg-elevated focus-visible:bg-bg-elevated"
+      >
+        {{ $t('i18n.show_more_keys', { count: collapsedArticles.length }) }}
+      </summary>
+      <BlogPostFederatedArticle
+        v-for="article in collapsedArticles"
+        :key="article.url"
+        :article="article"
+      />
+    </details>
   </aside>
 </template>

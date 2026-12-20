@@ -13,6 +13,10 @@ import type { OsvQueryResponse } from '#shared/types/dependency-analysis'
 
 const NPM_DOWNLOADS_API = 'https://api.npmjs.org/downloads/point'
 const OSV_QUERY_API = 'https://api.osv.dev/v1/query'
+// an abort signal, unlike a connect timeout, also bounds reading the body
+const OSV_FETCH_TIMEOUT_MS = 10_000
+// bounds the work a single badge request can trigger; beyond this the count is reported as unknown
+const OSV_MAX_PAGES = 5
 const BUNDLEPHOBIA_API = 'https://bundlephobia.com/api/size'
 
 const SafeStringSchema = v.pipe(v.string(), v.regex(/^[^<>"&]*$/, 'Invalid characters'))
@@ -515,22 +519,37 @@ async function fetchDownloads(
   }
 }
 
-async function fetchVulnerabilities(packageName: string, version: string): Promise<number> {
+/**
+ * Returns `null` (not 0) when the OSV query fails or is incomplete, so the badge
+ * can distinguish "no known vulnerabilities" from "could not check".
+ */
+async function fetchVulnerabilities(packageName: string, version: string): Promise<number | null> {
+  let count = 0
+  let pageToken: string | undefined
   try {
-    const response = await fetch(OSV_QUERY_API, {
-      method: 'POST',
-      body: JSON.stringify({
-        version,
-        package: { name: packageName, ecosystem: 'npm' },
-      }),
-    })
-    const data: OsvQueryResponse = await response.json()
-    return (
-      data.vulns?.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, packageName, version))
-        .length ?? 0
-    )
+    for (let page = 0; page < OSV_MAX_PAGES; page++) {
+      const response = await fetch(OSV_QUERY_API, {
+        method: 'POST',
+        signal: AbortSignal.timeout(OSV_FETCH_TIMEOUT_MS),
+        body: JSON.stringify({
+          version,
+          package: { name: packageName, ecosystem: 'npm' },
+          ...(pageToken ? { page_token: pageToken } : {}),
+        }),
+      })
+      // an error body (e.g. a 429) has no `vulns` and would otherwise read as a clean zero
+      if (!response.ok) return null
+      const data: OsvQueryResponse = await response.json()
+      count +=
+        data.vulns?.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, packageName, version))
+          .length ?? 0
+      pageToken = data.next_page_token
+      if (!pageToken) return count
+    }
+    // a partial count would be shown (and cached) as the real one
+    return null
   } catch {
-    return 0
+    return null
   }
 }
 
@@ -604,6 +623,11 @@ const badgeStrategies = {
   'vulnerabilities': async (pkgData: globalThis.Packument) => {
     const latest = getLatestVersion(pkgData)
     const count = latest ? await fetchVulnerabilities(pkgData.name, latest) : 0
+    // Distinguish "could not check" from "no known vulnerabilities" - a failed
+    // scan must not render the reassuring green zero badge
+    if (count === null) {
+      return { label: 'vulns', value: 'unknown', color: COLORS.slate }
+    }
     const isSafe = count === 0
     const color = isSafe ? COLORS.green : COLORS.red
     return { label: 'vulns', value: String(count), color }
