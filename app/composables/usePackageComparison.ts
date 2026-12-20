@@ -138,11 +138,10 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
             const resolvedVersion = versionData?.version
             if (!versionData || !resolvedVersion) return null
 
-            // Only target a specific version on the API endpoints when one was
-            // explicitly requested
-            const versionSuffix = requestedVersion
-              ? `/v/${encodeURIComponent(resolvedVersion)}`
-              : ''
+            // Always target the resolved version on the API endpoints. Unversioned
+            // URLs are cached by package name, so they would keep serving the old
+            // latest version after a new release.
+            const versionSuffix = `/v/${encodeURIComponent(resolvedVersion)}`
 
             // Fetch fast additional data in parallel (optional - failures are ok)
             const repoInfo = parseRepositoryInfo(pkg.repository)
@@ -246,17 +245,19 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
       Promise.all(
         namesToFetch.map(async spec => {
           try {
-            const { name, version: requestedVersion } = parsePackageSpec(spec)
-            // Reuse the version resolved during the first pass when one was pinned.
+            const { name } = parsePackageSpec(spec)
+            // Reuse the version resolved during the first pass. Packages that
+            // failed to resolve are not cached, so there is nothing to fill in.
             const resolvedVersion = cache.value.get(spec)?.package.version
-            const versionSuffix =
-              requestedVersion && resolvedVersion ? `/v/${encodeURIComponent(resolvedVersion)}` : ''
+            if (!resolvedVersion) return
 
             const installSize = await $fetch<{
               selfSize: number
               totalSize: number
               dependencyCount: number
-            }>(`/api/registry/install-size/${encodePackageName(name)}${versionSuffix}`)
+            }>(
+              `/api/registry/install-size/${encodePackageName(name)}/v/${encodeURIComponent(resolvedVersion)}`,
+            )
 
             // Update cache with install size
             const existing = cache.value.get(spec)

@@ -218,10 +218,7 @@
     "skills": {
       "title": "Agent Skills",
       "skills_available": "{count} skill elérhető | {count} skill elérhető",
-      "compatible_with": "Kompatibilis a(z) {tool} eszközzel",
       "install": "Telepítés",
-      "installation_method": "Telepítési módszer",
-      "learn_more": "Tudj meg többet",
       "available_skills": "Elérhető Skills",
       "click_to_expand": "Kattints a kibontáshoz",
       "no_description": "Nincs leírás",

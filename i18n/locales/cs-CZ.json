@@ -515,10 +515,7 @@
     "skills": {
       "title": "Dovednosti agentů",
       "skills_available": "{count} dostupná dovednost | {count} dostupné dovednosti | {count} dostupných dovedností",
-      "compatible_with": "Kompatibilní s {tool}",
       "install": "Instalace",
-      "installation_method": "Metoda instalace",
-      "learn_more": "Zjistit více",
       "available_skills": "Dostupné dovednosti",
       "click_to_expand": "Rozbalte kliknutím",
       "no_description": "Bez popisu",
@@ -527,8 +524,7 @@
         "refs": "{count} odkaz | {count} odkazy | {count} odkazů",
         "assets": "{count} zdroj | {count} zdroje | {count} zdrojů"
       },
-      "view_source": "Zobrazit zdroj",
-      "skills_cli": "skills CLI"
+      "view_source": "Zobrazit zdroj"
     },
     "links": {
       "main": "domů",

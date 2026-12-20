@@ -454,10 +454,7 @@
     "skills": {
       "title": "Agentferdigheter",
       "skills_available": "{count} ferdighet tilgjengelig | {count} ferdigheter tilgjengelig",
-      "compatible_with": "Kompatibel med {tool}",
       "install": "Installer",
-      "installation_method": "Installasjonsmetode",
-      "learn_more": "Lær mer",
       "available_skills": "Tilgjengelige ferdigheter",
       "click_to_expand": "Klikk for å utvide",
       "no_description": "Ingen beskrivelse",
@@ -466,8 +463,7 @@
         "refs": "{count} ref | {count} referanser",
         "assets": "{count} ressurs | {count} ressurser"
       },
-      "view_source": "Vis kildekode",
-      "skills_cli": "skills-kommandolinje"
+      "view_source": "Vis kildekode"
     },
     "links": {
       "main": "hoved",

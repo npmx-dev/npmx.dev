@@ -11,6 +11,7 @@ import * as app from '#shared/types/lexicons/app'
 import * as blue from '#shared/types/lexicons/blue'
 import { isAtIdentifierString } from '@atproto/lex'
 import { scope } from '#server/utils/atproto/oauth'
+import { pdsFetch } from '#server/utils/atproto/pds-fetch'
 import { UNSET_NUXT_SESSION_PASSWORD } from '#shared/utils/constants'
 // @ts-expect-error virtual file from oauth module
 import { clientUri } from '#oauth/config'
@@ -262,22 +263,18 @@ async function getMiniProfile(authSession: OAuthSession) {
 async function getAvatar(did: DidString, pds: string) {
   let avatar: string | undefined
   try {
-    const pdsUrl = new URL(pds)
-    // Only fetch from HTTPS PDS endpoints to prevent SSRF
-    if (pdsUrl.protocol === 'https:') {
-      const client = new Client(pdsUrl)
-      const profileResponse = await client.get(app.bsky.actor.profile, {
-        repo: did,
-        rkey: 'self',
-      })
+    const client = new Client({ service: pds, fetch: pdsFetch })
+    const profileResponse = await client.get(app.bsky.actor.profile, {
+      repo: did,
+      rkey: 'self',
+    })
 
-      const validatedResponse = app.bsky.actor.profile.main.validate(profileResponse.value)
-      const cid = validatedResponse.avatar
+    const validatedResponse = app.bsky.actor.profile.main.validate(profileResponse.value)
+    const cid = validatedResponse.avatar
 
-      if (cid && isTypedBlobRef(cid) && cid.ref) {
-        // Use Bluesky CDN for faster image loading
-        avatar = `https://cdn.bsky.app/img/feed_thumbnail/plain/${did}/${cid.ref}@jpeg`
-      }
+    if (cid && isTypedBlobRef(cid) && cid.ref) {
+      // Use Bluesky CDN for faster image loading
+      avatar = `https://cdn.bsky.app/img/feed_thumbnail/plain/${did}/${cid.ref}@jpeg`
     }
   } catch {
     // Avatar fetch failed, continue without it

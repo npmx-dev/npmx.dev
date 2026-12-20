@@ -414,10 +414,7 @@
     "skills": {
       "title": "代理技能",
       "skills_available": "{count} 个技能可用 | {count} 个技能可用",
-      "compatible_with": "兼容 {tool}",
       "install": "安装",
-      "installation_method": "安装方法",
-      "learn_more": "了解更多",
       "available_skills": "可用技能",
       "click_to_expand": "点击展开",
       "no_description": "无描述",
@@ -426,8 +423,7 @@
         "refs": "{count} 个引用 | {count} 个引用",
         "assets": "{count} 个资源 | {count} 个资源"
       },
-      "view_source": "查看源代码",
-      "skills_cli": "技能 CLI"
+      "view_source": "查看源代码"
     },
     "links": {
       "main": "主页",
