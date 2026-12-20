@@ -97,7 +97,7 @@ onPrehydrate(el => {
     </h1>
     <div
       id="intro-header-noodle-default"
-      class="relative mb-6 w-fit mx-auto motion-safe:animate-fade-in motion-safe:animate-fill-both"
+      class="relative mb-6 w-fit mx-auto motion-safe:animate-rise-in motion-safe:animate-fill-both"
       aria-hidden="true"
     >
       <AppLogo id="npmx-index-h1-logo-normal" class="w-42 h-auto sm:w-58 md:w-70" />
@@ -126,7 +126,7 @@ onPrehydrate(el => {
     />
     <p
       id="intro-header-tagline"
-      class="text-fg-muted text-lg sm:text-xl mb-12 lg:mb-14 motion-safe:animate-slide-up motion-safe:animate-fill-both delay-100"
+      class="text-fg-muted text-lg sm:text-xl mb-12 lg:mb-14 motion-safe:animate-rise-in motion-safe:animate-fill-both delay-100"
     >
       {{ $t('tagline') }}
     </p>

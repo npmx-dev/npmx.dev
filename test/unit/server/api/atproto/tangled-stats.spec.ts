@@ -37,19 +37,19 @@ describe('tangled stats API', () => {
     )
   })
 
-  it('refuses a private host before fetching', async () => {
-    const fetchMock = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
+  it('blocks requests to private hosts made by the forge', async () => {
     createForgeProviderMock.mockImplementation(
-      async (_ref: unknown, options: { fetch: (url: string) => Promise<Response> }) => ({
+      async (_ref: unknown, options: { fetch: typeof fetch }) => ({
         repos: {
-          get: () => options.fetch('http://127.0.0.1:8080/xrpc/org.tangled.repo.get'),
+          get: () =>
+            options.fetch('https://127.0.0.1/xrpc/org.tangled.repo.get', { redirect: 'manual' }),
         },
       }),
     )
 
-    await expect(handler(fakeEvent)).rejects.toThrow(/Refusing to fetch/)
-    expect(fetchMock).not.toHaveBeenCalled()
+    await expect(handler(fakeEvent)).rejects.toMatchObject({
+      cause: { message: expect.stringMatching(/non-unicast/) },
+    })
   })
 
   it('returns the counts the forge reported, without inventing zeros', async () => {

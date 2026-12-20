@@ -1,5 +1,6 @@
 import process from 'node:process'
 import type { CachedFetchResult } from '#shared/utils/fetch-cache-config'
+import { isExactVersion } from '#shared/utils/npm'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
 import { createFetch } from 'ofetch'
 
@@ -19,6 +20,8 @@ import { createFetch } from 'ofetch'
 
 const VERBOSE = process.env.NUXT_TEST_FIXTURES_VERBOSE === 'true'
 
+const BLUESKY_EMBED_DID = 'did:plc:2gkh62xvzokhlf6li4ol3b3d'
+
 const FIXTURE_PATHS = {
   packument: 'npm-registry:packuments',
   search: 'npm-registry:search',
@@ -30,6 +33,8 @@ const FIXTURE_PATHS = {
   githubContributors: 'github:contributors.json',
   githubContributorsStats: 'github:contributors-stats.json',
   jsdelivr: 'jsdelivr',
+  jsdelivrCdn: 'jsdelivr-cdn',
+  unghReleases: 'ungh:releases',
 } as const
 
 type FixtureType = keyof typeof FIXTURE_PATHS
@@ -124,6 +129,60 @@ function getMockForUrl(url: string): MockResult | null {
       return { data: { total: 0, records: [], cursor: undefined } }
     }
     return { data: null }
+  }
+
+  if (host === 'public.api.bsky.app') {
+    if (pathname === '/xrpc/com.atproto.identity.resolveHandle') {
+      return { data: { did: BLUESKY_EMBED_DID } }
+    }
+    if (pathname === '/xrpc/app.bsky.actor.getProfiles') {
+      return {
+        data: {
+          profiles: searchParams.getAll('actors').map(handle => ({
+            did: BLUESKY_EMBED_DID,
+            handle,
+            avatar: `https://cdn.bsky.app/img/avatar/plain/${BLUESKY_EMBED_DID}/mock-avatar`,
+          })),
+        },
+      }
+    }
+    if (pathname === '/xrpc/app.bsky.feed.getPosts') {
+      return {
+        data: {
+          posts: [
+            {
+              uri:
+                searchParams.get('uris') ||
+                `at://${BLUESKY_EMBED_DID}/app.bsky.feed.post/3md3cmrg56k2r`,
+              author: {
+                did: BLUESKY_EMBED_DID,
+                handle: 'danielroe.dev',
+                displayName: 'Daniel Roe',
+                avatar: `https://cdn.bsky.app/img/avatar/plain/${BLUESKY_EMBED_DID}/mock-avatar@jpeg`,
+              },
+              record: {
+                text: 'Mock Bluesky post for CSP coverage.',
+                createdAt: '2026-03-03T12:00:00.000Z',
+              },
+              embed: {
+                $type: 'app.bsky.embed.images#view',
+                images: [
+                  {
+                    thumb: `https://cdn.bsky.app/img/feed_thumbnail/plain/${BLUESKY_EMBED_DID}/mock-image@jpeg`,
+                    fullsize: `https://cdn.bsky.app/img/feed_fullsize/plain/${BLUESKY_EMBED_DID}/mock-image@jpeg`,
+                    alt: 'Mock Bluesky image',
+                    aspectRatio: { width: 1200, height: 630 },
+                  },
+                ],
+              },
+              likeCount: 42,
+              replyCount: 7,
+              repostCount: 3,
+            },
+          ],
+        },
+      }
+    }
   }
 
   // UNGH (GitHub proxy) - return mock repo metadata
@@ -438,6 +497,47 @@ async function handleGitHubApi(
   return null
 }
 
+async function handleNpmVersionDownloads(
+  url: string,
+  storage: ReturnType<typeof useStorage>,
+): Promise<MockResult | null> {
+  const urlObj = URL.parse(url)
+  if (urlObj?.host !== 'api.npmjs.org') return null
+
+  const packageName = decodeURIComponent(urlObj.pathname).match(
+    /^\/versions\/(.+)\/last-week$/,
+  )?.[1]
+  if (!packageName) return null
+
+  const packument = await storage.getItem<{ versions: Record<string, unknown> }>(
+    getFixturePath('packument', packageName),
+  )
+  if (!packument) return null
+
+  const downloads = Object.fromEntries(
+    Object.keys(packument.versions).map((version, index) => [version, 100_000 >> index]),
+  )
+  return { data: { package: packageName, downloads } }
+}
+
+async function handleUnghReleases(
+  url: string,
+  storage: ReturnType<typeof useStorage>,
+): Promise<MockResult | null> {
+  const urlObj = URL.parse(url)
+  if (urlObj?.host !== 'ungh.cc') return null
+
+  const match = urlObj.pathname.match(/^\/repos\/([^/]+)\/([^/]+)\/releases(\/latest)?$/)
+  if (!match) return null
+
+  const fixture = await storage.getItem<{ releases: unknown[] }>(
+    `${FIXTURE_PATHS.unghReleases}:${match[1]}:${match[2]}.json`,
+  )
+  if (!fixture) return null
+
+  return { data: match[3] ? { release: fixture.releases[0] } : fixture }
+}
+
 interface FixtureMatchWithVersion extends FixtureMatch {
   version?: string // 'latest', a semver version, or undefined for full packument
 }
@@ -538,9 +638,12 @@ async function handleJsdelivrDataApi(
 
   const parsed = parsePackageSpec(packageMatch[1])
 
-  // Try per-package fixture first
-  const fixturePath = getFixturePath('jsdelivr', parsed.name)
-  const fixture = await storage.getItem<unknown>(fixturePath)
+  const fixture =
+    (parsed.version &&
+      (await storage.getItem<unknown>(
+        getFixturePath('jsdelivr', `${parsed.name}@${parsed.version}`),
+      ))) ||
+    (await storage.getItem<unknown>(getFixturePath('jsdelivr', parsed.name)))
   if (fixture) {
     return { data: fixture }
   }
@@ -561,6 +664,56 @@ async function handleJsdelivrDataApi(
 }
 
 /**
+ * File contents are served from `test/fixtures/jsdelivr-cdn/<name>@<version>/<path>`.
+ * A dist-tag or partial version resolves to the version of the jsDelivr data fixture,
+ * and anything without a fixture is a 404 so tests can cover the missing-file path.
+ */
+async function handleJsdelivrCdnFile(
+  url: string,
+  storage: ReturnType<typeof useStorage>,
+): Promise<Response | null> {
+  const urlObj = URL.parse(url)
+  if (urlObj?.host !== 'cdn.jsdelivr.net') return null
+
+  const specMatch = decodeURIComponent(urlObj.pathname).match(
+    /^\/npm\/((?:@[^/]+\/)?[^/@]+)@([^/]+)\/(.+)$/,
+  )
+  if (!specMatch?.[1] || !specMatch[2] || !specMatch[3]) {
+    return new Response(null, { status: 404 })
+  }
+
+  const [, name, requestedVersion, filePath] = specMatch
+
+  const read = (version: string) =>
+    storage
+      .getItemRaw<string>(
+        `${FIXTURE_PATHS.jsdelivrCdn}:${name}@${version}/${filePath}`.replace(/\//g, ':'),
+      )
+      .catch(() => null)
+
+  let content = await read(requestedVersion)
+  if (content === null && !isExactVersion(requestedVersion)) {
+    const published = await storage
+      .getItem<{ version?: string }>(getFixturePath('jsdelivr', name))
+      .catch(() => null)
+    if (published?.version) {
+      content = await read(published.version)
+    }
+  }
+
+  if (content === null) {
+    if (VERBOSE) process.stdout.write(`[test-fixtures] jsDelivr CDN (missing): ${url}\n`)
+    return new Response(null, { status: 404 })
+  }
+
+  if (VERBOSE) process.stdout.write(`[test-fixtures] jsDelivr CDN: ${url}\n`)
+  return new Response(content, {
+    status: 200,
+    headers: { 'content-type': filePath.endsWith('.json') ? 'application/json' : 'text/plain' },
+  })
+}
+
+/**
  * Shared fixture-backed fetch implementation.
  * This is used by both cachedFetch and the global $fetch override.
  */
@@ -568,6 +721,18 @@ async function fetchFromFixtures<T>(
   url: string,
   storage: ReturnType<typeof useStorage>,
 ): Promise<CachedFetchResult<T>> {
+  const npmVersionDownloadsResult = await handleNpmVersionDownloads(url, storage)
+  if (npmVersionDownloadsResult) {
+    if (VERBOSE) process.stdout.write(`[test-fixtures] npm version downloads: ${url}\n`)
+    return { data: npmVersionDownloadsResult.data as T, isStale: false, cachedAt: Date.now() }
+  }
+
+  const unghReleasesResult = await handleUnghReleases(url, storage)
+  if (unghReleasesResult) {
+    if (VERBOSE) process.stdout.write(`[test-fixtures] UNGH releases: ${url}\n`)
+    return { data: unghReleasesResult.data as T, isStale: false, cachedAt: Date.now() }
+  }
+
   // Check for mock responses (OSV, JSR)
   const mockResult = getMockForUrl(url)
   if (mockResult) {
@@ -853,6 +1018,11 @@ export default defineNitroPlugin(nitroApp => {
       return await handleEsmShFetch(urlStr, init, storage)
     }
 
+    const jsdelivrCdnFile = await handleJsdelivrCdnFile(urlStr, storage)
+    if (jsdelivrCdnFile) {
+      return jsdelivrCdnFile
+    }
+
     try {
       const res = await fetchFromFixtures(urlStr, storage)
       if (res.data) {
@@ -895,6 +1065,8 @@ export default defineNitroPlugin(nitroApp => {
   Object.assign(fetchWrapper, {
     raw: $fetch.raw,
     create: $fetch.create,
+    // SSR requests from `useFetch` go through `native`, and relative paths only resolve there.
+    native: (original$fetch as any).native.bind(original$fetch),
   })
 
   // Replace globalThis.$fetch with our wrapper (must be done AFTER setting .raw/.create)

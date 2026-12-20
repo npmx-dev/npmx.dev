@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
+import { CACHE_CONTROL_PAGE_DAY, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { isExactVersion } from '#shared/utils/npm'
 
 definePageMeta({
   name: 'diff',
@@ -25,6 +27,14 @@ const versionRange = computed(() => {
 
 const fromVersion = computed(() => versionRange.value?.from ?? '')
 const toVersion = computed(() => versionRange.value?.to ?? '')
+
+if (fromVersion.value && toVersion.value) {
+  usePageCacheControl(
+    isExactVersion(fromVersion.value) && isExactVersion(toVersion.value)
+      ? CACHE_CONTROL_PAGE_DAY
+      : CACHE_CONTROL_PAGE_TAG,
+  )
+}
 
 const router = useRouter()
 const { data: pkg } = usePackage(packageName)

@@ -1,6 +1,6 @@
 import { mapWithConcurrency } from '#shared/utils/async'
 import { parseDependencyVersion } from '#shared/utils/npm'
-import { findMaxSatisfying, findMinSatisfying, isGreater, isStable } from 'verkit'
+import { findMaxSatisfying, findMinSatisfying, isGreaterThan, isStable } from 'verkit'
 
 /** Concurrency limit for fetching packuments during dependency resolution */
 const PACKUMENT_FETCH_CONCURRENCY = 20
@@ -135,7 +135,7 @@ export function getDependenciesResolutionLimitPure(
   let next: number | undefined
   for (const candidate of versions) {
     if (candidate === version) continue
-    if (!isGreater(candidate, version)) continue
+    if (!isGreaterThan(candidate, version)) continue
     if (isStable(version) && !isStable(candidate)) continue
     const candidateTime = parsePublishTime(versionsTimes[candidate])
     if (candidateTime === undefined || candidateTime <= publishedAt) continue
