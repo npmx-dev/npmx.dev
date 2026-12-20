@@ -31,9 +31,9 @@ catalogs:
   vite-plus:
     'vite': npm:@voidzero-dev/vite-plus-core@8.3.8001
     'vite-plus': 1.11.1
-    'vitest': 5.1.1
-    '@vitest/browser-playwright': 5.1.1
-    '@vitest/coverage-v8': 5.1.1
+    'vitest': 5.1.2
+    '@vitest/browser-playwright': 5.1.2
+    '@vitest/coverage-v8': 5.1.2
 
 dedupePeers: true
 
@@ -89,7 +89,6 @@ peerDependencyRules:
   allowedVersions:
     vite: '*'
     vitest: '*'
-    vite-plus: 1.8.0
     'vite-plugin-vue-devtools>@vitejs/devtools': 0.8.3
     '@vite-pwa/assets-generator': 2.0.0
     cac: 7.0.0
