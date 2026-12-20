@@ -9,6 +9,10 @@ export function useFileTreeState(baseUrl: string) {
     }
   }
 
+  function collapseDir(path: string) {
+    expanded.value.delete(path)
+  }
+
   function isExpanded(path: string) {
     return expanded.value.has(path)
   }
@@ -25,6 +29,7 @@ export function useFileTreeState(baseUrl: string) {
 
   return {
     toggleDir,
+    collapseDir,
     isExpanded,
     autoExpandAncestors,
   }

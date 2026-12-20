@@ -13,10 +13,8 @@ const suggest = useSearchSuggestions({
 useSeoMeta({
   title: () => $t('seo.home.title'),
   ogTitle: () => $t('seo.home.title'),
-  twitterTitle: () => $t('seo.home.title'),
   description: () => $t('seo.home.description'),
   ogDescription: () => $t('seo.home.description'),
-  twitterDescription: () => $t('seo.home.description'),
 })
 
 defineOgImage('Splash.takumi', {}, { alt: () => $t('seo.home.description') })
@@ -30,7 +28,7 @@ defineOgImage('Splash.takumi', {}, { alt: () => $t('seo.home.description') })
       >
         <LandingIntroHeader />
         <search
-          class="relative z-10 w-full max-w-2xl motion-safe:animate-slide-up motion-safe:animate-fill-both"
+          class="relative z-10 w-full max-w-2xl motion-safe:animate-rise-in motion-safe:animate-fill-both"
           style="animation-delay: 0.2s"
         >
           <form

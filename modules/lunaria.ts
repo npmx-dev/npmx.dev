@@ -28,7 +28,7 @@ export default defineNuxtModule({
     if (!isCI || !existsSync(lunariaDistPath)) {
       mkdirSync(lunariaDistPath, { recursive: true })
       nuxt.hook('nitro:build:before', () => {
-        execSync('node --experimental-transform-types ./lunaria/lunaria.ts', {
+        execSync('node ./lunaria/lunaria.ts', {
           cwd: nuxt.options.rootDir,
           stdio: 'inherit',
         })

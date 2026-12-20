@@ -138,7 +138,7 @@ const PLAYGROUND_PROVIDERS: PlaygroundProvider[] = [
   {
     id: 'element-plus-playground',
     name: 'Element Plus Playground',
-    domains: ['element-plus.run'],
+    domains: ['element-plus.run', 'run.element-plus.org'],
     icon: 'element-plus',
   },
 ]
@@ -234,6 +234,11 @@ function resolveUrl(
           // as a repository-root file (see mdKit sanitizer $ handling)
           return '$' + parsed.pathname + parsed.search + parsed.hash
         }
+        return url
+      }
+      // Email addresses are URLs too (`mailto:tj@example.com`), but they point to
+      // a contact address, not to a file in the repository, so leave them as-is.
+      if (parsed.protocol === 'mailto:') {
         return url
       }
     } catch {
