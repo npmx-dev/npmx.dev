@@ -37,7 +37,11 @@ function updateImageColorMode(
   element: HTMLElement,
   { value }: DirectiveBinding<string | undefined>,
 ) {
-  if (!value) return
+  if (!value) {
+    const theme = document.documentElement.dataset.theme
+    if (theme !== 'dark' && theme !== 'light') return
+    value = theme
+  }
 
   for (const source of element.querySelectorAll<HTMLSourceElement>('picture > source[media]')) {
     const originalMedia =
