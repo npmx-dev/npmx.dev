@@ -3,6 +3,7 @@ import type { FilterChip, SortKey } from '#shared/types/preferences'
 import { parseSortOption, PROVIDER_SORT_KEYS } from '#shared/types/preferences'
 import { onKeyDown } from '@vueuse/core'
 import { debounce } from 'perfect-debounce'
+import { isFormControl } from '~/utils/input'
 import { isValidNewPackageName } from '~/utils/package-name'
 import { isPlatformSpecificPackage } from '~/utils/platform-packages'
 import { normalizeSearchParam } from '#shared/utils/url'
@@ -490,7 +491,7 @@ function focusSearchInput() {
 const keyboardShortcuts = useKeyboardShortcuts()
 
 function handleResultsKeydown(e: KeyboardEvent) {
-  if (!keyboardShortcuts.value) {
+  if (!keyboardShortcuts.value || isFormControl(e.target)) {
     return
   }
 
