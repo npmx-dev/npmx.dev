@@ -190,14 +190,29 @@ describe('dependency-analysis', () => {
       expect(result.totalCounts).toEqual({ total: 0, critical: 0, high: 0, moderate: 0, low: 0 })
     })
 
-    it('lists every package with the dependent it was found by', async () => {
+    it('lists every package with its dependencies', async () => {
       const base = { version: '1.0.0', size: 1000, optional: false, tarballUrl: '' }
       vi.mocked(resolveDependencyTree).mockResolvedValue(
         new Map([
-          ['root@1.0.0', { ...base, name: 'root', depth: 'root', path: ['root@1.0.0'] }],
+          [
+            'root@1.0.0',
+            {
+              ...base,
+              name: 'root',
+              depth: 'root',
+              path: ['root@1.0.0'],
+              dependencies: ['dep@1.0.0'],
+            },
+          ],
           [
             'dep@1.0.0',
-            { ...base, name: 'dep', depth: 'direct', path: ['root@1.0.0', 'dep@1.0.0'] },
+            {
+              ...base,
+              name: 'dep',
+              depth: 'direct',
+              path: ['root@1.0.0', 'dep@1.0.0'],
+              dependencies: [],
+            },
           ],
         ]),
       )
@@ -206,8 +221,8 @@ describe('dependency-analysis', () => {
       const result = await analyzeDependencyTree('root', '1.0.0')
 
       expect(result.packages).toEqual([
-        { name: 'root', version: '1.0.0', size: 1000, parent: null },
-        { name: 'dep', version: '1.0.0', size: 1000, parent: 'root@1.0.0' },
+        { name: 'root', version: '1.0.0', size: 1000, dependencies: ['dep@1.0.0'] },
+        { name: 'dep', version: '1.0.0', size: 1000, dependencies: [] },
       ])
     })
 

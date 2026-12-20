@@ -39,6 +39,11 @@ const MAX_NAME_LENGTH = 30
 /** Including the version, which gets the space its name leaves; has to fit in a tree column */
 const MAX_LABEL_LENGTH = 43
 const ROOT_PREFIX = './'
+/** Lucide's arrow-up-right; follows the label of a package whose dependencies are shown elsewhere */
+const REPEAT_ICON_PATH = 'M7 7h10v10M7 17 17 7'
+const REPEAT_ICON_VIEWBOX = 24
+/** Label characters the icon takes the place of, including the gap before it */
+const REPEAT_ICON_LENGTH = 2
 
 /** Below this scale labels are unreadable, so only the shape of the tree is drawn */
 const MIN_LABEL_SCALE = 0.6
@@ -55,12 +60,17 @@ function truncate(text: string, maxLength = MAX_NAME_LENGTH): string {
 export function getLabel(node: DependencyTreeNode, scale: number) {
   const unit = scale < MIN_LABEL_SCALE ? 1 / scale : 1
   const name = truncate(node.name)
-  const version = node.version ? truncate(`@${node.version}`, MAX_LABEL_LENGTH - name.length) : ''
+  const iconLength = node.expandedId === null ? 0 : REPEAT_ICON_LENGTH
+  const maxVersionLength = MAX_LABEL_LENGTH - name.length - iconLength
+  const version = node.version ? truncate(`@${node.version}`, maxVersionLength) : ''
   const fontSize = FONT_SIZE * unit
   const x = node.x + LABEL_OFFSET * unit
   const versionX = x + name.length * fontSize * GLYPH_RATIO
   const width = (name.length + version.length) * fontSize * GLYPH_RATIO
-  return { name, version, fontSize, x, versionX, width, end: x + width + 6 * unit }
+  const contentEnd = x + width + iconLength * fontSize * GLYPH_RATIO
+  // The icon is as large as the text and ends where its reserved space does
+  const iconX = iconLength > 0 ? contentEnd - fontSize : null
+  return { name, version, fontSize, x, versionX, iconX, width, end: contentEnd + 6 * unit }
 }
 
 /** Right edge of what is always drawn for a node; its outgoing edges start here. */
@@ -179,6 +189,28 @@ function drawRootLabel(
   ctx.fillText('/', nameX - glyphWidth, root.y)
 }
 
+let repeatIcon: Path2D | undefined
+
+function drawRepeatIcon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  centerY: number,
+  size: number,
+  color: string,
+) {
+  // Path2D only exists in the browser, so it can't be created when this module is loaded
+  repeatIcon ??= new Path2D(REPEAT_ICON_PATH)
+  ctx.save()
+  ctx.translate(x, centerY - size / 2)
+  ctx.scale(size / REPEAT_ICON_VIEWBOX, size / REPEAT_ICON_VIEWBOX)
+  ctx.strokeStyle = color
+  ctx.lineWidth = 2
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.stroke(repeatIcon)
+  ctx.restore()
+}
+
 function isActive(node: DependencyTreeNode, { selectedId, hoveredId }: DrawOptions): boolean {
   return node.id === selectedId || node.id === hoveredId
 }
@@ -201,14 +233,18 @@ function drawNode(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, optio
     if (isHighlighted) {
       // Keep edges from running through a label shown on top of a zoomed out tree
       ctx.fillStyle = colors.bg!
-      ctx.fillRect(label.x, node.y - label.fontSize / 2, label.width, label.fontSize)
+      ctx.fillRect(label.x, node.y - label.fontSize / 2, label.end - label.x, label.fontSize)
     }
     ctx.font = `${label.fontSize}px ${fontFamily}`
-    ctx.fillStyle = isVulnerable ? colors.fgError! : isHighlighted ? colors.accent! : colors.fg!
+    const defaultColor = label.iconX === null ? colors.fg! : colors.fgMuted!
+    ctx.fillStyle = isVulnerable ? colors.fgError! : isHighlighted ? colors.accent! : defaultColor
     ctx.fillText(label.name, label.x, node.y)
     if (label.version) {
       ctx.fillStyle = colors.fgMuted!
       ctx.fillText(label.version, label.versionX, node.y)
+    }
+    if (label.iconX !== null) {
+      drawRepeatIcon(ctx, label.iconX, node.y, label.fontSize, colors.fgMuted!)
     }
 
     if (node.deprecated) {

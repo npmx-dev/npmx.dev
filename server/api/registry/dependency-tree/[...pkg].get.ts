@@ -35,7 +35,7 @@ export default defineCachedEventHandler(
     swr: true,
     getKey: event => {
       const pkg = getRouterParam(event, 'pkg') ?? ''
-      return `dependency-tree:v1:${pkg.replace(/\/+$/, '').trim()}`
+      return `dependency-tree:v2:${pkg.replace(/\/+$/, '').trim()}`
     },
   },
 )

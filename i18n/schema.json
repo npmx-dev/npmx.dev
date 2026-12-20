@@ -840,6 +840,12 @@
             },
             "failed": {
               "type": "string"
+            },
+            "repeated": {
+              "type": "string"
+            },
+            "show_dependencies": {
+              "type": "string"
             }
           },
           "additionalProperties": false

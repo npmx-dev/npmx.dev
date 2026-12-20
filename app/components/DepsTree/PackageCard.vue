@@ -8,6 +8,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
+  /** Go to the node that shows the dependencies of this repeated package */
+  expand: []
 }>()
 
 const { t } = useI18n()
@@ -66,6 +68,13 @@ const statusText = computed(() => {
         <dd class="font-mono">{{ bytesFormatter.format(node.size) }}</dd>
       </div>
     </dl>
+
+    <div v-if="node.expandedId !== null" class="flex flex-col items-start gap-2">
+      <p class="text-fg-muted">{{ $t('deps_tree.card.repeated') }}</p>
+      <ButtonBase classicon="i-lucide:arrow-up-right" @click="emit('expand')">
+        {{ $t('deps_tree.card.show_dependencies') }}
+      </ButtonBase>
+    </div>
 
     <ul v-if="node.vulnerabilities.length > 0" class="list-none m-0 p-0 flex flex-col gap-3">
       <li v-for="vuln in node.vulnerabilities" :key="vuln.id">

@@ -15,6 +15,8 @@ export interface DependencyTreeNode {
   deprecated: string | null
   vulnerabilities: VulnerabilitySummary[]
   hasVulnerablePath: boolean
+  /** For a repeated package, the id of the node that shows its dependencies (null if it has none) */
+  expandedId: string | null
   parent: DependencyTreeNode | null
   children: DependencyTreeNode[]
   depth: number
@@ -35,6 +37,7 @@ function createNode(
     deprecated: null,
     vulnerabilities: [],
     hasVulnerablePath: false,
+    expandedId: null,
     children: [],
     ...fields,
     parent,
@@ -46,11 +49,20 @@ function createNode(
   return node
 }
 
-function markVulnerablePath(node: DependencyTreeNode) {
-  let current: DependencyTreeNode | null = node
-  while (current && !current.hasVulnerablePath) {
+/**
+ * Mark a package, its repeats and everything that leads to any of them.
+ * Marked nodes are skipped, so dependency cycles end.
+ */
+function markVulnerablePaths(
+  node: DependencyTreeNode,
+  repeats: ReadonlyMap<DependencyTreeNode, DependencyTreeNode[]>,
+) {
+  const queue = [node]
+  for (const current of queue) {
+    if (current.hasVulnerablePath) continue
     current.hasVulnerablePath = true
-    current = current.parent
+    if (current.parent) queue.push(current.parent)
+    queue.push(...(repeats.get(current) ?? []))
   }
 }
 
@@ -65,17 +77,21 @@ function addResolvedTree(
   const deprecations = new Map(
     tree.deprecatedPackages.map(pkg => [`${pkg.name}@${pkg.version}`, pkg.message]),
   )
-  const nodes = new Map<string, DependencyTreeNode>()
+  const packages = new Map(tree.packages.map(pkg => [`${pkg.name}@${pkg.version}`, pkg]))
+  const expanded = new Map<string, DependencyTreeNode>()
+  const repeats = new Map<DependencyTreeNode, DependencyTreeNode[]>()
 
-  // Dependents always come before their dependencies, so the parent node already exists
-  for (const pkg of tree.packages) {
-    const key = `${pkg.name}@${pkg.version}`
-    const parent = pkg.parent === null ? root : nodes.get(pkg.parent)
-    if (!parent) continue
+  // Every dependent gets its own node for a package, but only the one closest to the root (hence
+  // breadth-first) is expanded: repeating whole subtrees can take millions of nodes.
+  const queue = [...packages.keys()].slice(0, 1).map(key => ({ key, parent: root }))
+  for (const { key, parent } of queue) {
+    const pkg = packages.get(key)
+    const original = expanded.get(key)
+    if (!pkg || original === parent) continue
     const isDirect = parent === root
 
     const node = createNode({
-      id: isDirect ? dep.name : `${dep.name}>${key}`,
+      id: isDirect ? dep.name : `${original ? parent.id : dep.name}>${key}`,
       name: pkg.name,
       version: pkg.version,
       range: isDirect ? dep.range : null,
@@ -84,12 +100,22 @@ function addResolvedTree(
       vulnerabilities: vulnerabilities.get(key) ?? [],
       parent,
     })
-    nodes.set(key, node)
-    if (node.vulnerabilities.length > 0) markVulnerablePath(node)
+
+    if (original) {
+      const siblings = repeats.get(original)
+      if (siblings) siblings.push(node)
+      else repeats.set(original, [node])
+      continue
+    }
+    expanded.set(key, node)
+    for (const dependency of pkg.dependencies) queue.push({ key: dependency, parent: node })
   }
 
-  for (const node of nodes.values()) {
+  for (const node of expanded.values()) {
+    if (node.vulnerabilities.length > 0) markVulnerablePaths(node, repeats)
     node.children.sort((a, b) => a.name.localeCompare(b.name))
+    if (node.children.length === 0) continue
+    for (const repeat of repeats.get(node) ?? []) repeat.expandedId = node.id
   }
 }
 
@@ -154,5 +180,11 @@ export function pickVulnerableBranches(root: DependencyTreeNode): DependencyTree
     return result
   }
 
-  return layoutTree(copy(root, null))
+  const nodes = layoutTree(copy(root, null))
+  // Repeats have nothing to link to once all dependencies of the expanded node are left out
+  const expandedIds = new Set(nodes.filter(node => node.children.length > 0).map(node => node.id))
+  for (const node of nodes) {
+    if (node.expandedId !== null && !expandedIds.has(node.expandedId)) node.expandedId = null
+  }
+  return nodes
 }

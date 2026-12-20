@@ -113,6 +113,15 @@ function onArrowKey(event: KeyboardEvent) {
   reveal(node)
 }
 
+function selectExpanded() {
+  const node = visibleNodes.value.find(({ id }) => id === selectedNode.value?.expandedId)
+  if (!node) return
+  selectedId.value = node.id
+  reveal(node)
+  // The card is replaced, so its button can't keep the focus
+  canvasRef.value?.focus({ preventScroll: true })
+}
+
 function closeCard() {
   selectedId.value = null
   canvasRef.value?.focus({ preventScroll: true })
@@ -236,6 +245,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         class="max-h-80 overflow-y-auto"
         :node="selectedNode"
         @close="closeCard"
+        @expand="selectExpanded"
       />
     </div>
 

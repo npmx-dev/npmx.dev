@@ -3108,6 +3108,7 @@ describe('component accessibility audits', () => {
         props: {
           node: {
             ...nodes[1]!,
+            expandedId: 'other',
             version: '2.3.2',
             size: 1234,
             status: 'resolved',

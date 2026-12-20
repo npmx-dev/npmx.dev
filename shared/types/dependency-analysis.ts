@@ -189,19 +189,19 @@ export interface VulnerabilityTreeResult {
 }
 
 /**
- * A resolved package in the dependency tree, listed once under the dependent it was first found by
+ * A resolved package in the dependency tree, listed once however many dependents it has
  */
 interface DependencyTreePackage {
   name: string
   version: string
   /** Unpacked size in bytes (0 when the registry does not report it) */
   size: number
-  /** `name@version` of the dependent, or null for the root package */
-  parent: string | null
+  /** `name@version` of every resolved direct dependency; may form cycles */
+  dependencies: string[]
 }
 
 /**
- * Dependency tree analysis including every resolved package (dependents come before dependencies)
+ * Dependency tree analysis including every resolved package, starting with the root
  */
 export interface DependencyTreeResult extends VulnerabilityTreeResult {
   packages: DependencyTreePackage[]

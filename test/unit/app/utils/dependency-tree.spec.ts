@@ -10,7 +10,7 @@ import {
   buildDependencyTree,
   pickVulnerableBranches,
 } from '~/utils/dependency-tree'
-import { findNodeAt, fitTree } from '~/utils/dependency-tree-canvas'
+import { findNodeAt, fitTree, getLabel } from '~/utils/dependency-tree-canvas'
 
 function dependency(
   name: string,
@@ -26,17 +26,18 @@ function dependency(
   }
 }
 
-/** Build a tree from `[name, parent]` pairs; every package is at version 1.0.0. */
-function tree(packages: Array<[string, string | null]>, vulnerable: string[] = []) {
+/** Build a tree from `[name, parent]` edges; every package is at version 1.0.0. */
+function tree(edges: Array<[string, string | null]>, vulnerable: string[] = []) {
+  const packages = [...new Set(edges.map(([name]) => name))]
   const counts = { total: 1, critical: 1, high: 0, moderate: 0, low: 0 }
   return {
-    package: packages[0]![0],
+    package: packages[0]!,
     version: '1.0.0',
-    packages: packages.map(([name, parent]) => ({
+    packages: packages.map(name => ({
       name,
       version: '1.0.0',
       size: 10,
-      parent: parent && `${parent}@1.0.0`,
+      dependencies: edges.filter(([, parent]) => parent === name).map(([dep]) => `${dep}@1.0.0`),
     })),
     vulnerablePackages: vulnerable.map((name): PackageVulnerabilityInfo => ({
       name,
@@ -141,6 +142,123 @@ describe('buildDependencyTree', () => {
     const ids = loaded.map(node => node.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).toEqual(expect.arrayContaining(pending.map(node => node.id)))
+  })
+})
+
+describe('packages with several dependents', () => {
+  // root → a → shared → vulnerable, root → b → c → shared, and shared → a closes a cycle
+  const nodes = buildDependencyTree(
+    'app',
+    [dependency('root')],
+    new Map([
+      [
+        'root',
+        tree(
+          [
+            ['root', null],
+            ['a', 'root'],
+            ['b', 'root'],
+            ['safe', 'root'],
+            ['shared', 'a'],
+            ['c', 'b'],
+            ['shared', 'c'],
+            ['a', 'shared'],
+            ['vulnerable', 'shared'],
+          ],
+          ['vulnerable'],
+        ),
+      ],
+    ]),
+  )
+  const dependentsOf = (all: typeof nodes, name: string) =>
+    all.filter(node => node.name === name).map(node => node.parent?.name)
+
+  it('repeats a package under each dependent, but expands it once', () => {
+    expect(dependentsOf(nodes, 'shared').sort()).toEqual(['a', 'c'])
+    expect(dependentsOf(nodes, 'a').sort()).toEqual(['root', 'shared'])
+    expect(dependentsOf(nodes, 'vulnerable')).toEqual(['shared'])
+    expect(new Set(nodes.map(node => node.id)).size).toBe(nodes.length)
+  })
+
+  it('links repeats to the expanded package', () => {
+    const repeat = nodes.find(node => node.name === 'shared' && node.parent?.name === 'c')!
+    const expanded = nodes.find(node => node.id === repeat.expandedId)!
+
+    expect(repeat.children).toEqual([])
+    expect(expanded.parent?.name).toBe('a')
+    expect(expanded.children.map(node => node.name)).toEqual(['a', 'vulnerable'])
+    expect(expanded.expandedId).toBeNull()
+  })
+
+  it('does not link repeats of a package without dependencies', () => {
+    const leaves = buildDependencyTree(
+      'app',
+      [dependency('root')],
+      new Map([
+        [
+          'root',
+          tree([
+            ['root', null],
+            ['a', 'root'],
+            ['leaf', 'root'],
+            ['leaf', 'a'],
+          ]),
+        ],
+      ]),
+    ).filter(node => node.name === 'leaf')
+
+    expect(leaves.map(node => node.expandedId)).toEqual([null, null])
+  })
+
+  it('marks and keeps every path to a vulnerable package', () => {
+    expect(nodes.filter(node => !node.hasVulnerablePath).map(node => node.name)).toEqual(['safe'])
+
+    const picked = pickVulnerableBranches(nodes[0]!)
+    expect(picked).toHaveLength(nodes.length - 1)
+    const expandedIds = picked.flatMap(node => node.expandedId ?? [])
+    expect(expandedIds).toHaveLength(2)
+    expect(picked.map(node => node.id)).toEqual(expect.arrayContaining(expandedIds))
+  })
+
+  it('does not link repeats to a package whose dependencies are all left out', () => {
+    const picked = pickVulnerableBranches(
+      buildDependencyTree(
+        'app',
+        [dependency('root')],
+        new Map([
+          [
+            'root',
+            tree(
+              [
+                ['root', null],
+                ['a', 'root'],
+                ['shared', 'root'],
+                ['shared', 'a'],
+                ['safe', 'shared'],
+              ],
+              ['shared'],
+            ),
+          ],
+        ]),
+      )[0]!,
+    )
+
+    const shared = picked.filter(node => node.name === 'shared')
+    expect(shared.map(node => node.expandedId)).toEqual([null, null])
+  })
+
+  it('reserves space for the icon only on linked repeats', () => {
+    const repeat = nodes.find(node => node.expandedId !== null)!
+    const label = getLabel(repeat, 1)
+    expect(label.iconX).toBeGreaterThan(label.x + label.width)
+    expect(label.iconX! + label.fontSize).toBeLessThan(label.end)
+    expect(getLabel({ ...repeat, expandedId: null }, 1).iconX).toBeNull()
+  })
+
+  it('keeps labels of repeats within the tree column', () => {
+    const repeat = nodes.find(node => node.expandedId !== null)!
+    const long = { ...repeat, name: 'n'.repeat(50), version: '1'.repeat(50) }
+    expect(getLabel(long, 1).end - long.x).toBeLessThan(TREE_COLUMN_WIDTH)
   })
 })
 

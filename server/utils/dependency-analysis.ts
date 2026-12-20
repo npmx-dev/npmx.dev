@@ -379,7 +379,7 @@ export const analyzeDependencyTree = defineCachedFunction(
         name: pkg.name,
         version: pkg.version,
         size: pkg.size,
-        parent: pkg.path?.at(-2) ?? null,
+        dependencies: pkg.dependencies ?? [],
       })),
     }
   },
@@ -387,7 +387,7 @@ export const analyzeDependencyTree = defineCachedFunction(
     maxAge: 60 * 60,
     swr: true,
     name: 'dependency-analysis',
-    getKey: (name: string, version: string) => `v3:${name}@${version}`,
+    getKey: (name: string, version: string) => `v4:${name}@${version}`,
     // Empty when the root could not be resolved, e.g. a stale packument without a new version
     validate: entry => !!entry.value?.totalPackages,
   },
