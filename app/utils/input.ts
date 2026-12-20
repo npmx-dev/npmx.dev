@@ -22,11 +22,10 @@ export function isEditableElement(target: EventTarget | null): boolean {
  */
 export function isFormControl(target: EventTarget | null): boolean {
   if (!target || !(target instanceof HTMLElement)) return false
-  if (target.isContentEditable) return true
-  if (target instanceof HTMLInputElement) return target.type !== 'search'
-  return Boolean(
-    target.closest('select, textarea, [role="combobox"], [role="listbox"], [role="radiogroup"]'),
-  )
+  if (isEditableElement(target)) {
+    return !(target instanceof HTMLInputElement && target.type === 'search')
+  }
+  return Boolean(target.closest('select, [role="combobox"], [role="listbox"], [role="radiogroup"]'))
 }
 
 /**
