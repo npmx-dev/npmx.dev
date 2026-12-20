@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { isExactVersion, isUrlDependency, normalizeLicense, parseDependencyVersion } from '#shared/utils/npm'
+import {
+  isExactVersion,
+  isUrlDependency,
+  normalizeLicense,
+  parseDependencyVersion,
+} from '#shared/utils/npm'
 import type { PackumentLicense } from '#shared/types/npm-registry'
 
 describe('normalizeLicense', () => {
