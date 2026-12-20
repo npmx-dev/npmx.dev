@@ -85,6 +85,14 @@ describe('README image color mode', () => {
   it('preserves the prehydrated image until the saved theme is available', async () => {
     const colorMode = useColorMode()
     colorMode.unknown = true
+    const root = document.documentElement
+    const previousTheme = root.dataset.theme
+    root.dataset.theme = 'dark'
+  
+    onTestFinished(() => {
+        if (previousTheme === undefined) delete root.dataset.theme
+        else root.dataset.theme = previousTheme
+    })
     const wrapper = await mountReadme(`<picture>
       <source srcset="${darkImage}" media="all" data-color-mode-media="(prefers-color-scheme: dark)">
       <img src="${lightImage}" alt="Prehydrated banner">
