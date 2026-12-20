@@ -180,14 +180,12 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               exports: versionData.exports,
             })
 
-            // Vulnerabilities
-            let vulnsTotal: number = 0
-            let vulnsSeverity = { critical: 0, high: 0, moderate: 0, low: 0 }
-
-            if (vulns) {
+            // Vulnerabilities - a failed fetch or fully-failed scan must stay
+            // "unknown" (undefined) rather than masquerading as a clean 0
+            let vulnerabilities: PackageComparisonData['vulnerabilities']
+            if (vulns && !isVulnerabilityScanFailed(vulns)) {
               const { total, ...severity } = vulns.totalCounts
-              vulnsTotal = total
-              vulnsSeverity = severity
+              vulnerabilities = { count: total, severity }
             }
 
             return {
@@ -201,10 +199,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               directDeps: getDependencyCount(versionData),
               installSize: undefined, // Will be filled in second pass
               analysis: analysis ?? undefined,
-              vulnerabilities: {
-                count: vulnsTotal,
-                severity: vulnsSeverity,
-              },
+              vulnerabilities,
               metadata: {
                 license: pkg.license,
                 // Use version-specific publish time, NOT time.modified (which can be
