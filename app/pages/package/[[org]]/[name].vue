@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { assertValidPackageName } from '#shared/utils/npm'
+import { CACHE_CONTROL_PAGE_DAY, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { assertValidPackageName, isExactVersion } from '#shared/utils/npm'
 import { getDependencyCount } from '~/utils/npm/dependency-count'
 
 const readmeHeader = useTemplateRef('readmeHeader')
@@ -29,6 +30,12 @@ onMounted(() => {
 })
 
 const { packageName, requestedVersion } = usePackageRoute()
+
+if (requestedVersion.value) {
+  usePageCacheControl(
+    isExactVersion(requestedVersion.value) ? CACHE_CONTROL_PAGE_DAY : CACHE_CONTROL_PAGE_TAG,
+  )
+}
 
 const { data: resolvedVersion, status: resolvedStatus } = await useResolvedVersion(
   packageName,
@@ -66,20 +73,35 @@ const { data: readmeData, status: readmeStatus } = useLazyFetch<ReadmeResponse>(
   },
 )
 
-const playgroundLinks = computed(() => [
-  ...readmeData.value.playgroundLinks,
+const playgroundLinks = computed(() => {
+  const links = [...readmeData.value.playgroundLinks]
+
+  const packageData = pkg.value
+  if (!packageData) {
+    return links
+  }
+
   // Libraries with a storybook field in package.json contain a link to their deployed playground
-  ...(pkg.value?.storybook?.url
-    ? [
-        {
-          url: pkg.value.storybook.url,
-          provider: 'storybook',
-          providerName: 'Storybook',
-          label: 'Storybook',
-        },
-      ]
-    : []),
-])
+  if (packageData.storybook?.url) {
+    links.push({
+      url: packageData.storybook.url,
+      provider: 'storybook',
+      providerName: 'Storybook',
+      label: 'Storybook',
+    })
+  }
+
+  const version = resolvedVersion.value
+
+  links.push({
+    url: `https://npmjs.dev/${packageData.name}${version ? `@${version}` : ''}`,
+    provider: 'npmjs.dev',
+    providerName: 'npmjs.dev',
+    label: 'npmjs.dev',
+  })
+
+  return links
+})
 
 // fetch README file as Markdown to copy
 const {
@@ -150,7 +172,7 @@ const { data: skillsData } = useLazyFetch<SkillsListResponse>(
   { default: () => ({ package: '', version: '', skills: [] }) },
 )
 
-const { data: packageAnalysis } = usePackageAnalysis(packageName, requestedVersion)
+const { data: packageAnalysis } = usePackageAnalysis(packageName, resolvedVersion)
 const { data: moduleReplacement } = useModuleReplacement(packageName)
 
 if (
@@ -384,6 +406,9 @@ const hasDependencies = computed(() => {
 // Vulnerability count for the stats banner
 const vulnCount = computed(() => vulnTree.value?.totalCounts.total ?? 0)
 const hasVulnerabilities = computed(() => vulnCount.value > 0)
+// A scan where every query failed carries no information - show "-" instead of
+// a reassuring zero
+const vulnScanFailed = computed(() => !!vulnTree.value && isVulnerabilityScanFailed(vulnTree.value))
 
 // Total transitive dependencies count (from either vuln tree or install size)
 // Subtract 1 to exclude the root package itself
@@ -402,6 +427,33 @@ const { repositoryUrl } = useRepositoryUrl(displayVersion)
 const { repoRef } = useRepoMeta(repositoryUrl)
 
 const viewOnGitProvider = useViewOnGitProvider(() => repoRef.value?.provider)
+const githubRepoRef = computed(() => {
+  const ref = repoRef.value
+  if (ref?.provider !== 'github' || !ref.owner || !ref.repo) return null
+  return ref
+})
+// Client-only: a link at the bottom of the versions list isn't worth blocking SSR on pkg.pr.new
+const { data: previewReleasesAvailability, status: previewReleasesStatus } =
+  useLazyFetch<PkgPrNewAvailability | null>(
+    () => {
+      const ref = githubRepoRef.value
+      if (!ref) return ''
+      return `/api/registry/pkg-pr-new/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}`
+    },
+    {
+      enabled: () => !!githubRepoRef.value,
+      server: false,
+      default: () => null,
+    },
+  )
+// Nuxt carries the previous repository's data over to the new key until its request settles,
+// so only trust a response that succeeded for the current repository
+const previewReleasesUrl = computed(() => {
+  if (previewReleasesStatus.value !== 'success') return null
+  return previewReleasesAvailability.value?.hasReleases
+    ? previewReleasesAvailability.value.url
+    : null
+})
 
 // Check if a version has provenance/attestations
 // The dist object may have attestations that aren't in the base type
@@ -478,10 +530,8 @@ useHead({
 useSeoMeta({
   title: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
   ogTitle: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
-  twitterTitle: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
   description: () => pkg.value?.description ?? '',
   ogDescription: () => pkg.value?.description ?? '',
-  twitterDescription: () => pkg.value?.description ?? '',
 })
 
 const showSkeleton = shallowRef(false)
@@ -592,10 +642,14 @@ const showSkeleton = shallowRef(false)
                           vulnTreeStatus === 'pending' ||
                           (installSizeStatus === 'pending' && !vulnTree)
                         "
-                        class="inline-flex items-center gap-1 text-fg-subtle"
+                        class="text-fg-subtle"
+                        >(<span class="relative"
+                          ><span class="invisible">-</span
+                          ><span
+                            class="i-svg-spinners:ring-resize absolute inset-0 m-auto w-3 h-3"
+                            aria-hidden="true" /></span
+                        >)</span
                       >
-                        (<span class="i-svg-spinners:ring-resize w-3 h-3" aria-hidden="true" />)
-                      </span>
                       <span v-else-if="totalDepsCount !== null"
                         ><span class="text-fg-subtle">(</span
                         >{{ numberFormatter.format(totalDepsCount)
@@ -690,11 +744,11 @@ const showSkeleton = shallowRef(false)
                 >
                   <span class="i-svg-spinners:ring-resize w-3 h-3" aria-hidden="true" />
                 </span>
-                <span v-else-if="vulnTreeStatus === 'success'">
+                <span v-else-if="vulnTreeStatus === 'success' && !vulnScanFailed">
                   <span v-if="hasVulnerabilities" class="text-amber-700 dark:text-amber-500">
                     {{ numberFormatter.format(vulnCount) }}
                   </span>
-                  <span v-else class="inline-flex items-center gap-1 text-fg-muted">
+                  <span v-else class="inline-flex items-center gap-1 align-top text-fg-muted">
                     <span class="i-lucide:check w-3 h-3" aria-hidden="true" />
                     {{ numberFormatter.format(0) }}
                   </span>
@@ -853,6 +907,7 @@ const showSkeleton = shallowRef(false)
               :dist-tags="pkg['dist-tags'] ?? {}"
               :time="pkg.time"
               :selected-version="resolvedVersion ?? pkg['dist-tags']?.['latest']"
+              :preview-releases-url="previewReleasesUrl"
             />
 
             <!-- Install Scripts Warning -->

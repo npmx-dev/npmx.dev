@@ -109,6 +109,17 @@ describe('useFacetSelection', () => {
     expect(isFacetSelected('packageSize')).toBe(false)
   })
 
+  it('maps the facet ids that links shared before the forge-agnostic rename carry', async () => {
+    mockRouteQuery.value = 'githubStars,githubForks,githubIssues'
+
+    const { isFacetSelected, selectedFacets } = await useFacetSelectionInComponent()
+
+    expect(isFacetSelected('stars')).toBe(true)
+    expect(isFacetSelected('forks')).toBe(true)
+    expect(isFacetSelected('issues')).toBe(true)
+    expect(selectedFacets.value.map(facet => facet.id)).toEqual(['stars', 'forks', 'issues'])
+  })
+
   it('filters out invalid facets from query', async () => {
     mockRouteQuery.value = 'downloads,invalidFacet,types'
 
