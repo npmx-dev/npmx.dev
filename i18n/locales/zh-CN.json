@@ -342,9 +342,7 @@
       "tangled": "在 Tangled 上查看"
     },
     "collapse": "收起",
-    "collapse_with_name": "收起 {name}",
-    "expand": "展开",
-    "expand_with_name": "展开 {name}"
+    "expand": "展开"
   },
   "profile": {
     "display_name": "显示名称",
@@ -416,10 +414,7 @@
     "skills": {
       "title": "代理技能",
       "skills_available": "{count} 个技能可用 | {count} 个技能可用",
-      "compatible_with": "兼容 {tool}",
       "install": "安装",
-      "installation_method": "安装方法",
-      "learn_more": "了解更多",
       "available_skills": "可用技能",
       "click_to_expand": "点击展开",
       "no_description": "无描述",
@@ -428,8 +423,7 @@
         "refs": "{count} 个引用 | {count} 个引用",
         "assets": "{count} 个资源 | {count} 个资源"
       },
-      "view_source": "查看源代码",
-      "skills_cli": "技能 CLI"
+      "view_source": "查看源代码"
     },
     "links": {
       "main": "主页",
@@ -1024,8 +1018,7 @@
   "badges": {
     "provenance": {
       "verified": "已验证",
-      "verified_title": "已验证来源",
-      "verified_via": "已验证：通过 {provider} 发布"
+      "verified_title": "已验证来源"
     },
     "jsr": {
       "title": "也适用于 JSR"
@@ -1284,7 +1277,6 @@
       "search_label": "搜索包",
       "search_first": "搜索包…",
       "search_add": "添加另一个包…",
-      "searching": "搜索中…",
       "remove_package": "移除 {package}",
       "packages_selected": "已选择 {count}/{max} 个包。",
       "add_hint": "至少添加 2 个包以进行比较。"
@@ -1378,14 +1370,6 @@
         "vulnerabilities": {
           "label": "漏洞",
           "description": "已知安全漏洞"
-        },
-        "githubStars": {
-          "label": "GitHub 星标",
-          "description": "GitHub 仓库的星标数量"
-        },
-        "githubIssues": {
-          "label": "GitHub 问题数",
-          "description": "GitHub 仓库的问题数量"
         },
         "createdAt": {
           "label": "创建时间",

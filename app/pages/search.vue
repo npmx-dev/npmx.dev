@@ -456,7 +456,7 @@ async function navigateToPackage(packageName: string, options: { replace?: boole
 const pendingEnterQuery = shallowRef<string | null>(null)
 
 // Watch for results to navigate when Enter was pressed before results arrived,
-// or for "I'm feeling lucky" redirection when the query ends with "!" and there is the exact match.
+// or for "I'm feeling lucky" redirection when the query ends with "!" and there is an exact match.
 watch(
   displayResults,
   newResults => {
@@ -464,8 +464,11 @@ watch(
     const isFeelingLucky = rawQuery.endsWith('!')
     if (!pendingEnterQuery.value && !isFeelingLucky) return
 
+    const activeEl = document.activeElement as HTMLInputElement | null
+    const isSearchInputFocused = activeEl?.tagName === 'INPUT' && activeEl.type === 'search'
+
     // Drop a pending Enter once the user has moved on (clicked or tabbed away from the input)
-    if (pendingEnterQuery.value && document.activeElement?.tagName !== 'INPUT') {
+    if (pendingEnterQuery.value && !isSearchInputFocused) {
       pendingEnterQuery.value = null
       if (!isFeelingLucky) return
     }
@@ -473,13 +476,8 @@ watch(
     const target = pendingEnterQuery.value || rawQuery.replace(/!$/, '')
     if (!target) return
 
-    // Navigate if first result matches the query that was entered
+    // Navigate if the first result is an exact match for the query
     const firstResult = newResults[0]
-    // eslint-disable-next-line no-console
-    console.log('[search] watcher fired', {
-      pending: pendingEnterQuery.value,
-      firstResult: firstResult?.package.name,
-    })
     if (firstResult?.package.name === target) {
       pendingEnterQuery.value = null
       // Replace the `q=name!` entry so going back doesn't land on it and redirect again
@@ -505,8 +503,9 @@ function handleResultsKeydown(e: KeyboardEvent) {
   if (!keyboardShortcuts.value) {
     return
   }
-  // If the active element is an input, navigate to exact match or wait for results
-  if (e.key === 'Enter' && document.activeElement?.tagName === 'INPUT') {
+
+  // If the active element is the search input, navigate to exact match or wait for results
+  if (e.key === 'Enter' && (document.activeElement as HTMLInputElement | null)?.type === 'search') {
     // Get value directly from input (not from route query, which may be debounced)
     const inputValue = (document.activeElement as HTMLInputElement).value.trim()
     if (!inputValue) return
@@ -575,17 +574,11 @@ useSeoMeta({
     `${query.value ? $t('search.title_search', { search: query.value }) : $t('search.title_packages')} - npmx`,
   ogTitle: () =>
     `${query.value ? $t('search.title_search', { search: query.value }) : $t('search.title_packages')} - npmx`,
-  twitterTitle: () =>
-    `${query.value ? $t('search.title_search', { search: query.value }) : $t('search.title_packages')} - npmx`,
   description: () =>
     query.value
       ? $t('search.meta_description', { search: query.value })
       : $t('search.meta_description_packages'),
   ogDescription: () =>
-    query.value
-      ? $t('search.meta_description', { search: query.value })
-      : $t('search.meta_description_packages'),
-  twitterDescription: () =>
     query.value
       ? $t('search.meta_description', { search: query.value })
       : $t('search.meta_description_packages'),

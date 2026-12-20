@@ -270,10 +270,7 @@
     "skills": {
       "title": "Umiejętności agenta",
       "skills_available": "{count} dostępnych umiejętności | {count} dostępna umiejętność | {count} dostępne umiejętności | {count} dostępnych umiejętności | {count} dostępnych umiejętności",
-      "compatible_with": "Zgodne z {tool}",
       "install": "Zainstaluj",
-      "installation_method": "Metoda instalacji",
-      "learn_more": "Dowiedz się więcej",
       "available_skills": "Dostępne umiejętności",
       "click_to_expand": "Kliknij, aby rozwinąć",
       "no_description": "Brak opisu",
@@ -790,8 +787,7 @@
   "badges": {
     "provenance": {
       "verified": "zweryfikowane",
-      "verified_title": "Zweryfikowane pochodzenie",
-      "verified_via": "Zweryfikowane: opublikowane przez {provider}"
+      "verified_title": "Zweryfikowane pochodzenie"
     },
     "jsr": {
       "title": "dostępne także na JSR"
@@ -1043,7 +1039,6 @@
       "search_label": "Szukaj pakietów",
       "search_first": "Wyszukaj pakiet...",
       "search_add": "Dodaj kolejny pakiet...",
-      "searching": "Wyszukiwanie...",
       "remove_package": "Usuń {package}",
       "packages_selected": "Wybrano pakiety: {count}/{max}.",
       "add_hint": "Dodaj co najmniej 2 pakiety do porównania."

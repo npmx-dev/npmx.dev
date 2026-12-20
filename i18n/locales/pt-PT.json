@@ -342,9 +342,7 @@
       "tangled": "Ver no Tangled"
     },
     "collapse": "Recolher",
-    "collapse_with_name": "Recolher {name}",
-    "expand": "Expandir",
-    "expand_with_name": "Expandir {name}"
+    "expand": "Expandir"
   },
   "profile": {
     "display_name": "Nome a apresentar",
@@ -416,10 +414,7 @@
     "skills": {
       "title": "Agent Skills",
       "skills_available": "{count} skill disponível | {count} skills disponíveis",
-      "compatible_with": "Compatível com {tool}",
       "install": "Instalar",
-      "installation_method": "Método de instalação",
-      "learn_more": "Sabe mais",
       "available_skills": "Skills Disponíveis",
       "click_to_expand": "Clica para expandir",
       "no_description": "Sem descrição",
@@ -428,8 +423,7 @@
         "refs": "{count} ref | {count} refs",
         "assets": "{count} asset | {count} assets"
       },
-      "view_source": "Ver fonte",
-      "skills_cli": "skills CLI"
+      "view_source": "Ver fonte"
     },
     "links": {
       "main": "principal",
@@ -1008,8 +1002,7 @@
   "badges": {
     "provenance": {
       "verified": "verificado",
-      "verified_title": "Proveniência verificada",
-      "verified_via": "Verificado: publicado via {provider}"
+      "verified_title": "Proveniência verificada"
     },
     "jsr": {
       "title": "também disponível no JSR"
@@ -1268,7 +1261,6 @@
       "search_label": "Pesquisar por pacotes",
       "search_first": "Pesquisar por um pacote...",
       "search_add": "Adicionar outro pacote...",
-      "searching": "A pesquisar...",
       "remove_package": "Remover {package}",
       "packages_selected": "{count}/{max} pacotes selecionados.",
       "add_hint": "Adiciona pelo menos 2 pacotes para comparar."
@@ -1362,14 +1354,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilidades",
           "description": "Vulnerabilidades de segurança conhecidas"
-        },
-        "githubStars": {
-          "label": "Estrelas no GitHub",
-          "description": "Número de estrelas no repositório GitHub"
-        },
-        "githubIssues": {
-          "label": "Issues no GitHub",
-          "description": "Número de issues no repositório GitHub"
         },
         "createdAt": {
           "label": "Criado Em",
