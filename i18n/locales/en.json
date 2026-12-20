@@ -316,6 +316,7 @@
       "search": "Search features",
       "language": "Language",
       "keyboard_shortcuts": "Keyboard shortcuts",
+      "data_correction": "Data correction",
       "reset": "Reset"
     },
     "data_source": {
@@ -375,7 +376,9 @@
     "enable_changelog_autoscroll_description": "Auto scroll to or close to the requested version at package changelog",
     "reset_settings": "Reset all settings",
     "reset_settings_description": "Restore all settings to their default values. Your language is kept.",
-    "reset_settings_confirm": "Reset all settings to their defaults?"
+    "reset_settings_confirm": "Reset all settings to their defaults?",
+    "reset_data_correction": "Reset data correction",
+    "data_correction_description": "Download chart data correction settings (smoothing, anomaly fixing, and prediction) can be adjusted in the package downloads chart modal or on the compare page."
   },
   "i18n": {
     "missing_keys": "{count} missing translation | {count} missing translations",
@@ -519,10 +522,7 @@
     "skills": {
       "title": "Agent Skills",
       "skills_available": "{count} skill available | {count} skills available",
-      "compatible_with": "Compatible with {tool}",
       "install": "Install",
-      "installation_method": "Installation method",
-      "learn_more": "Learn more",
       "available_skills": "Available Skills",
       "click_to_expand": "Click to expand",
       "no_description": "No description",
@@ -531,8 +531,7 @@
         "refs": "{count} ref | {count} refs",
         "assets": "{count} asset | {count} assets"
       },
-      "view_source": "View source",
-      "skills_cli": "skills CLI"
+      "view_source": "View source"
     },
     "links": {
       "main": "main",
@@ -554,6 +553,10 @@
       "top_rank_tooltip": "This is among the top 10 most liked packages on npmx! (#{rank})",
       "top_rank_label": "#{rank}",
       "top_rank_link_label": "View likes leaderboard. This package is ranked #{rank}."
+    },
+    "social_mentions": {
+      "link_label": "{count} mentions on Bluesky | {count} mention on Bluesky | {count} mentions on Bluesky",
+      "tooltip": "View mentions on Bluesky"
     },
     "docs": {
       "contents": "Contents",
@@ -708,6 +711,8 @@
       "esm_removed": "Module type changed from ESM to CJS",
       "types_added": "TypeScript types added",
       "types_removed": "TypeScript types removed",
+      "install_scripts_added": "Install scripts added",
+      "install_scripts_removed": "Install scripts removed",
       "trusted_publisher_added": "Trusted publishing enabled",
       "trusted_publisher_removed": "Trusted publishing removed",
       "provenance_added": "Provenance enabled",
@@ -917,7 +922,8 @@
         "critical": "critical",
         "high": "high",
         "moderate": "moderate",
-        "low": "low"
+        "low": "low",
+        "unknown": "unknown"
       },
       "fixed_in_title": "Fixed in version {version}"
     },
