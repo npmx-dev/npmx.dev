@@ -85,8 +85,10 @@ const playgroundLinks = computed(() => {
     })
   }
 
+  const version = resolvedVersion.value
+  
   links.push({
-    url: `https://npmjs.dev/${packageData.name}`,
+    url: `https://npmjs.dev/${packageData.name}${version ? `@${version}` : ''}`,
     provider: 'npmjs.dev',
     providerName: 'npmjs.dev',
     label: 'npmjs.dev',
