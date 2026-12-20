@@ -443,6 +443,20 @@ function getFocusableElements(): HTMLElement[] {
  * Focus an element and scroll it into view
 // Watch for results to navigate when Enter was pressed before results arrived,
 // or for "I'm feeling lucky" redirection when the query ends with "!" and there is an exact match.
+ */
+function focusElement(el: HTMLElement) {
+  el.focus()
+  el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}
+
+// Navigate to package page
+async function navigateToPackage(packageName: string, options: { replace?: boolean } = {}) {
+  await navigateTo(packageRoute(packageName), options)
+}
+
+// Track the input value when user pressed Enter (for navigating when results arrive)
+const pendingEnterQuery = shallowRef<string | null>(null)
+
 if (import.meta.client) {
 watch(
   displayResults,
