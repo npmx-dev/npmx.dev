@@ -2113,12 +2113,6 @@
             "no_stable_versions": {
               "type": "string"
             },
-            "size_increase": {
-              "type": "string"
-            },
-            "size_decrease": {
-              "type": "string"
-            },
             "dep_increase": {
               "type": "string"
             },

@@ -614,8 +614,6 @@
     "timeline": {
       "load_more": "আরো লোড করুন",
       "load_error": "টাইমলাইন লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
-      "size_increase": "ইনস্টল সাইজ {percent}% বৃদ্ধি পেয়েছে ({size})",
-      "size_decrease": "ইনস্টল সাইজ {percent}% কমেছে ({size})",
       "dep_increase": "{count}টি ডিপেনডেন্সি যোগ হয়েছে",
       "dep_decrease": "{count}টি ডিপেনডেন্সি সরানো হয়েছে",
       "license_change": "লাইসেন্স {from} থেকে {to} এ পরিবর্তিত হয়েছে",

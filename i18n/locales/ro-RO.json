@@ -565,8 +565,6 @@
     "timeline": {
       "load_more": "Încarcă mai multe",
       "load_error": "Nu s-a putut încărca cronologia. Încearcă din nou mai târziu.",
-      "size_increase": "Dimensiunea instalării a crescut cu {percent}% ({size})",
-      "size_decrease": "Dimensiunea instalării a scăzut cu {percent}% ({size})",
       "dep_increase": "{count} dependențe adăugate",
       "dep_decrease": "{count} dependențe retrase",
       "license_change": "Licența a fost modificată de la {from} la {to}",

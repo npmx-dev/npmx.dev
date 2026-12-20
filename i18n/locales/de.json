@@ -573,8 +573,6 @@
     "timeline": {
       "load_more": "Mehr laden",
       "load_error": "Die Zeitleiste konnte nicht geladen werden. Bitte versuche es später erneut.",
-      "size_increase": "Die Installationsgröße hat sich um {percent} % ({size}) erhöht",
-      "size_decrease": "Die Installationsgröße wurde um {percent} % ({size}) reduziert",
       "dep_increase": "{count} Abhängigkeit hinzugefügt | {count} Abhängigkeiten hinzugefügt",
       "dep_decrease": "{count} Abhängigkeit entfernt | {count} Abhängigkeiten entfernt",
       "license_change": "Die Lizenz wurde von {from} auf {to} geändert",

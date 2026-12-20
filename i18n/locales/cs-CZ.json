@@ -689,8 +689,6 @@
       "load_more": "Načíst více",
       "load_error": "Nepodařilo se načíst časovou osu. Zkuste to prosím později.",
       "no_stable_versions": "Žádné stabilní verze k zobrazení. Vypněte „pouze stabilní verze“, chcete-li zahrnout předběžné verze.",
-      "size_increase": "Velikost instalace se zvýšila o {percent} % ({size})",
-      "size_decrease": "Velikost instalace se snížila o {percent} % ({size})",
       "dep_increase": "{count} závislost přidána | {count} závislosti přidány | {count} závislostí přidáno",
       "dep_decrease": "{count} závislost odstraněna | {count} závislosti odstraněny | {count} závislostí odstraněno",
       "license_change": "Licence se změnila z {from} na {to}",
