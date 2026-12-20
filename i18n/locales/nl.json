@@ -231,7 +231,7 @@
     "upload": {
       "section": "Package.json",
       "label": "Upload package.json",
-      "hint": "Plaats hier een package.json bestand, of kies een bestand. Alleen de velden met dependencies worden gelezen — er wordt niets naar een server geüpload",
+      "hint": "Plaats hier een package.json bestand, of kies een bestand. Het bestand zelf wordt nooit geüpload — alleen dependencynamen worden naar npm gestuurd, dependencynamen en versie-ranges naar npmx, en de eigenaar en naam van de GitHub-repository naar UNGH om statistieken op te zoeken",
       "clear": "leegmaken",
       "invalid_package_json": "Ongeldige package.json"
     },
@@ -512,10 +512,7 @@
     "skills": {
       "title": "Agent Skills",
       "skills_available": "{count} skill beschikbaar | {count} skills beschikbaar",
-      "compatible_with": "Compatibel met {tool}",
       "install": "Installeer",
-      "installation_method": "Installatie methode",
-      "learn_more": "Leer meer",
       "available_skills": "Beschikbare Skills",
       "click_to_expand": "Klik om uit te vouwen",
       "no_description": "Geen beschrijving",
@@ -524,8 +521,7 @@
         "refs": "{count} verwijzing | {count} verwijzingen",
         "assets": "{count} bestand | {count} bestanden"
       },
-      "view_source": "Bekijk bron",
-      "skills_cli": "skills CLI"
+      "view_source": "Bekijk bron"
     },
     "links": {
       "main": "Overzicht",
@@ -1184,8 +1180,7 @@
   "badges": {
     "provenance": {
       "verified": "geverifieerd",
-      "verified_title": "geverifieerde herkomstgegevens",
-      "verified_via": "Geverifieerd: gepubliceerd via {provider}"
+      "verified_title": "geverifieerde herkomstgegevens"
     },
     "staged_publish": {
       "label": "Gefaseerde publicatie",
@@ -1511,7 +1506,6 @@
       "search_label": "Zoek voor pakketten",
       "search_first": "Zoek voor een pakket...",
       "search_add": "Voeg nog een pakket toe...",
-      "searching": "Zoeken...",
       "remove_package": "Verwijder {package}",
       "packages_selected": "{count}/{max} pakketten geselecteerd.",
       "add_hint": "Voeg tenminste 2 pakketten toe om te vergelijken"
@@ -1605,18 +1599,6 @@
         "vulnerabilities": {
           "label": "Kwetsbaarheden",
           "description": "Bekende beveiliging kwetsbaarheden"
-        },
-        "githubStars": {
-          "label": "GitHub Sterren",
-          "description": "Aantal sterren van de GitHub-repository"
-        },
-        "githubForks": {
-          "label": "GitHub Forks",
-          "description": "Aantal forks van de GitHub-repository"
-        },
-        "githubIssues": {
-          "label": "GitHub Issues",
-          "description": "Aantal issues van de GitHub-repository"
         },
         "createdAt": {
           "label": "Aangemaakt op",

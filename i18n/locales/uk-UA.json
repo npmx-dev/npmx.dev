@@ -231,7 +231,7 @@
     "upload": {
       "section": "Package.json",
       "label": "Завантажте package.json",
-      "hint": "Перетягніть файл package.json сюди або виберіть файл. Зчитуються лише поля, що містять залежності — на сервер нічого не завантажується",
+      "hint": "Перетягніть файл package.json сюди або виберіть файл. Сам файл ніколи не завантажується — для отримання статистики до npm надсилаються лише назви залежностей, до npmx — назви залежностей і діапазони версій, а до UNGH — власник і назва GitHub-репозиторію",
       "clear": "Очистити",
       "invalid_package_json": "Недійсний package.json"
     },
@@ -511,10 +511,7 @@
     "skills": {
       "title": "Навички агента",
       "skills_available": "{count} навичка доступна | {count} навички доступні | {count} навичок доступно",
-      "compatible_with": "Сумісний з {tool}",
       "install": "Встановити",
-      "installation_method": "Метод встановлення",
-      "learn_more": "Дізнатися більше",
       "available_skills": "Доступні навички",
       "click_to_expand": "Клікніть, щоб розгорнути",
       "no_description": "Немає опису",
@@ -523,8 +520,7 @@
         "refs": "{count} посилання | {count} посилання | {count} посилань",
         "assets": "{count} ресурс | {count} ресурси | {count} ресурсів"
       },
-      "view_source": "Переглянути код",
-      "skills_cli": "CLI навичок"
+      "view_source": "Переглянути код"
     },
     "links": {
       "main": "огляд",
@@ -838,10 +834,6 @@
       "sparkline_zoom_reset": {
         "title": "Скинути масштаб · двічі клацніть діаграму або натисніть Esc",
         "aria_label": "Скинути масштаб"
-      },
-      "downloads_heatmap": {
-        "legend": {},
-        "copy_alt": {}
       }
     },
     "downloads": {
@@ -1167,8 +1159,7 @@
   "badges": {
     "provenance": {
       "verified": "перевірено",
-      "verified_title": "Перевірене походження",
-      "verified_via": "Перевірено: опубліковано через {provider}"
+      "verified_title": "Перевірене походження"
     },
     "jsr": {
       "title": "також доступно на JSR"
@@ -1490,7 +1481,6 @@
       "search_label": "Пошук пакетів",
       "search_first": "Знайти пакет...",
       "search_add": "Додати ще пакет...",
-      "searching": "Пошук...",
       "remove_package": "Видалити {package}",
       "packages_selected": "Вибрано {count}/{max} пакетів.",
       "add_hint": "Додайте щонайменше 2 пакети для порівняння."
@@ -1584,18 +1574,6 @@
         "vulnerabilities": {
           "label": "Вразливості",
           "description": "Відомі вразливості безпеки"
-        },
-        "githubStars": {
-          "label": "Зірки GitHub",
-          "description": "Кількість зірок у репозиторії GitHub"
-        },
-        "githubForks": {
-          "label": "Форки GitHub",
-          "description": "Кількість форків у репозиторії GitHub"
-        },
-        "githubIssues": {
-          "label": "Issues GitHub",
-          "description": "Кількість issues у репозиторії GitHub"
         },
         "createdAt": {
           "label": "Створено",
@@ -1926,7 +1904,6 @@
       "p2": "Спробуйте пізніше або {viewon}"
     },
     "version_unavailable": "Запитана версія недоступна.",
-    "copy_as_markdown": "Копіювати журнал змін як Markdown",
-    "ungh": {}
+    "copy_as_markdown": "Копіювати журнал змін як Markdown"
   }
 }

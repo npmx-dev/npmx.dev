@@ -1,6 +1,8 @@
 import { NO_DEPENDENCY_ID } from '#shared/utils/compare'
+import { repoApiPath } from '#shared/utils/repo-api'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
 import { getDependencyCount } from '~/utils/npm/dependency-count'
+import { getRepoMeta } from '#shared/utils/repository-meta'
 
 /**
  * Special display values for the "no dependency" column.
@@ -47,7 +49,7 @@ export interface PackageComparisonData {
     createdAt?: string
     engines?: { node?: string; npm?: string }
     deprecated?: string
-    github?: {
+    repo?: {
       stars?: number
       forks?: number
       issues?: number
@@ -71,6 +73,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
   const compactNumberFormatter = useCompactNumberFormatter()
   const bytesFormatter = useBytesFormatter()
   const packages = computed(() => toValue(packageNames))
+  const cachedFetch = useCachedFetch()
 
   // Cache of fetched data by package name (source of truth)
   const cache = shallowRef(new Map<string, PackageComparisonData>())
@@ -135,16 +138,14 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
             const resolvedVersion = versionData?.version
             if (!versionData || !resolvedVersion) return null
 
-            // Only target a specific version on the API endpoints when one was
-            // explicitly requested
-            const versionSuffix = requestedVersion
-              ? `/v/${encodeURIComponent(resolvedVersion)}`
-              : ''
+            // Always target the resolved version on the API endpoints. Unversioned
+            // URLs are cached by package name, so they would keep serving the old
+            // latest version after a new release.
+            const versionSuffix = `/v/${encodeURIComponent(resolvedVersion)}`
 
             // Fetch fast additional data in parallel (optional - failures are ok)
             const repoInfo = parseRepositoryInfo(pkg.repository)
-            const isGitHub = repoInfo?.provider === 'github'
-            const [downloads, analysis, vulns, likes, ghRepo, ghIssues] = await Promise.all([
+            const [downloads, analysis, vulns, likes, repoMeta, repoIssues] = await Promise.all([
               // Download counts are per-package, not per-version.
               $fetch<{ downloads: number }>(
                 `https://api.npmjs.org/downloads/point/last-week/${encodePackageName(name)}`,
@@ -155,18 +156,15 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               $fetch<VulnerabilityTreeResult>(
                 `/api/registry/vulnerabilities/${encodePackageName(name)}${versionSuffix}`,
               ).catch(() => null),
-              $fetch<PackageLikes>(`/api/social/likes/${encodePackageName(name)}`).catch(
+              $fetch<PublicPackageLikes>(`/api/social/likes/${encodePackageName(name)}`).catch(
                 () => null,
               ),
-              isGitHub
-                ? $fetch<{ repo: { stars?: number; forks?: number } }>(
-                    `https://ungh.cc/repos/${repoInfo.owner}/${repoInfo.repo}`,
-                  ).catch(() => null)
+              repoInfo
+                ? getRepoMeta(cachedFetch, repoInfo).catch(() => null)
                 : Promise.resolve(null),
-              isGitHub
-                ? $fetch<{ issues: number | null }>(
-                    `/api/github/issues/${repoInfo.owner}/${repoInfo.repo}`,
-                  )
+              // Radicle refs have no owner, and the route takes one as a path segment.
+              repoInfo?.owner
+                ? $fetch<{ issues: number | null }>(repoApiPath(repoInfo, 'issues'))
                     .then(res => (typeof res?.issues === 'number' ? res.issues : null))
                     .catch(() => null)
                 : Promise.resolve(null),
@@ -215,10 +213,10 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
                 createdAt: pkg.time?.created,
                 engines: analysis?.engines,
                 deprecated: versionData.deprecated,
-                github: {
-                  stars: typeof ghRepo?.repo?.stars === 'number' ? ghRepo.repo.stars : undefined,
-                  forks: typeof ghRepo?.repo?.forks === 'number' ? ghRepo.repo.forks : undefined,
-                  issues: ghIssues ?? undefined,
+                repo: {
+                  stars: repoMeta?.stars,
+                  forks: repoMeta?.forks,
+                  issues: repoIssues ?? undefined,
                 },
               },
               isBinaryOnly: isBinary,
@@ -247,17 +245,19 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
       Promise.all(
         namesToFetch.map(async spec => {
           try {
-            const { name, version: requestedVersion } = parsePackageSpec(spec)
-            // Reuse the version resolved during the first pass when one was pinned.
+            const { name } = parsePackageSpec(spec)
+            // Reuse the version resolved during the first pass. Packages that
+            // failed to resolve are not cached, so there is nothing to fill in.
             const resolvedVersion = cache.value.get(spec)?.package.version
-            const versionSuffix =
-              requestedVersion && resolvedVersion ? `/v/${encodeURIComponent(resolvedVersion)}` : ''
+            if (!resolvedVersion) return
 
             const installSize = await $fetch<{
               selfSize: number
               totalSize: number
               dependencyCount: number
-            }>(`/api/registry/install-size/${encodePackageName(name)}${versionSuffix}`)
+            }>(
+              `/api/registry/install-size/${encodePackageName(name)}/v/${encodeURIComponent(resolvedVersion)}`,
+            )
 
             // Update cache with install size
             const existing = cache.value.get(spec)
@@ -584,8 +584,8 @@ function computeFacetValue(
         status: totalDepCount > 50 ? 'warning' : 'neutral',
       }
     }
-    case 'githubStars': {
-      const stars = data.metadata?.github?.stars
+    case 'stars': {
+      const stars = data.metadata?.repo?.stars
       if (stars == null) return null
       return {
         raw: stars,
@@ -593,8 +593,8 @@ function computeFacetValue(
         status: 'neutral',
       }
     }
-    case 'githubForks': {
-      const forks = data.metadata?.github?.forks
+    case 'forks': {
+      const forks = data.metadata?.repo?.forks
       if (forks == null) return null
       return {
         raw: forks,
@@ -602,8 +602,8 @@ function computeFacetValue(
         status: 'neutral',
       }
     }
-    case 'githubIssues': {
-      const issues = data.metadata?.github?.issues
+    case 'issues': {
+      const issues = data.metadata?.repo?.issues
       if (issues == null) return null
       return {
         raw: issues,

@@ -457,10 +457,7 @@
     "skills": {
       "title": "এজেন্ট স্কিল",
       "skills_available": "{count}টি স্কিল উপলব্ধ | {count}টি স্কিল উপলব্ধ",
-      "compatible_with": "{tool} এর সাথে সামঞ্জস্যপূর্ণ",
       "install": "ইনস্টল করুন",
-      "installation_method": "ইনস্টলেশন পদ্ধতি",
-      "learn_more": "আরো জানুন",
       "available_skills": "উপলব্ধ স্কিলগুলি",
       "click_to_expand": "প্রসারিত করতে ক্লিক করুন",
       "no_description": "কোনো বিবরণ নেই",
@@ -469,8 +466,7 @@
         "refs": "{count}টি রেফ | {count}টি রেফ",
         "assets": "{count}টি অ্যাসেট | {count}টি অ্যাসেট"
       },
-      "view_source": "সোর্স দেখুন",
-      "skills_cli": "দক্ষতা CLI"
+      "view_source": "সোর্স দেখুন"
     },
     "links": {
       "main": "প্রধান",
@@ -1081,8 +1077,7 @@
   "badges": {
     "provenance": {
       "verified": "যাচাইকৃত",
-      "verified_title": "যাচাইকৃত প্রোভেন্স",
-      "verified_via": "যাচাইকৃত: {provider} এর মাধ্যমে প্রকাশিত"
+      "verified_title": "যাচাইকৃত প্রোভেন্স"
     },
     "jsr": {
       "title": "JSR-এও উপলব্ধ"
@@ -1404,7 +1399,6 @@
       "search_label": "প্যাকেজ অনুসন্ধান করুন",
       "search_first": "প্যাকেজ অনুসন্ধান করুন...",
       "search_add": "আরেকটি প্যাকেজ যোগ করুন...",
-      "searching": "অনুসন্ধান করা হচ্ছে...",
       "remove_package": "{package} সরান",
       "packages_selected": "{count}/{max}টি প্যাকেজ নির্বাচিত।",
       "add_hint": "তুলনা করার জন্য কমপক্ষে ২টি প্যাকেজ যোগ করুন।"
@@ -1498,18 +1492,6 @@
         "vulnerabilities": {
           "label": "নিরাপত্তা ঝুঁকি",
           "description": "পরিচিত নিরাপত্তা দুর্বলতা"
-        },
-        "githubStars": {
-          "label": "GitHub স্টার",
-          "description": "GitHub রিপোজিটরিতে স্টারের সংখ্যা"
-        },
-        "githubForks": {
-          "label": "GitHub ফর্ক",
-          "description": "GitHub রিপোজিটরিতে ফর্কের সংখ্যা"
-        },
-        "githubIssues": {
-          "label": "GitHub ইস্যু",
-          "description": "GitHub রিপোজিটরিতে ইস্যুর সংখ্যা"
         },
         "createdAt": {
           "label": "তৈরি হয়েছে",

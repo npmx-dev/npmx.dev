@@ -7,6 +7,13 @@ export const CACHE_MAX_AGE_ONE_HOUR = 60 * 60
 export const CACHE_MAX_AGE_ONE_DAY = 60 * 60 * 24
 export const CACHE_MAX_AGE_ONE_YEAR = 60 * 60 * 24 * 365
 
+// Cache-Control
+/** CDN cache for pages that only change when their data is published. */
+export const CACHE_CONTROL_PAGE_DAY = 'public, s-maxage=86400, stale-while-revalidate=604800'
+export const CACHE_CONTROL_PAGE_HOUR = 'public, s-maxage=3600, stale-while-revalidate=86400'
+/** A dist-tag (`latest`, `next`) resolves to a different version at any time, so it cannot be cached for long. */
+export const CACHE_CONTROL_PAGE_TAG = 'public, s-maxage=300, stale-while-revalidate=86400'
+
 /** Max packages per direct-deps-health API request (client batches to this size) */
 export const DIRECT_DEPS_HEALTH_MAX = 50
 
@@ -15,6 +22,8 @@ export const NPMX_SITE = 'https://npmx.dev'
 export const NPMX_DOCS_SITE = 'https://docs.npmx.dev'
 export const NPMX_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
 export const BLUESKY_API = 'https://public.api.bsky.app'
+/** Max actors per `app.bsky.actor.getProfiles` request; larger requests fail with a 400 */
+export const BLUESKY_GET_PROFILES_MAX = 25
 export const BLUESKY_COMMENTS_REQUEST = '/api/atproto/bluesky-comments'
 export const NPM_REGISTRY = 'https://registry.npmjs.org'
 export const NPM_API = 'https://api.npmjs.org'
@@ -58,16 +67,19 @@ export const ERROR_UNKNOWN_GIT_HOST =
 export const CONSTELLATION_HOST = 'constellation.microcosm.blue'
 export const SLINGSHOT_HOST = 'slingshot.microcosm.blue'
 
+export const SOCIAL_MENTIONS_MAX = 99
+
 // ATProtocol
 // References used to link packages to things that are not inherently atproto
-export const PACKAGE_SUBJECT_REF = (packageName: string) =>
-  `https://npmx.dev/package/${packageName}`
+export const packageSubjectRef = (packageName: string) => `https://npmx.dev/package/${packageName}`
 // OAuth scopes as we add new ones we need to check these on certain actions. If not redirect the user to login again to upgrade the scopes
 export const LIKES_SCOPE = `repo:${dev.npmx.feed.like.$nsid}`
 export const PROFILE_SCOPE = `repo:${dev.npmx.actor.profile.$nsid}`
 export const NPMX_DEV_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
 export const TID_CLOCK_ID = 3
 export const TYPEAHEAD_API = 'https://typeahead.waow.tech'
+export const SESSION_HINT_COOKIE = 'npmx_logged_in'
+export const SESSION_HINT_VALUE = '1'
 
 // Discord
 export const DISCORD_COMMUNITY_URL = 'https://chat.npmx.dev'

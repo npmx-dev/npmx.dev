@@ -253,10 +253,7 @@
     "skills": {
       "title": "एजंट कौशल्ये",
       "skills_available": "{count} कौशल्य उपलब्ध | {count} कौशल्ये उपलब्ध",
-      "compatible_with": "{tool} शी सुसंगत",
       "install": "स्थापित करा",
-      "installation_method": "स्थापना पद्धत",
-      "learn_more": "अधिक जाणून घ्या",
       "available_skills": "उपलब्ध कौशल्ये",
       "click_to_expand": "विस्तारित करण्यासाठी क्लिक करा",
       "no_description": "कोणतेही वर्णन नाही",
@@ -265,8 +262,7 @@
         "refs": "{count} संदर्भ | {count} संदर्भ",
         "assets": "{count} मालमत्ता | {count} मालमत्ता"
       },
-      "view_source": "स्रोत पहा",
-      "skills_cli": "Skills CLI"
+      "view_source": "स्रोत पहा"
     },
     "links": {
       "main": "मुख्य",
@@ -799,8 +795,7 @@
   "badges": {
     "provenance": {
       "verified": "सत्यापित",
-      "verified_title": "सत्यापित प्रोव्हनन्स",
-      "verified_via": "सत्यापित: {provider} मार्फत प्रकाशित"
+      "verified_title": "सत्यापित प्रोव्हनन्स"
     },
     "jsr": {
       "title": "JSR वरही उपलब्ध"
@@ -1056,7 +1051,6 @@
       "search_label": "पॅकेजेस शोधा",
       "search_first": "एखादे पॅकेज शोधा...",
       "search_add": "आणखी एक पॅकेज जोडा...",
-      "searching": "शोधत आहे...",
       "remove_package": "{package} काढा",
       "packages_selected": "{count}/{max} पॅकेजेस निवडली.",
       "add_hint": "तुलनेसाठी किमान 2 पॅकेजेस जोडा."

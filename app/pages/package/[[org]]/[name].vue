@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { assertValidPackageName } from '#shared/utils/npm'
+import { CACHE_CONTROL_PAGE_DAY, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { assertValidPackageName, isExactVersion } from '#shared/utils/npm'
 import { getDependencyCount } from '~/utils/npm/dependency-count'
 
 const readmeHeader = useTemplateRef('readmeHeader')
@@ -29,6 +30,12 @@ onMounted(() => {
 })
 
 const { packageName, requestedVersion } = usePackageRoute()
+
+if (requestedVersion.value) {
+  usePageCacheControl(
+    isExactVersion(requestedVersion.value) ? CACHE_CONTROL_PAGE_DAY : CACHE_CONTROL_PAGE_TAG,
+  )
+}
 
 const { data: resolvedVersion, status: resolvedStatus } = await useResolvedVersion(
   packageName,
@@ -150,7 +157,7 @@ const { data: skillsData } = useLazyFetch<SkillsListResponse>(
   { default: () => ({ package: '', version: '', skills: [] }) },
 )
 
-const { data: packageAnalysis } = usePackageAnalysis(packageName, requestedVersion)
+const { data: packageAnalysis } = usePackageAnalysis(packageName, resolvedVersion)
 const { data: moduleReplacement } = useModuleReplacement(packageName)
 
 if (
@@ -402,6 +409,33 @@ const { repositoryUrl } = useRepositoryUrl(displayVersion)
 const { repoRef } = useRepoMeta(repositoryUrl)
 
 const viewOnGitProvider = useViewOnGitProvider(() => repoRef.value?.provider)
+const githubRepoRef = computed(() => {
+  const ref = repoRef.value
+  if (ref?.provider !== 'github' || !ref.owner || !ref.repo) return null
+  return ref
+})
+// Client-only: a link at the bottom of the versions list isn't worth blocking SSR on pkg.pr.new
+const { data: previewReleasesAvailability, status: previewReleasesStatus } =
+  useLazyFetch<PkgPrNewAvailability | null>(
+    () => {
+      const ref = githubRepoRef.value
+      if (!ref) return ''
+      return `/api/registry/pkg-pr-new/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}`
+    },
+    {
+      enabled: () => !!githubRepoRef.value,
+      server: false,
+      default: () => null,
+    },
+  )
+// Nuxt carries the previous repository's data over to the new key until its request settles,
+// so only trust a response that succeeded for the current repository
+const previewReleasesUrl = computed(() => {
+  if (previewReleasesStatus.value !== 'success') return null
+  return previewReleasesAvailability.value?.hasReleases
+    ? previewReleasesAvailability.value.url
+    : null
+})
 
 // Check if a version has provenance/attestations
 // The dist object may have attestations that aren't in the base type
@@ -478,10 +512,8 @@ useHead({
 useSeoMeta({
   title: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
   ogTitle: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
-  twitterTitle: () => (pkg.value?.name ? `${pkg.value.name} - npmx` : 'Package - npmx'),
   description: () => pkg.value?.description ?? '',
   ogDescription: () => pkg.value?.description ?? '',
-  twitterDescription: () => pkg.value?.description ?? '',
 })
 
 const showSkeleton = shallowRef(false)
@@ -592,10 +624,14 @@ const showSkeleton = shallowRef(false)
                           vulnTreeStatus === 'pending' ||
                           (installSizeStatus === 'pending' && !vulnTree)
                         "
-                        class="inline-flex items-center gap-1 text-fg-subtle"
+                        class="text-fg-subtle"
+                        >(<span class="relative"
+                          ><span class="invisible">-</span
+                          ><span
+                            class="i-svg-spinners:ring-resize absolute inset-0 m-auto w-3 h-3"
+                            aria-hidden="true" /></span
+                        >)</span
                       >
-                        (<span class="i-svg-spinners:ring-resize w-3 h-3" aria-hidden="true" />)
-                      </span>
                       <span v-else-if="totalDepsCount !== null"
                         ><span class="text-fg-subtle">(</span
                         >{{ numberFormatter.format(totalDepsCount)
@@ -694,7 +730,7 @@ const showSkeleton = shallowRef(false)
                   <span v-if="hasVulnerabilities" class="text-amber-700 dark:text-amber-500">
                     {{ numberFormatter.format(vulnCount) }}
                   </span>
-                  <span v-else class="inline-flex items-center gap-1 text-fg-muted">
+                  <span v-else class="inline-flex items-center gap-1 align-top text-fg-muted">
                     <span class="i-lucide:check w-3 h-3" aria-hidden="true" />
                     {{ numberFormatter.format(0) }}
                   </span>
@@ -847,6 +883,7 @@ const showSkeleton = shallowRef(false)
               :dist-tags="pkg['dist-tags'] ?? {}"
               :time="pkg.time"
               :selected-version="resolvedVersion ?? pkg['dist-tags']?.['latest']"
+              :preview-releases-url="previewReleasesUrl"
             />
 
             <!-- Install Scripts Warning -->

@@ -4,10 +4,8 @@ import { ACCENT_COLORS, DISCORD_COMMUNITY_URL } from '#shared/utils/constants'
 useSeoMeta({
   title: () => `${$t('brand.title')} - npmx`,
   ogTitle: () => `${$t('brand.title')} - npmx`,
-  twitterTitle: () => `${$t('brand.title')} - npmx`,
   description: () => $t('brand.meta_description'),
   ogDescription: () => $t('brand.meta_description'),
-  twitterDescription: () => $t('brand.meta_description'),
 })
 
 defineOgImage(

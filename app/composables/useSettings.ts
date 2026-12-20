@@ -125,7 +125,27 @@ export function useSettings() {
     settings: settingsRef,
     resetSettings,
     areSettingsDefault,
+    resetChartFilter,
+    areChartFilterDefault,
   }
+}
+
+/**
+ * Whether chart data correction settings match their defaults.
+ */
+function areChartFilterDefault() {
+  if (!settingsRef) return true
+
+  return isEqual(settingsRef.value.chartFilter, DEFAULT_SETTINGS.chartFilter)
+}
+
+/**
+ * Restore chart data correction settings to their defaults.
+ */
+function resetChartFilter() {
+  if (!settingsRef) return
+
+  settingsRef.value.chartFilter = structuredClone(DEFAULT_SETTINGS.chartFilter)
 }
 
 /**
