@@ -84,7 +84,7 @@ describe('README image color mode', () => {
 
   it('preserves the prehydrated image until the saved theme is available', async () => {
     const colorMode = useColorMode()
-    colorMode.unknown = true 
+    colorMode.unknown = true
     const root = document.documentElement
     const previousTheme = root.dataset.theme
     root.dataset.theme = 'dark'
