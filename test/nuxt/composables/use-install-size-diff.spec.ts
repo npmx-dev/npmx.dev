@@ -129,6 +129,71 @@ describe('useInstallSizeDiff', () => {
       const { comparisonVersion } = useInstallSizeDiff('test', '2.0.0-beta.1', pkg, null)
       expect(comparisonVersion.value).toBeNull()
     })
+
+    it('compares a prerelease against the previous prerelease in the same release line', () => {
+      const pkg = createPackage(
+        'test',
+        {
+          '8.0.0': '2024-01-01',
+          '9.0.0': '2025-01-01',
+          '10.0.0': '2026-01-01',
+          '11.0.0-alpha.4': '2026-10-01',
+          '11.0.0-alpha.5': '2026-10-05',
+          '9.0.1': '2026-10-06',
+          '10.0.1': '2026-10-07',
+          '11.0.0-alpha.6': '2026-10-08',
+        },
+        { latest: '10.0.1', next: '11.0.0-alpha.6' },
+      )
+
+      const { comparisonVersion } = useInstallSizeDiff('test', '11.0.0-alpha.6', pkg, null)
+      expect(comparisonVersion.value).toBe('11.0.0-alpha.5')
+    })
+
+    it('compares across prerelease channels within the same release line', () => {
+      const pkg = createPackage(
+        'test',
+        {
+          '1.0.0': '2025-01-01',
+          '2.0.0-alpha.2': '2026-01-01',
+          '2.0.0-beta.0': '2026-02-01',
+        },
+        { latest: '1.0.0', next: '2.0.0-beta.0' },
+      )
+
+      const { comparisonVersion } = useInstallSizeDiff('test', '2.0.0-beta.0', pkg, null)
+      expect(comparisonVersion.value).toBe('2.0.0-alpha.2')
+    })
+
+    it('does not compare a prerelease against an unrelated older prerelease line', () => {
+      const pkg = createPackage(
+        'test',
+        {
+          '1.0.0': '2025-01-01',
+          '1.1.0-alpha.1': '2025-02-01',
+          '1.2.0': '2025-06-01',
+          '2.0.0-beta.1': '2026-01-01',
+        },
+        { latest: '1.2.0', next: '2.0.0-beta.1' },
+      )
+
+      const { comparisonVersion } = useInstallSizeDiff('test', '2.0.0-beta.1', pkg, null)
+      expect(comparisonVersion.value).toBe('1.2.0')
+    })
+
+    it('compares a follow-up prerelease against the prior one even without stable versions', () => {
+      const pkg = createPackage(
+        'test',
+        {
+          '2.0.0-beta.1': '2026-01-01',
+          '2.0.0-beta.2': '2026-02-01',
+        },
+        { latest: '2.0.0-beta.2' },
+      )
+
+      const { comparisonVersion } = useInstallSizeDiff('test', '2.0.0-beta.2', pkg, null)
+      expect(comparisonVersion.value).toBe('2.0.0-beta.1')
+    })
   })
 
   describe('diff', () => {
@@ -499,16 +564,16 @@ describe('useInstallSizeDiff', () => {
         '1.0.0': '2020-01-01',
         '1.1.0': '2021-01-01',
         '2.0.0-beta.1': '2022-01-01',
-        '2.0.0-beta.2': '2022-02-01',
+        '2.1.0-beta.1': '2022-02-01',
       })
       fetchSpy.mockImplementation((url: string) => {
         if (url.includes('/v/2.0.0-beta.1'))
           return Promise.resolve(
             createInstallSize('my-pkg', { version: '2.0.0-beta.1', totalSize: 13000 }),
           )
-        if (url.includes('/v/2.0.0-beta.2'))
+        if (url.includes('/v/2.1.0-beta.1'))
           return Promise.resolve(
-            createInstallSize('my-pkg', { version: '2.0.0-beta.2', totalSize: 14000 }),
+            createInstallSize('my-pkg', { version: '2.1.0-beta.1', totalSize: 14000 }),
           )
         return Promise.resolve(createInstallSize('my-pkg', { version: '1.1.0', totalSize: 10000 }))
       })
@@ -518,7 +583,7 @@ describe('useInstallSizeDiff', () => {
       await vi.waitFor(() => expect(diff.value?.currentSize).toBe(13000))
 
       // Both prereleases compare against 1.1.0, so only the current version changes.
-      version.value = '2.0.0-beta.2'
+      version.value = '2.1.0-beta.1'
 
       await vi.waitFor(() => expect(diff.value?.currentSize).toBe(14000))
       expect(diff.value?.comparisonVersion).toBe('1.1.0')
