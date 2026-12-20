@@ -45,8 +45,6 @@ const REPEAT_ICON_VIEWBOX = 24
 /** Label characters the icon takes the place of, including the gap before it */
 const REPEAT_ICON_LENGTH = 2
 
-/** Below this scale labels are unreadable, so only the shape of the tree is drawn */
-const MIN_LABEL_SCALE = 0.6
 /** Smallest scale used to fit a tree; larger trees start centered on the root instead */
 const MIN_FIT_SCALE = 0.25
 const FIT_PADDING = 32
@@ -56,26 +54,24 @@ function truncate(text: string, maxLength = MAX_NAME_LENGTH): string {
   return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text
 }
 
-/** Label geometry in tree coordinates. When zoomed out, labels keep their size on screen. */
-export function getLabel(node: DependencyTreeNode, scale: number) {
-  const unit = scale < MIN_LABEL_SCALE ? 1 / scale : 1
+/** Label geometry in tree coordinates */
+export function getLabel(node: DependencyTreeNode) {
   const name = truncate(node.name)
   const iconLength = node.expandedId === null ? 0 : REPEAT_ICON_LENGTH
   const maxVersionLength = MAX_LABEL_LENGTH - name.length - iconLength
   const version = node.version ? truncate(`@${node.version}`, maxVersionLength) : ''
-  const fontSize = FONT_SIZE * unit
-  const x = node.x + LABEL_OFFSET * unit
-  const versionX = x + name.length * fontSize * GLYPH_RATIO
-  const width = (name.length + version.length) * fontSize * GLYPH_RATIO
-  const contentEnd = x + width + iconLength * fontSize * GLYPH_RATIO
+  const x = node.x + LABEL_OFFSET
+  const versionX = x + name.length * FONT_SIZE * GLYPH_RATIO
+  const width = (name.length + version.length) * FONT_SIZE * GLYPH_RATIO
+  const contentEnd = x + width + iconLength * FONT_SIZE * GLYPH_RATIO
   // The icon is as large as the text and ends where its reserved space does
-  const iconX = iconLength > 0 ? contentEnd - fontSize : null
-  return { name, version, fontSize, x, versionX, iconX, width, end: contentEnd + 6 * unit }
+  const iconX = iconLength > 0 ? contentEnd - FONT_SIZE : null
+  return { name, version, x, versionX, iconX, width, end: contentEnd + 6 }
 }
 
 /** Right edge of what is always drawn for a node; its outgoing edges start here. */
-function getNodeEnd(node: DependencyTreeNode, scale: number): number {
-  return !node.parent || scale < MIN_LABEL_SCALE ? node.x : getLabel(node, scale).end
+function getNodeEnd(node: DependencyTreeNode): number {
+  return node.parent ? getLabel(node).end : node.x
 }
 
 export function fitTree(
@@ -119,7 +115,7 @@ export function findNodeAt(
   for (const node of nodes) {
     if (!node.parent) continue
     const start = toScreen(node, viewport)
-    const end = toScreen({ x: getNodeEnd(node, viewport.scale), y: node.y }, viewport)
+    const end = toScreen({ x: getNodeEnd(node), y: node.y }, viewport)
     const dx = Math.max(start.x - point.x, 0, point.x - end.x)
     const distance = Math.hypot(dx, start.y - point.y)
     if (distance < closestDistance) {
@@ -139,7 +135,7 @@ function drawEdges(
   ctx.beginPath()
   for (const node of nodes) {
     if (!node.parent) continue
-    const startX = getNodeEnd(node.parent, viewport.scale)
+    const startX = getNodeEnd(node.parent)
     const startY = node.parent.y
 
     const start = toScreen({ x: startX, y: startY }, viewport)
@@ -211,51 +207,57 @@ function drawRepeatIcon(
   ctx.restore()
 }
 
-function isActive(node: DependencyTreeNode, { selectedId, hoveredId }: DrawOptions): boolean {
+function isHighlighted(node: DependencyTreeNode, { selectedId, hoveredId }: DrawOptions): boolean {
   return node.id === selectedId || node.id === hoveredId
 }
 
-function drawNode(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, options: DrawOptions) {
-  const { viewport, colors, fontFamily, selectedId, connectorLength } = options
-  const { scale } = viewport
+function drawDot(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, options: DrawOptions) {
+  const { viewport, colors } = options
   const isVulnerable = node.vulnerabilities.length > 0
-  const isHighlighted = isActive(node, options)
-  const radius = Math.max((isVulnerable || isHighlighted ? 5 : 3) * scale, isVulnerable ? 3 : 1.5)
+  const size = isVulnerable || isHighlighted(node, options) ? 5 : 3
+  const radius = Math.max(size * viewport.scale, isVulnerable ? 3 : 1.5)
 
-  ctx.globalAlpha = node.status === 'pending' ? 0.5 : 1
   ctx.fillStyle = node.hasVulnerablePath ? colors.fgError! : colors.fgSubtle!
   ctx.beginPath()
-  ctx.arc(node.x, node.y, radius / scale, 0, Math.PI * 2)
+  ctx.arc(node.x, node.y, radius / viewport.scale, 0, Math.PI * 2)
   ctx.fill()
+}
 
-  if (node.parent && (isHighlighted || scale >= MIN_LABEL_SCALE)) {
-    const label = getLabel(node, scale)
-    if (isHighlighted) {
-      // Keep edges from running through a label shown on top of a zoomed out tree
-      ctx.fillStyle = colors.bg!
-      ctx.fillRect(label.x, node.y - label.fontSize / 2, label.end - label.x, label.fontSize)
-    }
-    ctx.font = `${label.fontSize}px ${fontFamily}`
-    const defaultColor = label.iconX === null ? colors.fg! : colors.fgMuted!
-    ctx.fillStyle = isVulnerable ? colors.fgError! : isHighlighted ? colors.accent! : defaultColor
-    ctx.fillText(label.name, label.x, node.y)
-    if (label.version) {
-      ctx.fillStyle = colors.fgMuted!
-      ctx.fillText(label.version, label.versionX, node.y)
-    }
-    if (label.iconX !== null) {
-      drawRepeatIcon(ctx, label.iconX, node.y, label.fontSize, colors.fgMuted!)
-    }
+function drawLabel(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, options: DrawOptions) {
+  if (!node.parent) return
+  const { colors } = options
+  const label = getLabel(node)
 
-    if (node.deprecated) {
-      drawLine(ctx, label.x, label.x + label.width, node.y, colors.fgError!)
-    }
-    if (node.id === selectedId && connectorLength > 0) {
-      const color = isVulnerable ? colors.fgError! : colors.borderHover!
-      drawLine(ctx, label.end, label.end + connectorLength / scale, node.y, color)
-    }
+  const defaultColor = label.iconX === null ? colors.fg! : colors.fgMuted!
+  const activeColor = isHighlighted(node, options) ? colors.accent! : defaultColor
+  ctx.fillStyle = node.vulnerabilities.length > 0 ? colors.fgError! : activeColor
+  ctx.fillText(label.name, label.x, node.y)
+  if (label.version) {
+    ctx.fillStyle = colors.fgMuted!
+    ctx.fillText(label.version, label.versionX, node.y)
   }
-  ctx.globalAlpha = 1
+}
+
+/** Draw what some labels have besides text: repeat icon, deprecation strikethrough, connector */
+function drawLabelExtras(
+  ctx: CanvasRenderingContext2D,
+  node: DependencyTreeNode,
+  { viewport, colors, selectedId, connectorLength }: DrawOptions,
+) {
+  const hasConnector = node.id === selectedId && connectorLength > 0
+  if (!node.parent || (node.expandedId === null && !node.deprecated && !hasConnector)) return
+  const label = getLabel(node)
+
+  if (label.iconX !== null) {
+    drawRepeatIcon(ctx, label.iconX, node.y, FONT_SIZE, colors.fgMuted!)
+  }
+  if (node.deprecated) {
+    drawLine(ctx, label.x, label.x + label.width, node.y, colors.fgError!)
+  }
+  if (hasConnector) {
+    const color = node.vulnerabilities.length > 0 ? colors.fgError! : colors.borderHover!
+    drawLine(ctx, label.end, label.end + connectorLength / viewport.scale, node.y, color)
+  }
 }
 
 /** Draw the visible part of the tree. Expects a context scaled to CSS pixels. */
@@ -264,7 +266,7 @@ export function drawDependencyTree(
   nodes: DependencyTreeNode[],
   options: DrawOptions,
 ) {
-  const { viewport, width, height, colors } = options
+  const { viewport, width, height, colors, fontFamily } = options
   const { x, y, scale } = viewport
   const root = nodes[0]
 
@@ -289,22 +291,25 @@ export function drawDependencyTree(
     )
   }
 
-  const activeNodes: DependencyTreeNode[] = []
-  for (const node of nodes) {
-    if (isActive(node, options)) {
-      activeNodes.push(node)
-      continue
-    }
+  const visibleNodes = nodes.filter(node => {
     const screen = toScreen(node, viewport)
-    const isVisible =
+    return (
       screen.x >= -TREE_COLUMN_WIDTH * scale &&
       screen.x <= width + HIT_RADIUS &&
       screen.y >= -TREE_ROW_HEIGHT &&
       screen.y <= height + TREE_ROW_HEIGHT
-    if (isVisible) drawNode(ctx, node, options)
+    )
+  })
+
+  // Draw text in a separate cycle to optimise performance
+  ctx.font = `${FONT_SIZE}px ${fontFamily}`
+  for (const drawPart of [drawDot, drawLabel, drawLabelExtras]) {
+    for (const node of visibleNodes) {
+      ctx.globalAlpha = node.status === 'pending' ? 0.5 : 1
+      drawPart(ctx, node, options)
+    }
   }
-  // Active packages go last so their labels stay on top of their neighbours
-  for (const node of activeNodes) drawNode(ctx, node, options)
+  ctx.globalAlpha = 1
   drawRootLabel(ctx, root, options)
 
   ctx.restore()

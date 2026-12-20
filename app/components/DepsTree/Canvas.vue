@@ -134,7 +134,7 @@ const cardAnchor = computed(() => {
   if (!node || !canvas) return null
 
   const start = toScreen(node, viewport.value)
-  const end = toScreen({ x: getLabel(node, viewport.value.scale).end, y: node.y }, viewport.value)
+  const end = toScreen({ x: getLabel(node).end, y: node.y }, viewport.value)
   return {
     contextElement: canvas,
     getBoundingClientRect() {

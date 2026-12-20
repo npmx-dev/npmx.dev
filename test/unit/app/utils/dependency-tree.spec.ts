@@ -249,16 +249,17 @@ describe('packages with several dependents', () => {
 
   it('reserves space for the icon only on linked repeats', () => {
     const repeat = nodes.find(node => node.expandedId !== null)!
-    const label = getLabel(repeat, 1)
+    const label = getLabel(repeat)
     expect(label.iconX).toBeGreaterThan(label.x + label.width)
-    expect(label.iconX! + label.fontSize).toBeLessThan(label.end)
-    expect(getLabel({ ...repeat, expandedId: null }, 1).iconX).toBeNull()
+    const iconSize = 12
+    expect(label.iconX! + iconSize).toBeLessThan(label.end)
+    expect(getLabel({ ...repeat, expandedId: null }).iconX).toBeNull()
   })
 
   it('keeps labels of repeats within the tree column', () => {
     const repeat = nodes.find(node => node.expandedId !== null)!
     const long = { ...repeat, name: 'n'.repeat(50), version: '1'.repeat(50) }
-    expect(getLabel(long, 1).end - long.x).toBeLessThan(TREE_COLUMN_WIDTH)
+    expect(getLabel(long).end - long.x).toBeLessThan(TREE_COLUMN_WIDTH)
   })
 })
 
