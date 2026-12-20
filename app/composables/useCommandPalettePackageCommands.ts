@@ -41,10 +41,10 @@ export function useCommandPalettePackageCommands(
       const codeLink = {
         name: 'code' as const,
         params: {
-          org: org || undefined,
+          org: org || null,
           packageName: name,
           version: resolvedContext.resolvedVersion,
-          filePath: '',
+          filePath: null,
         },
       }
 

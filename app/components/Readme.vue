@@ -119,7 +119,7 @@ function handleClick(event: MouseEvent) {
 <template>
   <article
     v-image-color-mode="colorMode.unknown ? undefined : colorMode.preference"
-    class="readme max-w-[70ch] lg:max-w-none px-1"
+    class="readme max-w-[48.125rem] lg:max-w-none px-1"
     dir="auto"
     v-html="html"
     :style="{

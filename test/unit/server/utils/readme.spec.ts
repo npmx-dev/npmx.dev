@@ -27,8 +27,6 @@ function createRepoInfo(overrides?: Partial<RepositoryInfo>): RepositoryInfo {
     provider: 'github',
     owner: 'test-owner',
     repo: 'test-repo',
-    rawBaseUrl: 'https://raw.githubusercontent.com/test-owner/test-repo/HEAD',
-    blobBaseUrl: 'https://github.com/test-owner/test-repo/blob/HEAD',
     ...overrides,
   }
 }
@@ -278,8 +276,6 @@ describe('Markdown File URL Resolution', () => {
       const repoInfo = createRepoInfo({
         owner: 'withastro',
         repo: 'astro',
-        rawBaseUrl: 'https://raw.githubusercontent.com/withastro/astro/HEAD',
-        blobBaseUrl: 'https://github.com/withastro/astro/blob/HEAD',
         directory: 'packages/astro',
       })
       const markdown = `[contributing guide](/CONTRIBUTING.md)`
@@ -426,13 +422,58 @@ describe('Markdown File URL Resolution', () => {
     })
   })
 
+  describe('mailto links and email addresses', () => {
+    it('leaves autolinked email addresses unchanged with repository info', async () => {
+      const repoInfo = createRepoInfo({
+        owner: 'debug-js',
+        repo: 'debug',
+      })
+      const markdown = `Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca>`
+      const result = await renderReadmeHtml(markdown, 'debug', repoInfo)
+      expect(result.html).toContain('href="mailto:tj@vision-media.ca"')
+      expect(result.html).not.toContain('raw.githubusercontent.com')
+    })
+
+    it('leaves markdown mailto: links with custom text unchanged', async () => {
+      const repoInfo = createRepoInfo()
+      const markdown = `[Contact TJ](mailto:tj@vision-media.ca?subject=Hello)`
+      const result = await renderReadmeHtml(markdown, 'test-pkg', repoInfo)
+      expect(result.html).toContain('href="mailto:tj@vision-media.ca?subject=Hello"')
+      expect(result.html).toContain('>Contact TJ</a>')
+      expect(result.html).not.toContain('raw.githubusercontent.com')
+    })
+
+    it('leaves raw HTML mailto: links unchanged with repository info', async () => {
+      const repoInfo = createRepoInfo()
+      const markdown = `<a href="mailto:tj@vision-media.ca">Email</a>`
+      const result = await renderReadmeHtml(markdown, 'test-pkg', repoInfo)
+      expect(result.html).toContain('href="mailto:tj@vision-media.ca"')
+      expect(result.html).not.toContain('raw.githubusercontent.com')
+    })
+
+    it('leaves mailto: links unchanged without repository info (no jsdelivr fallback)', async () => {
+      const markdown = `Contact <tj@vision-media.ca>`
+      const result = await renderReadmeHtml(markdown, 'test-pkg')
+      expect(result.html).toContain('href="mailto:tj@vision-media.ca"')
+      expect(result.html).not.toContain('cdn.jsdelivr.net')
+    })
+
+    it('does not turn package@version into a mailto: link', async () => {
+      const repoInfo = createRepoInfo()
+      const markdown = `Install debug@4.3.4 to reproduce`
+      const result = await renderReadmeHtml(markdown, 'test-pkg', repoInfo)
+      expect(result.html).toContain('debug@4.3.4')
+      expect(result.html).not.toContain('mailto:')
+    })
+  })
+
   describe('different git providers', () => {
     it('uses correct blob URL format for GitLab', async () => {
       const repoInfo = createRepoInfo({
         provider: 'gitlab',
         host: 'gitlab.com',
-        rawBaseUrl: 'https://gitlab.com/owner/repo/-/raw/HEAD',
-        blobBaseUrl: 'https://gitlab.com/owner/repo/-/blob/HEAD',
+        owner: 'owner',
+        repo: 'repo',
       })
       const markdown = `[Docs](./docs/guide.md)`
       const result = await renderReadmeHtml(markdown, 'test-pkg', repoInfo)
@@ -445,8 +486,8 @@ describe('Markdown File URL Resolution', () => {
     it('uses correct blob URL format for Bitbucket', async () => {
       const repoInfo = createRepoInfo({
         provider: 'bitbucket',
-        rawBaseUrl: 'https://bitbucket.org/owner/repo/raw/HEAD',
-        blobBaseUrl: 'https://bitbucket.org/owner/repo/src/HEAD',
+        owner: 'owner',
+        repo: 'repo',
       })
       const markdown = `[Readme](./other/README.md)`
       const result = await renderReadmeHtml(markdown, 'test-pkg', repoInfo)
