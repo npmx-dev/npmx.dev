@@ -386,17 +386,23 @@ watch(
 
 // Track hash manually since we update it via history API to avoid scroll
 const currentHash = shallowRef('')
+const anchorLine = shallowRef<number | null>(null)
 
 onMounted(() => {
   currentHash.value = window.location.hash
 })
 
-useEventListener('popstate', () => (currentHash.value = window.location.hash))
+// External navigation (back/forward) replaces the selection, so the old anchor no longer applies
+useEventListener('popstate', () => {
+  anchorLine.value = null
+  currentHash.value = window.location.hash
+})
 
 // Also sync when route changes (e.g., navigating to a different file)
 watch(
   () => route.hash,
   hash => {
+    anchorLine.value = null
     currentHash.value = hash
   },
 )
@@ -447,11 +453,13 @@ function handleLineClick(lineNum: number, event: MouseEvent) {
   let newHash: string
   if (event.shiftKey && selectedLines.value) {
     // Shift+click: select range
-    const start = Math.min(selectedLines.value.start, lineNum)
-    const end = Math.max(selectedLines.value.end, lineNum)
+    const anchor = anchorLine.value ?? selectedLines.value.start
+    const start = Math.min(anchor, lineNum)
+    const end = Math.max(anchor, lineNum)
     newHash = `#L${start}-L${end}`
   } else {
     // Single click: select line
+    anchorLine.value = lineNum
     newHash = `#L${lineNum}`
   }
 
