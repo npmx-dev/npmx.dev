@@ -49,11 +49,11 @@
   "dependencies": {
     "@atcute/bluesky-richtext-segmenter": "3.0.2",
     "@atcute/tid": "1.1.4",
-    "@atproto-labs/fetch-node": "0.6.1",
-    "@atproto/api": "0.34.2",
-    "@atproto/lex": "0.8.4",
-    "@atproto/lex-password-session": "0.4.1",
-    "@atproto/oauth-client-node": "0.6.1",
+    "@atproto-labs/fetch-node": "0.6.0",
+    "@atproto/api": "0.20.41",
+    "@atproto/lex": "0.3.6",
+    "@atproto/lex-password-session": "0.2.0",
+    "@atproto/oauth-client-node": "0.3.15",
     "@deno/doc": "jsr:^0.189.1",
     "@floating-ui/vue": "2.0.2",
     "@iconify-json/lucide": "1.2.168",
@@ -101,7 +101,7 @@
     "nuxt-og-image": "7.4.1",
     "ofetch": "1.5.1",
     "ohash": "2.0.12",
-    "packumeta": "0.5.0",
+    "packumeta": "0.4.1",
     "perfect-debounce": "2.1.0",
     "sanitize-html": "2.19.0",
     "shiki": "4.6.1",
@@ -149,7 +149,7 @@
     "markdown-it-anchor": "10.1.0",
     "msw": "catalog:msw",
     "msw-storybook-addon": "catalog:storybook",
-    "rolldown": "1.5.1",
+    "rolldown": "1.2.4",
     "schema-dts": "2.1.0",
     "storybook": "catalog:storybook",
     "storybook-i18n": "catalog:storybook",
@@ -162,7 +162,7 @@
   "engines": {
     "node": "26"
   },
-  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9",
+  "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
   "storybook": {
     "url": "https://storybook.npmx.dev"
   }
