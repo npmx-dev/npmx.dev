@@ -676,6 +676,8 @@ describe('usePackageComparison', () => {
         expect(status.value).toBe('success')
       })
 
+      // a dropped package would also have no vulnerabilities, so pin that it's still there
+      expect(packagesData.value[0]?.package.name).toBe('vulns-fetch-failed')
       expect(packagesData.value[0]?.vulnerabilities).toBeUndefined()
       expect(getFacetValues('vulnerabilities')[0]).toBeNull()
     })
@@ -692,6 +694,7 @@ describe('usePackageComparison', () => {
         expect(status.value).toBe('success')
       })
 
+      expect(packagesData.value[0]?.package.name).toBe('vulns-all-failed')
       expect(packagesData.value[0]?.vulnerabilities).toBeUndefined()
       expect(getFacetValues('vulnerabilities')[0]).toBeNull()
     })
