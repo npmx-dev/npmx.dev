@@ -66,76 +66,93 @@ function toPercent(value: number, total: number) {
 
 <template>
   <NoodleChristmasArt v-if="noTooltip" class="mx-auto w-full h-auto max-w-full" />
-  <div v-else ref="root" class="relative mx-auto w-86 sm:w-150 max-w-full -mb-8">
-    <NoodleChristmasArt
-      class="block w-full h-auto"
-      :active-present="activeIndex"
-      aria-hidden="true"
-    />
-    <ul
-      v-if="linkedPresents.length"
-      class="absolute inset-0 m-0 p-0 list-none pointer-events-none"
-      aria-label="Presents under the tree, from merrychristmas.dev"
-    >
-      <li v-for="{ present, slot, index } in linkedPresents" :key="present.id">
-        <a
-          :href="present.url"
-          target="_blank"
-          rel="noopener"
-          class="absolute pointer-events-auto rounded-md outline-none focus-visible:(outline-2 outline-accent outline-offset-1)"
-          :class="{ 'noodle-christmas-dropped-link': slot.isDropped }"
-          :style="getHitAreaStyle(slot)"
-          :aria-label="describePresent(present)"
-          @mouseenter="activeIndex = index"
-          @mouseleave="activeIndex = null"
-          @focus="activeIndex = index"
-          @blur="activeIndex = null"
-        />
-        <div
-          v-if="activeIndex === index"
-          aria-hidden="true"
-          class="absolute z-10 w-52 pointer-events-none rounded-lg border border-border bg-bg-elevated px-3 py-2.5 text-start font-mono text-xs shadow-lg motion-safe:animate-rise-in"
-          :style="getTagStyle(slot)"
-        >
-          <dl class="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5">
-            <dt class="text-fg-subtle">to</dt>
-            <dd class="m-0 flex min-w-0 items-center gap-1.5 text-fg">
-              <img
-                :src="present.to.avatarUrl"
-                alt=""
-                width="20"
-                height="20"
-                class="size-5 shrink-0 rounded-full"
-                referrerpolicy="no-referrer"
-              />
-              <span class="truncate">{{ present.to.login }}</span>
-            </dd>
-            <dt class="text-fg-subtle">from</dt>
-            <dd class="m-0 flex min-w-0 items-center gap-1.5 text-fg">
-              <img
-                v-if="present.from"
-                :src="present.from.avatarUrl"
-                alt=""
-                width="20"
-                height="20"
-                class="size-5 shrink-0 rounded-full"
-                referrerpolicy="no-referrer"
-              />
-              <span
-                v-else
-                class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#d63b35] text-[0.625rem]"
-              >
-                🎅
-              </span>
-              <span class="truncate">{{ present.from?.login ?? 'Santa' }}</span>
-            </dd>
-          </dl>
-          <p class="mt-2 mb-0 text-fg-muted">{{ getTagLine(present) }}</p>
-          <p class="mt-1.5 mb-0 text-accent">merrychristmas.dev ↗</p>
-        </div>
-      </li>
-    </ul>
-  </div>
+  <TooltipApp v-else interactive :tooltip-attr="{ class: 'w-[calc(100%-2rem)]! max-w-sm!' }">
+    <template #content>
+      <p class="text-sm font-medium text-fg mb-1">
+        <span class="text-fg-subtle">
+          Thank open source makers
+          <br />
+          <a
+            href="https://merrychristmas.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline"
+            >merrychristmas.dev</a
+          >
+        </span>
+      </p>
+    </template>
+    <div ref="root" class="relative mx-auto w-86 sm:w-150 max-w-full -mb-8">
+      <NoodleChristmasArt
+        class="block w-full h-auto"
+        :active-present="activeIndex"
+        aria-hidden="true"
+      />
+      <ul
+        v-if="linkedPresents.length"
+        class="absolute inset-0 m-0 p-0 list-none pointer-events-none"
+        aria-label="Presents under the tree, from merrychristmas.dev"
+      >
+        <li v-for="{ present, slot, index } in linkedPresents" :key="present.id">
+          <a
+            :href="present.url"
+            target="_blank"
+            rel="noopener"
+            class="absolute pointer-events-auto rounded-md outline-none focus-visible:(outline-2 outline-accent outline-offset-1)"
+            :class="{ 'noodle-christmas-dropped-link': slot.isDropped }"
+            :style="getHitAreaStyle(slot)"
+            :aria-label="describePresent(present)"
+            @mouseenter="activeIndex = index"
+            @mouseleave="activeIndex = null"
+            @focus="activeIndex = index"
+            @blur="activeIndex = null"
+          />
+          <div
+            v-if="activeIndex === index"
+            aria-hidden="true"
+            class="absolute z-10 w-52 pointer-events-none rounded-lg border border-border bg-bg-elevated px-3 py-2.5 text-start font-mono text-xs shadow-lg motion-safe:animate-rise-in"
+            :style="getTagStyle(slot)"
+          >
+            <dl class="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5">
+              <dt class="text-fg-subtle">to</dt>
+              <dd class="m-0 flex min-w-0 items-center gap-1.5 text-fg">
+                <img
+                  :src="present.to.avatarUrl"
+                  alt=""
+                  width="20"
+                  height="20"
+                  class="size-5 shrink-0 rounded-full"
+                  referrerpolicy="no-referrer"
+                />
+                <span class="truncate">{{ present.to.login }}</span>
+              </dd>
+              <dt class="text-fg-subtle">from</dt>
+              <dd class="m-0 flex min-w-0 items-center gap-1.5 text-fg">
+                <img
+                  v-if="present.from"
+                  :src="present.from.avatarUrl"
+                  alt=""
+                  width="20"
+                  height="20"
+                  class="size-5 shrink-0 rounded-full"
+                  referrerpolicy="no-referrer"
+                />
+                <span
+                  v-else
+                  class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#d63b35] text-[0.625rem]"
+                >
+                  🎅
+                </span>
+                <span class="truncate">{{ present.from?.login ?? 'Santa' }}</span>
+              </dd>
+            </dl>
+            <p class="mt-2 mb-0 text-fg-muted">{{ getTagLine(present) }}</p>
+            <p class="mt-1.5 mb-0 text-accent">merrychristmas.dev ↗</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </TooltipApp>
 </template>
 
 <style scoped>
