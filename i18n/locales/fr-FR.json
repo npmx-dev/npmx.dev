@@ -575,8 +575,6 @@
     "timeline": {
       "load_more": "Charger plus",
       "load_error": "Échec de chargement de l'historique. Veuillez réessayer plus tard.",
-      "size_increase": "La taille d'installation a augmenté de {percent}% ({size})",
-      "size_decrease": "La taille d'installation a diminué de {percent}% ({size})",
       "dep_increase": "{count} dépendance ajoutée | {count} dépendances ajoutées",
       "dep_decrease": "{count} dépendance retirée | {count} dépendances retirées",
       "license_change": "La licence est passée de {from} à {to}",

@@ -693,8 +693,6 @@
       "load_more": "Carrega'n més",
       "load_error": "No s'ha pogut carregar la cronologia. Torna-ho a provar més tard.",
       "no_stable_versions": "No hi ha versions estables per mostrar. Desactiva “només estables” per incloure les prellançaments.",
-      "size_increase": "La mida d'instal·lació ha augmentat un {percent}% ({size})",
-      "size_decrease": "La mida d'instal·lació s'ha reduït un {percent}% ({size})",
       "dep_increase": "{count} dependència afegida | {count} dependències afegides",
       "dep_decrease": "{count} dependència eliminada | {count} dependències eliminades",
       "license_change": "La llicència ha canviat de {from} a {to}",

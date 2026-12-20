@@ -572,8 +572,6 @@
     "timeline": {
       "load_more": "Daha fazla yükle",
       "load_error": "Zaman çizelgesi yüklenemedi. Lütfen daha sonra tekrar deneyin.",
-      "size_increase": "Kurulum boyutu {percent}% arttı ({size})",
-      "size_decrease": "Kurulum boyutu {percent}% azaldı ({size})",
       "dep_increase": "{count} bağımlılık eklendi",
       "dep_decrease": "{count} bağımlılık kaldırıldı",
       "license_change": "Lisans {from}'dan {to}'ya değişti",

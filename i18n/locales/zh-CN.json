@@ -693,8 +693,6 @@
       "load_more": "加载更多",
       "load_error": "加载时间线失败，请稍后再试。",
       "no_stable_versions": "没有可显示的稳定版本。关闭“仅稳定版”以包含预发布版本。",
-      "size_increase": "安装体积增加了 {percent}%（增加了 {size}）",
-      "size_decrease": "安装体积减少了 {percent}%（减少了 {size}）",
       "dep_increase": "新增了 {count} 个依赖",
       "dep_decrease": "移除了 {count} 个依赖",
       "license_change": "许可证已从 {from} 变更为 {to}",

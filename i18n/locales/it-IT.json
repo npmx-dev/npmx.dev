@@ -606,8 +606,6 @@
     "timeline": {
       "load_more": "Carica altri",
       "load_error": "Impossibile caricare la cronologia. Riprova più tardi.",
-      "size_increase": "Dimensione di installazione aumentata del {percent}% ({size})",
-      "size_decrease": "Dimensione di installazione diminuita del {percent}% ({size})",
       "dep_increase": "{count} dipendenza aggiunta | {count} dipendenze aggiunte",
       "dep_decrease": "{count} dipendenza rimossa | {count} dipendenze rimosse",
       "license_change": "Licenza cambiata da {from} a {to}",

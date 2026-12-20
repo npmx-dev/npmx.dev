@@ -634,8 +634,6 @@
       "load_more": "더 불러오기",
       "load_error": "타임라인을 불러오지 못했습니다. 나중에 다시 시도하세요.",
       "no_stable_versions": "표시할 안정 버전이 없습니다. 프리릴리스를 포함하려면 “안정 버전만”을 끄세요.",
-      "size_increase": "설치 크기가 {percent}% 증가했습니다({size})",
-      "size_decrease": "설치 크기가 {percent}% 감소했습니다({size})",
       "dep_increase": "의존성 {count}개 추가 | 의존성 {count}개 추가",
       "dep_decrease": "의존성 {count}개 제거 | 의존성 {count}개 제거",
       "license_change": "라이선스가 {from}에서 {to}(으)로 변경됨",

@@ -693,8 +693,6 @@
       "load_more": "Daha çox yüklə",
       "load_error": "Zaman xətti yüklənə bilmədi. Bir az sonra yenidən cəhd edin.",
       "no_stable_versions": "Göstəriləcək stabil versiya yoxdur. Ön buraxılışları daxil etmək üçün “yalnız stabil” seçimini söndürün.",
-      "size_increase": "Quraşdırma həcmi {percent}% artıb ({size})",
-      "size_decrease": "Quraşdırma həcmi {percent}% azalıb ({size})",
       "dep_increase": "{count} asılılıq əlavə edilib | {count} asılılıq əlavə edilib",
       "dep_decrease": "{count} asılılıq silinib | {count} asılılıq silinib",
       "license_change": "Lisenziya dəyişib: {from} → {to}",

@@ -565,8 +565,6 @@
     "timeline": {
       "load_more": "Carregar mais",
       "load_error": "Falha ao carregar a linha do tempo. Tenta novamente mais tarde.",
-      "size_increase": "Tamanho da instalação aumentou em {percent}% ({size})",
-      "size_decrease": "Tamanho da instalação diminuiu em {percent}% ({size})",
       "dep_increase": "{count} dependências adicionadas",
       "dep_decrease": "{count} dependências removidas",
       "license_change": "Licença alterada de {from} para {to}",
