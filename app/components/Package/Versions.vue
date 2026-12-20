@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { compare, normalizeRange } from 'verkit'
+import { normalizeRange } from 'verkit'
 import type { RouteLocationRaw } from 'vue-router'
 import type { TrustStatus } from 'packumeta'
+import {
+  getAnchorVersion,
+  getReleaseLineKey,
+  getReleaseLineLabel,
+  groupReleaseLines,
+  summarizeReleaseLines,
+} from '#shared/utils/release-lines'
+import type { ReleaseLine, ReleaseLinesSummary } from '#shared/utils/release-lines'
 import { fetchAllPackageVersions } from '~/utils/npm/api'
 
 const props = defineProps<{
@@ -9,14 +17,15 @@ const props = defineProps<{
   versions: Record<string, SlimVersion>
   distTags: Record<string, string>
   time: Record<string, string>
+  releaseLines?: ReleaseLinesSummary
   selectedVersion?: string
   previewReleasesUrl?: string | null
 }>()
 
 const route = useRoute()
 
-/** Maximum number of dist-tag rows to show before collapsing into "Other versions" */
-const MAX_VISIBLE_TAGS = 10
+/** Prerelease channels ahead of `latest` that get a row of their own */
+const MAX_UPCOMING_CHANNELS = 3
 
 /** A version with its metadata */
 interface VersionDisplay {
@@ -26,6 +35,20 @@ interface VersionDisplay {
   trustStatus?: TrustStatus
   deprecated?: string
 }
+
+/** A release line or prerelease channel, shown as its newest version */
+interface VersionGroupRow {
+  id: string
+  label: string
+  head: VersionDisplay
+  versions: VersionDisplay[]
+}
+
+type SectionId = 'older' | 'prereleases'
+
+type VersionBlock =
+  | { kind: 'rows'; id: string; rows: VersionGroupRow[] }
+  | { kind: 'section'; id: SectionId; label: string; hint?: string; rows: VersionGroupRow[] }
 
 // Build route object for package version link
 function versionRoute(version: string): RouteLocationRaw {
@@ -49,428 +72,279 @@ const effectiveCurrentVersion = computed(
   () => props.selectedVersion ?? props.distTags.latest ?? undefined,
 )
 
-// Semver range filter
-const semverFilter = ref('')
+const hasDistTags = computed(() => Object.keys(props.distTags).length > 0)
 
-// Load all versions when a valid semver filter is entered
-watch(semverFilter, async newFilter => {
-  const trimmed = newFilter.trim()
-  if (trimmed === '' || hasLoadedAll.value) return
-  if (!normalizeRange(trimmed)) return
+// Cached full version list (local to component instance)
+const allVersions = shallowRef<PackageVersionInfo[] | null>(null)
+const hasLoadedAll = computed(() => allVersions.value !== null)
+let allVersionsPromise: Promise<PackageVersionInfo[]> | null = null
 
-  try {
-    const allVersions = await loadAllVersions()
-    processLoadedVersions(allVersions)
-    // Auto-expand "Other versions" so filtered results are visible
-    otherVersionsExpanded.value = true
-  } catch {
-    // Silently fail — user can still use the filter with already-known versions
-  }
-})
-// Collect all known versions: initial props + dynamically loaded ones
-const allKnownVersions = computed(() => {
-  const versions = new Set(Object.keys(props.versions))
-  for (const versionList of tagVersions.value.values()) {
-    for (const v of versionList) {
-      versions.add(v.version)
-    }
-  }
-  for (const group of otherMajorGroups.value) {
-    for (const v of group.versions) {
-      versions.add(v.version)
-    }
-  }
-  return [...versions]
-})
-const filteredVersionSet = computed(() =>
-  filterVersions(allKnownVersions.value, semverFilter.value),
-)
-const isFilterActive = computed(() => semverFilter.value.trim() !== '')
-const isInvalidRange = computed(
-  () => isFilterActive.value && normalizeRange(semverFilter.value.trim()) === null,
+async function loadAllVersions(): Promise<PackageVersionInfo[]> {
+  allVersionsPromise ??= fetchAllPackageVersions(props.packageName).catch(error => {
+    allVersionsPromise = null
+    throw error
+  })
+  const versions = await allVersionsPromise
+  allVersions.value = versions
+  return versions
+}
+
+const allVersionsMap = computed(
+  () => new Map((allVersions.value ?? []).map(info => [info.version, info])),
 )
 
-// All tag rows derived from props (SSR-safe)
-// Deduplicates so each version appears only once, with all its tags
-const allTagRows = computed(() => {
-  // Group tags by version with their metadata
-  const versionMap = new Map<string, { tags: string[]; versionData: SlimVersion | undefined }>()
-  for (const [tag, version] of Object.entries(props.distTags)) {
-    const existing = versionMap.get(version)
-    if (existing) {
-      existing.tags.push(tag)
-    } else {
-      versionMap.set(version, {
-        tags: [tag],
-        versionData: props.versions[version],
-      })
-    }
+function toVersionDisplay(version: string): VersionDisplay {
+  const info = allVersionsMap.value.get(version)
+  const slim = props.versions[version]
+  return {
+    version,
+    time: props.time[version] ?? info?.time,
+    tags: versionToTags.value.get(version),
+    trustStatus: slim?.trustStatus ?? info?.trustStatus,
+    deprecated: slim?.deprecated ?? info?.deprecated,
   }
+}
 
-  // Sort tags within each version: 'latest' first, then alphabetically
-  for (const entry of versionMap.values()) {
-    entry.tags.sort((a, b) => {
-      if (a === 'latest') return -1
-      if (b === 'latest') return 1
-      return a.localeCompare(b)
-    })
-  }
-
-  // Convert to rows, using the first (most important) tag as the primary
-  return Array.from(versionMap.entries())
-    .map(([version, { tags, versionData }]) => ({
-      id: `version:${version}`,
-      tag: tags[0]!, // Primary tag for expand/collapse logic
-      tags, // All tags for this version
-      primaryVersion: {
-        version,
-        time: props.time[version],
-        tags,
-        trustStatus: versionData?.trustStatus,
-        deprecated: versionData?.deprecated,
-      },
-    }))
-    .sort((a, b) => compare(b.primaryVersion.version, a.primaryVersion.version))
+// Versions known before everything is loaded: dist-tags, recent versions and release line heads
+const knownEntries = computed(() => {
+  const versions = new Set([...Object.keys(props.versions), ...Object.values(props.distTags)])
+  return Array.from(versions, version => ({
+    version,
+    time: props.time[version],
+    deprecated: props.versions[version]?.deprecated,
+  }))
 })
 
-// Check if the whole package is deprecated (latest version is deprecated)
+const anchorVersion = computed(() =>
+  getAnchorVersion(allVersions.value ?? knownEntries.value, props.distTags),
+)
+
+// ─── Release lines ─────────────────────────────────────────────────────────────
+
+const loadedReleaseLines = computed(() =>
+  allVersions.value ? groupReleaseLines(allVersions.value, props.distTags) : null,
+)
+
+const releaseLinesSummary = computed<ReleaseLinesSummary>(() => {
+  if (loadedReleaseLines.value) return summarizeReleaseLines(loadedReleaseLines.value)
+  return (
+    props.releaseLines ??
+    summarizeReleaseLines(groupReleaseLines(knownEntries.value, props.distTags))
+  )
+})
+
+function lineToRow(
+  line: Pick<ReleaseLine, 'head' | 'key'> & { versions?: string[] },
+): VersionGroupRow {
+  return {
+    id: `line:${line.key}`,
+    label: getReleaseLineLabel(line.key),
+    head: toVersionDisplay(line.head),
+    versions: (line.versions ?? [line.head]).map(toVersionDisplay),
+  }
+}
+
+const visibleLineRows = computed(() => {
+  const loaded = loadedReleaseLines.value
+  if (loaded) return loaded.lines.slice(0, loaded.visibleCount).map(lineToRow)
+  return releaseLinesSummary.value.lines.map(lineToRow)
+})
+
+const olderLineRows = computed(() => {
+  const loaded = loadedReleaseLines.value
+  return loaded ? loaded.lines.slice(loaded.visibleCount).map(lineToRow) : []
+})
+
+const olderLinesHint = computed(() => {
+  const { olderKeys } = releaseLinesSummary.value
+  const first = olderKeys[0]
+  const last = olderKeys.at(-1)
+  if (!first || !last) return undefined
+  return `${getReleaseLineLabel(first)} – ${getReleaseLineLabel(last)}`
+})
+
+// ─── Prerelease channels ───────────────────────────────────────────────────────
+
+const prereleaseChannelRows = computed(() =>
+  groupPrereleaseChannels(allVersions.value ?? knownEntries.value, props.distTags).map(channel => ({
+    id: `channel:${channel.key}`,
+    label: channel.label,
+    head: toVersionDisplay(channel.head),
+    versions: channel.versions.map(toVersionDisplay),
+  })),
+)
+
 const isPackageDeprecated = computed(() => {
   const latestVersion = props.distTags.latest
   if (!latestVersion) return false
   return !!props.versions[latestVersion]?.deprecated
 })
 
-// Visible tag rows: limited to MAX_VISIBLE_TAGS
-// If package is NOT deprecated, filter out deprecated tags from visible list
-// When semver filter is active, also filter by matching version
-const visibleTagRows = computed(() => {
-  const rowsMaybeFilteredForDeprecation = isPackageDeprecated.value
-    ? allTagRows.value
-    : allTagRows.value.filter(row => !row.primaryVersion.deprecated)
-  const rows = isFilterActive.value
-    ? rowsMaybeFilteredForDeprecation.filter(
-        row =>
-          filteredVersionSet.value.has(row.primaryVersion.version) ||
-          getTagVersions(row.tag).some(v => filteredVersionSet.value.has(v.version)),
-      )
-    : rowsMaybeFilteredForDeprecation
-  const first = rows.slice(0, MAX_VISIBLE_TAGS)
+// Tagged channels that are ahead of `latest`, like an active `next` or `canary`
+const upcomingChannelRows = computed(() =>
+  prereleaseChannelRows.value
+    .filter(row =>
+      row.versions.some(
+        v =>
+          !!v.tags?.length &&
+          (isPackageDeprecated.value || !v.deprecated) &&
+          isUpcomingPrerelease(v.version, anchorVersion.value, props.time),
+      ),
+    )
+    .slice(0, MAX_UPCOMING_CHANNELS),
+)
 
-  // When no filter is active, ensure 'latest' is always shown (even if not fully loaded)
-  if (!isFilterActive.value) {
-    const latestTagRow = rows.find(row => row.tag === 'latest')
-    if (latestTagRow && !first.includes(latestTagRow)) {
-      first.pop()
-      first.push(latestTagRow)
-    }
-  }
+const otherChannelRows = computed(() =>
+  prereleaseChannelRows.value.filter(row => !upcomingChannelRows.value.includes(row)),
+)
 
-  return first
-})
+const hasOtherPrereleases = computed(() =>
+  hasLoadedAll.value
+    ? otherChannelRows.value.length > 0
+    : releaseLinesSummary.value.hasPrereleases || otherChannelRows.value.length > 0,
+)
 
-// Hidden tag rows (all other tags) - shown in "Other versions"
-// When semver filter is active, also filter by matching version
-const hiddenTagRows = computed(() => {
-  const hiddenRows = allTagRows.value.filter(row => !visibleTagRows.value.includes(row))
-  const rows = isFilterActive.value
-    ? hiddenRows.filter(
-        row =>
-          filteredVersionSet.value.has(row.primaryVersion.version) ||
-          getTagVersions(row.tag).some(v => filteredVersionSet.value.has(v.version)),
-      )
-    : hiddenRows
-  return rows
-})
+// ─── Semver range filter ───────────────────────────────────────────────────────
 
-// Client-side state for expansion and loaded versions
-const expandedTags = ref<Set<string>>(new Set())
-const tagVersions = ref<Map<string, VersionDisplay[]>>(new Map())
-const loadingTags = ref<Set<string>>(new Set())
+const semverFilter = ref('')
+const isFilterActive = computed(() => semverFilter.value.trim() !== '')
+const isInvalidRange = computed(
+  () => isFilterActive.value && normalizeRange(semverFilter.value.trim()) === null,
+)
 
-const otherVersionsExpanded = shallowRef(false)
-const expandedMajorGroups = ref<Set<string>>(new Set())
-const otherMajorGroups = shallowRef<
-  Array<{ groupKey: string; label: string; versions: VersionDisplay[] }>
->([])
-const otherVersionsLoading = shallowRef(false)
-
-// Filtered major groups (applies semver filter when active)
-const filteredOtherMajorGroups = computed(() => {
-  if (!isFilterActive.value) return otherMajorGroups.value
-  return otherMajorGroups.value
-    .map(group => ({
-      ...group,
-      versions: group.versions.filter(v => filteredVersionSet.value.has(v.version)),
-    }))
-    .filter(group => group.versions.length > 0)
-})
-
-// Whether the filter is active but nothing matches anywhere
-const hasNoFilterMatches = computed(() => {
-  if (!isFilterActive.value) return false
-  return (
-    visibleTagRows.value.length === 0 &&
-    hiddenTagRows.value.length === 0 &&
-    filteredOtherMajorGroups.value.length === 0
-  )
-})
-
-// Cached full version list (local to component instance)
-const allVersionsCache = shallowRef<PackageVersionInfo[] | null>(null)
-const loadingVersions = shallowRef(false)
-const hasLoadedAll = shallowRef(false)
-
-// Load all versions using shared function
-async function loadAllVersions(): Promise<PackageVersionInfo[]> {
-  if (allVersionsCache.value) return allVersionsCache.value
-
-  if (loadingVersions.value) {
-    await new Promise<void>(resolve => {
-      const unwatch = watch(allVersionsCache, val => {
-        if (val) {
-          unwatch()
-          resolve()
-        }
-      })
-    })
-    return allVersionsCache.value!
-  }
-
-  loadingVersions.value = true
+// Load all versions when a valid semver filter is entered
+watch(semverFilter, async newFilter => {
+  const trimmed = newFilter.trim()
+  if (trimmed === '' || hasLoadedAll.value || !normalizeRange(trimmed)) return
   try {
-    const versions = await fetchAllPackageVersions(props.packageName)
-    allVersionsCache.value = versions
-    hasLoadedAll.value = true
-    return versions
-  } finally {
-    loadingVersions.value = false
+    await loadAllVersions()
+  } catch {
+    // Silently fail — user can still use the filter with already-known versions
   }
+})
+
+const filteredVersionSet = computed(() => {
+  const versions =
+    allVersions.value?.map(info => info.version) ?? knownEntries.value.map(entry => entry.version)
+  return filterVersions(versions, semverFilter.value)
+})
+
+function filterRow(row: VersionGroupRow): VersionGroupRow | null {
+  const versions = row.versions.filter(v => filteredVersionSet.value.has(v.version))
+  const head = versions[0]
+  if (!head) return null
+  return { ...row, head, versions }
 }
 
-// Process loaded versions
-function processLoadedVersions(allVersions: PackageVersionInfo[]) {
-  const distTags = props.distTags
+// Every matching line and channel, flattened and expanded while filtering
+const filteredRows = computed(() =>
+  [
+    ...visibleLineRows.value,
+    ...olderLineRows.value,
+    ...upcomingChannelRows.value,
+    ...otherChannelRows.value,
+  ]
+    .map(filterRow)
+    .filter(row => row !== null),
+)
 
-  // For each tag, find versions in its channel (same major + same prerelease channel)
-  const claimedVersions = new Set<string>()
+const hasNoFilterMatches = computed(() => isFilterActive.value && filteredRows.value.length === 0)
 
-  for (const row of allTagRows.value) {
-    const tagVersion = distTags[row.tag]
-    if (!tagVersion) continue
+const { t } = useI18n()
 
-    const tagChannel = getPrereleaseChannel(tagVersion)
+const blocks = computed<VersionBlock[]>(() => {
+  if (isFilterActive.value) return [{ kind: 'rows', id: 'filtered', rows: filteredRows.value }]
 
-    // Find all versions in the same version group + prerelease channel
-    // For 0.x versions, this means same major.minor; for 1.x+, same major
-    const channelVersions = allVersions
-      .filter(v => {
-        const vChannel = getPrereleaseChannel(v.version)
-        return isSameVersionGroup(v.version, tagVersion) && vChannel === tagChannel
-      })
-      .sort((a, b) => compare(b.version, a.version))
-      .map(v => ({
-        version: v.version,
-        time: v.time,
-        tags: versionToTags.value.get(v.version),
-        trustStatus: props.versions[v.version]?.trustStatus ?? v.trustStatus,
-        deprecated: v.deprecated,
-      }))
-
-    tagVersions.value.set(row.tag, channelVersions)
-
-    for (const v of channelVersions) {
-      claimedVersions.add(v.version)
-    }
-  }
-
-  // Group unclaimed versions by version group key
-  // For 0.x versions, group by major.minor (e.g., "0.9", "0.10")
-  // For 1.x+, group by major (e.g., "1", "2")
-  const byGroupKey = new Map<string, VersionDisplay[]>()
-
-  for (const v of allVersions) {
-    if (claimedVersions.has(v.version)) continue
-
-    const groupKey = getVersionGroupKey(v.version)
-    if (!byGroupKey.has(groupKey)) {
-      byGroupKey.set(groupKey, [])
-    }
-    byGroupKey.get(groupKey)!.push({
-      version: v.version,
-      time: v.time,
-      tags: versionToTags.value.get(v.version),
-      trustStatus: props.versions[v.version]?.trustStatus ?? v.trustStatus,
-      deprecated: v.deprecated,
+  const result: VersionBlock[] = [{ kind: 'rows', id: 'lines', rows: visibleLineRows.value }]
+  if (releaseLinesSummary.value.olderKeys.length > 0) {
+    result.push({
+      kind: 'section',
+      id: 'older',
+      label: t('package.versions.older_versions'),
+      hint: olderLinesHint.value,
+      rows: olderLineRows.value,
     })
   }
-
-  // Sort within each group
-  for (const versions of byGroupKey.values()) {
-    versions.sort((a, b) => compare(b.version, a.version))
+  result.push({ kind: 'rows', id: 'upcoming', rows: upcomingChannelRows.value })
+  if (hasOtherPrereleases.value) {
+    result.push({
+      kind: 'section',
+      id: 'prereleases',
+      label: t('package.versions.prereleases'),
+      rows: otherChannelRows.value,
+    })
   }
+  return result
+})
 
-  // Build groups sorted by group key descending
-  // Sort: "2", "1", "0.10", "0.9" (numerically descending)
-  const sortedGroupKeys = Array.from(byGroupKey.keys()).sort((a, b) => {
-    const [aMajor, aMinor] = a.split('.').map(Number)
-    const [bMajor, bMinor] = b.split('.').map(Number)
-    if (aMajor !== bMajor) return (bMajor ?? 0) - (aMajor ?? 0)
-    return (bMinor ?? -1) - (aMinor ?? -1)
-  })
-  otherMajorGroups.value = sortedGroupKeys.map(groupKey => ({
-    groupKey,
-    label: getVersionGroupLabel(groupKey),
-    versions: byGroupKey.get(groupKey)!,
-  }))
-  expandedMajorGroups.value.clear()
-}
+// ─── Expand and collapse ───────────────────────────────────────────────────────
 
-// Expand a tag row
-async function expandTagRow(tag: string) {
-  if (expandedTags.value.has(tag)) {
-    expandedTags.value.delete(tag)
-    expandedTags.value = new Set(expandedTags.value)
+const expandedIds = ref(new Set<string>())
+const loadingIds = ref(new Set<string>())
+
+async function toggleExpanded(id: string) {
+  if (expandedIds.value.has(id)) {
+    expandedIds.value.delete(id)
     return
   }
 
   if (!hasLoadedAll.value) {
-    loadingTags.value.add(tag)
-    loadingTags.value = new Set(loadingTags.value)
+    loadingIds.value.add(id)
     try {
-      const allVersions = await loadAllVersions()
-      processLoadedVersions(allVersions)
+      await loadAllVersions()
     } catch (error) {
       // oxlint-disable-next-line no-console -- error logging
       console.error('Failed to load versions:', error)
     } finally {
-      loadingTags.value.delete(tag)
-      loadingTags.value = new Set(loadingTags.value)
+      loadingIds.value.delete(id)
     }
   }
 
-  expandedTags.value.add(tag)
-  expandedTags.value = new Set(expandedTags.value)
+  expandedIds.value.add(id)
 }
 
-// Expand "Other versions" section
-async function expandOtherVersions() {
-  if (otherVersionsExpanded.value) {
-    otherVersionsExpanded.value = false
-    return
+function canExpandRow(row: VersionGroupRow): boolean {
+  return !hasLoadedAll.value || row.versions.length > 1
+}
+
+function isRowExpanded(row: VersionGroupRow): boolean {
+  return isFilterActive.value ? row.versions.length > 1 : expandedIds.value.has(row.id)
+}
+
+function getChildVersions(row: VersionGroupRow): VersionDisplay[] {
+  return row.versions.filter(v => v.version !== row.head.version)
+}
+
+// ─── Current version highlight ─────────────────────────────────────────────────
+
+const currentGroupIds = computed(() => {
+  const current = effectiveCurrentVersion.value
+  if (!current) return new Set<string>()
+  const lineKey = getReleaseLineKey(current, releaseLinesSummary.value.splitsZeroMinors)
+  const channelKey = getPrereleaseChannelKey(current)
+  return new Set([
+    ...(lineKey ? [`line:${lineKey}`] : []),
+    ...(channelKey ? [`channel:${channelKey}`] : []),
+  ])
+})
+
+function rowContainsCurrent(row: VersionGroupRow): boolean {
+  return currentGroupIds.value.has(row.id)
+}
+
+function sectionContainsCurrent(id: SectionId): boolean {
+  if (id === 'older') {
+    return releaseLinesSummary.value.olderKeys.some(key => currentGroupIds.value.has(`line:${key}`))
   }
-
-  if (!hasLoadedAll.value) {
-    otherVersionsLoading.value = true
-    try {
-      const allVersions = await loadAllVersions()
-      processLoadedVersions(allVersions)
-    } catch (error) {
-      // oxlint-disable-next-line no-console -- error logging
-      console.error('Failed to load versions:', error)
-    } finally {
-      otherVersionsLoading.value = false
-    }
-  }
-
-  otherVersionsExpanded.value = true
-}
-
-// Toggle a version group
-function toggleMajorGroup(groupKey: string) {
-  if (expandedMajorGroups.value.has(groupKey)) {
-    expandedMajorGroups.value.delete(groupKey)
-  } else {
-    expandedMajorGroups.value.add(groupKey)
-  }
-}
-
-// Get versions for a tag (from loaded data or empty)
-function getTagVersions(tag: string): VersionDisplay[] {
-  return tagVersions.value.get(tag) ?? []
-}
-
-// Get the expanded child versions for a tag row (excludes the primary version shown in the row header,
-// and applies semver filter when active)
-function getExpandedTagVersions(tag: string, primaryVersion: string): VersionDisplay[] {
-  const versions = getTagVersions(tag).filter(v => v.version !== primaryVersion)
-  if (!isFilterActive.value) return versions
-  return versions.filter(v => filteredVersionSet.value.has(v.version))
-}
-
-// Check if a tag row's children are expanded (manually or via active filter)
-function isTagExpanded(tag: string, primaryVersion: string): boolean {
   return (
-    expandedTags.value.has(tag) ||
-    (isFilterActive.value && getExpandedTagVersions(tag, primaryVersion).length > 0)
+    [...currentGroupIds.value].some(groupId => groupId.startsWith('channel:')) &&
+    !upcomingChannelRows.value.some(rowContainsCurrent)
   )
-}
-
-function findClaimingTag(version: string): string | null {
-  const versionChannel = getPrereleaseChannel(version)
-
-  // First matching tag claims the version
-  for (const row of allTagRows.value) {
-    const tagVersion = props.distTags[row.tag]
-    if (!tagVersion) continue
-
-    const tagChannel = getPrereleaseChannel(tagVersion)
-
-    if (isSameVersionGroup(version, tagVersion) && versionChannel === tagChannel) {
-      return row.tag
-    }
-  }
-
-  return null
-}
-
-// Whether this row should be highlighted for the current version
-function rowContainsCurrentVersion(row: (typeof visibleTagRows.value)[0]): boolean {
-  if (!effectiveCurrentVersion.value) return false
-
-  if (row.primaryVersion.version === effectiveCurrentVersion.value) return true
-
-  if (getTagVersions(row.tag).some(v => v.version === effectiveCurrentVersion.value)) return true
-
-  const claimingTag = findClaimingTag(effectiveCurrentVersion.value)
-  return claimingTag === row.tag
-}
-
-function otherVersionsContainsCurrent(): boolean {
-  if (!effectiveCurrentVersion.value) return false
-
-  const claimingTag = findClaimingTag(effectiveCurrentVersion.value)
-
-  // If a tag claims it, check if that tag is in visibleTagRows
-  if (claimingTag) {
-    const isInVisibleTags = visibleTagRows.value.some(row => row.tag === claimingTag)
-    if (!isInVisibleTags) return true
-    return false
-  }
-
-  // No tag claims it - it would be in otherMajorGroups
-  return true
-}
-
-function hiddenRowContainsCurrent(row: (typeof hiddenTagRows.value)[0]): boolean {
-  if (!effectiveCurrentVersion.value) return false
-  if (row.primaryVersion.version === effectiveCurrentVersion.value) return true
-
-  const claimingTag = findClaimingTag(effectiveCurrentVersion.value)
-  return claimingTag === row.tag
-}
-
-function majorGroupContainsCurrent(group: (typeof otherMajorGroups.value)[0]): boolean {
-  if (!effectiveCurrentVersion.value) return false
-  return group.versions.some(v => v.version === effectiveCurrentVersion.value)
 }
 </script>
 
 <template>
-  <CollapsibleSection
-    v-if="allTagRows.length > 0"
-    :title="$t('package.versions.title')"
-    id="versions"
-  >
+  <CollapsibleSection v-if="hasDistTags" :title="$t('package.versions.title')" id="versions">
     <template #actions>
       <div class="flex items-center gap-3">
         <LinkBase
@@ -554,382 +428,216 @@ function majorGroupContainsCurrent(group: (typeof otherMajorGroups.value)[0]): b
         {{ $t('package.versions.no_matches') }}
       </div>
 
-      <!-- Dist-tag rows (limited to MAX_VISIBLE_TAGS) -->
-      <div v-for="row in visibleTagRows" :key="row.id">
-        <div
-          class="flex items-center gap-2 pe-2 px-1 relative group/version-row hover:bg-bg-subtle focus-within:bg-bg-subtle transition-colors duration-200 rounded-lg"
-          :class="rowContainsCurrentVersion(row) ? 'bg-bg-subtle' : ''"
-        >
-          <!-- Expand button (only if there are more versions to show) -->
+      <template v-for="block in blocks" :key="block.id">
+        <!-- Collapsed section toggle (older release lines, prereleases) -->
+        <div v-if="block.kind === 'section'" class="p-1">
           <button
-            v-if="getTagVersions(row.tag).length > 1 || !hasLoadedAll"
             type="button"
-            class="size-5 -me-1 flex items-center justify-center text-fg-subtle hover:text-fg transition-colors rounded-sm relative z-10"
-            :aria-expanded="isTagExpanded(row.tag, row.primaryVersion.version)"
-            :aria-label="
-              expandedTags.has(row.tag)
-                ? $t('package.versions.collapse', { tag: row.tag })
-                : $t('package.versions.expand', { tag: row.tag })
-            "
-            data-testid="tag-expand-button"
-            @click="expandTagRow(row.tag)"
+            class="group/version-row flex items-center gap-2 text-start rounded-sm w-full"
+            :class="sectionContainsCurrent(block.id) ? 'bg-bg-subtle' : ''"
+            :aria-expanded="expandedIds.has(block.id)"
+            :data-testid="`${block.id}-section-button`"
+            @click="toggleExpanded(block.id)"
           >
             <span
-              v-if="loadingTags.has(row.tag)"
-              class="i-svg-spinners:ring-resize w-3 h-3"
-              data-testid="loading-spinner"
-              aria-hidden="true"
-            />
-            <span
-              v-else
-              class="size-3 transition-transform duration-200 rtl-flip"
-              :class="
-                isTagExpanded(row.tag, row.primaryVersion.version)
-                  ? 'i-lucide:chevron-down'
-                  : 'i-lucide:chevron-right'
-              "
-              aria-hidden="true"
-            />
-          </button>
-          <span v-else class="w-5" />
-
-          <!-- Version info -->
-          <div class="flex-1 py-1.5 min-w-0 flex gap-2 justify-between items-center">
-            <div class="overflow-hidden">
-              <LinkBase
-                :to="versionRoute(row.primaryVersion.version)"
-                block
-                class="text-sm after:absolute after:inset-0 after:content-['']"
+              class="size-5 -me-1 flex items-center justify-center text-fg-subtle hover:text-fg transition-colors"
+            >
+              <span
+                v-if="loadingIds.has(block.id)"
+                class="i-svg-spinners:ring-resize w-3 h-3"
+                data-testid="loading-spinner"
+                aria-hidden="true"
+              />
+              <span
+                v-else
+                class="w-3 h-3 transition-transform duration-200 rtl-flip"
                 :class="
-                  row.primaryVersion.deprecated
-                    ? 'text-red-800 group-hover/version-row:text-red-700 dark:text-red-400 dark:group-hover/version-row:text-red-300'
-                    : undefined
+                  expandedIds.has(block.id) ? 'i-lucide:chevron-down' : 'i-lucide:chevron-right'
                 "
-                :title="
-                  row.primaryVersion.deprecated
-                    ? $t('package.versions.deprecated_title', {
-                        version: row.primaryVersion.version,
-                      })
-                    : row.primaryVersion.version
+                aria-hidden="true"
+              />
+            </span>
+            <span
+              class="text-xs text-fg-muted py-1.5 group-hover/version-row:text-fg transition-colors"
+            >
+              {{ block.label }}
+              <span v-if="block.hint" dir="ltr" class="text-fg-subtle">({{ block.hint }})</span>
+            </span>
+          </button>
+        </div>
+
+        <div
+          v-if="block.kind === 'rows' || expandedIds.has(block.id)"
+          :class="
+            block.kind === 'section'
+              ? 'ms-4 ps-2 border-is border-border space-y-0.5'
+              : 'space-y-0.5'
+          "
+          :data-testid="block.kind === 'section' ? `${block.id}-section` : undefined"
+        >
+          <div v-for="row in block.rows" :key="row.id" data-testid="version-group-row">
+            <div
+              class="flex items-center gap-2 pe-2 relative group/version-row hover:bg-bg-subtle focus-within:bg-bg-subtle transition-colors duration-200 rounded-lg"
+              :class="[
+                rowContainsCurrent(row) ? 'bg-bg-subtle' : '',
+                block.kind === 'rows' ? 'px-1' : '',
+              ]"
+            >
+              <!-- Expand button (only if there are more versions to show) -->
+              <button
+                v-if="canExpandRow(row)"
+                type="button"
+                class="size-5 -me-1 flex items-center justify-center text-fg-subtle hover:text-fg transition-colors rounded-sm relative z-10"
+                :aria-expanded="isRowExpanded(row)"
+                :aria-label="
+                  isRowExpanded(row)
+                    ? $t('package.versions.collapse', { tag: row.label })
+                    : $t('package.versions.expand', { tag: row.label })
                 "
-                :classicon="row.primaryVersion.deprecated ? 'i-lucide:octagon-alert' : undefined"
-              >
-                <span dir="ltr" class="block truncate">
-                  {{ row.primaryVersion.version }}
-                </span>
-              </LinkBase>
-              <div
-                v-if="row.tags.length"
-                class="flex items-center gap-1 mt-0.5 flex-wrap relative z-10"
+                data-testid="tag-expand-button"
+                @click="toggleExpanded(row.id)"
               >
                 <span
-                  v-for="tag in row.tags"
-                  :key="tag"
-                  class="text-4xs font-semibold uppercase tracking-wide truncate"
-                  :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
-                  :title="tag"
-                >
-                  {{ tag }}
-                </span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0 relative z-10">
-              <DateTime
-                v-if="row.primaryVersion.time"
-                :datetime="row.primaryVersion.time"
-                year="numeric"
-                month="short"
-                day="numeric"
-                class="text-xs text-fg-subtle"
-              />
-              <StagedPublishBadge
-                v-if="row.primaryVersion.trustStatus?.stagedPublish"
-                compact
-                class="relative z-10"
-              />
-              <ProvenanceBadge
-                v-if="row.primaryVersion.trustStatus?.provenance"
-                :package-name="packageName"
-                :version="row.primaryVersion.version"
-                compact
-                :linked="false"
-              />
-            </div>
-          </div>
-        </div>
+                  v-if="loadingIds.has(row.id)"
+                  class="i-svg-spinners:ring-resize w-3 h-3"
+                  data-testid="loading-spinner"
+                  aria-hidden="true"
+                />
+                <span
+                  v-else
+                  class="size-3 transition-transform duration-200 rtl-flip"
+                  :class="isRowExpanded(row) ? 'i-lucide:chevron-down' : 'i-lucide:chevron-right'"
+                  aria-hidden="true"
+                />
+              </button>
+              <span v-else class="w-5 shrink-0" />
 
-        <!-- Expanded versions -->
-        <div
-          v-if="isTagExpanded(row.tag, row.primaryVersion.version)"
-          class="ms-4 ps-2 border-is border-border space-y-0.5 pe-2"
-        >
-          <div
-            v-for="v in getExpandedTagVersions(row.tag, row.primaryVersion.version)"
-            :key="v.version"
-            class="py-1 relative group/version-row hover:bg-bg-elevated/20 focus-within:bg-bg-elevated/20 transition-colors duration-200"
-            :class="v.version === effectiveCurrentVersion ? 'bg-bg-elevated/20 rounded' : ''"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <LinkBase
-                :to="versionRoute(v.version)"
-                block
-                class="text-xs min-w-0 after:absolute after:inset-0 after:content-['']"
-                :class="
-                  v.deprecated
-                    ? 'text-red-800 group-hover/version-row:text-red-700 dark:text-red-400 dark:group-hover/version-row:text-red-300'
-                    : undefined
-                "
-                :title="
-                  v.deprecated
-                    ? $t('package.versions.deprecated_title', {
-                        version: v.version,
-                      })
-                    : v.version
-                "
-                :classicon="v.deprecated ? 'i-lucide:octagon-alert' : undefined"
-              >
-                <span dir="ltr" class="block truncate">
-                  {{ v.version }}
-                </span>
-              </LinkBase>
-              <div class="flex items-center gap-2 shrink-0 relative z-10">
-                <DateTime
-                  v-if="v.time"
-                  :datetime="v.time"
-                  class="text-3xs text-fg-subtle"
-                  year="numeric"
-                  month="short"
-                  day="numeric"
-                />
-                <StagedPublishBadge
-                  v-if="v.trustStatus?.stagedPublish"
-                  compact
-                  class="relative z-10"
-                />
-                <ProvenanceBadge
-                  v-if="v.trustStatus?.provenance"
-                  :package-name="packageName"
-                  :version="v.version"
-                  compact
-                  :linked="false"
-                />
+              <!-- Version info -->
+              <div class="flex-1 py-1.5 min-w-0 flex gap-2 justify-between items-center">
+                <div class="overflow-hidden">
+                  <LinkBase
+                    :to="versionRoute(row.head.version)"
+                    block
+                    class="after:absolute after:inset-0 after:content-['']"
+                    :class="[
+                      block.kind === 'rows' ? 'text-sm' : 'text-xs',
+                      row.head.deprecated
+                        ? 'text-red-800 group-hover/version-row:text-red-700 dark:text-red-400 dark:group-hover/version-row:text-red-300'
+                        : undefined,
+                    ]"
+                    :title="
+                      row.head.deprecated
+                        ? $t('package.versions.deprecated_title', { version: row.head.version })
+                        : row.head.version
+                    "
+                    :classicon="row.head.deprecated ? 'i-lucide:octagon-alert' : undefined"
+                  >
+                    <span dir="ltr" class="block truncate">
+                      {{ row.head.version }}
+                    </span>
+                  </LinkBase>
+                  <div
+                    v-if="row.head.tags?.length"
+                    class="flex items-center gap-1 mt-0.5 flex-wrap relative z-10"
+                  >
+                    <span
+                      v-for="tag in row.head.tags"
+                      :key="tag"
+                      class="font-semibold uppercase tracking-wide truncate"
+                      :class="[
+                        block.kind === 'rows' ? 'text-4xs' : 'text-5xs max-w-[120px]',
+                        tag === 'latest' ? 'text-accent' : 'text-fg-subtle',
+                      ]"
+                      :title="tag"
+                    >
+                      {{ tag }}
+                    </span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 relative z-10">
+                  <DateTime
+                    v-if="row.head.time"
+                    :datetime="row.head.time"
+                    year="numeric"
+                    month="short"
+                    day="numeric"
+                    class="text-fg-subtle"
+                    :class="block.kind === 'rows' ? 'text-xs' : 'text-3xs'"
+                  />
+                  <StagedPublishBadge
+                    v-if="row.head.trustStatus?.stagedPublish"
+                    compact
+                    class="relative z-10"
+                  />
+                  <ProvenanceBadge
+                    v-if="row.head.trustStatus?.provenance"
+                    :package-name="packageName"
+                    :version="row.head.version"
+                    compact
+                    :linked="false"
+                  />
+                </div>
               </div>
             </div>
+
+            <!-- Expanded versions -->
             <div
-              v-if="v.tags?.length && filterExcludedTags(v.tags, row.tags).length"
-              class="flex items-center gap-1 mt-0.5 relative z-10"
+              v-if="isRowExpanded(row)"
+              class="ms-4 ps-2 border-is border-border space-y-0.5 pe-2"
             >
-              <span
-                v-for="tag in filterExcludedTags(v.tags, row.tags)"
-                :key="tag"
-                class="text-5xs font-semibold uppercase tracking-wide truncate max-w-[120px]"
-                :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
-                :title="tag"
-              >
-                {{ tag }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Other versions section -->
-      <div class="p-1">
-        <button
-          type="button"
-          class="group/version-row flex items-center gap-2 text-start rounded-sm w-full"
-          :class="otherVersionsContainsCurrent() ? 'bg-bg-subtle' : ''"
-          :aria-expanded="otherVersionsExpanded"
-          :aria-label="
-            otherVersionsExpanded
-              ? $t('package.versions.collapse_other')
-              : $t('package.versions.expand_other')
-          "
-          @click="expandOtherVersions"
-        >
-          <span
-            class="size-5 -me-1 flex items-center justify-center text-fg-subtle hover:text-fg transition-colors"
-          >
-            <span
-              v-if="otherVersionsLoading"
-              class="i-svg-spinners:ring-resize w-3 h-3"
-              data-testid="loading-spinner"
-              aria-hidden="true"
-            />
-            <span
-              v-else
-              class="w-3 h-3 transition-transform duration-200 rtl-flip"
-              :class="otherVersionsExpanded ? 'i-lucide:chevron-down' : 'i-lucide:chevron-right'"
-              aria-hidden="true"
-            />
-          </span>
-          <span
-            class="text-xs text-fg-muted py-1.5 group-hover/version-row:text-fg transition-colors"
-          >
-            {{ $t('package.versions.other_versions') }}
-            <span v-if="hiddenTagRows.length > 0" class="text-fg-subtle">
-              ({{
-                $t(
-                  'package.versions.more_tagged',
-                  { count: hiddenTagRows.length },
-                  hiddenTagRows.length,
-                )
-              }})
-            </span>
-          </span>
-        </button>
-
-        <!-- Expanded other versions -->
-        <div v-if="otherVersionsExpanded" class="ms-4 ps-2 border-is border-border space-y-0.5">
-          <!-- Hidden tag rows (overflow from visible tags) -->
-          <div
-            v-for="row in hiddenTagRows"
-            :key="row.id"
-            class="py-1 relative group/version-row hover:bg-bg-subtle focus-within:bg-bg-subtle transition-colors duration-200 rounded-lg"
-            :class="hiddenRowContainsCurrent(row) ? 'bg-bg-subtle' : ''"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <LinkBase
-                :to="versionRoute(row.primaryVersion.version)"
-                block
-                class="text-xs min-w-0 after:absolute after:inset-0 after:content-['']"
-                :class="
-                  row.primaryVersion.deprecated
-                    ? 'text-red-800 group-hover/version-row:text-red-700 dark:text-red-400 dark:group-hover/version-row:text-red-300'
-                    : undefined
-                "
-                :title="
-                  row.primaryVersion.deprecated
-                    ? $t('package.versions.deprecated_title', {
-                        version: row.primaryVersion.version,
-                      })
-                    : row.primaryVersion.version
-                "
-                :classicon="row.primaryVersion.deprecated ? 'i-lucide:octagon-alert' : undefined"
-              >
-                <span dir="ltr" class="block truncate">
-                  {{ row.primaryVersion.version }}
-                </span>
-              </LinkBase>
-              <div class="flex items-center gap-2 shrink-0 pe-2 relative z-10">
-                <DateTime
-                  v-if="row.primaryVersion.time"
-                  :datetime="row.primaryVersion.time"
-                  class="text-3xs text-fg-subtle"
-                  year="numeric"
-                  month="short"
-                  day="numeric"
-                />
-              </div>
-            </div>
-            <div
-              v-if="row.tags.length"
-              class="flex items-center gap-1 mt-0.5 flex-wrap relative z-10"
-            >
-              <span
-                v-for="tag in row.tags"
-                :key="tag"
-                class="text-5xs font-semibold uppercase tracking-wide truncate max-w-[120px]"
-                :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
-                :title="tag"
-              >
-                {{ tag }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Version groups (untagged versions) -->
-          <template v-if="filteredOtherMajorGroups.length > 0">
-            <div v-for="group in filteredOtherMajorGroups" :key="group.groupKey">
-              <!-- Version group header -->
               <div
-                v-if="group.versions.length > 1"
-                class="py-1 relative group/version-row hover:bg-bg-subtle focus-within:bg-bg-subtle transition-colors duration-200 rounded-lg"
-                :class="majorGroupContainsCurrent(group) ? 'bg-bg-subtle' : ''"
+                v-for="v in getChildVersions(row)"
+                :key="v.version"
+                class="py-1 relative group/version-row hover:bg-bg-elevated/20 focus-within:bg-bg-elevated/20 transition-colors duration-200"
+                :class="v.version === effectiveCurrentVersion ? 'bg-bg-elevated/20 rounded' : ''"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <button
-                      type="button"
-                      class="w-4 h-4 flex items-center justify-center text-fg-subtle hover:text-fg transition-colors shrink-0 rounded-sm relative z-10"
-                      :aria-expanded="expandedMajorGroups.has(group.groupKey)"
-                      :aria-label="
-                        expandedMajorGroups.has(group.groupKey)
-                          ? $t('package.versions.collapse_major', {
-                              major: group.label,
-                            })
-                          : $t('package.versions.expand_major', {
-                              major: group.label,
-                            })
-                      "
-                      data-testid="major-group-expand-button"
-                      @click="toggleMajorGroup(group.groupKey)"
-                    >
-                      <span
-                        class="w-3 h-3 transition-transform duration-200 rtl-flip"
-                        :class="
-                          expandedMajorGroups.has(group.groupKey)
-                            ? 'i-lucide:chevron-down'
-                            : 'i-lucide:chevron-right'
-                        "
-                        aria-hidden="true"
-                      />
-                    </button>
-                    <LinkBase
-                      v-if="group.versions[0]?.version"
-                      :to="versionRoute(group.versions[0]?.version)"
-                      block
-                      class="text-xs min-w-0 after:absolute after:inset-0 after:content-['']"
-                      :class="
-                        group.versions[0]?.deprecated
-                          ? 'text-red-800 group-hover/version-row:text-red-700 dark:text-red-400 dark:group-hover/version-row:text-red-300'
-                          : undefined
-                      "
-                      :title="
-                        group.versions[0]?.deprecated
-                          ? $t('package.versions.deprecated_title', {
-                              version: group.versions[0]?.version,
-                            })
-                          : group.versions[0]?.version
-                      "
-                      :classicon="
-                        group.versions[0]?.deprecated ? 'i-lucide:octagon-alert' : undefined
-                      "
-                    >
-                      <span dir="ltr" class="block truncate">
-                        {{ group.versions[0]?.version }}
-                      </span>
-                    </LinkBase>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0 pe-2 relative z-10">
+                  <LinkBase
+                    :to="versionRoute(v.version)"
+                    block
+                    class="text-xs min-w-0 after:absolute after:inset-0 after:content-['']"
+                    :class="
+                      v.deprecated
+                        ? 'text-red-800 group-hover/version-row:text-red-700 dark:text-red-400 dark:group-hover/version-row:text-red-300'
+                        : undefined
+                    "
+                    :title="
+                      v.deprecated
+                        ? $t('package.versions.deprecated_title', { version: v.version })
+                        : v.version
+                    "
+                    :classicon="v.deprecated ? 'i-lucide:octagon-alert' : undefined"
+                  >
+                    <span dir="ltr" class="block truncate">
+                      {{ v.version }}
+                    </span>
+                  </LinkBase>
+                  <div class="flex items-center gap-2 shrink-0 relative z-10">
                     <DateTime
-                      v-if="group.versions[0]?.time"
-                      :datetime="group.versions[0]?.time"
+                      v-if="v.time"
+                      :datetime="v.time"
                       class="text-3xs text-fg-subtle"
                       year="numeric"
                       month="short"
                       day="numeric"
                     />
                     <StagedPublishBadge
-                      v-if="group.versions[0]?.trustStatus?.stagedPublish"
+                      v-if="v.trustStatus?.stagedPublish"
                       compact
                       class="relative z-10"
                     />
                     <ProvenanceBadge
-                      v-if="group.versions[0]?.trustStatus?.provenance"
+                      v-if="v.trustStatus?.provenance"
                       :package-name="packageName"
-                      :version="group.versions[0]?.version"
+                      :version="v.version"
                       compact
                       :linked="false"
                     />
                   </div>
                 </div>
-                <div
-                  v-if="group.versions[0]?.tags?.length"
-                  class="flex items-center gap-1 ms-5 flex-wrap relative z-10"
-                >
+                <div v-if="v.tags?.length" class="flex items-center gap-1 mt-0.5 relative z-10">
                   <span
-                    v-for="tag in group.versions[0].tags"
+                    v-for="tag in v.tags"
                     :key="tag"
                     class="text-5xs font-semibold uppercase tracking-wide truncate max-w-[120px]"
                     :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
@@ -939,157 +647,10 @@ function majorGroupContainsCurrent(group: (typeof otherMajorGroups.value)[0]): b
                   </span>
                 </div>
               </div>
-              <!-- Single version (no expand needed) -->
-              <div
-                v-else
-                class="py-1 relative group/version-row hover:bg-bg-subtle focus-within:bg-bg-subtle transition-colors duration-200 rounded-lg"
-                :class="majorGroupContainsCurrent(group) ? 'bg-bg-subtle' : ''"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <LinkBase
-                      v-if="group.versions[0]?.version"
-                      :to="versionRoute(group.versions[0]?.version)"
-                      block
-                      class="text-xs ms-6 min-w-0 after:absolute after:inset-0 after:content-['']"
-                      :class="
-                        group.versions[0]?.deprecated
-                          ? 'text-red-800 group-hover/version-row:text-red-700 dark:text-red-400 dark:group-hover/version-row:text-red-300'
-                          : undefined
-                      "
-                      :title="
-                        group.versions[0]?.deprecated
-                          ? $t('package.versions.deprecated_title', {
-                              version: group.versions[0]?.version,
-                            })
-                          : group.versions[0]?.version
-                      "
-                      :classicon="
-                        group.versions[0]?.deprecated ? 'i-lucide:octagon-alert' : undefined
-                      "
-                    >
-                      <span dir="ltr" class="block truncate">
-                        {{ group.versions[0]?.version }}
-                      </span>
-                    </LinkBase>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0 pe-2 relative z-10">
-                    <DateTime
-                      v-if="group.versions[0]?.time"
-                      :datetime="group.versions[0]?.time"
-                      class="text-3xs text-fg-subtle"
-                      year="numeric"
-                      month="short"
-                      day="numeric"
-                    />
-                    <StagedPublishBadge
-                      v-if="group.versions[0]?.trustStatus?.stagedPublish"
-                      compact
-                      class="relative z-10"
-                    />
-                    <ProvenanceBadge
-                      v-if="group.versions[0]?.trustStatus?.provenance"
-                      :package-name="packageName"
-                      :version="group.versions[0]?.version"
-                      compact
-                      :linked="false"
-                    />
-                  </div>
-                </div>
-                <div
-                  v-if="group.versions[0]?.tags?.length"
-                  class="flex items-center gap-1 ms-5 relative z-10"
-                >
-                  <span
-                    v-for="tag in group.versions[0].tags"
-                    :key="tag"
-                    class="text-5xs font-semibold uppercase tracking-wide"
-                    :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
-                  >
-                    {{ tag }}
-                  </span>
-                </div>
-              </div>
-
-              <!-- Version group versions -->
-              <div
-                v-if="expandedMajorGroups.has(group.groupKey) && group.versions.length > 1"
-                class="ms-6 space-y-0.5"
-              >
-                <div
-                  v-for="v in group.versions.slice(1)"
-                  :key="v.version"
-                  class="py-1 relative group/version-row hover:bg-bg-elevated/20 focus-within:bg-bg-elevated/20 transition-colors duration-200"
-                  :class="v.version === effectiveCurrentVersion ? 'bg-bg-elevated/20 rounded' : ''"
-                >
-                  <div class="flex items-center justify-between gap-2">
-                    <LinkBase
-                      :to="versionRoute(v.version)"
-                      block
-                      class="text-xs min-w-0 after:absolute after:inset-0 after:content-['']"
-                      :class="
-                        v.deprecated
-                          ? 'text-red-800 group-hover/version-row:text-red-700 dark:text-red-400 dark:group-hover/version-row:text-red-300'
-                          : undefined
-                      "
-                      :title="
-                        v.deprecated
-                          ? $t('package.versions.deprecated_title', {
-                              version: v.version,
-                            })
-                          : v.version
-                      "
-                      :classicon="v.deprecated ? 'i-lucide:octagon-alert' : undefined"
-                    >
-                      <span dir="ltr" class="block truncate">
-                        {{ v.version }}
-                      </span>
-                    </LinkBase>
-                    <div class="flex items-center gap-2 shrink-0 pe-2 relative z-10">
-                      <DateTime
-                        v-if="v.time"
-                        :datetime="v.time"
-                        class="text-3xs text-fg-subtle"
-                        year="numeric"
-                        month="short"
-                        day="numeric"
-                      />
-                      <StagedPublishBadge
-                        v-if="v.trustStatus?.stagedPublish"
-                        compact
-                        class="relative z-10"
-                      />
-                      <ProvenanceBadge
-                        v-if="v.trustStatus?.provenance"
-                        :package-name="packageName"
-                        :version="v.version"
-                        compact
-                        :linked="false"
-                      />
-                    </div>
-                  </div>
-                  <div v-if="v.tags?.length" class="flex items-center gap-1 mt-0.5 relative z-10">
-                    <span
-                      v-for="tag in v.tags"
-                      :key="tag"
-                      class="text-5xs font-semibold uppercase tracking-wide"
-                      :class="tag === 'latest' ? 'text-accent' : 'text-fg-subtle'"
-                    >
-                      {{ tag }}
-                    </span>
-                  </div>
-                </div>
-              </div>
             </div>
-          </template>
-          <div
-            v-else-if="hasLoadedAll && hiddenTagRows.length === 0"
-            class="py-1 text-xs text-fg-subtle"
-          >
-            {{ $t('package.versions.all_covered') }}
           </div>
         </div>
-      </div>
+      </template>
 
       <div
         v-if="previewReleasesUrl"

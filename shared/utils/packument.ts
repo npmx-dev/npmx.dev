@@ -1,6 +1,7 @@
 import { getTrustStatus } from 'packumeta'
 import { extractInstallScriptsInfo } from '#shared/utils/install-scripts'
 import { normalizeLicense } from '#shared/utils/npm'
+import { groupReleaseLines, summarizeReleaseLines } from '#shared/utils/release-lines'
 import { detectSecurityDowngradeForVersion } from '~/utils/publish-security'
 import type {
   Packument,
@@ -16,7 +17,8 @@ const RECENT_VERSIONS_COUNT = 5
  * Transform a full Packument into a slimmed version for client-side use.
  * Reduces payload size by:
  * - Removing readme (fetched separately)
- * - Including only: 5 most recent versions + one version per dist-tag + requested version
+ * - Including only: 5 most recent versions + one version per dist-tag + the head of each
+ *   visible release line + requested version
  * - Stripping unnecessary fields from version objects
  *
  * This runs server-side in the `/api/registry/packument` route, so the full
@@ -43,14 +45,6 @@ export function transformPackument(
     })
     .slice(0, RECENT_VERSIONS_COUNT)
 
-  // Combine: recent versions + dist-tag versions + requested version (deduplicated)
-  const includedVersions = new Set([...recentVersions, ...distTagVersions])
-
-  // Add the requested version if it exists in the package
-  if (requestedVersion && pkg.versions[requestedVersion]) {
-    includedVersions.add(requestedVersion)
-  }
-
   // Computed from the full version history so only the small result is serialized.
   const securityVersionEntries = Object.entries(pkg.versions).map(([version, metadata]) => ({
     version,
@@ -58,6 +52,22 @@ export function transformPackument(
     trustStatus: getTrustStatus(metadata),
     deprecated: metadata.deprecated,
   }))
+  const releaseLines = summarizeReleaseLines(
+    groupReleaseLines(securityVersionEntries, pkg['dist-tags'] ?? {}),
+  )
+
+  // Combine: recent versions + dist-tag versions + release line heads + requested version (deduplicated)
+  const includedVersions = new Set([
+    ...recentVersions,
+    ...distTagVersions,
+    ...releaseLines.lines.map(line => line.head),
+  ])
+
+  // Add the requested version if it exists in the package
+  if (requestedVersion && pkg.versions[requestedVersion]) {
+    includedVersions.add(requestedVersion)
+  }
+
   const publishSecurityDowngrade = requestedVersion
     ? detectSecurityDowngradeForVersion(securityVersionEntries, requestedVersion)
     : null
@@ -131,6 +141,7 @@ export function transformPackument(
     ...(storybook && { storybook }),
     'requestedVersion': versionData,
     'versions': filteredVersions,
+    'releaseLines': releaseLines,
     'publishSecurityDowngrade': publishSecurityDowngrade,
   }
 }

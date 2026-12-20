@@ -199,13 +199,6 @@
       "title": "ಆವೃತ್ತಿಗಳು",
       "collapse": "{tag} ಸಂಕ್ಷಿಪಿಸಿ",
       "expand": "{tag} ವಿಸ್ತರಿಸಿ",
-      "collapse_other": "ಇತರೆ ಆವೃತ್ತಿಗಳನ್ನು ಸಂಕ್ಷಿಪಿಸಿ",
-      "expand_other": "ಇತರೆ ಆವೃತ್ತಿಗಳನ್ನು ವಿಸ್ತರಿಸಿ",
-      "collapse_major": "ಮೇಜರ್ {major} ಸಂಕ್ಷಿಪಿಸಿ",
-      "expand_major": "ಮೇಜರ್ {major} ವಿಸ್ತರಿಸಿ",
-      "other_versions": "ಇತರೆ ಆವೃತ್ತಿಗಳು",
-      "more_tagged": "{count} ಇನ್ನಷ್ಟು ಟ್ಯಾಗ್ ಮಾಡಲಾಗಿದೆ",
-      "all_covered": "ಎಲ್ಲಾ ಆವೃತ್ತಿಗಳು ಮೇಲಿನ ಟ್ಯಾಗ್‌ಗಳಿಂದ ಒಳಗೊಂಡಿವೆ",
       "deprecated_title": "{version} (ಅಮಾನ್ಯಗೊಳಿಸಲಾಗಿದೆ)",
       "view_all": "{count} ಆವೃತ್ತಿ ನೋಡಿ | ಎಲ್ಲಾ {count} ಆವೃತ್ತಿಗಳನ್ನು ನೋಡಿ"
     },

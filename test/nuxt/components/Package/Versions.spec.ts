@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { DOMWrapper } from '@vue/test-utils'
+import type { ReleaseLinesSummary } from '#shared/utils/release-lines'
 import PackageVersions from '~/components/Package/Versions.vue'
 import { packageVersionsRoute } from '~/utils/router'
 
@@ -48,6 +49,30 @@ function isVersionLink(a: DOMWrapper<Element>): boolean {
     !a.attributes('data-testid')?.includes('view-distribution-link') &&
     !a.attributes('data-testid')?.includes('view-all-versions-link')
   )
+}
+
+function versionInfo(version: string, time: string): PackageVersionInfo {
+  return {
+    version,
+    time,
+    trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
+  }
+}
+
+/**
+ * Helper to create the server-computed release lines for a package
+ */
+function summary(
+  lines: [key: string, head: string][],
+  olderKeys: string[] = [],
+  hasPrereleases = false,
+): ReleaseLinesSummary {
+  return {
+    hasPrereleases,
+    lines: lines.map(([key, head]) => ({ head, isDeprecated: false, key })),
+    olderKeys,
+    splitsZeroMinors: lines[0]?.[0].startsWith('0.') ?? false,
+  }
 }
 
 function getRouter(
@@ -215,7 +240,7 @@ describe('PackageVersions', () => {
         },
       })
 
-      // Find the version row divs that are direct children of the tag row containers
+      // Find the release line rows
       const versionRows = component.findAll('[class*="group/version-row"]')
       const highlightedRows = versionRows.filter(row => row.classes().includes('bg-bg-subtle'))
       expect(highlightedRows.length).toBe(1)
@@ -307,7 +332,7 @@ describe('PackageVersions', () => {
       expect(tagSpans[0]?.text()).toBe('latest')
     })
 
-    it('sorts tag rows by version descending', async () => {
+    it('sorts release lines by version descending', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
@@ -374,28 +399,30 @@ describe('PackageVersions', () => {
       expect(versionLinks[0]?.attributes('title')).toContain('deprecated')
     })
 
-    it('filters deprecated tags from visible list when package is not deprecated', async () => {
+    it('collapses deprecated release lines when the package is not deprecated', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
           versions: {
+            '3.0.0': createVersion('3.0.0'),
+            '2.0.0': createVersion('2.0.0', { deprecated: 'Old version' }),
             '1.0.0': createVersion('1.0.0', { deprecated: 'Old version' }),
-            '2.0.0': createVersion('2.0.0'),
           },
-          distTags: {
-            old: '1.0.0',
-            latest: '2.0.0',
-          },
+          distTags: { latest: '3.0.0', old: '2.0.0' },
           time: {
             '1.0.0': '2024-01-01T00:00:00.000Z',
-            '2.0.0': '2024-01-15T00:00:00.000Z',
+            '2.0.0': '2024-01-10T00:00:00.000Z',
+            '3.0.0': '2024-01-15T00:00:00.000Z',
           },
         },
       })
 
-      // The deprecated version should not appear in visible tags (only in "Other versions")
-      const visibleLinks = component.findAll('a').filter(l => l.text() === '1.0.0')
-      expect(visibleLinks.length).toBe(0)
+      const versions = component
+        .findAll('a')
+        .filter(isVersionLink)
+        .map(link => link.text())
+      expect(versions).toEqual(['3.0.0'])
+      expect(component.find('[data-testid="older-section-button"]').text()).toContain('2.x – 1.x')
     })
   })
 
@@ -478,8 +505,8 @@ describe('PackageVersions', () => {
     })
   })
 
-  describe('expand/collapse tag rows', () => {
-    it('shows expand button for tag rows', async () => {
+  describe('expand/collapse rows', () => {
+    it('shows expand button for release lines', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
@@ -509,7 +536,7 @@ describe('PackageVersions', () => {
       })
 
       const expandButton = component.find('[data-testid="tag-expand-button"]')
-      expect(expandButton.attributes('aria-label')).toBe('Expand latest')
+      expect(expandButton.attributes('aria-label')).toBe('Expand 1.x')
     })
 
     it('loads versions and toggles expanded state on click', async () => {
@@ -614,412 +641,283 @@ describe('PackageVersions', () => {
     })
   })
 
-  describe('other versions section', () => {
-    it('renders "Other versions" button', async () => {
+  describe('release lines', () => {
+    it('shows one row per major with its newest version', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
           versions: {
-            '1.0.0': createVersion('1.0.0'),
+            '2.1.0': createVersion('2.1.0'),
+            '2.0.0': createVersion('2.0.0'),
+            '1.4.0': createVersion('1.4.0'),
           },
-          distTags: { latest: '1.0.0' },
-          time: { '1.0.0': '2024-01-15T12:00:00.000Z' },
+          distTags: { latest: '2.1.0' },
+          time: {
+            '2.1.0': '2024-03-01T00:00:00.000Z',
+            '2.0.0': '2024-02-01T00:00:00.000Z',
+            '1.4.0': '2024-01-01T00:00:00.000Z',
+          },
+          releaseLines: summary([
+            ['2', '2.1.0'],
+            ['1', '1.4.0'],
+          ]),
         },
       })
 
-      expect(component.text()).toContain('Other versions')
+      const versions = component
+        .findAll('a')
+        .filter(isVersionLink)
+        .map(link => link.text())
+      expect(versions).toEqual(['2.1.0', '1.4.0'])
+      expect(
+        component.findAll('[data-testid="tag-expand-button"]')[1]?.attributes('aria-label'),
+      ).toBe('Expand 1.x')
     })
 
-    it('shows count of hidden tagged versions', async () => {
-      // Create more than MAX_VISIBLE_TAGS (10) dist-tags
-      const versions: Record<string, SlimVersion> = {}
-      const distTags: Record<string, string> = {}
-      const time: Record<string, string> = {}
-
-      for (let i = 0; i < 12; i++) {
-        const version = `1.${i}.0`
-        versions[version] = createVersion(version)
-        distTags[`tag-${i}`] = version
-        time[version] = `2024-01-${String(i + 1).padStart(2, '0')}T12:00:00.000Z`
-      }
-
+    it('groups 0.x packages by minor', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
-          versions,
-          distTags,
-          time,
+          versions: {
+            '0.10.1': createVersion('0.10.1'),
+            '0.9.3': createVersion('0.9.3'),
+          },
+          distTags: { latest: '0.10.1' },
+          time: {
+            '0.10.1': '2024-02-01T00:00:00.000Z',
+            '0.9.3': '2024-01-01T00:00:00.000Z',
+          },
         },
       })
 
-      // Should show "(2 more tagged)" for the overflow
-      expect(component.text()).toContain('more tagged')
+      const labels = component
+        .findAll('[data-testid="tag-expand-button"]')
+        .map(button => button.attributes('aria-label'))
+      expect(labels).toEqual(['Expand 0.10.x', 'Expand 0.9.x'])
     })
 
-    it('expands other versions section on click', async () => {
+    it('shows the versions of a line when it is expanded, without prereleases', async () => {
       mockFetchAllPackageVersions.mockResolvedValue([
-        {
-          version: '1.0.0',
-          time: '2024-01-15T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '0.5.0',
-          time: '2024-01-01T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
+        versionInfo('2.1.0', '2024-03-01T00:00:00.000Z'),
+        versionInfo('2.0.0', '2024-02-01T00:00:00.000Z'),
+        versionInfo('2.0.0-beta.1', '2024-01-15T00:00:00.000Z'),
+        versionInfo('1.4.0', '2024-01-01T00:00:00.000Z'),
       ])
 
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
-          versions: {
-            '1.0.0': createVersion('1.0.0'),
-          },
-          distTags: { latest: '1.0.0' },
-          time: { '1.0.0': '2024-01-15T12:00:00.000Z' },
+          versions: { '2.1.0': createVersion('2.1.0'), '1.4.0': createVersion('1.4.0') },
+          distTags: { latest: '2.1.0' },
+          time: { '2.1.0': '2024-03-01T00:00:00.000Z', '1.4.0': '2024-01-01T00:00:00.000Z' },
         },
       })
 
-      // Find the "Other versions" button
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
+      await component.find('[data-testid="tag-expand-button"]').trigger('click')
 
-      expect(otherVersionsButton?.exists()).toBe(true)
-      await otherVersionsButton!.trigger('click')
-
-      // Should call fetchAllPackageVersions
       await vi.waitFor(() => {
-        expect(mockFetchAllPackageVersions).toHaveBeenCalledWith('test-package')
+        const versions = component
+          .findAll('a')
+          .filter(isVersionLink)
+          .map(link => link.text())
+        expect(versions).toEqual(['2.1.0', '2.0.0', '1.4.0'])
       })
     })
 
-    it('collapses other versions section when clicking again', async () => {
-      mockFetchAllPackageVersions.mockResolvedValue([
-        {
-          version: '1.0.0',
-          time: '2024-01-15T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-      ])
-
+    it('highlights the line of the selected version', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
-          versions: {
-            '1.0.0': createVersion('1.0.0'),
-          },
-          distTags: { latest: '1.0.0' },
-          time: { '1.0.0': '2024-01-15T12:00:00.000Z' },
+          versions: { '2.1.0': createVersion('2.1.0'), '1.4.0': createVersion('1.4.0') },
+          distTags: { latest: '2.1.0' },
+          time: { '2.1.0': '2024-03-01T00:00:00.000Z', '1.4.0': '2024-01-01T00:00:00.000Z' },
+          selectedVersion: '1.2.0',
         },
       })
 
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-
-      // Expand
-      await otherVersionsButton!.trigger('click')
-      await vi.waitFor(() => {
-        expect(otherVersionsButton!.attributes('aria-expanded')).toBe('true')
-      })
-
-      // Collapse
-      await otherVersionsButton!.trigger('click')
-      await vi.waitFor(() => {
-        expect(otherVersionsButton!.attributes('aria-expanded')).toBe('false')
-      })
+      const highlighted = component
+        .findAll('[class*="group/version-row"]')
+        .filter(row => row.classes().includes('bg-bg-subtle'))
+      expect(highlighted.map(row => row.text())).toEqual([expect.stringContaining('1.4.0')])
     })
   })
 
-  describe('MAX_VISIBLE_TAGS limit', () => {
-    it('limits visible tag rows to 10', async () => {
-      // Create 15 dist-tags
-      const versions: Record<string, SlimVersion> = {}
-      const distTags: Record<string, string> = {}
-      const time: Record<string, string> = {}
+  describe('older versions section', () => {
+    const olderProps = {
+      packageName: 'test-package',
+      versions: {
+        '7.0.0': createVersion('7.0.0'),
+        '6.0.0': createVersion('6.0.0'),
+        '5.0.0': createVersion('5.0.0'),
+        '4.0.0': createVersion('4.0.0'),
+      },
+      distTags: { latest: '7.0.0' },
+      time: {
+        '7.0.0': '2024-07-01T00:00:00.000Z',
+        '6.0.0': '2024-06-01T00:00:00.000Z',
+        '5.0.0': '2024-05-01T00:00:00.000Z',
+        '4.0.0': '2024-04-01T00:00:00.000Z',
+      },
+      releaseLines: summary(
+        [
+          ['7', '7.0.0'],
+          ['6', '6.0.0'],
+          ['5', '5.0.0'],
+          ['4', '4.0.0'],
+        ],
+        ['3', '2', '1'],
+      ),
+    }
 
-      for (let i = 0; i < 15; i++) {
-        const version = `${i + 1}.0.0`
-        versions[version] = createVersion(version)
-        distTags[`tag-${i}`] = version
-        time[version] = `2024-01-${String(i + 1).padStart(2, '0')}T12:00:00.000Z`
-      }
+    it('names the range of collapsed lines', async () => {
+      const component = await mountSuspended(PackageVersions, { props: olderProps })
 
+      const button = component.find('[data-testid="older-section-button"]')
+      expect(button.text()).toContain('Older versions')
+      expect(button.text()).toContain('3.x – 1.x')
+      expect(button.attributes('aria-expanded')).toBe('false')
+    })
+
+    it('does not render without older lines', async () => {
       const component = await mountSuspended(PackageVersions, {
-        props: {
-          packageName: 'test-package',
-          versions,
-          distTags,
-          time,
-        },
+        props: { ...olderProps, releaseLines: summary([['7', '7.0.0']]) },
       })
 
-      // Count visible version links (excluding anchor links that start with # and external links)
-      const visibleLinks = component.findAll('a').filter(isVersionLink)
-      // Should have max 10 visible links in the main section
-      expect(visibleLinks.length).toBeLessThanOrEqual(10)
+      expect(component.find('[data-testid="older-section-button"]').exists()).toBe(false)
+    })
+
+    it('loads and lists the older lines on expand', async () => {
+      mockFetchAllPackageVersions.mockResolvedValue(
+        ['7.0.0', '6.0.0', '5.0.0', '4.0.0', '3.1.0', '3.0.0', '2.0.0', '1.0.0'].map(
+          (version, index) =>
+            versionInfo(version, `2024-0${8 - Math.min(index, 7)}-01T00:00:00.000Z`),
+        ),
+      )
+
+      const component = await mountSuspended(PackageVersions, { props: olderProps })
+      await component.find('[data-testid="older-section-button"]').trigger('click')
+
+      await vi.waitFor(() => {
+        const section = component.find('[data-testid="older-section"]')
+        expect(section.exists()).toBe(true)
+        const versions = section
+          .findAll('a')
+          .filter(isVersionLink)
+          .map(link => link.text())
+        expect(versions).toEqual(['3.1.0', '2.0.0', '1.0.0'])
+      })
+    })
+
+    it('shows a loading spinner while fetching', async () => {
+      const { promise, resolve } = Promise.withResolvers<unknown[]>()
+      mockFetchAllPackageVersions.mockReturnValue(promise)
+
+      const component = await mountSuspended(PackageVersions, { props: olderProps })
+      await component.find('[data-testid="older-section-button"]').trigger('click')
+
+      await vi.waitFor(() => {
+        expect(component.find('[data-testid="loading-spinner"]').exists()).toBe(true)
+      })
+
+      resolve([])
+    })
+
+    it('highlights the section when the selected version is in an older line', async () => {
+      const component = await mountSuspended(PackageVersions, {
+        props: { ...olderProps, selectedVersion: '2.3.0' },
+      })
+
+      expect(component.find('[data-testid="older-section-button"]').classes()).toContain(
+        'bg-bg-subtle',
+      )
     })
   })
 
-  describe('major version groups', () => {
-    it('groups unclaimed versions by major version in other versions', async () => {
-      mockFetchAllPackageVersions.mockResolvedValue([
-        {
-          version: '2.0.0',
-          time: '2024-01-15T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.1.0',
-          time: '2024-01-10T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.0.0',
-          time: '2024-01-05T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '0.9.0',
-          time: '2024-01-01T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-      ])
+  describe('prereleases', () => {
+    const prereleaseProps = {
+      packageName: 'test-package',
+      versions: {
+        '8.4.4': createVersion('8.4.4'),
+        '8.5.0-beta.2': createVersion('8.5.0-beta.2'),
+        '6.0.0-alpha.24': createVersion('6.0.0-alpha.24'),
+      },
+      distTags: { latest: '8.4.4', beta: '8.5.0-beta.2', alpha: '6.0.0-alpha.24' },
+      time: {
+        '8.4.4': '2026-12-10T00:00:00.000Z',
+        '8.5.0-beta.2': '2026-12-12T00:00:00.000Z',
+        '6.0.0-alpha.24': '2024-09-01T00:00:00.000Z',
+      },
+    }
 
-      const component = await mountSuspended(PackageVersions, {
-        props: {
-          packageName: 'test-package',
-          versions: {
-            '2.0.0': createVersion('2.0.0'),
-          },
-          distTags: { latest: '2.0.0' },
-          time: { '2.0.0': '2024-01-15T12:00:00.000Z' },
-        },
-      })
+    it('shows tagged prereleases ahead of latest below the release lines', async () => {
+      const component = await mountSuspended(PackageVersions, { props: prereleaseProps })
 
-      // Expand "Other versions"
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
+      const versions = component
+        .findAll('a')
+        .filter(isVersionLink)
+        .map(link => link.text())
+      expect(versions).toEqual(['8.4.4', '8.5.0-beta.2'])
+    })
 
-      await otherVersionsButton!.trigger('click')
+    it('collapses stale prereleases into the prereleases section', async () => {
+      mockFetchAllPackageVersions.mockResolvedValue(
+        Object.keys(prereleaseProps.versions).map(version =>
+          versionInfo(version, prereleaseProps.time[version as keyof typeof prereleaseProps.time]),
+        ),
+      )
+      const component = await mountSuspended(PackageVersions, { props: prereleaseProps })
+
+      const button = component.find('[data-testid="prereleases-section-button"]')
+      expect(button.text()).toContain('Prereleases')
+      await button.trigger('click')
 
       await vi.waitFor(() => {
-        // Major groups should be created for unclaimed versions
-        expect(mockFetchAllPackageVersions).toHaveBeenCalled()
+        const section = component.find('[data-testid="prereleases-section"]')
+        expect(section.exists()).toBe(true)
+        expect(section.text()).toContain('6.0.0-alpha.24')
       })
     })
 
-    it('allows expanding major version groups', async () => {
-      mockFetchAllPackageVersions.mockResolvedValue([
-        {
-          version: '2.0.0',
-          time: '2024-01-15T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.1.0',
-          time: '2024-01-10T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.0.0',
-          time: '2024-01-05T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-      ])
-
+    it('keeps prerelease rows below the release lines and older versions', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
-          packageName: 'test-package',
-          versions: {
-            '2.0.0': createVersion('2.0.0'),
-          },
-          distTags: { latest: '2.0.0' },
-          time: { '2.0.0': '2024-01-15T12:00:00.000Z' },
+          ...prereleaseProps,
+          releaseLines: summary([['8', '8.4.4']], ['7', '6'], true),
         },
       })
 
-      // Expand "Other versions"
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-
-      await otherVersionsButton!.trigger('click')
-
-      // Wait for data to load and verify versions are shown
-      await vi.waitFor(() => {
-        const text = component.text()
-        expect(text.includes('1.1.0') || component.findAll('button').length > 2).toBe(true)
-      })
+      const html = component.html()
+      expect(html.indexOf('8.4.4')).toBeLessThan(html.indexOf('older-section-button'))
+      expect(html.indexOf('older-section-button')).toBeLessThan(html.indexOf('8.5.0-beta.2'))
+      expect(html.indexOf('8.5.0-beta.2')).toBeLessThan(html.indexOf('prereleases-section-button'))
     })
 
-    it('shows DateTime for major group versions', async () => {
-      mockFetchAllPackageVersions.mockResolvedValue([
-        {
-          version: '2.0.0',
-          time: '2024-01-15T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.1.0',
-          time: '2024-01-10T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-      ])
-
+    it('shows the prereleases section for untagged prereleases', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
-          versions: {
-            '2.0.0': createVersion('2.0.0'),
-          },
+          versions: { '2.0.0': createVersion('2.0.0') },
           distTags: { latest: '2.0.0' },
-          time: { '2.0.0': '2024-01-15T12:00:00.000Z' },
+          time: { '2.0.0': '2024-01-01T00:00:00.000Z' },
+          releaseLines: summary([['2', '2.0.0']], [], true),
         },
       })
 
-      // Expand "Other versions"
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-
-      await otherVersionsButton!.trigger('click')
-
-      await vi.waitFor(() => {
-        // Should have DateTime components for both the main version and other versions
-        const dateTimeComponents = component.findAllComponents({ name: 'DateTime' })
-        expect(dateTimeComponents.length).toBeGreaterThan(1)
-      })
+      expect(component.find('[data-testid="prereleases-section-button"]').exists()).toBe(true)
     })
 
-    it('shows ProvenanceBadge for major group versions with provenance', async () => {
-      mockFetchAllPackageVersions.mockResolvedValue([
-        {
-          version: '2.0.0',
-          time: '2024-01-15T12:00:00.000Z',
-          trustStatus: { provenance: true, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.1.0',
-          time: '2024-01-10T12:00:00.000Z',
-          trustStatus: { provenance: true, trustedPublisher: false, stagedPublish: false },
-        },
-      ])
-
+    it('does not show the prereleases section for packages without prereleases', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           packageName: 'test-package',
-          versions: {
-            '2.0.0': createVersion('2.0.0', { hasProvenance: true }),
-          },
+          versions: { '2.0.0': createVersion('2.0.0') },
           distTags: { latest: '2.0.0' },
-          time: { '2.0.0': '2024-01-15T12:00:00.000Z' },
+          time: { '2.0.0': '2024-01-01T00:00:00.000Z' },
+          releaseLines: summary([['2', '2.0.0']]),
         },
       })
 
-      // Expand "Other versions"
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-
-      await otherVersionsButton!.trigger('click')
-
-      await vi.waitFor(() => {
-        // Should have ProvenanceBadge components for versions with provenance
-        const provenanceBadges = component.findAllComponents({ name: 'ProvenanceBadge' })
-        expect(provenanceBadges.length).toBeGreaterThan(1)
-      })
-    })
-
-    it('renders major group header as clickable link', async () => {
-      mockFetchAllPackageVersions.mockResolvedValue([
-        {
-          version: '2.0.0',
-          time: '2024-01-15T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.1.0',
-          time: '2024-01-10T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.0.0',
-          time: '2024-01-05T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-      ])
-
-      const component = await mountSuspended(PackageVersions, {
-        props: {
-          packageName: 'test-package',
-          versions: {
-            '2.0.0': createVersion('2.0.0'),
-          },
-          distTags: { latest: '2.0.0' },
-          time: { '2.0.0': '2024-01-15T12:00:00.000Z' },
-        },
-      })
-
-      // Expand "Other versions"
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-
-      await otherVersionsButton!.trigger('click')
-
-      await vi.waitFor(() => {
-        // Find the major group header - should be a link (NuxtLink renders as <a>)
-        const links = component.findAll('a')
-        const majorGroupLink = links.find(l => l.text() === '1.1.0')
-        expect(majorGroupLink?.exists()).toBe(true)
-      })
-    })
-
-    it('shows DateTime and ProvenanceBadge for single version in major group', async () => {
-      mockFetchAllPackageVersions.mockResolvedValue([
-        {
-          version: '2.0.0',
-          time: '2024-01-15T12:00:00.000Z',
-          trustStatus: { provenance: false, trustedPublisher: false, stagedPublish: false },
-        },
-        {
-          version: '1.0.0',
-          time: '2024-01-05T12:00:00.000Z',
-          trustStatus: { provenance: true, trustedPublisher: false, stagedPublish: false },
-        },
-      ])
-
-      const component = await mountSuspended(PackageVersions, {
-        props: {
-          packageName: 'test-package',
-          versions: {
-            '2.0.0': createVersion('2.0.0'),
-          },
-          distTags: { latest: '2.0.0' },
-          time: { '2.0.0': '2024-01-15T12:00:00.000Z' },
-        },
-      })
-
-      // Expand "Other versions"
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-
-      await otherVersionsButton!.trigger('click')
-
-      await vi.waitFor(() => {
-        // Single version group (1.0.0) should still have DateTime
-        const dateTimeComponents = component.findAllComponents({ name: 'DateTime' })
-        expect(dateTimeComponents.length).toBeGreaterThan(1)
-
-        // And ProvenanceBadge for the version with provenance
-        const provenanceBadges = component.findAllComponents({ name: 'ProvenanceBadge' })
-        expect(provenanceBadges.length).toBeGreaterThan(0)
-      })
+      expect(component.find('[data-testid="prereleases-section-button"]').exists()).toBe(false)
     })
   })
 
@@ -1051,38 +949,6 @@ describe('PackageVersions', () => {
 
       // Resolve the promise to clean up
       resolve([])
-    })
-
-    it('shows loading spinner for other versions when fetching', async () => {
-      const { promise: loadingPromise, resolve: resolvePromise } =
-        Promise.withResolvers<unknown[]>()
-      mockFetchAllPackageVersions.mockReturnValue(loadingPromise)
-
-      const component = await mountSuspended(PackageVersions, {
-        props: {
-          packageName: 'test-package',
-          versions: {
-            '1.0.0': createVersion('1.0.0'),
-          },
-          distTags: { latest: '1.0.0' },
-          time: { '1.0.0': '2024-01-15T12:00:00.000Z' },
-        },
-      })
-
-      // Click "Other versions"
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-
-      await otherVersionsButton!.trigger('click')
-
-      // Should show loading spinner
-      await vi.waitFor(() => {
-        expect(component.find('[data-testid="loading-spinner"]').exists()).toBe(true)
-      })
-
-      // Resolve the promise to clean up
-      resolvePromise([])
     })
   })
 
@@ -1121,25 +987,6 @@ describe('PackageVersions', () => {
       const expandButton = component.find('[data-testid="tag-expand-button"]')
       expect(expandButton.exists()).toBe(true)
       expect(expandButton.attributes('aria-label')).toMatch(/Expand|Collapse/)
-    })
-
-    it('other versions button has aria-label', async () => {
-      const component = await mountSuspended(PackageVersions, {
-        props: {
-          packageName: 'test-package',
-          versions: {
-            '1.0.0': createVersion('1.0.0'),
-          },
-          distTags: { latest: '1.0.0' },
-          time: { '1.0.0': '2024-01-15T12:00:00.000Z' },
-        },
-      })
-
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-
-      expect(otherVersionsButton?.attributes('aria-label')).toMatch(/Expand other versions/)
     })
 
     it('expand buttons have visible focus states', async () => {
@@ -1209,13 +1056,13 @@ describe('PackageVersions', () => {
       expect(input.attributes('placeholder')).toContain('semver')
     })
 
-    it('filters visible tag rows by semver range', async () => {
+    it('filters release lines by semver range', async () => {
       const component = await mountSuspended(PackageVersions, { props: multiVersionProps })
 
       const input = component.find('input[type="text"]')
       await input.setValue('^2.0.0')
 
-      // 2.1.0 matches ^2.0.0, so the "stable" tag row should be visible
+      // 2.1.0 matches ^2.0.0, so the 2.x line should be visible
       const text = component.text()
       expect(text).toContain('2.1.0')
       // 3.0.0 does NOT match ^2.0.0
@@ -1252,7 +1099,7 @@ describe('PackageVersions', () => {
       await input.setValue('^2.0.0')
       await input.setValue('')
 
-      // All tag rows should be visible again
+      // All release lines should be visible again
       const text = component.text()
       expect(text).toContain('3.0.0')
       expect(text).toContain('2.1.0')
@@ -1294,7 +1141,7 @@ describe('PackageVersions', () => {
       expect(component.find('#semver-filter-error').exists()).toBe(false)
     })
 
-    it('filters expanded tag child versions', async () => {
+    it('filters expanded line versions', async () => {
       mockFetchAllPackageVersions.mockResolvedValue([
         {
           version: '3.0.0',
@@ -1320,13 +1167,11 @@ describe('PackageVersions', () => {
 
       const component = await mountSuspended(PackageVersions, { props: multiVersionProps })
 
-      // Expand the "stable" tag (2.1.0)
+      // Expand the 2.x line (2.1.0)
       const expandButtons = component.findAll('[data-testid="tag-expand-button"]')
-      const stableButton = expandButtons.find(btn =>
-        btn.attributes('aria-label')?.includes('stable'),
-      )
-      expect(stableButton?.exists()).toBe(true)
-      await stableButton!.trigger('click')
+      const lineButton = expandButtons.find(btn => btn.attributes('aria-label') === 'Expand 2.x')
+      expect(lineButton?.exists()).toBe(true)
+      await lineButton!.trigger('click')
       await vi.waitFor(() => {
         expect(mockFetchAllPackageVersions).toHaveBeenCalled()
       })
@@ -1384,7 +1229,7 @@ describe('PackageVersions', () => {
         },
       })
 
-      // Filter for a version in the SAME major group as latest (claimed by the tag)
+      // Filter for a version in the same release line as latest
       const input = component.find('input[type="text"]')
       await input.setValue('~3.4.0')
 
@@ -1393,7 +1238,7 @@ describe('PackageVersions', () => {
         expect(mockFetchAllPackageVersions).toHaveBeenCalledWith('test-package')
       })
 
-      // After loading, 3.4.0 should appear as an auto-expanded child of the latest tag
+      // After loading, 3.4.0 heads the filtered 3.x line
       await vi.waitFor(() => {
         const versionLinks = component.findAll('a').filter(isVersionLink)
         const versions = versionLinks.map(l => l.text())
@@ -1466,7 +1311,7 @@ describe('PackageVersions', () => {
       expect(mockFetchAllPackageVersions).toHaveBeenCalledTimes(1)
     })
 
-    it('filters other major version groups', async () => {
+    it('filters lines that are not visible without a filter', async () => {
       mockFetchAllPackageVersions.mockResolvedValue([
         {
           version: '3.0.0',
@@ -1497,24 +1342,21 @@ describe('PackageVersions', () => {
 
       const component = await mountSuspended(PackageVersions, { props: multiVersionProps })
 
-      // Expand "Other versions"
-      const otherVersionsButton = component
-        .findAll('button')
-        .find(btn => btn.text().includes('Other versions'))
-      await otherVersionsButton!.trigger('click')
+      const input = component.find('input[type="text"]')
+      await input.setValue('<2.0.0')
 
       await vi.waitFor(() => {
-        expect(mockFetchAllPackageVersions).toHaveBeenCalled()
+        const versions = component
+          .findAll('a')
+          .filter(isVersionLink)
+          .map(link => link.text())
+        expect(versions).toEqual(['1.0.0', '0.5.0'])
       })
 
-      // Filter to >=2.0.0
-      const input = component.find('input[type="text"]')
       await input.setValue('>=2.0.0')
 
-      // 0.5.0 should not appear
       await vi.waitFor(() => {
-        const text = component.text()
-        expect(text).not.toContain('0.5.0')
+        expect(component.text()).not.toContain('0.5.0')
       })
     })
 
@@ -1565,7 +1407,7 @@ describe('PackageVersions', () => {
   })
 
   describe('caching behavior', () => {
-    it('only fetches versions once when expanding multiple tags', async () => {
+    it('only fetches versions once when expanding multiple lines', async () => {
       mockFetchAllPackageVersions.mockResolvedValue([
         {
           version: '2.0.0',
@@ -1597,7 +1439,7 @@ describe('PackageVersions', () => {
         },
       })
 
-      // Expand first tag row
+      // Expand first line
       const expandButtons = component.findAll('[data-testid="tag-expand-button"]')
       await expandButtons[0]?.trigger('click')
 
@@ -1605,7 +1447,7 @@ describe('PackageVersions', () => {
         expect(mockFetchAllPackageVersions).toHaveBeenCalledTimes(1)
       })
 
-      // Expand second tag row - should not fetch again
+      // Expand second line - should not fetch again
       const updatedButtons = component.findAll('[data-testid="tag-expand-button"]')
       if (updatedButtons[1]) {
         await updatedButtons[1].trigger('click')

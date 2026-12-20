@@ -185,6 +185,7 @@ useSeoMeta({
             v-if="pkg?.versions && Object.keys(pkg.versions).length > 0"
             :package-name="pkg.name"
             :versions="pkg?.versions"
+            :release-lines="pkg?.releaseLines"
             :dist-tags="pkg?.['dist-tags'] ?? {}"
             :time="pkg?.time"
             :selected-version="version ?? pkg?.['dist-tags']?.['latest']"

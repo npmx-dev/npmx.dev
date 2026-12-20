@@ -78,6 +78,52 @@ function createPackument(
 }
 
 describe('transformPackument', () => {
+  it('includes the head of every visible release line', () => {
+    const versions = [
+      '1.0.0',
+      '1.1.0',
+      '2.0.0',
+      '2.1.0',
+      '3.0.0',
+      '3.0.1',
+      '3.0.2',
+      '3.0.3',
+      '3.0.4',
+      '3.0.5',
+    ]
+    const packument = createPackument(
+      Object.fromEntries(versions.map(version => [version, createVersion(version)])),
+      {
+        created: '2026-01-01T00:00:00.000Z',
+        modified: '2026-01-10T00:00:00.000Z',
+        ...Object.fromEntries(
+          versions.map((version, index) => [
+            version,
+            `2026-01-${String(index + 1).padStart(2, '0')}T00:00:00.000Z`,
+          ]),
+        ),
+      },
+      '3.0.5',
+    )
+
+    const transformed = transformPackument(packument, '3.0.5')
+
+    expect(transformed.releaseLines).toEqual({
+      hasPrereleases: false,
+      lines: [
+        { head: '3.0.5', isDeprecated: false, key: '3' },
+        { head: '2.1.0', isDeprecated: false, key: '2' },
+        { head: '1.1.0', isDeprecated: false, key: '1' },
+      ],
+      olderKeys: [],
+      splitsZeroMinors: false,
+    })
+    expect(transformed.versions['2.1.0']).toBeDefined()
+    expect(transformed.versions['1.1.0']).toBeDefined()
+    expect(transformed.time['1.1.0']).toBe('2026-01-02T00:00:00.000Z')
+    expect(transformed.versions['2.0.0']).toBeUndefined()
+  })
+
   it('detects versions released through staged publishing', () => {
     const packument = createPackument(
       { '1.0.0': createStagedPublishVersion('1.0.0') },

@@ -1963,25 +1963,10 @@
             "expand": {
               "type": "string"
             },
-            "collapse_other": {
+            "older_versions": {
               "type": "string"
             },
-            "expand_other": {
-              "type": "string"
-            },
-            "collapse_major": {
-              "type": "string"
-            },
-            "expand_major": {
-              "type": "string"
-            },
-            "other_versions": {
-              "type": "string"
-            },
-            "more_tagged": {
-              "type": "string"
-            },
-            "all_covered": {
+            "prereleases": {
               "type": "string"
             },
             "deprecated_title": {
