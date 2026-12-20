@@ -329,9 +329,13 @@ html.light .shiki {
   }
 }
 
-/* Settings-based configuration for code ligatures. On by default. */
-:root[data-code-ligatures='false'] code {
+/* Settings-based configuration for code ligatures. Off by default. */
+code {
   font-variant-ligatures: none;
+}
+
+:root[data-code-ligatures='true'] code {
+  font-variant-ligatures: normal;
 }
 
 /* Inline code in package descriptions */
