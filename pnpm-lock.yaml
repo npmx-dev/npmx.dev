@@ -511,8 +511,8 @@ importers:
         specifier: 2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.46)(vue@3.5.46)
       axe-core:
-        specifier: 4.14.1
-        version: 4.14.1
+        specifier: 4.13.0
+        version: 4.13.0
       changelogen:
         specifier: 0.6.2
         version: 0.6.2(magicast@0.5.5)
@@ -5975,8 +5975,8 @@ packages:
   await-lock@3.0.0:
     resolution: {integrity: sha512-eO6fLiSnrJrMdjWMNK8zbVRXPs2TKJg78iKZd9wDpN3na5tcoV6EoeiOlMgk2QaAQ1gIrK1YuMsJHXWqz89tSA==}
 
-  axe-core@4.14.1:
-    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+  axe-core@4.13.0:
+    resolution: {integrity: sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A==}
     engines: {node: '>=4'}
 
   b4a@1.9.0:
@@ -13183,7 +13183,7 @@ snapshots:
     dependencies:
       '@nuxt/devtools-kit': 3.4.4(@nuxt/schema@4.7.0)(@voidzero-dev/vite-plus-core@8.4.4001)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.2.4)(unplugin@3.7.0)
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.2.4)(unplugin@3.7.0)
-      axe-core: 4.14.1
+      axe-core: 4.13.0
       sirv: 3.0.2
     transitivePeerDependencies:
       - '@nuxt/schema'
@@ -15447,7 +15447,7 @@ snapshots:
   '@storybook/addon-a11y@10.6.9(storybook@10.6.9)':
     dependencies:
       '@storybook/global': 5.0.0
-      axe-core: 4.14.1
+      axe-core: 4.13.0
       storybook: 10.6.9(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)(vite-plus@1.11.1)
 
   '@storybook/addon-docs@10.6.9(@types/react@19.3.3)(storybook@10.6.9)':
@@ -17289,7 +17289,7 @@ snapshots:
 
   await-lock@3.0.0: {}
 
-  axe-core@4.14.1: {}
+  axe-core@4.13.0: {}
 
   b4a@1.9.0: {}
 
