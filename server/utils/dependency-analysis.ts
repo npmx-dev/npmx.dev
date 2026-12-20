@@ -6,7 +6,7 @@ import type {
   VulnerabilitySummary,
   DependencyDepth,
   PackageVulnerabilityInfo,
-  VulnerabilityTreeResult,
+  DependencyTreeResult,
   DeprecatedPackageInfo,
   DirectDependencyHealthResult,
   OsvAffected,
@@ -286,7 +286,7 @@ function getSeverityLevel(vuln: OsvVulnerability): OsvSeverityLevel {
  * full details only for packages with known vulnerabilities.
  */
 export const analyzeDependencyTree = defineCachedFunction(
-  async (name: string, version: string): Promise<VulnerabilityTreeResult> => {
+  async (name: string, version: string): Promise<DependencyTreeResult> => {
     // Resolve all packages in the tree with depth tracking
     const resolved = await resolveDependencyTree(name, version, { trackDepth: true })
 
@@ -375,13 +375,21 @@ export const analyzeDependencyTree = defineCachedFunction(
       totalPackages: packages.length,
       failedQueries,
       totalCounts,
+      packages: Array.from(resolved.values(), pkg => ({
+        name: pkg.name,
+        version: pkg.version,
+        size: pkg.size,
+        parent: pkg.path?.at(-2) ?? null,
+      })),
     }
   },
   {
     maxAge: 60 * 60,
     swr: true,
     name: 'dependency-analysis',
-    getKey: (name: string, version: string) => `v2:${name}@${version}`,
+    getKey: (name: string, version: string) => `v3:${name}@${version}`,
+    // Empty when the root could not be resolved, e.g. a stale packument without a new version
+    validate: entry => !!entry.value?.totalPackages,
   },
 )
 

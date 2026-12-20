@@ -222,6 +222,10 @@
     "deps_stats": {
       "name": "deps stats",
       "description": "Upload a package.json and inspect stats for each dependency"
+    },
+    "deps_tree": {
+      "name": "deps tree",
+      "description": "Upload a package.json and see its full dependency tree with vulnerable packages highlighted"
     }
   },
   "deps_stats": {
@@ -252,6 +256,29 @@
       "declared_range": "Declared",
       "resolved_version": "Latest",
       "open_full_stats": "Open full stats"
+    }
+  },
+  "deps_tree": {
+    "title": "deps tree",
+    "meta_title": "Deps tree - npmx",
+    "meta_description": "Upload a package.json and explore its full dependency tree with vulnerable packages highlighted",
+    "summary": {
+      "analyzing": "Analyzed {done} of {total} dependencies...",
+      "packages": "{count} package | {count} packages",
+      "vulnerable": "No vulnerable packages | {count} vulnerable package | {count} vulnerable packages",
+      "failed": "{count} dependency could not be analyzed | {count} dependencies could not be analyzed"
+    },
+    "canvas": {
+      "label": "Dependency tree of {name}",
+      "hint": "Use the arrow keys to move between packages and open their details. Press Escape to close them.",
+      "zoom_in": "Zoom in",
+      "zoom_out": "Zoom out",
+      "fit": "Fit tree to view",
+      "vulnerable_only": "Only vulnerable paths"
+    },
+    "card": {
+      "unpacked_size": "Unpacked size",
+      "failed": "This dependency could not be analyzed"
     }
   },
   "blog": {
