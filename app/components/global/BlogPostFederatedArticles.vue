@@ -38,6 +38,17 @@ const federatedArticles = computed(() => {
     }
   })
 })
+
+const INITIAL_SHOW_COUNT = 6
+const showAll = shallowRef(false)
+const articleLinks = useTemplateRef<HTMLAnchorElement[]>('articleLinks')
+
+async function showRemainingArticles() {
+  showAll.value = true
+  await nextTick()
+  // The button is gone, so focus moves to the first revealed article
+  articleLinks.value?.[INITIAL_SHOW_COUNT]?.focus()
+}
 </script>
 
 <template>
@@ -45,31 +56,44 @@ const federatedArticles = computed(() => {
     <h2 class="font-mono text-xl font-medium text-fg mt-0">
       {{ headline }}
     </h2>
-    <div
-      v-if="federatedArticles.length"
-      class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] transition-[grid-template-cols]"
-    >
+    <div v-if="federatedArticles.length" class="flex flex-col">
       <a
+        v-for="(article, index) in federatedArticles"
+        v-show="showAll || index < INITIAL_SHOW_COUNT"
+        :key="article.url"
+        ref="articleLinks"
         :href="article.url"
         target="_blank"
         rel="noopener noreferrer"
-        v-for="article in federatedArticles"
-        :key="article.url"
-        class="grid grid-cols-[auto_1fr] gap-x-5 no-underline hover:no-underline rounded-lg border border-border p-4 transition-all hover:shadow-md hover:shadow-fg/5 hover:border-border-hover"
+        class="group flex items-center gap-6 py-6 first:(pt-0 border-t-0) border-t border-border no-underline hover:no-underline"
       >
-        <AuthorAvatar v-if="article.author" :author="article.author" size="md" class="row-span-2" />
-        <div class="flex flex-col">
-          <p class="text-lg text-fg leading-tight m-0">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-3 text-sm text-fg-subtle font-mono font-normal">
+            <AuthorAvatar :author="article.author" size="sm" />
+            {{ article.author.name }}
+          </div>
+          <p
+            class="font-mono text-lg font-medium text-fg leading-snug mt-3 mb-1.5 group-hover:underline"
+          >
             {{ article.title }}
           </p>
-          <p class="text-md font-semibold text-fg-muted leading-none mt-2">
-            {{ article.author.name }}
-          </p>
-          <p class="text-sm text-fg-subtle leading-snug m-0">
+          <p class="text-fg-muted font-normal leading-relaxed line-clamp-2 m-0">
             {{ article.description }}
           </p>
         </div>
+        <span
+          class="i-lucide:arrow-up-right rtl-flip w-4 h-4 text-fg-subtle group-hover:text-fg transition-colors shrink-0"
+          aria-hidden="true"
+        />
       </a>
+    </div>
+    <div
+      v-if="!showAll && federatedArticles.length > INITIAL_SHOW_COUNT"
+      class="flex justify-center mt-6"
+    >
+      <ButtonBase @click="showRemainingArticles">
+        {{ $t('i18n.show_more_keys', { count: federatedArticles.length - INITIAL_SHOW_COUNT }) }}
+      </ButtonBase>
     </div>
   </aside>
 </template>
