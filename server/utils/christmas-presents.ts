@@ -19,18 +19,17 @@ const POOL_SIZE = 100
 const AVATAR_SIZE = 40
 
 export async function fetchChristmasPresents(): Promise<ChristmasPresent[]> {
-  try {
-    const pool = await fetchPresentPage(POOL_SIZE, createRandomGiftId())
-    if (pool.length < POOL_SIZE) {
+  const pool = await fetchPresentPage(POOL_SIZE, createRandomGiftId())
+  if (pool.length < POOL_SIZE) {
+    try {
       pool.push(...(await fetchPresentPage(POOL_SIZE - pool.length)))
+    } catch (error) {
+      console.warn('[christmas-presents] Failed to top up presents from merrychristmas.dev:', error)
     }
-
-    const unique = new Map(pool.map(present => [present.id, present]))
-    return pickVariedPresents([...unique.values()], CHRISTMAS_PRESENT_COUNT).map(toChristmasPresent)
-  } catch (error) {
-    console.warn('[christmas-presents] Failed to fetch presents from merrychristmas.dev:', error)
-    return []
   }
+
+  const unique = new Map(pool.map(present => [present.id, present]))
+  return pickVariedPresents([...unique.values()], CHRISTMAS_PRESENT_COUNT).map(toChristmasPresent)
 }
 
 export function pickVariedPresents(presents: MerryChristmasPresent[], count: number) {

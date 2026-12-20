@@ -131,10 +131,20 @@ describe('fetchChristmasPresents', () => {
     expect(presents.map(present => present.id)).toEqual([createGiftId(3)])
   })
 
-  it('returns no presents when merrychristmas.dev cannot be reached', async () => {
+  it('keeps the first page when the top-up fails', async () => {
+    fetchMock
+      .mockResolvedValueOnce(createPage([createPresent(1), createPresent(2)]))
+      .mockRejectedValueOnce(new Error('fetch failed'))
+
+    const presents = await fetchChristmasPresents()
+
+    expect(presents.map(present => present.to.login)).toEqual(['maintainer-1', 'maintainer-2'])
+  })
+
+  it('throws when merrychristmas.dev cannot be reached so the failure is not cached', async () => {
     fetchMock.mockRejectedValueOnce(new Error('fetch failed'))
 
-    expect(await fetchChristmasPresents()).toEqual([])
+    await expect(fetchChristmasPresents()).rejects.toThrow('fetch failed')
   })
 })
 
