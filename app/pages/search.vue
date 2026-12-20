@@ -458,35 +458,35 @@ async function navigateToPackage(packageName: string, options: { replace?: boole
 const pendingEnterQuery = shallowRef<string | null>(null)
 
 if (import.meta.client) {
-watch(
-  displayResults,
-  newResults => {
-    const rawQuery = normalizeSearchParam(route.query.q)
-    const isFeelingLucky = rawQuery.endsWith('!')
-    if (!pendingEnterQuery.value && !isFeelingLucky) return
+  watch(
+    displayResults,
+    newResults => {
+      const rawQuery = normalizeSearchParam(route.query.q)
+      const isFeelingLucky = rawQuery.endsWith('!')
+      if (!pendingEnterQuery.value && !isFeelingLucky) return
 
-    const activeEl = document.activeElement as HTMLInputElement | null
-    const isSearchInputFocused = activeEl?.tagName === 'INPUT' && activeEl.type === 'search'
+      const activeEl = document.activeElement as HTMLInputElement | null
+      const isSearchInputFocused = activeEl?.tagName === 'INPUT' && activeEl.type === 'search'
 
-    // Drop a pending Enter once the user has moved on (clicked or tabbed away from the input)
-    if (pendingEnterQuery.value && !isSearchInputFocused) {
-      pendingEnterQuery.value = null
-      if (!isFeelingLucky) return
-    }
+      // Drop a pending Enter once the user has moved on (clicked or tabbed away from the input)
+      if (pendingEnterQuery.value && !isSearchInputFocused) {
+        pendingEnterQuery.value = null
+        if (!isFeelingLucky) return
+      }
 
-    const target = pendingEnterQuery.value || rawQuery.replace(/!$/, '')
-    if (!target) return
+      const target = pendingEnterQuery.value || rawQuery.replace(/!$/, '')
+      if (!target) return
 
-    // Navigate if the first result is an exact match for the query
-    const firstResult = newResults[0]
-    if (firstResult?.package.name === target) {
-      pendingEnterQuery.value = null
-      // Replace the `q=name!` entry so going back doesn't land on it and redirect again
-      navigateToPackage(firstResult.package.name, { replace: isFeelingLucky })
-    }
-  },
-  { immediate: true },
-)
+      // Navigate if the first result is an exact match for the query
+      const firstResult = newResults[0]
+      if (firstResult?.package.name === target) {
+        pendingEnterQuery.value = null
+        // Replace the `q=name!` entry so going back doesn't land on it and redirect again
+        navigateToPackage(firstResult.package.name, { replace: isFeelingLucky })
+      }
+    },
+    { immediate: true },
+  )
 }
 
 /**
