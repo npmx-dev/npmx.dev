@@ -3,13 +3,18 @@ import type { ChristmasPresent } from '#shared/schemas/christmas'
 import { PRESENT_SLOTS, SCENE_HEIGHT, SCENE_WIDTH } from './scene'
 import type { PresentSlot } from './scene'
 
+const LANDING_DELAY_MS = 13_600
+
 const { noTooltip } = defineProps<{
   noTooltip?: boolean
 }>()
 
 const root = useTemplateRef('root')
 const presents = shallowRef<ChristmasPresent[]>([])
-const activeIndex = ref<number | null>(null)
+const hoveredIndex = ref<number | null>(null)
+const focusedIndex = ref<number | null>(null)
+const activeIndex = computed(() => hoveredIndex.value ?? focusedIndex.value)
+const landingDelay = ref(LANDING_DELAY_MS)
 
 const linkedPresents = computed(() =>
   presents.value
@@ -23,8 +28,10 @@ const linkedPresents = computed(() =>
 onMounted(async () => {
   if (noTooltip || !root.value?.offsetParent) return
 
+  const mountedAt = performance.now()
   try {
     const response = await $fetch<{ presents: ChristmasPresent[] }>('/api/christmas/presents')
+    landingDelay.value = Math.max(0, LANDING_DELAY_MS - (performance.now() - mountedAt))
     presents.value = response.presents
   } catch {}
 })
@@ -91,6 +98,7 @@ function toPercent(value: number, total: number) {
       <ul
         v-if="linkedPresents.length"
         class="absolute inset-0 m-0 p-0 list-none pointer-events-none"
+        :style="{ '--landing-delay': `${landingDelay}ms` }"
         aria-label="Presents under the tree, from merrychristmas.dev"
       >
         <li v-for="{ present, slot, index } in linkedPresents" :key="present.id">
@@ -102,10 +110,10 @@ function toPercent(value: number, total: number) {
             :class="{ 'noodle-christmas-dropped-link': slot.isDropped }"
             :style="getHitAreaStyle(slot)"
             :aria-label="describePresent(present)"
-            @mouseenter="activeIndex = index"
-            @mouseleave="activeIndex = null"
-            @focus="activeIndex = index"
-            @blur="activeIndex = null"
+            @mouseenter="hoveredIndex = index"
+            @mouseleave="hoveredIndex = null"
+            @focus="focusedIndex = index"
+            @blur="focusedIndex = null"
           />
           <div
             v-if="activeIndex === index"
@@ -158,7 +166,7 @@ function toPercent(value: number, total: number) {
 <style scoped>
 @media (prefers-reduced-motion: no-preference) {
   .noodle-christmas-dropped-link {
-    animation: noodle-christmas-landed 0.01s 13.6s both;
+    animation: noodle-christmas-landed 0.01s var(--landing-delay) both;
   }
 }
 
