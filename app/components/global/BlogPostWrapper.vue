@@ -101,6 +101,11 @@ const blueskyPostUri = computed(() => blueskyLink.value?.postUri ?? null)
   color: var(--fg);
 }
 
+/* Use the theme border instead of the typography preset's blue-gray */
+:deep(.prose hr) {
+  border-color: var(--border);
+}
+
 /* Inline code gets the same chip as inline code in READMEs, instead of the
    typography preset's bold text wrapped in literal backticks */
 :deep(.prose :not(pre) > code) {

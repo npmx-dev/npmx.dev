@@ -71,19 +71,75 @@ function getFixturePath(type: FixtureType, name: string): string {
   return `${dir}:${filename.replace(/\//g, ':')}`
 }
 
-function getMockForUrl(url: string): MockResult | null {
+/**
+ * Package with fabricated security findings in fixture mode, so e2e tests can
+ * exercise non-empty vulnerability states (batch -> detail -> severity/fixedIn
+ * -> tree banner/stat -> badge count). Keyed by name only to be robust to
+ * version drift. No other fixture package depends on it.
+ */
+const SECURITY_FIXTURE_PACKAGE = 'is-odd'
+
+/** Fabricated advisory reported by OSV for the security fixture package */
+const SECURITY_FIXTURE_SHARED_GHSA = 'GHSA-npmx-test-0001'
+
+function parseJsonBody(body: unknown): unknown {
+  if (typeof body !== 'string') return body ?? null
+  try {
+    return JSON.parse(body)
+  } catch {
+    return null
+  }
+}
+
+function mockOsvBatchResults(body: unknown): { results: Array<{ vulns?: unknown[] }> } {
+  const parsed = parseJsonBody(body) as {
+    queries?: Array<{ package?: { name?: string } }>
+  } | null
+  const queries = parsed?.queries ?? []
+  return {
+    results: queries.map(query =>
+      query?.package?.name === SECURITY_FIXTURE_PACKAGE
+        ? { vulns: [{ id: SECURITY_FIXTURE_SHARED_GHSA, modified: '2024-01-01T00:00:00Z' }] }
+        : {},
+    ),
+  }
+}
+
+function mockOsvQueryResult(body: unknown): { vulns: unknown[] } {
+  const parsed = parseJsonBody(body) as { package?: { name?: string } } | null
+  if (parsed?.package?.name !== SECURITY_FIXTURE_PACKAGE) return { vulns: [] }
+  return {
+    vulns: [
+      {
+        id: SECURITY_FIXTURE_SHARED_GHSA,
+        summary: 'Test fixture vulnerability',
+        modified: '2024-01-01T00:00:00Z',
+        aliases: ['CVE-2024-00001'],
+        database_specific: { severity: 'HIGH' },
+        affected: [
+          {
+            package: { ecosystem: 'npm', name: SECURITY_FIXTURE_PACKAGE },
+            ranges: [{ type: 'SEMVER', events: [{ introduced: '0' }, { fixed: '99.0.0' }] }],
+          },
+        ],
+      },
+    ],
+  }
+}
+
+function getMockForUrl(url: string, requestBody?: unknown): MockResult | null {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
 
   const { host, pathname, searchParams } = urlObj
 
-  // OSV API - return empty vulnerability results
+  // OSV API - empty results except for the designated security fixture package
   if (host === 'api.osv.dev') {
     if (pathname === '/v1/querybatch') {
-      return { data: { results: [] } }
+      return { data: mockOsvBatchResults(requestBody) }
     }
     if (pathname.startsWith('/v1/query')) {
-      return { data: { vulns: [] } }
+      return { data: mockOsvQueryResult(requestBody) }
     }
   }
 
@@ -720,6 +776,7 @@ async function handleJsdelivrCdnFile(
 async function fetchFromFixtures<T>(
   url: string,
   storage: ReturnType<typeof useStorage>,
+  requestBody?: unknown,
 ): Promise<CachedFetchResult<T>> {
   const npmVersionDownloadsResult = await handleNpmVersionDownloads(url, storage)
   if (npmVersionDownloadsResult) {
@@ -734,7 +791,7 @@ async function fetchFromFixtures<T>(
   }
 
   // Check for mock responses (OSV, JSR)
-  const mockResult = getMockForUrl(url)
+  const mockResult = getMockForUrl(url, requestBody)
   if (mockResult) {
     if (VERBOSE) process.stdout.write(`[test-fixtures] Mock: ${url}\n`)
     return { data: mockResult.data as T, isStale: false, cachedAt: Date.now() }
@@ -1024,7 +1081,7 @@ export default defineNitroPlugin(nitroApp => {
     }
 
     try {
-      const res = await fetchFromFixtures(urlStr, storage)
+      const res = await fetchFromFixtures(urlStr, storage, init?.body)
       if (res.data) {
         return new Response(JSON.stringify(res.data), {
           status: 200,
