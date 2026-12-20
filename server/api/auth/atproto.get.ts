@@ -3,7 +3,7 @@ import { OAuthCallbackError } from '@atproto/oauth-client-node'
 import { createError, getQuery, sendRedirect, setCookie, getCookie, deleteCookie } from 'h3'
 import type { H3Event } from 'h3'
 import { SLINGSHOT_HOST } from '#shared/utils/constants'
-import { useServerSession } from '#server/utils/server-session'
+import { setSessionHintCookie, useServerSession } from '#server/utils/server-session'
 import { handleApiError } from '#server/utils/error-handler'
 import type { DidString } from '@atproto/lex'
 import { Client, isAtUriString, isTypedBlobRef } from '@atproto/lex'
@@ -11,6 +11,7 @@ import * as app from '#shared/types/lexicons/app'
 import * as blue from '#shared/types/lexicons/blue'
 import { isAtIdentifierString } from '@atproto/lex'
 import { scope } from '#server/utils/atproto/oauth'
+import { pdsFetch } from '#server/utils/atproto/pds-fetch'
 import { UNSET_NUXT_SESSION_PASSWORD } from '#shared/utils/constants'
 // @ts-expect-error virtual file from oauth module
 import { clientUri } from '#oauth/config'
@@ -28,7 +29,6 @@ export default defineEventHandler(async event => {
   }
 
   const query = getQuery(event)
-  const session = await useServerSession(event)
 
   if (query.handle) {
     // Initiate auth flow
@@ -86,10 +86,12 @@ export default defineEventHandler(async event => {
         const profile = await getMiniProfile(result.session)
         const npmxProfile = await getNpmxProfile(profile.handle, result.session)
 
+        const session = await useServerSession(event)
         await session.update({
           public: profile,
           profile: npmxProfile,
         })
+        setSessionHintCookie(event)
         return sendRedirect(event, state.redirectPath)
       } catch (error) {
         // If we are unable to cleanly handle the callback, meaning that the
@@ -193,7 +195,7 @@ function decodeOAuthState(event: H3Event, state: string | null): OAuthStateData 
     })
   }
 
-  // The state sting was encoded using encodeOAuthState. No need to protect
+  // The state string was encoded using encodeOAuthState. No need to protect
   // against JSON parsing since the StateStore should ensure it's integrity.
   const decoded = JSON.parse(state) as { data: OAuthStateData; id: string }
   const requestCookieName = `${OAUTH_REQUEST_COOKIE_PREFIX}_${decoded.id}`
@@ -261,22 +263,18 @@ async function getMiniProfile(authSession: OAuthSession) {
 async function getAvatar(did: DidString, pds: string) {
   let avatar: string | undefined
   try {
-    const pdsUrl = new URL(pds)
-    // Only fetch from HTTPS PDS endpoints to prevent SSRF
-    if (pdsUrl.protocol === 'https:') {
-      const client = new Client(pdsUrl)
-      const profileResponse = await client.get(app.bsky.actor.profile, {
-        repo: did,
-        rkey: 'self',
-      })
+    const client = new Client({ service: pds, fetch: pdsFetch })
+    const profileResponse = await client.get(app.bsky.actor.profile, {
+      repo: did,
+      rkey: 'self',
+    })
 
-      const validatedResponse = app.bsky.actor.profile.main.validate(profileResponse.value)
-      const cid = validatedResponse.avatar
+    const validatedResponse = app.bsky.actor.profile.main.validate(profileResponse.value)
+    const cid = validatedResponse.avatar
 
-      if (cid && isTypedBlobRef(cid) && cid.ref) {
-        // Use Bluesky CDN for faster image loading
-        avatar = `https://cdn.bsky.app/img/feed_thumbnail/plain/${did}/${cid.ref}@jpeg`
-      }
+    if (cid && isTypedBlobRef(cid) && cid.ref) {
+      // Use Bluesky CDN for faster image loading
+      avatar = `https://cdn.bsky.app/img/feed_thumbnail/plain/${did}/${cid.ref}@jpeg`
     }
   } catch {
     // Avatar fetch failed, continue without it

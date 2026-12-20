@@ -380,9 +380,7 @@
       "tangled": "Tangledで表示"
     },
     "collapse": "折りたたむ",
-    "collapse_with_name": "{name} を折りたたむ",
-    "expand": "展開",
-    "expand_with_name": "{name} を展開"
+    "expand": "展開"
   },
   "profile": {
     "display_name": "表示名",
@@ -459,10 +457,7 @@
     "skills": {
       "title": "エージェント スキル",
       "skills_available": "{count} 個のスキルが利用可能",
-      "compatible_with": "{tool} と互換あり",
       "install": "インストール",
-      "installation_method": "インストール方法",
-      "learn_more": "詳細はこちら",
       "available_skills": "利用可能なスキル",
       "click_to_expand": "クリックして展開",
       "no_description": "説明なし",
@@ -471,8 +466,7 @@
         "refs": "{count} 個の参照",
         "assets": "{count} 個のアセット"
       },
-      "view_source": "ソースを表示",
-      "skills_cli": "skills CLI"
+      "view_source": "ソースを表示"
     },
     "links": {
       "main": "メイン",
@@ -1076,8 +1070,7 @@
   "badges": {
     "provenance": {
       "verified": "検証済み",
-      "verified_title": "検証済みprovenance",
-      "verified_via": "検証済み: {provider} 経由で公開"
+      "verified_title": "検証済みprovenance"
     },
     "jsr": {
       "title": "JSRでも利用可能"
@@ -1399,7 +1392,6 @@
       "search_label": "パッケージを検索",
       "search_first": "パッケージを検索...",
       "search_add": "パッケージを追加...",
-      "searching": "検索中...",
       "remove_package": "{package} を削除",
       "packages_selected": "{count}/{max} パッケージ選択中。",
       "add_hint": "比較するには少なくとも2つのパッケージを追加してください。"
@@ -1493,18 +1485,6 @@
         "vulnerabilities": {
           "label": "脆弱性",
           "description": "既知のセキュリティ脆弱性"
-        },
-        "githubStars": {
-          "label": "GitHub Stars",
-          "description": "GitHubリポジトリのスター数"
-        },
-        "githubForks": {
-          "label": "GitHub Forks",
-          "description": "GitHubリポジトリのフォーク数"
-        },
-        "githubIssues": {
-          "label": "GitHub Issues",
-          "description": "GitHubリポジトリのIssues数"
         },
         "createdAt": {
           "label": "作成日",
