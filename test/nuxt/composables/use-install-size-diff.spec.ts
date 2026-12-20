@@ -38,6 +38,15 @@ function createInstallSize(
   }
 }
 
+function createPackumentVersion(version: string): Packument['versions'][string] {
+  return {
+    _id: `trimmed-pkg@${version}`,
+    name: 'trimmed-pkg',
+    version,
+    dist: { shasum: version, tarball: `https://example.test/${version}.tgz`, signatures: [] },
+  } as unknown as Packument['versions'][string]
+}
+
 describe('useInstallSizeDiff', () => {
   let fetchSpy: ReturnType<typeof vi.fn>
 
@@ -193,6 +202,47 @@ describe('useInstallSizeDiff', () => {
 
       const { comparisonVersion } = useInstallSizeDiff('test', '2.0.0-beta.2', pkg, null)
       expect(comparisonVersion.value).toBe('2.0.0-beta.1')
+    })
+
+    it('retains an untagged prior same-line prerelease across transformPackument trimming', () => {
+      const fullPackument: Packument = {
+        '_rev': '1',
+        '_id': 'trimmed-pkg',
+        'name': 'trimmed-pkg',
+        // beta.1 is dist-tagged so it would stay in SlimPackument.time on its own,
+        // while beta.2 is untagged and pushed outside the 5 most recent versions.
+        'dist-tags': { latest: '1.0.5', alpha: '2.0.0-beta.1', next: '2.0.0-beta.3' },
+        'time': {
+          'created': '2026-01-01T00:00:00.000Z',
+          'modified': '2026-01-10T00:00:00.000Z',
+          '1.0.0': '2026-01-01T00:00:00.000Z',
+          '2.0.0-beta.1': '2026-01-02T00:00:00.000Z',
+          '2.0.0-beta.2': '2026-01-03T00:00:00.000Z',
+          '2.0.0-beta.3': '2026-01-04T00:00:00.000Z',
+          '1.0.1': '2026-01-05T00:00:00.000Z',
+          '1.0.2': '2026-01-06T00:00:00.000Z',
+          '1.0.3': '2026-01-07T00:00:00.000Z',
+          '1.0.4': '2026-01-08T00:00:00.000Z',
+          '1.0.5': '2026-01-09T00:00:00.000Z',
+        },
+        'versions': {
+          '1.0.0': createPackumentVersion('1.0.0'),
+          '2.0.0-beta.1': createPackumentVersion('2.0.0-beta.1'),
+          '2.0.0-beta.2': createPackumentVersion('2.0.0-beta.2'),
+          '2.0.0-beta.3': createPackumentVersion('2.0.0-beta.3'),
+          '1.0.1': createPackumentVersion('1.0.1'),
+          '1.0.2': createPackumentVersion('1.0.2'),
+          '1.0.3': createPackumentVersion('1.0.3'),
+          '1.0.4': createPackumentVersion('1.0.4'),
+          '1.0.5': createPackumentVersion('1.0.5'),
+        },
+      }
+
+      const slimPkg = transformPackument(fullPackument, '2.0.0-beta.3')
+      expect(slimPkg.time['2.0.0-beta.2']).toBe('2026-01-03T00:00:00.000Z')
+
+      const { comparisonVersion } = useInstallSizeDiff('trimmed-pkg', '2.0.0-beta.3', slimPkg, null)
+      expect(comparisonVersion.value).toBe('2.0.0-beta.2')
     })
   })
 

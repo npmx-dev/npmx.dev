@@ -1,3 +1,4 @@
+import { compare, compareMain, isPrerelease } from 'verkit'
 import { getTrustStatus } from 'packumeta'
 import { extractInstallScriptsInfo } from '#shared/utils/install-scripts'
 import { normalizeLicense } from '#shared/utils/npm'
@@ -11,6 +12,31 @@ import type {
 
 /** Number of recent versions to include in initial payload */
 const RECENT_VERSIONS_COUNT = 5
+
+/**
+ * Find the highest semver prerelease strictly before `targetVersion` on the same
+ * major.minor.patch line, or `null` when `targetVersion` is not a prerelease or
+ * has no prior same-line prerelease.
+ */
+export function findPriorSameLinePrerelease(
+  versions: Iterable<string>,
+  targetVersion: string,
+): string | null {
+  if (!isPrerelease(targetVersion)) return null
+
+  let best: string | null = null
+  for (const v of versions) {
+    if (
+      isPrerelease(v) &&
+      compareMain(v, targetVersion) === 0 &&
+      compare(v, targetVersion) < 0 &&
+      (!best || compare(v, best) > 0)
+    ) {
+      best = v
+    }
+  }
+  return best
+}
 
 /**
  * Transform a full Packument into a slimmed version for client-side use.
@@ -33,8 +59,8 @@ export function transformPackument(
   const distTagVersions = new Set(Object.values(pkg['dist-tags'] ?? {}))
 
   // Get 5 most recent versions by publish time
-  const recentVersions = Object.keys(pkg.versions)
-    .filter(v => pkg.time[v])
+  const timedVersions = Object.keys(pkg.versions).filter(v => pkg.time[v])
+  const recentVersions = timedVersions
     .sort((a, b) => {
       const timeA = pkg.time[a]
       const timeB = pkg.time[b]
@@ -46,9 +72,14 @@ export function transformPackument(
   // Combine: recent versions + dist-tag versions + requested version (deduplicated)
   const includedVersions = new Set([...recentVersions, ...distTagVersions])
 
-  // Add the requested version if it exists in the package
+  // Add the requested version and any immediate prior same-line prerelease
+  // baseline so `useInstallSizeDiff` sees it even outside the recent window.
   if (requestedVersion && pkg.versions[requestedVersion]) {
     includedVersions.add(requestedVersion)
+    const priorSameLinePrerelease = findPriorSameLinePrerelease(timedVersions, requestedVersion)
+    if (priorSameLinePrerelease) {
+      includedVersions.add(priorSameLinePrerelease)
+    }
   }
 
   // Computed from the full version history so only the small result is serialized.
