@@ -40,15 +40,9 @@ const federatedArticles = computed(() => {
 })
 
 const INITIAL_SHOW_COUNT = 6
-const showAll = shallowRef(false)
-const articleLinks = useTemplateRef<HTMLAnchorElement[]>('articleLinks')
 
-async function showRemainingArticles() {
-  showAll.value = true
-  await nextTick()
-  // The button is gone, so focus moves to the first revealed article
-  articleLinks.value?.[INITIAL_SHOW_COUNT]?.focus()
-}
+const visibleArticles = computed(() => federatedArticles.value.slice(0, INITIAL_SHOW_COUNT))
+const collapsedArticles = computed(() => federatedArticles.value.slice(INITIAL_SHOW_COUNT))
 </script>
 
 <template>
@@ -56,44 +50,24 @@ async function showRemainingArticles() {
     <h2 class="font-mono text-xl font-medium text-fg mt-0">
       {{ headline }}
     </h2>
-    <div v-if="federatedArticles.length" class="flex flex-col">
-      <a
-        v-for="(article, index) in federatedArticles"
-        v-show="showAll || index < INITIAL_SHOW_COUNT"
+    <div v-if="visibleArticles.length">
+      <BlogPostFederatedArticle
+        v-for="article in visibleArticles"
         :key="article.url"
-        ref="articleLinks"
-        :href="article.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="group flex items-center gap-6 py-6 first:(pt-0 border-t-0) border-t border-border no-underline hover:no-underline"
+        :article="article"
+      />
+    </div>
+    <details v-if="collapsedArticles.length" class="group/more">
+      <summary
+        class="list-none [&::-webkit-details-marker]:hidden w-fit mx-auto mt-6 group-open/more:hidden px-4 py-2 font-mono text-sm text-fg border border-border-elevated/60 rounded-md cursor-pointer transition-colors duration-200 hover:bg-bg-elevated focus-visible:bg-bg-elevated"
       >
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-3 text-sm text-fg-subtle font-mono font-normal">
-            <AuthorAvatar :author="article.author" size="sm" />
-            {{ article.author.name }}
-          </div>
-          <p
-            class="font-mono text-lg font-medium text-fg leading-snug mt-3 mb-1.5 group-hover:underline"
-          >
-            {{ article.title }}
-          </p>
-          <p class="text-fg-muted font-normal leading-relaxed line-clamp-2 m-0">
-            {{ article.description }}
-          </p>
-        </div>
-        <span
-          class="i-lucide:arrow-up-right rtl-flip w-4 h-4 text-fg-subtle group-hover:text-fg transition-colors shrink-0"
-          aria-hidden="true"
-        />
-      </a>
-    </div>
-    <div
-      v-if="!showAll && federatedArticles.length > INITIAL_SHOW_COUNT"
-      class="flex justify-center mt-6"
-    >
-      <ButtonBase @click="showRemainingArticles">
-        {{ $t('i18n.show_more_keys', { count: federatedArticles.length - INITIAL_SHOW_COUNT }) }}
-      </ButtonBase>
-    </div>
+        {{ $t('i18n.show_more_keys', { count: collapsedArticles.length }) }}
+      </summary>
+      <BlogPostFederatedArticle
+        v-for="article in collapsedArticles"
+        :key="article.url"
+        :article="article"
+      />
+    </details>
   </aside>
 </template>

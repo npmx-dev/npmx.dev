@@ -198,6 +198,7 @@ import {
   AuthorAvatar,
   AuthorList,
   BackButton,
+  BlogPostFederatedArticle,
   BlogPostFederatedArticles,
   BlogPostListCard,
   BlogPostWrapper,
@@ -3997,6 +3998,28 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('BlogPostFederatedArticle', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(BlogPostFederatedArticle, {
+        props: {
+          article: {
+            url: 'https://example.com/post-1',
+            title: 'Federated Testing Patterns',
+            description: 'How to keep accessibility checks simple and maintainable.',
+            author: {
+              name: 'Daniel Roe',
+              blueskyHandle: 'danielroe.dev',
+              avatar: null,
+              profileUrl: null,
+            },
+          },
+        },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
   describe('BlogPostFederatedArticles', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(BlogPostFederatedArticles, {
@@ -4020,6 +4043,29 @@ describe('component accessibility audits', () => {
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations with collapsed articles', async () => {
+      const component = await mountSuspended(BlogPostFederatedArticles, {
+        props: {
+          headline: 'Read more on Bluesky',
+          articles: Array.from({ length: 8 }, (_, index) => ({
+            url: `https://example.com/post-${index + 1}`,
+            title: `Article ${index + 1}`,
+            description: 'How to keep accessibility checks simple and maintainable.',
+            authorHandle: 'danielroe.dev',
+          })),
+        },
+      })
+      expect(component.findAll('a[href^="https://example.com/"]')).toHaveLength(8)
+      expect(component.findAll('details a[href^="https://example.com/"]')).toHaveLength(2)
+
+      const collapsedResults = await runAxe(component)
+      expect(collapsedResults.violations).toEqual([])
+
+      component.get('details').element.setAttribute('open', '')
+      const expandedResults = await runAxe(component)
+      expect(expandedResults.violations).toEqual([])
     })
   })
 
