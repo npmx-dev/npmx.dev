@@ -231,7 +231,7 @@
     "upload": {
       "section": "package.json",
       "label": "上传 package.json",
-      "hint": "将 package.json 拖放到此处，或选择文件。仅读取依赖字段——不会上传到任何服务器",
+      "hint": "将 package.json 拖放到此处，或选择文件。文件本身不会被上传——只有依赖名称会发送到 npm，依赖名称和版本范围会发送到 npmx，GitHub 仓库所有者和名称会发送到 UNGH 以获取统计信息",
       "clear": "清除",
       "invalid_package_json": "无效的 package.json"
     },
