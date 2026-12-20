@@ -12,7 +12,6 @@ allowBuilds:
   'esbuild': false
   msw: true
   sharp: true
-  'unrs-resolver': false
   'vue-demi': false
 
 catalogs:
