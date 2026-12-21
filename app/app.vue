@@ -49,7 +49,7 @@ if (import.meta.server) {
 }
 
 const keyboardShortcuts = useKeyboardShortcuts()
-// useCodeLigatures()
+useCodeLigatures()
 const { settings } = useSettings()
 
 initKeyShortcuts()
