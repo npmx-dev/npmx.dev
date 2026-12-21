@@ -3156,6 +3156,7 @@ describe('component accessibility audits', () => {
                 severity: 'critical',
                 aliases: [],
                 url: 'https://github.com/advisories/GHSA-fjxv-7rqg-78g4',
+                sources: ['osv'],
                 fixedIn: '2.5.4',
               },
             ],

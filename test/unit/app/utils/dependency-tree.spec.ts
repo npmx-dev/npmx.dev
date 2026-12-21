@@ -27,7 +27,10 @@ function dependency(
 }
 
 /** Build a tree from `[name, parent]` edges; every package is at version 1.0.0. */
-function tree(edges: Array<[string, string | null]>, vulnerable: string[] = []) {
+function tree(
+  edges: Array<[string, string | null]>,
+  vulnerable: string[] = [],
+): DependencyTreeResult {
   const packages = [...new Set(edges.map(([name]) => name))]
   const counts = { total: 1, critical: 1, high: 0, moderate: 0, low: 0 }
   return {
@@ -46,14 +49,22 @@ function tree(edges: Array<[string, string | null]>, vulnerable: string[] = []) 
       path: [],
       counts,
       vulnerabilities: [
-        { id: `GHSA-${name}`, summary: '', severity: 'critical', aliases: [], url: '' },
+        {
+          id: `GHSA-${name}`,
+          summary: '',
+          severity: 'critical',
+          aliases: [],
+          url: '',
+          sources: ['osv'],
+        },
       ],
     })),
     deprecatedPackages: [],
     totalPackages: packages.length,
     failedQueries: 0,
+    sourceStatus: { osv: 'ok' },
     totalCounts: counts,
-  } satisfies DependencyTreeResult
+  }
 }
 
 const requestTree = tree(

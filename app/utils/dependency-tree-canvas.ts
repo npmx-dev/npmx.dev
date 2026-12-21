@@ -29,7 +29,7 @@ export const TREE_COLORS = {
   labelAccentActive: 'color-mix(in oklab, var(--accent) 75%, var(--fg))',
 }
 
-export type TreeColors = Record<keyof typeof TREE_COLORS, string>
+type TreeColors = Record<keyof typeof TREE_COLORS, string>
 
 interface DrawOptions extends CanvasSize {
   viewport: CanvasViewport
