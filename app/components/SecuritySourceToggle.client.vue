@@ -16,6 +16,9 @@ const { enabledSources, anySourceEnabled, setSourceEnabled } = useSecuritySource
 
 const isOpen = shallowRef(false)
 const toggleRef = useTemplateRef('toggleRef')
+const triggerRef = useTemplateRef('triggerRef')
+const menuRef = useTemplateRef('menuRef')
+const focusedIndex = shallowRef(-1)
 
 onClickOutside(toggleRef, () => {
   isOpen.value = false
@@ -44,11 +47,98 @@ const sources = computed(() =>
     enabled: enabledSources.value[id],
   })),
 )
+
+function closeMenu() {
+  isOpen.value = false
+  focusedIndex.value = -1
+}
+
+function focusMenuItem(index: number) {
+  const items = menuRef.value?.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')
+  items?.[index]?.focus()
+}
+
+function openMenuAt(index: number) {
+  isOpen.value = true
+  focusedIndex.value = index
+  nextTick(() => focusMenuItem(index))
+}
+
+function moveFocus(index: number) {
+  focusedIndex.value = index
+  focusMenuItem(index)
+}
+
+// Enter and Space open the menu through the native click rather than on
+// keydown: Firefox activates a button on Space keyup, which would otherwise
+// land on the newly focused first item and toggle it. A click with no pointer
+// detail came from the keyboard, so focus moves into the menu.
+function handleTriggerClick(event: MouseEvent) {
+  if (isOpen.value) {
+    closeMenu()
+  } else if (event.detail === 0) {
+    openMenuAt(0)
+  } else {
+    isOpen.value = true
+  }
+}
+
+// Arrow keys must not bubble to page-level handlers (e.g. search result
+// navigation on /search), which would otherwise steal focus from the menu.
+function handleKeydown(event: KeyboardEvent) {
+  const count = sources.value.length
+
+  if (!isOpen.value) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      event.stopPropagation()
+      openMenuAt(0)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      event.stopPropagation()
+      openMenuAt(count - 1)
+    }
+    return
+  }
+
+  switch (event.key) {
+    case 'Escape':
+      event.preventDefault()
+      event.stopPropagation()
+      closeMenu()
+      triggerRef.value?.focus()
+      break
+    case 'ArrowDown':
+      event.preventDefault()
+      event.stopPropagation()
+      moveFocus((focusedIndex.value + 1) % count)
+      break
+    case 'ArrowUp':
+      event.preventDefault()
+      event.stopPropagation()
+      moveFocus(focusedIndex.value <= 0 ? count - 1 : focusedIndex.value - 1)
+      break
+    case 'Home':
+      event.preventDefault()
+      event.stopPropagation()
+      moveFocus(0)
+      break
+    case 'End':
+      event.preventDefault()
+      event.stopPropagation()
+      moveFocus(count - 1)
+      break
+    case 'Tab':
+      closeMenu()
+      break
+  }
+}
 </script>
 
 <template>
   <div ref="toggleRef" class="relative">
     <ButtonBase
+      ref="triggerRef"
       :aria-label="$t('settings.security_sources.label')"
       :aria-expanded="isOpen"
       aria-haspopup="true"
@@ -56,7 +146,8 @@ const sources = computed(() =>
       class="border-none justify-center !px-0"
       :class="props.compact ? 'w-6 h-6' : 'w-8 h-8'"
       classicon="i-lucide:shield"
-      @click="isOpen = !isOpen"
+      @click="handleTriggerClick"
+      @keydown="handleKeydown"
     />
 
     <Transition
@@ -67,22 +158,26 @@ const sources = computed(() =>
     >
       <div
         v-if="isOpen"
+        ref="menuRef"
         class="absolute inset-ie-0 top-full pt-2 w-72 z-50 normal-case tracking-normal"
         role="menu"
         :aria-label="$t('settings.security_sources.label')"
+        @keydown="handleKeydown"
       >
         <div
           class="bg-bg-subtle/80 backdrop-blur-sm border border-border-subtle rounded-lg shadow-lg shadow-bg-elevated/50 overflow-hidden p-1"
         >
           <button
-            v-for="source in sources"
+            v-for="(source, index) in sources"
             :key="source.id"
             type="button"
             role="menuitemcheckbox"
+            tabindex="-1"
             :aria-checked="source.enabled"
             class="cursor-pointer w-full flex items-start gap-3 px-3 py-2.5 rounded-md text-start transition-colors hover:bg-bg-muted"
             :class="[source.enabled ? 'bg-bg-muted' : '']"
             @click="setSourceEnabled(source.id, !source.enabled)"
+            @focus="focusedIndex = index"
           >
             <span
               class="w-4 h-4 mt-0.5 shrink-0"

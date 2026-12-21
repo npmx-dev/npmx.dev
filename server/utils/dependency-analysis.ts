@@ -131,7 +131,7 @@ export const analyzeDependencyTree = defineCachedFunction(
     maxAge: 60 * 60,
     swr: true,
     name: 'dependency-analysis',
-    getKey: (name: string, version: string) => `v3:${name}@${version}`,
+    getKey: (name: string, version: string) => `v4:${name}@${version}`,
     // Results degraded by a transient source failure (e.g. an OSV outage)
     // are only served from cache briefly, so a blip doesn't strip findings
     // from the cache for a whole hour after recovery
