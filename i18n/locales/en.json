@@ -574,6 +574,7 @@
     "get_started": {
       "title": "Get started",
       "pm_label": "Package manager",
+      "pm_trigger_label": "{pm}, Package manager",
       "copy_command": "Copy install command",
       "copy_dev_command": "Copy dev install command",
       "copy_types_command": "Copy types install command",
