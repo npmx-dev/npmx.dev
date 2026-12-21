@@ -101,6 +101,14 @@ export default defineEventHandler(async event => {
         break
       }
     }
+
+    // /package/name?activeTab=<anything else> → /package/name
+    if (params.has('activeTab') && path.startsWith('/package/')) {
+      params.delete('activeTab')
+      const remaining = params.toString()
+      setHeader(event, 'cache-control', cacheControl)
+      return sendRedirect(event, path + (remaining ? '?' + remaining : ''), 302)
+    }
   }
 
   const routeRules = getRouteRules(event)

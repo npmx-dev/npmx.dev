@@ -58,12 +58,12 @@ describe('addCrawlerFunction', () => {
     const { routes } = readJSON('config.json') as {
       routes: Array<{ dest?: string; has?: Array<{ value: string }> }>
     }
-    expect(routes).toHaveLength(4)
-    expect(routes[2]).toEqual(humanRoute)
+    expect(routes).toHaveLength(5)
+    expect(routes[3]).toEqual(humanRoute)
 
     const select = (userAgent: string) =>
       routes
-        .slice(1, 3)
+        .slice(2, 4)
         .find(route => !route.has || route.has.every(c => new RegExp(c.value).test(userAgent)))
         ?.dest
 
@@ -80,6 +80,17 @@ describe('addCrawlerFunction', () => {
         'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
       ),
     ).toBe(humanRoute.dest)
+  })
+
+  it('sends activeTab URLs to the server before any ISR route', () => {
+    addCrawlerFunction(dir)
+
+    const { routes } = readJSON('config.json')
+    expect(routes[1]).toEqual({
+      src: humanRoute.src,
+      dest: '/__fallback',
+      has: [{ type: 'query', key: 'activeTab' }],
+    })
   })
 
   it('throws when the package page route is missing', () => {
