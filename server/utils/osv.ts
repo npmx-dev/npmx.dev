@@ -270,6 +270,21 @@ export async function queryOsvDetails(pkg: PackageQueryInfo): Promise<OsvDetails
   }
 }
 
+/**
+ * Fetch the number of known vulnerabilities for a single package version.
+ * Returns `null` (not 0) when the OSV query fails or is incomplete, so callers
+ * can distinguish "no known vulnerabilities" from "could not check".
+ */
+export async function fetchOsvVulnerabilityCount(
+  name: string,
+  version: string,
+): Promise<number | null> {
+  const { vulns, complete } = await fetchOsvVulnPages(name, version)
+  // a partial count would be shown (and cached) as the real one
+  if (!complete) return null
+  return vulns.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, name, version)).length
+}
+
 function getVulnerabilityUrl(vuln: OsvVulnerability): string {
   if (vuln.id.startsWith('GHSA-')) {
     return `https://github.com/advisories/${vuln.id}`
