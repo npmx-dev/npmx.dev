@@ -21,6 +21,15 @@ const { data: moduleReplacement } = useModuleReplacement(() =>
 
 const severityLabels = useSeverityLabels()
 
+/** Packages from the top-level dependency down to this one */
+const path = computed(() => {
+  const segments: DependencyTreeNode[] = []
+  for (let node: DependencyTreeNode | null = props.node; node?.parent; node = node.parent) {
+    segments.push(node)
+  }
+  return segments.toReversed()
+})
+
 const statusText = computed(() => {
   switch (props.node.status) {
     case 'pending':
@@ -55,6 +64,29 @@ const statusText = computed(() => {
         @click="emit('close')"
       />
     </header>
+
+    <nav v-if="path.length > 1" :aria-label="$t('deps_tree.card.path')">
+      <ol class="list-none m-0 p-0 flex flex-wrap items-center gap-x-1 font-mono text-xs" dir="ltr">
+        <li v-for="segment in path" :key="segment.id" class="flex items-center gap-1 min-w-0">
+          <span v-if="segment.status === 'non-registry'" class="text-fg-muted break-all">
+            {{ segment.name }}
+          </span>
+          <LinkBase
+            v-else
+            class="break-all"
+            :to="packageRoute(segment.name, segment.version)"
+            :aria-current="segment === node ? 'location' : undefined"
+          >
+            {{ segment.version ? `${segment.name}@${segment.version}` : segment.name }}
+          </LinkBase>
+          <span
+            v-if="segment !== node"
+            class="i-lucide:chevron-right shrink-0 text-fg-subtle"
+            aria-hidden="true"
+          />
+        </li>
+      </ol>
+    </nav>
 
     <p v-if="statusText" class="text-fg-muted">{{ statusText }}</p>
 

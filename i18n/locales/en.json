@@ -280,7 +280,8 @@
       "unpacked_size": "Unpacked size",
       "failed": "This dependency could not be analyzed",
       "repeated": "The dependencies of this package are shown elsewhere in the tree",
-      "show_dependencies": "Show dependencies"
+      "show_dependencies": "Show dependencies",
+      "path": "Dependency path"
     }
   },
   "blog": {

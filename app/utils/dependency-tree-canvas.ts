@@ -16,9 +16,24 @@ interface CanvasSize {
   height: number
 }
 
+/** CSS colors the tree is drawn with, for `useResolvedColors` */
+export const TREE_COLORS = {
+  fg: 'var(--fg)',
+  fgMuted: 'var(--fg-muted)',
+  fgSubtle: 'var(--fg-subtle)',
+  fgError: 'var(--fg-error)',
+  accent: 'var(--accent)',
+  borderHover: 'var(--border-hover)',
+  labelError: 'color-mix(in oklab, var(--fg-error) 75%, var(--fg))',
+  labelErrorActive: 'color-mix(in oklab, var(--fg-error) 55%, var(--fg))',
+  labelAccentActive: 'color-mix(in oklab, var(--accent) 75%, var(--fg))',
+}
+
+export type TreeColors = Record<keyof typeof TREE_COLORS, string>
+
 interface DrawOptions extends CanvasSize {
   viewport: CanvasViewport
-  colors: Record<string, string>
+  colors: TreeColors
   fontFamily: string
   selectedId: string | null
   hoveredId: string | null
@@ -49,6 +64,8 @@ const REPEAT_ICON_LENGTH = 2
 const MIN_FIT_SCALE = 0.25
 const FIT_PADDING = 32
 const HIT_RADIUS = 10
+/** Opacity of the branches leading to a highlighted package; their labels stay opaque */
+const PATH_ALPHA = 0.6
 
 function truncate(text: string, maxLength = MAX_NAME_LENGTH): string {
   return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text
@@ -178,10 +195,10 @@ function drawRootLabel(
   const nameX = root.x - LABEL_OFFSET - name.length * glyphWidth
 
   ctx.font = `500 ${ROOT_FONT_SIZE}px ${fontFamily}`
-  ctx.fillStyle = colors.fg!
+  ctx.fillStyle = colors.fg
   ctx.fillText(name, nameX, root.y)
   ctx.fillText('.', nameX - glyphWidth * 2, root.y)
-  ctx.fillStyle = colors.accent!
+  ctx.fillStyle = colors.accent
   ctx.fillText('/', nameX - glyphWidth, root.y)
 }
 
@@ -207,8 +224,24 @@ function drawRepeatIcon(
   ctx.restore()
 }
 
+interface DrawState extends DrawOptions {
+  /** Highlighted packages and their ancestors */
+  pathIds: Set<string>
+}
+
 function isHighlighted(node: DependencyTreeNode, { selectedId, hoveredId }: DrawOptions): boolean {
   return node.id === selectedId || node.id === hoveredId
+}
+
+function getPathIds(nodes: DependencyTreeNode[], options: DrawOptions) {
+  const ids = new Set<string>()
+  for (const node of nodes) {
+    if (!node.parent || !isHighlighted(node, options)) continue
+    for (let current: DependencyTreeNode | null = node; current?.parent; current = current.parent) {
+      ids.add(current.id)
+    }
+  }
+  return ids
 }
 
 function drawDot(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, options: DrawOptions) {
@@ -217,23 +250,34 @@ function drawDot(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, option
   const size = isVulnerable || isHighlighted(node, options) ? 5 : 3
   const radius = Math.max(size * viewport.scale, isVulnerable ? 3 : 1.5)
 
-  ctx.fillStyle = node.hasVulnerablePath ? colors.fgError! : colors.fgSubtle!
+  ctx.fillStyle = node.hasVulnerablePath ? colors.fgError : colors.fgSubtle
   ctx.beginPath()
   ctx.arc(node.x, node.y, radius / viewport.scale, 0, Math.PI * 2)
   ctx.fill()
 }
 
-function drawLabel(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, options: DrawOptions) {
+function drawLabel(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, options: DrawState) {
   if (!node.parent) return
   const { colors } = options
   const label = getLabel(node)
+  const isActive = isHighlighted(node, options)
+  // Highlighted packages and their ancestors; opaque, as translucent text loses too much contrast
+  const isOnPath = options.pathIds.has(node.id)
+  const isVulnerable = node.vulnerabilities.length > 0
 
-  const defaultColor = label.iconX === null ? colors.fg! : colors.fgMuted!
-  const activeColor = isHighlighted(node, options) ? colors.accent! : defaultColor
-  ctx.fillStyle = node.vulnerabilities.length > 0 ? colors.fgError! : activeColor
+  // Each package on the path is red when anything below it is vulnerable
+  let highlightColor: string
+  if (node.hasVulnerablePath) {
+    highlightColor = isActive ? colors.labelErrorActive : colors.labelError
+  } else {
+    highlightColor = isActive ? colors.labelAccentActive : colors.accent
+  }
+  const defaultColor = label.iconX === null ? colors.fg : colors.fgMuted
+
+  ctx.fillStyle = isOnPath || isVulnerable ? highlightColor : defaultColor
   ctx.fillText(label.name, label.x, node.y)
   if (label.version) {
-    ctx.fillStyle = colors.fgMuted!
+    ctx.fillStyle = isOnPath || isVulnerable ? highlightColor : colors.fgMuted
     ctx.fillText(label.version, label.versionX, node.y)
   }
 }
@@ -249,13 +293,13 @@ function drawLabelExtras(
   const label = getLabel(node)
 
   if (label.iconX !== null) {
-    drawRepeatIcon(ctx, label.iconX, node.y, FONT_SIZE, colors.fgMuted!)
+    drawRepeatIcon(ctx, label.iconX, node.y, FONT_SIZE, colors.fgMuted)
   }
   if (node.deprecated) {
-    drawLine(ctx, label.x, label.x + label.width, node.y, colors.fgError!)
+    drawLine(ctx, label.x, label.x + label.width, node.y, colors.fgError)
   }
   if (hasConnector) {
-    const color = node.vulnerabilities.length > 0 ? colors.fgError! : colors.borderHover!
+    const color = node.vulnerabilities.length > 0 ? colors.fgError : colors.borderHover
     drawLine(ctx, label.end, label.end + connectorLength / viewport.scale, node.y, color)
   }
 }
@@ -283,13 +327,30 @@ export function drawDependencyTree(
   // Vulnerable paths go last so they stay on top
   for (const isVulnerable of [false, true]) {
     ctx.lineWidth = (isVulnerable ? 1.5 : 1) / scale
-    ctx.strokeStyle = isVulnerable ? colors.fgError! : colors.borderHover!
+    ctx.strokeStyle = isVulnerable ? colors.fgError : colors.borderHover
     drawEdges(
       ctx,
       nodes.filter(node => node.hasVulnerablePath === isVulnerable),
       options,
     )
   }
+
+  // Branches leading to the highlighted packages go over the others
+  const pathIds = getPathIds(nodes, options)
+  if (pathIds.size > 0) {
+    ctx.lineWidth = 1.5 / scale
+    ctx.globalAlpha = PATH_ALPHA
+    for (const isVulnerable of [false, true]) {
+      ctx.strokeStyle = isVulnerable ? colors.fgError : colors.accent
+      drawEdges(
+        ctx,
+        nodes.filter(node => pathIds.has(node.id) && node.hasVulnerablePath === isVulnerable),
+        options,
+      )
+    }
+    ctx.globalAlpha = 1
+  }
+  const state: DrawState = { ...options, pathIds }
 
   const visibleNodes = nodes.filter(node => {
     const screen = toScreen(node, viewport)
@@ -306,7 +367,7 @@ export function drawDependencyTree(
   for (const drawPart of [drawDot, drawLabel, drawLabelExtras]) {
     for (const node of visibleNodes) {
       ctx.globalAlpha = node.status === 'pending' ? 0.5 : 1
-      drawPart(ctx, node, options)
+      drawPart(ctx, node, state)
     }
   }
   ctx.globalAlpha = 1

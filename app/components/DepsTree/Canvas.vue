@@ -3,6 +3,7 @@ import type { DependencyTreeNode } from '~/utils/dependency-tree'
 import { autoUpdate, flip, limitShift, offset, shift, useFloating } from '@floating-ui/vue'
 import { pickVulnerableBranches } from '~/utils/dependency-tree'
 import {
+  TREE_COLORS,
   drawDependencyTree,
   findNodeAt,
   fitTree,
@@ -32,7 +33,7 @@ const {
   toggle: toggleFullscreen,
 } = useFullscreen(containerRef)
 const { pixelRatio } = useDevicePixelRatio()
-const { colors } = useColors(containerRef, { watchHtmlAttributes: true })
+const { colors } = useResolvedColors(containerRef, TREE_COLORS, { watchHtmlAttributes: true })
 
 const vulnerableOnly = shallowRef(false)
 const hasVulnerabilities = computed(() => props.nodes[0]?.hasVulnerablePath ?? false)
@@ -157,7 +158,7 @@ const { floatingStyles, placement } = useFloating(cardAnchor, cardRef, {
 function draw() {
   const canvas = canvasRef.value
   const ctx = canvas?.getContext('2d')
-  if (!canvas || !ctx) return
+  if (!canvas || !ctx || !colors.value) return
 
   // Resizing clears the canvas, so only do it when needed
   const pixelWidth = Math.round(width.value * pixelRatio.value)
