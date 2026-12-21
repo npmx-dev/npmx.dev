@@ -143,8 +143,8 @@ describe('FacetSelector', () => {
       const component = await mountSuspended(FacetSelector)
 
       // Each category has all/none buttons
-      const allButtons = component.findAll('button').filter(b => b.text() === 'all')
-      const noneButtons = component.findAll('button').filter(b => b.text() === 'none')
+      const allButtons = component.findAll('button[data-facet-category-action="all"]')
+      const noneButtons = component.findAll('button[data-facet-category-action="none"]')
 
       // 4 categories = 4 all buttons + 4 none buttons
       expect(allButtons.length).toBe(4)
