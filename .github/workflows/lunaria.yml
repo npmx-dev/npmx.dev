@@ -16,7 +16,7 @@ jobs:
   lunaria-overview:
     name: 🌝 Generate Lunaria Overview
     if: github.repository == 'npmx-dev/npmx.dev'
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
       pull-requests: write # post Lunaria overview comments on pull requests
@@ -30,11 +30,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: voidzero-dev/setup-vp@313600b80b104eadebb9111787d37a2e83e014ca # v1.17.0
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
-          node-version: lts/*
+          node-version-file: .node-version
           cache: true
           sfw: true
 
       - name: Generate Lunaria Overview
-        uses: lunariajs/action@e5ab09c3c8353fa80786d8c2149873ba3978a3a7 # v0.2.0
+        uses: lunariajs/action@fb6be638db02f58f6e5e5ec125f5505e208adde2 # v0.4.0

@@ -59,7 +59,8 @@ export async function createCodeHighlighter(): Promise<RendererApi['code']> {
 
   // Syntax highlighting for code blocks (uses shared highlighter)
   return ({ text, lang }: Tokens.Code) => {
-    const html = highlightCodeSync(shiki, text, lang || 'text')
+    const language = lang?.match(/^\S+/)?.[0] || 'text'
+    const html = highlightCodeSync(shiki, text, language)
     // Add copy button
     return `<div class="readme-code-block" >
   <button type="button" class="readme-copy-button" aria-label="Copy code" check-icon="i-lucide:check" copy-icon="i-lucide:copy" data-copy>
@@ -114,8 +115,11 @@ export function createLink(processLink: ProcessLinkFn): RendererApi['link'] {
     if (!resolvedHref) return resolvedText
 
     // prevents package@1.0.0 being made into an email
-    if (href.startsWith('mailto:') && !EMAIL_REGEX.test(plainText)) {
-      return resolvedText
+    if (href.startsWith('mailto:')) {
+      const email = href.slice('mailto:'.length).split('?')[0] ?? ''
+      if (!EMAIL_REGEX.test(email)) {
+        return resolvedText
+      }
     }
 
     return `<a href="${resolvedHref}"${titleAttr}${extraAttrs}>${resolvedText}</a>`
@@ -198,7 +202,7 @@ export const USER_CONTENT_PREFIX = 'user-content-'
 // README h1 always becomes h3
 // For deeper levels, ensure sequential order
 // Don't allow jumping more than 1 level deeper than previous
-export function calculateSemanticDepth(
+function calculateSemanticDepth(
   depth: number,
   lastSemanticLevel: number,
   minSemanticLevel: number,
@@ -208,15 +212,21 @@ export function calculateSemanticDepth(
   return Math.min(depth + minSemanticLevel, maxAllowed)
 }
 
-export function getHeadingPlainText(text: string): string {
+function getHeadingPlainText(text: string): string {
   return decodeHtmlEntities(stripHtmlTags(text).trim())
 }
 
-export function getHeadingSlugSource(text: string): string {
+function getHeadingSlugSource(text: string): string {
   return stripHtmlTags(text).trim()
 }
 
+export function isMarkdownFileUrl(url: string): boolean {
+  return /\.(?:md|markdown)$/i.test(url.split('?')[0]?.split('#')[0] ?? '')
+}
+
 const htmlAnchorRe = /<a(\s[^>]*?)href=(["'])([^"']*)\2([^>]*)>([\s\S]*?)<\/a>/gi
+const anchorTokenOpenRe = /^<a(?:\s.+)?\/?>$/is
+const anchorTokenCloseRe = /^<\/a>$/i
 
 export type ToUserContentIdFn = (id: string) => string
 
@@ -241,7 +251,11 @@ export function createHeading(options: {
     this: Renderer<string, string>,
     { tokens, depth },
   ) {
-    const displayHtml = this.parser.parseInline(tokens)
+    const isWrappedInSingleAnchor =
+      anchorTokenOpenRe.test(tokens[0]?.raw ?? '') &&
+      anchorTokenCloseRe.test(tokens[tokens.length - 1]?.raw ?? '')
+    const headingTokens = isWrappedInSingleAnchor ? tokens.slice(1, -1) : tokens
+    const displayHtml = this.parser.parseInline(headingTokens)
     const plainText = getHeadingPlainText(displayHtml)
     const slugSource = getHeadingSlugSource(displayHtml)
     return processHeading(depth, displayHtml, plainText, slugSource)
@@ -284,7 +298,7 @@ export function createHeading(options: {
 // html
 
 // Extract and preserve allowed attributes from HTML heading tags
-export function extractHeadingAttrs(attrsString: string): string {
+function extractHeadingAttrs(attrsString: string): string {
   if (!attrsString) return ''
   const preserved: string[] = []
   const alignMatch = /\balign=(["']?)([^"'\s>]+)\1/i.exec(attrsString)
@@ -389,7 +403,7 @@ export const ALLOWED_ATTR: Record<string, string[]> = {
 
 // allow h1-h6, but replace h1-h2 later since we shift README headings down by 2 levels
 // (page h1 = package name, h2 = "Readme" section, so README h1 → h3)
-export const ALLOWED_TAGS = [
+const ALLOWED_TAGS = [
   'h1',
   'h2',
   'h3',

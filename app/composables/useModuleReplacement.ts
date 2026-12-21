@@ -1,11 +1,12 @@
 import type { ModuleReplacement, ModuleReplacementMapping } from 'module-replacements'
 
 export function useModuleReplacement(packageName: MaybeRefOrGetter<string | undefined>) {
-  return useLazyFetch<{ mapping: ModuleReplacementMapping; replacement: ModuleReplacement } | null>(
-    () => {
+  return useLazyAsyncData<{ mapping: ModuleReplacementMapping; replacement: ModuleReplacement } | null>(
+    () => `module-replacement:${toValue(packageName) ?? ''}`,
+    async () => {
       const pkg = toValue(packageName)
-      if (!pkg) return ''
-      return `/api/replacements/${encodeURIComponent(pkg)}`
+      if (!pkg) return null
+      return fetchModuleReplacement(pkg)
     },
   )
 }

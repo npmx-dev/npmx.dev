@@ -1,10 +1,8 @@
 import { getLatestVersion } from 'fast-npm-meta'
 import { createError } from 'h3'
 import validatePackageName from 'validate-npm-package-name'
+import { isValid } from 'verkit'
 import type { PackumentLicense } from '#shared/types/npm-registry'
-
-const NPM_USERNAME_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i
-const NPM_USERNAME_MAX_LENGTH = 50
 
 /**
  * Encode package name for URL usage.
@@ -51,17 +49,12 @@ export function assertValidPackageName(name: string): void {
 }
 
 /**
- * Validate an npm username and throw an HTTP error if invalid.
- * Uses a regular expression to check against npm naming rules.
+ * Whether the version names one published release, rather than a dist-tag (`latest`) or a
+ * partial version (`1`, `1.2`), which resolve to whatever is tagged today. Only SemVer is
+ * accepted, so a tag that merely looks like a version does not qualify.
  */
-export function assertValidUsername(username: string): void {
-  if (!username || username.length > NPM_USERNAME_MAX_LENGTH || !NPM_USERNAME_RE.test(username)) {
-    throw createError({
-      // TODO: throwing 404 rather than 400 as it's cacheable
-      statusCode: 404,
-      message: `Invalid username: ${username}`,
-    })
-  }
+export function isExactVersion(version: string): boolean {
+  return isValid(version)
 }
 
 /** Parsed result of an npm dependency version value */

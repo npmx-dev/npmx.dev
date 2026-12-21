@@ -98,7 +98,6 @@
     "current": "actual",
     "here": "ești aici",
     "connected": "conectat",
-    "keyboard_shortcuts": {},
     "state": {
       "on": "activată",
       "off": "dezactivată"
@@ -156,9 +155,6 @@
       "compare": "Compară acest pachet",
       "download": "Descarcă arhiva tar"
     },
-    "package_actions": {
-      "copy_run": "Copiază comandă de execuție"
-    },
     "code": {
       "copy_file": "Copiază conținutul fișierului"
     },
@@ -203,14 +199,6 @@
     "links": "Link-uri",
     "tap_to_search": "Apasă pentru a căuta"
   },
-  "tools": {
-    "deps_stats": {}
-  },
-  "deps_stats": {
-    "upload": {},
-    "dependencies": {},
-    "stats": {}
-  },
   "blog": {
     "title": "Blog",
     "heading": "blog",
@@ -236,9 +224,6 @@
       "repost_count": "{count} repostare | {count} repostări",
       "more_replies": "{count} repostare în plus... | {count} repostări în plus..."
     }
-  },
-  "noodles": {
-    "missing": {}
   },
   "settings": {
     "title": "setări",
@@ -295,7 +280,6 @@
       "slate": "Ardezie",
       "black": "Negru"
     },
-    "foreground_themes": {},
     "keyboard_shortcuts_enabled": "Activează comenzile rapide de la tastatură",
     "keyboard_shortcuts_enabled_description": "Comenzile rapide de la tastatură pot fi dezactivate dacă intră în conflict cu alte comenzi rapide ale browserului sau ale sistemului",
     "enable_code_ligatures": "Activează litere ligaturate în cod"
@@ -358,9 +342,7 @@
       "tangled": "Vizualizează pe Tangled"
     },
     "collapse": "Reduce",
-    "collapse_with_name": "Reduce {name}",
-    "expand": "Extinde",
-    "expand_with_name": "Extinde {name}"
+    "expand": "Extinde"
   },
   "profile": {
     "display_name": "Nume afișat",
@@ -421,7 +403,7 @@
       "install_size": "Dimensiunea pachetului",
       "vulns": "Vulnerabilități",
       "published": "Publicat",
-      "published_tooltip": "Data la care a fost publicat {pachet}{'@'}{versiune}",
+      "published_tooltip": "Data la care a fost publicat {package}{'@'}{version}",
       "view_dependency_graph": "Vizualizează graficul dependențelor",
       "inspect_dependency_tree": "Verifică arborele de dependențe",
       "size_tooltip": {
@@ -432,10 +414,7 @@
     "skills": {
       "title": "Competențele agentului",
       "skills_available": "{count} competență disponibilă | {count} competențe disponibile",
-      "compatible_with": "Compatibil cu {tool}",
       "install": "Instalează",
-      "installation_method": "Metoda de instalare",
-      "learn_more": "Află mai mult",
       "available_skills": "Competențe Disponibile",
       "click_to_expand": "Dă clic pentru a extinde",
       "no_description": "Fără descriere",
@@ -444,8 +423,7 @@
         "refs": "{count} ref | {count} referințe",
         "assets": "{count} resursă | {count} resurse"
       },
-      "view_source": "Vizualizează sursa",
-      "skills_cli": "skills CLI"
+      "view_source": "Vizualizează sursa"
     },
     "links": {
       "main": "principal",
@@ -494,7 +472,6 @@
       "title": "Pornește",
       "locally": "Pornește local"
     },
-    "command": {},
     "readme": {
       "title": "Readme",
       "no_readme": "Niciun README disponibil.",
@@ -522,13 +499,8 @@
     },
     "security_downgrade": {
       "title": "Retrogradarea ratingului de încredere",
-      "description_to_none_provenance": "Această versiune a fost publicată fără {provenance}.",
-      "description_to_none_trustedPublisher": "Această versiune a fost publicată fără {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Această versiune utilizează {provenance}, dar nu și {trustedPublishing}.",
       "fallback_install_provenance": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu informații privind proveniența.",
-      "fallback_install_trustedPublisher": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu publicare verificată.",
-      "provenance_link_text": "proveniență",
-      "trusted_publishing_link_text": "publicare verificată"
+      "fallback_install_trustedPublisher": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu publicare verificată."
     },
     "keywords_title": "Cuvinte cheie",
     "compatibility": "Compatibilitate",
@@ -588,8 +560,6 @@
     "timeline": {
       "load_more": "Încarcă mai multe",
       "load_error": "Nu s-a putut încărca cronologia. Încearcă din nou mai târziu.",
-      "size_increase": "Dimensiunea instalării a crescut cu {percent}% ({size})",
-      "size_decrease": "Dimensiunea instalării a scăzut cu {percent}% ({size})",
       "dep_increase": "{count} dependențe adăugate",
       "dep_decrease": "{count} dependențe retrase",
       "license_change": "Licența a fost modificată de la {from} la {to}",
@@ -615,14 +585,25 @@
     },
     "dependencies": {
       "title": "Dependență ({count}) | Dependențe ({count})",
-      "insights": {},
+      "list_label": "Dependențele pachetului",
+      "show_all": "Afișează {count} dependențe | Afișează toate {count} dependențele",
       "optional": "opțional",
+      "view_vulnerabilities": "Afișează vulnerabilitățile",
       "outdated_major": "{count} versiuni majore în urmă (ultima: {latest}) | {count} versiuni majore în urmă (ultima: {latest})",
       "outdated_minor": "{count} versiuni minore în urmă (ultima: {latest}) | {count} versiuni minore în urmă (ultima: {latest})",
       "outdated_patch": "Patch de actualizare disponibil (ultima versiune: {latest})",
       "has_replacement": "Această dependență are propuneri de înlocuire",
-      "view_vulnerabilities": "Afișează vulnerabilitățile",
       "vulnerabilities_count": "{count} vulnerabilitate | {count} vulnerabilități"
+    },
+    "peer_dependencies": {
+      "title": "Dependență Pereche ({count}) | Dependențe Pereche ({count})",
+      "list_label": "Dependențe Pereche la Pachet",
+      "show_all": "afișează {count} dependențe pereche | afișează toate {count} dependențe pereche"
+    },
+    "optional_dependencies": {
+      "title": "Dependență Opțională ({count}) | Dependențe Opționale ({count})",
+      "list_label": "Dependențe Opționale la Pachet",
+      "show_all": "afișează {count} dependențe opționale | afișează toate {count} dependențe opționale"
     },
     "maintainers": {
       "title": "Menținători",
@@ -702,8 +683,7 @@
         "general_description": "Axa Y reprezintă numărul de descărcări. Axa X reprezintă intervalul de date, de la {start_date} până la {end_date}, cu o perioadă de timp de {granularity}.{estimation_notice} {packages_analysis}. {watermark}.",
         "facet_bar_general_description": "Diagramă cu bare orizontale pentru: {packages}, comparând {facet} ({description}). {facet_analysis} {watermark}.",
         "facet_bar_analysis": "{package_name} are valoarea {value}."
-      },
-      "embedding": {}
+      }
     },
     "downloads": {
       "title": "Descărcări Săptămânale",
@@ -1026,8 +1006,7 @@
   "badges": {
     "provenance": {
       "verified": "verificat",
-      "verified_title": "Provenanță verificată",
-      "verified_via": "Verificat: publicat via {provider}"
+      "verified_title": "Provenanță verificată"
     },
     "jsr": {
       "title": "disponibil și pe JSR"
@@ -1211,25 +1190,6 @@
       }
     }
   },
-  "sponsors_page": {
-    "what_we_do": {},
-    "what_support_means": {},
-    "what_this_means_for_you": {
-      "cards": {
-        "people": {},
-        "visitors": {},
-        "stars": {},
-        "community": {},
-        "adoption": {},
-        "default_source": {}
-      }
-    },
-    "tiers": {
-      "silver": {},
-      "gold": {},
-      "platinum": {}
-    }
-  },
   "account_menu": {
     "connect": "conectează",
     "account": "Cont",
@@ -1305,7 +1265,6 @@
       "search_label": "Căută pachete",
       "search_first": "Căută pachetul...",
       "search_add": "Adaugă alt pachet...",
-      "searching": "Căutare...",
       "remove_package": "Șterge {package}",
       "packages_selected": "{count}/{max} pachete selectate.",
       "add_hint": "Adaugă cel puțin 2 pachete pentru a le compara."
@@ -1399,15 +1358,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilități",
           "description": "Vulnerabilități de securitate cunoscute"
-        },
-        "githubStars": {
-          "label": "Stele GitHub",
-          "description": "Numărul de stele din repository-ul GitHub"
-        },
-        "githubForks": {},
-        "githubIssues": {
-          "label": "Probleme GitHub",
-          "description": "Numărul de probleme din repository-ul GitHub"
         },
         "createdAt": {
           "label": "Creat la",
@@ -1629,18 +1579,10 @@
     "p2": "Înainte de a începe, te rugăm să citești al nostru {guide} pentru a afla mai multe despre procesul nostru de traducere și despre cum te poți implica.",
     "guide": "ghid de localizare (i18n)",
     "by_locale": "Progresul traducerii pe setări de localizare",
-    "by_file": "Progresul traducerii pe fișier",
     "complete_text": "Traducerea aceasta este completă, o treabă excelentă!",
     "missing_text": "lipsește",
     "missing_keys": "Nu există traduceri care lipsesc | Traducere care lipsește | Traduceri care lipsesc",
-    "progress_label": "Starea progresului pentru {locale}",
-    "table": {
-      "file": "Fișier",
-      "status": "Statut",
-      "error": "A apărut o eroare la încărcarea listei de fișiere.",
-      "empty": "Nu s-au găsit fișiere",
-      "file_link": "Editează {file} ({lang}) pe GitHub"
-    }
+    "progress_label": "Starea progresului pentru {locale}"
   },
   "vacations": {
     "title": "în vacanță",
@@ -1732,8 +1674,5 @@
       "discord_link_text": "chat.npmx.dev"
     }
   },
-  "alt_logo_kawaii": "O versiune drăguță, rotunjită și colorată a logo-ului npmx.",
-  "changelog": {
-    "error": {}
-  }
+  "alt_logo_kawaii": "O versiune drăguță, rotunjită și colorată a logo-ului npmx."
 }

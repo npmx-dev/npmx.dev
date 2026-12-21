@@ -5,7 +5,7 @@ import {
   findMaxSatisfying,
   getMajor,
   getMinor,
-  isGreater,
+  isGreaterThan,
   isStable,
   isValidRange,
 } from 'verkit'
@@ -29,7 +29,14 @@ export function resolveOutdated(
   }
 
   const resolved = findMaxSatisfying(filteredVersions, constraint)
-  if (!resolved || resolved === latestTag || isGreater(resolved, latestTag)) return null
+  if (!resolved) return null
+
+  if (resolved === latestTag) return null
+
+  // Resolved is newer than latest (e.g. ^2.0.0-rc when latest is 1.x)
+  if (isGreaterThan(resolved, latestTag)) {
+    return null
+  }
 
   const diffType = difference(resolved, latestTag)
   const majorsBehind = getMajor(latestTag) - getMajor(resolved)

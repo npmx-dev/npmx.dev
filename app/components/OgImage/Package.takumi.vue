@@ -145,9 +145,9 @@ async function fetchFunctionTree() {
   const ver = resolvedVersion.value ?? version
   if (!ver) return
 
-  const resp = await requestFetch<{ toc: string | null }>(
-    `/api/registry/docs/${name}/v/${ver}`,
-  ).catch(() => null)
+  const resp = await requestFetch<{ toc: string | null }>(`/api/registry/docs/${name}/v/${ver}`, {
+    timeout: 3000,
+  }).catch(() => null)
   if (!resp?.toc) return
 
   const rows: SymbolRow[] = []
@@ -184,9 +184,11 @@ const fetchLikes = import.meta.test
     Promise.resolve().then(() => {
       totalLikes.value = 83
     })
-  : $fetch<{ totalLikes: number }>(`/api/social/likes/${name}`).then(d => {
-      totalLikes.value = d?.totalLikes ?? 0
-    })
+  : $fetch<{ totalLikes: number }>(`/api/social/likes/${name}`)
+      .then(d => {
+        totalLikes.value = d?.totalLikes ?? 0
+      })
+      .catch(() => null)
 
 interface DepRow {
   name: string
@@ -355,12 +357,17 @@ const sparklineSrc = computed(() => {
           />
           <div
             v-else-if="repoRef?.provider === 'tangled'"
-            class="i-custom:tangled shrink-0 text-fg-muted"
+            class="i-simple-icons:tangled shrink-0 text-fg-muted"
             style="width: 24px; height: 24px"
           />
           <div
             v-else-if="repoRef?.provider === 'radicle'"
             class="i-lucide:network shrink-0 text-fg-muted"
+            style="width: 24px; height: 24px"
+          />
+          <div
+            v-else-if="repoRef?.provider === 'pushin'"
+            class="i-custom:pushin shrink-0 text-fg-muted"
             style="width: 24px; height: 24px"
           />
           <div

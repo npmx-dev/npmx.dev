@@ -98,7 +98,6 @@
     "current": "atual",
     "here": "estás aqui",
     "connected": "ligado",
-    "keyboard_shortcuts": {},
     "state": {
       "on": "ativado",
       "off": "desativado"
@@ -156,9 +155,6 @@
       "compare": "Comparar este pacote",
       "download": "Transferir tarball"
     },
-    "package_actions": {
-      "copy_run": "Copiar comando de execução"
-    },
     "code": {
       "copy_file": "Copiar conteúdo do ficheiro"
     },
@@ -203,14 +199,6 @@
     "links": "Ligações",
     "tap_to_search": "Toca para pesquisar"
   },
-  "tools": {
-    "deps_stats": {}
-  },
-  "deps_stats": {
-    "upload": {},
-    "dependencies": {},
-    "stats": {}
-  },
   "blog": {
     "title": "Blog",
     "heading": "blog",
@@ -236,9 +224,6 @@
       "repost_count": "{count} partilha | {count} partilhas",
       "more_replies": "mais {count} resposta... | mais {count} respostas..."
     }
-  },
-  "noodles": {
-    "missing": {}
   },
   "settings": {
     "title": "definições",
@@ -295,7 +280,6 @@
       "slate": "Ardósia",
       "black": "Preto"
     },
-    "foreground_themes": {},
     "keyboard_shortcuts_enabled": "Ativar atalhos de teclado",
     "keyboard_shortcuts_enabled_description": "Os atalhos de teclado podem ser desativados se entrarem em conflito com outros atalhos do navegador ou do sistema",
     "enable_code_ligatures": "Ativar ligaturas no código"
@@ -358,9 +342,7 @@
       "tangled": "Ver no Tangled"
     },
     "collapse": "Recolher",
-    "collapse_with_name": "Recolher {name}",
-    "expand": "Expandir",
-    "expand_with_name": "Expandir {name}"
+    "expand": "Expandir"
   },
   "profile": {
     "display_name": "Nome a apresentar",
@@ -432,10 +414,7 @@
     "skills": {
       "title": "Agent Skills",
       "skills_available": "{count} skill disponível | {count} skills disponíveis",
-      "compatible_with": "Compatível com {tool}",
       "install": "Instalar",
-      "installation_method": "Método de instalação",
-      "learn_more": "Sabe mais",
       "available_skills": "Skills Disponíveis",
       "click_to_expand": "Clica para expandir",
       "no_description": "Sem descrição",
@@ -444,8 +423,7 @@
         "refs": "{count} ref | {count} refs",
         "assets": "{count} asset | {count} assets"
       },
-      "view_source": "Ver fonte",
-      "skills_cli": "skills CLI"
+      "view_source": "Ver fonte"
     },
     "links": {
       "main": "principal",
@@ -494,7 +472,6 @@
       "title": "Executar",
       "locally": "Executar localmente"
     },
-    "command": {},
     "readme": {
       "title": "Readme",
       "no_readme": "README indisponível.",
@@ -522,13 +499,8 @@
     },
     "security_downgrade": {
       "title": "Redução de confiança",
-      "description_to_none_provenance": "Esta versão foi publicada sem {provenance}.",
-      "description_to_none_trustedPublisher": "Esta versão foi publicada sem {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Esta versão usa {provenance} mas não {trustedPublishing}.",
       "fallback_install_provenance": "Os comandos de instalação estão fixos em {version}, a última versão com proveniência.",
-      "fallback_install_trustedPublisher": "Os comandos de instalação estão fixos em {version}, a última versão com publicação de confiança.",
-      "provenance_link_text": "proveniência",
-      "trusted_publishing_link_text": "publicação de confiança"
+      "fallback_install_trustedPublisher": "Os comandos de instalação estão fixos em {version}, a última versão com publicação de confiança."
     },
     "keywords_title": "Palavras-chave",
     "compatibility": "Compatibilidade",
@@ -588,8 +560,6 @@
     "timeline": {
       "load_more": "Carregar mais",
       "load_error": "Falha ao carregar a linha do tempo. Tenta novamente mais tarde.",
-      "size_increase": "Tamanho da instalação aumentou em {percent}% ({size})",
-      "size_decrease": "Tamanho da instalação diminuiu em {percent}% ({size})",
       "dep_increase": "{count} dependências adicionadas",
       "dep_decrease": "{count} dependências removidas",
       "license_change": "Licença alterada de {from} para {to}",
@@ -600,21 +570,29 @@
       "trusted_publisher_added": "Publicação de confiança ativada",
       "trusted_publisher_removed": "Publicação de confiança removida",
       "provenance_added": "Proveniência ativada",
-      "provenance_removed": "Proveniência removida",
-      "chart": {
-        "copy_alt": {}
-      }
+      "provenance_removed": "Proveniência removida"
     },
     "dependencies": {
       "title": "Dependência ({count}) | Dependências ({count})",
-      "insights": {},
+      "list_label": "Dependências do pacote",
+      "show_all": "mostrar {count} dep | mostrar todas as {count} deps",
       "optional": "opcional",
+      "view_vulnerabilities": "Ver vulnerabilidades",
       "outdated_major": "{count} versão major desatualizada (mais recente: {latest}) | {count} versões major desatualizadas (mais recente: {latest})",
       "outdated_minor": "{count} versão minor desatualizada (mais recente: {latest}) | {count} versões minor desatualizadas (mais recente: {latest})",
       "outdated_patch": "Atualização de patch disponível (mais recente: {latest})",
       "has_replacement": "Esta dependência tem alternativas sugeridas",
-      "view_vulnerabilities": "Ver vulnerabilidades",
       "vulnerabilities_count": "{count} vulnerabilidade | {count} vulnerabilidades"
+    },
+    "peer_dependencies": {
+      "title": "Dependência Peer ({count}) | Dependências Peer ({count})",
+      "list_label": "Dependências peer do pacote",
+      "show_all": "mostrar {count} dep peer | mostrar todas as {count} deps peer"
+    },
+    "optional_dependencies": {
+      "title": "Dependência Opcional ({count}) | Dependências Opcionais ({count})",
+      "list_label": "Dependências opcionais do pacote",
+      "show_all": "mostrar {count} dep opcional | mostrar todas as {count} deps opcionais"
     },
     "maintainers": {
       "title": "Responsáveis",
@@ -694,8 +672,7 @@
         "general_description": "O eixo Y representa o número de transferências. O eixo X representa o intervalo de datas, de {start_date} a {end_date}, com periodicidade {granularity}.{estimation_notice} {packages_analysis}. {watermark}.",
         "facet_bar_general_description": "Gráfico de barras horizontais para: {packages}, comparando {facet} ({description}). {facet_analysis} {watermark}.",
         "facet_bar_analysis": "{package_name} tem um valor de {value}."
-      },
-      "embedding": {}
+      }
     },
     "downloads": {
       "title": "Transferências Semanais",
@@ -1018,8 +995,7 @@
   "badges": {
     "provenance": {
       "verified": "verificado",
-      "verified_title": "Proveniência verificada",
-      "verified_via": "Verificado: publicado via {provider}"
+      "verified_title": "Proveniência verificada"
     },
     "jsr": {
       "title": "também disponível no JSR"
@@ -1203,25 +1179,6 @@
       }
     }
   },
-  "sponsors_page": {
-    "what_we_do": {},
-    "what_support_means": {},
-    "what_this_means_for_you": {
-      "cards": {
-        "people": {},
-        "visitors": {},
-        "stars": {},
-        "community": {},
-        "adoption": {},
-        "default_source": {}
-      }
-    },
-    "tiers": {
-      "silver": {},
-      "gold": {},
-      "platinum": {}
-    }
-  },
   "account_menu": {
     "connect": "ligar",
     "account": "Conta",
@@ -1297,7 +1254,6 @@
       "search_label": "Pesquisar por pacotes",
       "search_first": "Pesquisar por um pacote...",
       "search_add": "Adicionar outro pacote...",
-      "searching": "A pesquisar...",
       "remove_package": "Remover {package}",
       "packages_selected": "{count}/{max} pacotes selecionados.",
       "add_hint": "Adiciona pelo menos 2 pacotes para comparar."
@@ -1391,15 +1347,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilidades",
           "description": "Vulnerabilidades de segurança conhecidas"
-        },
-        "githubStars": {
-          "label": "Estrelas no GitHub",
-          "description": "Número de estrelas no repositório GitHub"
-        },
-        "githubForks": {},
-        "githubIssues": {
-          "label": "Issues no GitHub",
-          "description": "Número de issues no repositório GitHub"
         },
         "createdAt": {
           "label": "Criado Em",
@@ -1621,18 +1568,10 @@
     "p2": "Antes de começar, por favor lê o nosso {guide} para saberes mais sobre o nosso processo de tradução e como podes contribuir.",
     "guide": "Guia de tradução (i18n)",
     "by_locale": "Progresso de tradução por locale",
-    "by_file": "Progresso de tradução por ficheiro",
     "complete_text": "Esta tradução está completa, ótimo trabalho!",
     "missing_text": "em falta",
     "missing_keys": "Não existem traduções em falta | Tradução em falta | Traduções em falta",
-    "progress_label": "Estado de progresso para {locale}",
-    "table": {
-      "file": "Ficheiro",
-      "status": "Estado",
-      "error": "Erro ao carregar a lista de ficheiros.",
-      "empty": "Nenhum ficheiro encontrado",
-      "file_link": "Editar {file} ({lang}) no GitHub"
-    }
+    "progress_label": "Estado de progresso para {locale}"
   },
   "vacations": {
     "title": "de férias",
@@ -1724,8 +1663,5 @@
       "discord_link_text": "chat.npmx.dev"
     }
   },
-  "alt_logo_kawaii": "Uma versão fofa, arredondada e colorida do logótipo do npmx.",
-  "changelog": {
-    "error": {}
-  }
+  "alt_logo_kawaii": "Uma versão fofa, arredondada e colorida do logótipo do npmx."
 }

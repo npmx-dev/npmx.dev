@@ -2,19 +2,17 @@
 
 <template>
   <!-- Package header — matches area-header in [...name].vue -->
-  <header class="bg-bg pt-6 pb-2 pb-1 w-full container">
+  <header class="bg-bg pt-5 pb-1 w-full container">
     <!-- Package name -->
     <div class="flex items-baseline justify-between gap-x-2 gap-y-1 flex-wrap min-w-0">
       <h1 class="font-mono text-2xl sm:text-3xl font-medium">
-        <SkeletonInline class="block! h-9 w-48" />
+        <SkeletonInline class="block! h-9 w-48 max-sm:w-28" />
       </h1>
       <div class="flex gap-2 flex-wrap items-stretch">
-        <!-- Compare placeholder -->
-        <SkeletonBlock class="w-9 md:w-36 h-9 rounded" />
         <!-- Likes button placeholder -->
-        <SkeletonBlock class="w-14 h-9 rounded" />
-        <!-- Fund link placeholder -->
-        <SkeletonBlock class="w-22 h-9 rounded self-baseline" />
+        <SkeletonBlock class="w-22 h-9.5 rounded" data-testid="skeleton-likes" />
+        <!-- Social mentions placeholder -->
+        <SkeletonBlock class="w-[6.125rem] h-9.5 rounded" data-testid="skeleton-mentions" />
       </div>
     </div>
   </header>
@@ -27,9 +25,9 @@
       </span>
       <!-- Docs + Code + Compare nav placeholder (hidden on mobile) -->
       <div class="flex items-center gap-0.5 p-0.5">
-        <SkeletonInline class="h-7 w-22 rounded" />
-        <SkeletonInline class="h-7 w-20 rounded" />
-        <SkeletonInline class="h-7 w-26 rounded" />
+        <SkeletonInline class="h-8 w-22 rounded" />
+        <SkeletonInline class="h-8 w-20 rounded" />
+        <SkeletonInline class="h-8 w-26 rounded" />
       </div>
     </div>
   </div>
@@ -126,55 +124,26 @@
       </dl>
     </section>
 
-    <!-- Install section — matches area-install in [...name].vue -->
+    <!-- Install section — matches area-install in [...name].vue / Package/Install/Dropdown.vue -->
     <section class="area-install scroll-mt-20">
-      <div class="flex flex-wrap items-center justify-between mb-3">
-        <h2 class="text-xs font-mono text-fg-subtle uppercase tracking-wider">
-          {{ $t('package.get_started.title') }}
-        </h2>
-        <!-- Download button + Package manager select placeholder -->
-        <div class="flex items-center gap-2">
-          <SkeletonInline class="h-7 w-24 rounded" />
-          <SkeletonInline class="h-7 w-24 rounded" />
-        </div>
-      </div>
-      <!-- Terminal-style install command — matches TerminalInstall.vue -->
+      <h2 class="sr-only">{{ $t('package.get_started.title') }}</h2>
       <div class="bg-bg-subtle border border-border rounded-lg overflow-hidden">
-        <div class="flex gap-1.5 px-3 pt-2 sm:px-4 sm:pt-3">
-          <span class="w-2.5 h-2.5 rounded-full bg-fg-subtle" />
-          <span class="w-2.5 h-2.5 rounded-full bg-fg-subtle" />
-          <span class="w-2.5 h-2.5 rounded-full bg-fg-subtle" />
-        </div>
-        <div class="px-3 pt-2 pb-3 sm:px-4 sm:pt-3 sm:pb-4 space-y-1">
-          <!-- $ install command -->
-          <div class="flex items-center gap-2">
+        <div class="flex items-stretch">
+          <!-- copy button + $ install command -->
+          <div class="flex flex-1 items-center gap-3 min-w-0 px-2.5 py-2.5">
+            <SkeletonInline class="h-7 w-7 rounded-md shrink-0" />
             <span class="text-fg-subtle font-mono text-sm select-none shrink-0">$</span>
             <SkeletonInline class="h-5 w-40" />
           </div>
-          <!-- # Run locally -->
-          <div class="flex items-center gap-2 pt-1">
-            <SkeletonInline class="h-4 w-24" />
-          </div>
-          <!-- $ run command -->
-          <div class="flex items-center gap-2">
-            <span class="text-fg-subtle font-mono text-sm select-none shrink-0">$</span>
-            <SkeletonInline class="h-5 w-28" />
-          </div>
-          <!-- # Create new project -->
-          <div class="flex items-center gap-2 pt-1">
-            <SkeletonInline class="h-4 w-36" />
-          </div>
-          <!-- $ create command -->
-          <div class="flex items-center gap-2">
-            <span class="text-fg-subtle font-mono text-sm select-none shrink-0">$</span>
-            <SkeletonInline class="h-5 w-32" />
+          <!-- Package manager select + download + chevron placeholder -->
+          <div class="flex items-center gap-1 px-3 border-s border-border-subtle">
+            <SkeletonInline class="h-7 w-20 rounded" />
+            <SkeletonInline class="h-7 w-7 rounded" />
+            <SkeletonInline class="h-7 w-7 rounded" />
           </div>
         </div>
       </div>
     </section>
-
-    <!-- Vulns area (empty placeholder to hold grid space) -->
-    <div class="area-vulns" />
 
     <!-- Sidebar — matches area-sidebar in [...name].vue -->
     <div class="area-sidebar">
@@ -392,7 +361,6 @@
   grid-template-areas:
     'details'
     'install'
-    'vulns'
     'sidebar'
     'readme';
 }
@@ -404,9 +372,8 @@
     grid-template-areas:
       'details details'
       'install sidebar'
-      'vulns   sidebar'
       'readme  sidebar';
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr;
   }
 }
 
@@ -417,7 +384,6 @@
     grid-template-areas:
       'details sidebar'
       'install sidebar'
-      'vulns   sidebar'
       'readme  sidebar';
   }
 }
@@ -428,10 +394,6 @@
 
 .area-install {
   grid-area: install;
-}
-
-.area-vulns {
-  grid-area: vulns;
 }
 
 .area-readme {

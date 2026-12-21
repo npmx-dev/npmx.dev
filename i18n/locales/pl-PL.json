@@ -73,24 +73,6 @@
     "instant_search_turn_off": "wyłącz",
     "instant_search_advisory": "{label} {state} — {action}"
   },
-  "command_palette": {
-    "keyboard_shortcuts": {},
-    "state": {},
-    "groups": {},
-    "actions": {},
-    "connections": {},
-    "navigation": {},
-    "links": {},
-    "package_links": {},
-    "theme": {},
-    "package": {},
-    "package_actions": {},
-    "code": {},
-    "diff": {},
-    "version": {},
-    "status": {},
-    "announcements": {}
-  },
   "nav": {
     "main_navigation": "Główne",
     "popular_packages": "Popularne pakiety",
@@ -102,14 +84,6 @@
     "open_menu": "Otwórz menu",
     "links": "Linki",
     "tap_to_search": "Dotknij, aby wyszukać"
-  },
-  "tools": {
-    "deps_stats": {}
-  },
-  "deps_stats": {
-    "upload": {},
-    "dependencies": {},
-    "stats": {}
   },
   "blog": {
     "title": "Blog",
@@ -135,9 +109,6 @@
       "repost_count": "{count} udostępnień | {count} udostępnienie | {count} udostępnienia | {count} udostępnień | {count} udostępnień",
       "more_replies": "jeszcze {count} odpowiedź… | jeszcze {count} odpowiedzi… | jeszcze {count} odpowiedzi…"
     }
-  },
-  "noodles": {
-    "missing": {}
   },
   "settings": {
     "title": "ustawienia",
@@ -179,7 +150,6 @@
     "background_themes": {
       "label": "Odcień tła"
     },
-    "foreground_themes": {},
     "keyboard_shortcuts_enabled": "Włącz skróty klawiaturowe",
     "keyboard_shortcuts_enabled_description": "Skróty klawiaturowe mogą zostać wyłączone jeśli kolidują z innymi skrótami przeglądarki lub systemu"
   },
@@ -275,7 +245,6 @@
       "size": "Rozmiar instalacji wzrósł o {percent} ({size} więcej)",
       "deps": "{count} więcej zależności"
     },
-    "size_decrease": {},
     "replacement": {
       "title": "Możliwe, że nie potrzebujesz tej zależności.",
       "native": "Można to zastąpić {replacement}, dostępne od Node {nodeVersion}.",
@@ -301,10 +270,7 @@
     "skills": {
       "title": "Umiejętności agenta",
       "skills_available": "{count} dostępnych umiejętności | {count} dostępna umiejętność | {count} dostępne umiejętności | {count} dostępnych umiejętności | {count} dostępnych umiejętności",
-      "compatible_with": "Zgodne z {tool}",
       "install": "Zainstaluj",
-      "installation_method": "Metoda instalacji",
-      "learn_more": "Dowiedz się więcej",
       "available_skills": "Dostępne umiejętności",
       "click_to_expand": "Kliknij, aby rozwinąć",
       "no_description": "Brak opisu",
@@ -350,7 +316,6 @@
       "title": "Uruchom",
       "locally": "Uruchom lokalnie"
     },
-    "command": {},
     "readme": {
       "title": "README",
       "no_readme": "Brak README.",
@@ -377,13 +342,8 @@
     },
     "security_downgrade": {
       "title": "Obniżone zaufanie",
-      "description_to_none_provenance": "Ta wersja została opublikowana bez {provenance}.",
-      "description_to_none_trustedPublisher": "Ta wersja została opublikowana bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ta wersja wykorzystuje {provenance} ale nie {trustedPublishing}.",
       "fallback_install_provenance": "Komenda instalacyjna jest ustawiona na wersji {version}, ostatniej z poświadczonym pochodzeniem.",
-      "fallback_install_trustedPublisher": "Komenda instalacyjna jest ustawiona na wersji {version}, ostatniej z zaufaną publikacją.",
-      "provenance_link_text": "pochodzenie",
-      "trusted_publishing_link_text": "zaufana publikacja"
+      "fallback_install_trustedPublisher": "Komenda instalacyjna jest ustawiona na wersji {version}, ostatniej z zaufaną publikacją."
     },
     "keywords_title": "Słowa kluczowe",
     "compatibility": "Zgodność",
@@ -429,23 +389,29 @@
       "no_matches": "Żadna wersja nie pasuje do tego zakresu",
       "copy_alt": {
         "per_version_analysis": "Wersję {version} pobrano {downloads} razy",
-        "general_description": "Wykres słupkowy pokazujący liczbę pobrań dla każdej z {version_count} {semver_grouping_mode} wersji pakietu {package_name}, {date_range_label} od wersji {first_version} do wersji {last_version}. Najczęściej pobieraną wersją jest {max_downloaded_version}, pobrana została {max_version_downloads} razy. {per_version_analysis}. {watermark}."
-      }
-    },
-    "timeline": {
-      "chart": {
-        "copy_alt": {}
+        "general_description": "Wykres słupkowy pokazujący liczbę pobrań dla każdej z {versions_count} {semver_grouping_mode} wersji pakietu {package_name}, {date_range_label} od wersji {first_version} do wersji {last_version}. Najczęściej pobieraną wersją jest {max_downloaded_version}, pobrana została {max_version_downloads} razy. {per_version_analysis}. {watermark}."
       }
     },
     "dependencies": {
       "title": "Zależności ({count})",
-      "insights": {},
+      "list_label": "Zależności pakietu",
+      "show_all": "pokaż wszystkie ({count})",
       "optional": "opcjonalne",
+      "view_vulnerabilities": "Zobacz luki",
       "outdated_major": "{count} wersji głównych w tyle (najnowsza: {latest}) | {count} wersja główna w tyle (najnowsza: {latest}) | {count} wersje główne w tyle (najnowsza: {latest}) | {count} wersji głównych w tyle (najnowsza: {latest}) | {count} wersji głównych w tyle (najnowsza: {latest})",
       "outdated_minor": "{count} wersji minor w tyle (najnowsza: {latest}) | {count} wersja minor w tyle (najnowsza: {latest}) | {count} wersje minor w tyle (najnowsza: {latest}) | {count} wersji minor w tyle (najnowsza: {latest}) | {count} wersji minor w tyle (najnowsza: {latest})",
       "outdated_patch": "Dostępna poprawka (najnowsza: {latest})",
-      "has_replacement": "Ta zależność ma sugerowane zamienniki",
-      "view_vulnerabilities": "Zobacz luki"
+      "has_replacement": "Ta zależność ma sugerowane zamienniki"
+    },
+    "peer_dependencies": {
+      "title": "Zależności peer ({count})",
+      "list_label": "Zależności peer pakietu",
+      "show_all": "pokaż wszystkie ({count})"
+    },
+    "optional_dependencies": {
+      "title": "Zależności opcjonalne ({count})",
+      "list_label": "Opcjonalne zależności pakietu",
+      "show_all": "pokaż wszystkie ({count})"
     },
     "maintainers": {
       "title": "Opiekunowie",
@@ -462,7 +428,6 @@
       "show_less": "(pokaż mniej)"
     },
     "trends": {
-      "chart_assistive_text": {},
       "granularity": "Agregacja",
       "granularity_daily": "Dzienna",
       "granularity_weekly": "Tygodniowa",
@@ -513,11 +478,10 @@
         "estimations": "Końcowe wartości są szacowane na podstawie danych częściowych dla bieżącego okresu.",
         "compare": "Wykres liniowy porównujący ilość pobrań dla: {packages}.",
         "single_package": "Wykres liniowy ilości pobrań dla pakietu {package}.",
-        "general_description": "Oś Y przedstawia ilość pobrań. Oś X przedstawia zakres dat, od {start_date} do {end_date}, z jednostką czasu {granularity}. {estimation_notice} {package_analysis}. {watermark}",
+        "general_description": "Oś Y przedstawia ilość pobrań. Oś X przedstawia zakres dat, od {start_date} do {end_date}, z jednostką czasu {granularity}. {estimation_notice} {packages_analysis}. {watermark}",
         "facet_bar_general_description": "Poziomy wykres słupkowy dla: {packages}, porównuje {facet} ({description}). {facet_analysis} {watermark}.",
         "facet_bar_analysis": "{package_name} ma wartość {value}."
-      },
-      "embedding": {}
+      }
     },
     "downloads": {
       "title": "Pobrania tygodniowe",
@@ -611,11 +575,7 @@
       "b": "{size} B",
       "kb": "{size} kB",
       "mb": "{size} MB"
-    },
-    "download": {}
-  },
-  "leaderboard": {
-    "likes": {}
+    }
   },
   "connector": {
     "modal": {
@@ -822,8 +782,7 @@
   "badges": {
     "provenance": {
       "verified": "zweryfikowane",
-      "verified_title": "Zweryfikowane pochodzenie",
-      "verified_via": "Zweryfikowane: opublikowane przez {provider}"
+      "verified_title": "Zweryfikowane pochodzenie"
     },
     "jsr": {
       "title": "dostępne także na JSR"
@@ -1004,25 +963,6 @@
       }
     }
   },
-  "sponsors_page": {
-    "what_we_do": {},
-    "what_support_means": {},
-    "what_this_means_for_you": {
-      "cards": {
-        "people": {},
-        "visitors": {},
-        "stars": {},
-        "community": {},
-        "adoption": {},
-        "default_source": {}
-      }
-    },
-    "tiers": {
-      "silver": {},
-      "gold": {},
-      "platinum": {}
-    }
-  },
   "account_menu": {
     "connect": "połącz",
     "account": "Konto",
@@ -1094,13 +1034,9 @@
       "search_label": "Szukaj pakietów",
       "search_first": "Wyszukaj pakiet...",
       "search_add": "Dodaj kolejny pakiet...",
-      "searching": "Wyszukiwanie...",
       "remove_package": "Usuń {package}",
       "packages_selected": "Wybrano pakiety: {count}/{max}.",
       "add_hint": "Dodaj co najmniej 2 pakiety do porównania."
-    },
-    "scatter_chart": {
-      "copy_alt": {}
     },
     "no_dependency": {
       "label": "(brak zależności)",
@@ -1176,11 +1112,7 @@
         "vulnerabilities": {
           "label": "Podatności",
           "description": "Znane luki bezpieczeństwa"
-        },
-        "githubStars": {},
-        "githubForks": {},
-        "githubIssues": {},
-        "createdAt": {}
+        }
       },
       "values": {
         "any": "Dowolne",
@@ -1202,7 +1134,6 @@
     "lines_hidden": "ukryto {count} linii",
     "compare_versions": "porównaj",
     "compare_versions_title": "Porównaj z najnowszą wersją",
-    "version_invalid_url_format": {},
     "summary": "Podsumowanie",
     "deps_count": "{count} zależności",
     "dependencies": "Zależności",
@@ -1367,27 +1298,5 @@
       "p1": "Jeśli napotkasz barierę dostępności w {app}, daj nam znać, otwierając zgłoszenie w naszym {link}. Traktujemy takie zgłoszenia poważnie i zrobimy wszystko, co w naszej mocy, aby rozwiązać problem.",
       "link": "repozytorium GitHub"
     }
-  },
-  "translation_status": {
-    "table": {}
-  },
-  "vacations": {
-    "what": {},
-    "meantime": {},
-    "return": {},
-    "stats": {
-      "subtitle": {}
-    }
-  },
-  "action_bar": {},
-  "logo_menu": {},
-  "brand": {
-    "logos": {},
-    "customize": {},
-    "typography": {},
-    "guidelines": {}
-  },
-  "changelog": {
-    "error": {}
   }
 }

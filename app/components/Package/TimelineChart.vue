@@ -23,8 +23,6 @@ import {
   type TimelineSizeCacheValue,
   CHART_ANNOTATOR_SLOTS,
   E18E_GRADIENT_COLORS,
-  getAnnotatorIcon,
-  getAnnotatorStyle,
   type TimelineChartMetric,
   type StackbarTooltipPoint,
   type TimelinePlotItem,
@@ -35,7 +33,7 @@ import { drawSmallNpmxLogoAndTaglineWatermark } from '~/composables/useChartWate
 import { useColors } from '~/composables/useColors'
 import { downloadFileLink } from '~/utils/download'
 import { useCopyChartPng } from '~/composables/useCopyChartPng'
-import { useElementSize, useTimeoutFn } from '@vueuse/core'
+import { useMediaQuery, useTimeoutFn } from '@vueuse/core'
 import TimelineChartDepSizeTooltip from './TimelineChartDepSizeTooltip.vue'
 import TimelineChartXyTooltip from './TimelineChartXyTooltip.vue'
 import TimelineChartXySvgSlot from './TimelineChartXySvgSlot.vue'
@@ -325,7 +323,6 @@ const { copiedPng, isCopyingPng, copyChartPng } = useCopyChartPng(chartRef)
 const colorMode = useColorMode()
 const resolvedMode = shallowRef<'light' | 'dark'>('light')
 const rootEl = shallowRef<HTMLElement | null>(null)
-const { width } = useElementSize(rootEl)
 
 const compactNumberFormatter = useCompactNumberFormatter()
 const bytesFormatter = useBytesFormatter()
@@ -363,8 +360,7 @@ const watermarkColors = computed(() => ({
   fgSubtle: colors.value.fgSubtle ?? OKLCH_NEUTRAL_FALLBACK,
 }))
 
-const mobileBreakpointWidth = 640
-const isMobile = computed(() => width.value > 0 && width.value < mobileBreakpointWidth)
+const isMobile = useMediaQuery('(max-width: 639.9px)')
 
 const commonScaleSteps = computed(() => {
   if (activeTab.value === 'totalSize') {
@@ -430,6 +426,7 @@ const commonConfig = computed<CommonUserOptions>(() => ({
     },
   },
   buttonTitles: {
+    fullscreen: $t('package.trends.toggle_fullscreen'),
     csv: $t('package.trends.download_file', { fileType: 'CSV' }),
     img: $t('package.trends.download_file', { fileType: 'PNG' }),
     svg: $t('package.trends.download_file', { fileType: 'SVG' }),
@@ -452,6 +449,9 @@ const xAxisLabelsModulo = computed(() => {
 
 const config = computed<VueUiXyConfig>(() => {
   return {
+    a11y: {
+      includeTable: true,
+    },
     theme: isDarkMode.value ? 'dark' : '',
     transitions: {
       pauseOnDatasetChange: true, // prevents transitions on axis labels when switching from install size to dependencies
@@ -535,7 +535,7 @@ const config = computed<VueUiXyConfig>(() => {
         buttons: {
           pdf: false,
           labels: false,
-          fullscreen: false,
+          fullscreen: true,
           table: false,
           tooltip: false,
           altCopy: true,
@@ -722,6 +722,9 @@ const indexSelection = computed(() => {
 })
 
 const stackbarConfig = computed<VueUiStackbarConfig>(() => ({
+  a11y: {
+    includeTable: true,
+  },
   theme: isDarkMode.value ? 'dark' : '',
   useCssAnimation: false,
   userOptions: {
@@ -729,7 +732,7 @@ const stackbarConfig = computed<VueUiStackbarConfig>(() => ({
     buttons: {
       pdf: false,
       labels: false,
-      fullscreen: false,
+      fullscreen: true,
       table: false,
       tooltip: false,
       annotator: !isMobile.value,
@@ -851,6 +854,9 @@ const sort = usePermalink<'time' | 'semver'>('sort', 'semver')
 // "Stable only" filter shared with the page + list via the query string.
 const stableOnly = useTimelineStableOnly()
 
+// "Frozen history" toggle for the size metrics
+const frozenHistory = useTimelineFrozenHistory()
+
 const timelineSortOptions = computed(() => [
   { value: 'time' as const, label: $t('package.timeline.chart.sort_time') },
   { value: 'semver' as const, label: $t('package.timeline.chart.sort_semver') },
@@ -878,7 +884,7 @@ const timelineMetricTabs = computed(() => [
 <template>
   <div
     style="width: 100%"
-    class="font-mono border-b border-border"
+    class="relative font-mono border-b border-border"
     :class="{ loading: shouldPauseChartAnimations || loading }"
     id="timeline-chart"
   >
@@ -933,6 +939,10 @@ const timelineMetricTabs = computed(() => [
         <SettingsToggle
           v-model="stableOnly"
           :label="$t('package.timeline.chart.ordered_versions')"
+        />
+        <SettingsToggle
+          v-model="frozenHistory"
+          :label="$t('package.timeline.chart.frozen_history')"
         />
         <template v-if="activeTab === 'totalSize' || activeTab === 'dependencyCount'">
           <SettingsToggle
@@ -1018,6 +1028,9 @@ const timelineMetricTabs = computed(() => [
         <template #custom-menu-before>
           <ChartCopyPngButton :copied="copiedPng" :copying="isCopyingPng" @click="copyChartPng" />
         </template>
+        <template #optionFullscreen="{ isFullscreen }">
+          <ChartFullscreenIcon :is-fullscreen="isFullscreen" />
+        </template>
         <template #optionImg>
           <span class="text-fg-subtle font-mono pointer-events-none">PNG</span>
         </template>
@@ -1038,16 +1051,7 @@ const timelineMetricTabs = computed(() => [
         </template>
 
         <template v-for="slotName in CHART_ANNOTATOR_SLOTS" #[slotName]="slotProps">
-          <span
-            v-if="getAnnotatorIcon(slotName, slotProps)"
-            class="w-6 h-6"
-            :class="[
-              getAnnotatorIcon(slotName, slotProps),
-              slotName === 'annotator-action-color' ? null : 'text-fg-subtle',
-            ]"
-            :style="getAnnotatorStyle(slotName, slotProps)"
-            aria-hidden="true"
-          />
+          <ChartAnnotatorIcon :slot-name="slotName" :slot-props="slotProps" />
         </template>
 
         <template #optionAltCopy>
@@ -1127,6 +1131,9 @@ const timelineMetricTabs = computed(() => [
         <template #custom-menu-before>
           <ChartCopyPngButton :copied="copiedPng" :copying="isCopyingPng" @click="copyChartPng" />
         </template>
+        <template #optionFullscreen="{ isFullscreen }">
+          <ChartFullscreenIcon :is-fullscreen="isFullscreen" />
+        </template>
         <template #optionImg>
           <span class="text-fg-subtle font-mono pointer-events-none">PNG</span>
         </template>
@@ -1146,30 +1153,31 @@ const timelineMetricTabs = computed(() => [
         </template>
 
         <template v-for="slotName in CHART_ANNOTATOR_SLOTS" #[slotName]="slotProps">
-          <span
-            v-if="getAnnotatorIcon(slotName, slotProps)"
-            class="w-6 h-6"
-            :class="[
-              getAnnotatorIcon(slotName, slotProps),
-              slotName === 'annotator-action-color' ? null : 'text-fg-subtle',
-            ]"
-            :style="getAnnotatorStyle(slotName, slotProps)"
-            aria-hidden="true"
-          />
+          <ChartAnnotatorIcon :slot-name="slotName" :slot-props="slotProps" />
         </template>
       </VueUiStackbar>
 
       <template #fallback>
         <SkeletonBlock
-          class="flex place-items-center justify-center"
-          :class="[activeTab === 'dependencySize' ? 'aspect-[1152/466.4]' : 'aspect-[1152/254.59]']"
+          class="relative"
+          :class="[
+            activeTab === 'dependencySize'
+              ? 'aspect-[1152/466.4]'
+              : 'box-content h-[1.8rem] max-sm:h-[1.4rem] pb-[20%]',
+          ]"
         >
-          <span class="i-lucide:chart-line w-10 h-10 text-fg-muted" aria-hidden="true" />
+          <span
+            class="absolute inset-0 m-auto i-lucide:chart-line w-10 h-10 text-fg-muted"
+            aria-hidden="true"
+          />
         </SkeletonBlock>
       </template>
 
       <!-- Sizes loading indicator -->
-      <div v-if="loading" class="h-0.5 rounded-full bg-bg-muted overflow-hidden">
+      <div
+        v-if="loading"
+        class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-bg-muted overflow-hidden"
+      >
         <div class="h-full w-1/3 bg-accent rounded-full animate-indeterminate" />
       </div>
     </ClientOnly>

@@ -14,7 +14,7 @@ const props = defineProps<{
   versionUrlPattern: string
 }>()
 
-const { requestedVersion, orgName } = usePackageRoute()
+const { packageName: routePackageName, requestedVersion, orgName } = usePackageRoute()
 const { scrollToTop } = useScrollToTop()
 const packageHeaderHeight = usePackageHeaderHeight()
 
@@ -60,7 +60,7 @@ const navExtraOffsetStyle = { '--package-nav-extra': '0px' }
 const { y: scrollY } = useScroll(window)
 const showScrollToTop = computed(() => scrollY.value > SCROLL_TO_TOP_THRESHOLD)
 
-const packageName = computed(() => props.pkg?.name ?? '')
+const packageName = computed(() => props.pkg?.name ?? routePackageName.value)
 const fundingUrl = computed(() => {
   let funding = props.displayVersion?.funding
   if (Array.isArray(funding)) funding = funding[0]
@@ -80,10 +80,10 @@ const { copied: copiedPkgVersion, copy: copyPkgVersion } = useClipboard({
   copiedDuring: 2000,
 })
 
-function hasProvenance(version: PackumentVersion | null): boolean {
-  if (!version?.dist) return false
-  return !!(version.dist as { attestations?: unknown }).attestations
-}
+const publishTrustStatus = computed(
+  () =>
+    (props.resolvedVersion && props.pkg?.versions[props.resolvedVersion]?.trustStatus) || undefined,
+)
 
 const { announce } = useCommandPalette()
 
@@ -103,7 +103,10 @@ useCommandPaletteContextCommands(
           announce($t('command_palette.announcements.copied_to_clipboard'))
         },
       },
-      {
+    ]
+
+    if (props.resolvedVersion) {
+      commands.push({
         id: 'package-copy-version',
         group: 'package',
         label: $t('package.copy_version'),
@@ -113,8 +116,8 @@ useCommandPaletteContextCommands(
           copyPkgVersion()
           announce($t('command_palette.announcements.copied_to_clipboard'))
         },
-      },
-    ]
+      })
+    }
 
     if (fundingUrl.value) {
       commands.push({
@@ -133,23 +136,23 @@ useCommandPaletteContextCommands(
 
 // Docs URL: use our generated API docs
 const docsLink = computed((): RouteLocationRaw | null => {
-  if (!props.pkg?.name || !props.resolvedVersion) return null
+  if (!packageName.value || !props.resolvedVersion) return null
 
-  return docsRoute(props.pkg.name, props.resolvedVersion)
+  return docsRoute(packageName.value, props.resolvedVersion)
 })
 
 const codeLink = computed((): RouteLocationRaw | null => {
-  if (props.pkg == null || props.resolvedVersion == null) {
+  if (!packageName.value || props.resolvedVersion == null) {
     return null
   }
-  const split = props.pkg.name.split('/')
+  const split = packageName.value.split('/')
   return {
     name: 'code',
     params: {
-      org: split.length === 2 ? split[0] : undefined,
+      org: split.length === 2 ? split[0]! : null,
       packageName: split.length === 2 ? split[1]! : split[0]!,
       version: props.resolvedVersion,
-      filePath: '',
+      filePath: null,
     },
   }
 })
@@ -162,10 +165,10 @@ const dependenciesLink = computed((): RouteLocationRaw | null => {
 })
 
 const mainLink = computed((): RouteLocationRaw | null => {
-  if (props.pkg == null || props.resolvedVersion == null) {
+  if (!packageName.value || props.resolvedVersion == null) {
     return null
   }
-  return packageRoute(props.pkg.name, props.resolvedVersion)
+  return packageRoute(packageName.value, props.resolvedVersion)
 })
 
 const diffLink = computed((): RouteLocationRaw | null => {
@@ -185,26 +188,24 @@ const hasChangelog = usePackageHasChangelog(
   () => requestedVersion.value || props.resolvedVersion,
   true,
 )
+const changelogAvailable = computed(() => hasChangelog.value || props.page === 'changelog')
+
+// Rendered even for packages without one, so the tab row does not change with the check.
 const changelogLink = computed((): RouteLocationRaw | null => {
-  if (
-    // either changelog.value is available or current page is the changelog
-    !(hasChangelog.value || props.page == 'changelog') ||
-    props.pkg == null ||
-    props.resolvedVersion == null
-  ) {
+  if (!packageName.value || props.resolvedVersion == null) {
     return null
   }
-  return changelogRoute(props.pkg.name, props.resolvedVersion)
+  return changelogRoute(packageName.value, props.resolvedVersion)
 })
 
 const timelineLink = computed((): RouteLocationRaw | null => {
-  if (props.pkg == null || props.resolvedVersion == null) return null
-  return packageTimelineRoute(props.pkg.name, props.resolvedVersion)
+  if (!packageName.value || props.resolvedVersion == null) return null
+  return packageTimelineRoute(packageName.value, props.resolvedVersion)
 })
 
 const statsLink = computed((): RouteLocationRaw | null => {
-  if (props.pkg == null || props.resolvedVersion == null) return null
-  return packageStatsRoute(props.pkg.name, props.resolvedVersion)
+  if (!packageName.value || props.resolvedVersion == null) return null
+  return packageStatsRoute(packageName.value, props.resolvedVersion)
 })
 
 useShortcuts({
@@ -212,7 +213,7 @@ useShortcuts({
   'm': () => mainLink.value,
   'd': () => docsLink.value,
   'f': () => diffLink.value,
-  '-': () => changelogLink.value,
+  '-': () => (changelogAvailable.value ? changelogLink.value : null),
   't': () => timelineLink.value,
   's': () => statsLink.value,
   'y': () => dependenciesLink.value,
@@ -226,7 +227,7 @@ useShortcuts({
     <div class="flex items-baseline justify-between gap-x-2 gap-y-1 flex-wrap min-w-0">
       <h1
         class="flex flex-row items-start min-w-0 font-mono text-lg sm:text-3xl font-medium break-words"
-        :title="pkg?.name"
+        :title="packageName"
         dir="ltr"
       >
         <CopyToClipboardButton
@@ -239,7 +240,7 @@ useShortcuts({
           </LinkBase>
           <span v-if="orgName">/</span>
           <span :class="{ 'text-fg-muted': !requestedVersion }">
-            {{ orgName ? pkg?.name.replace(`@${orgName}/`, '') : pkg?.name }}
+            {{ orgName ? packageName.replace(`@${orgName}/`, '') : packageName }}
           </span>
         </CopyToClipboardButton>
         <template v-if="requestedVersion && resolvedVersion">
@@ -256,8 +257,9 @@ useShortcuts({
         </template>
       </h1>
       <!-- Package metrics -->
-      <div class="flex gap-2 flex-wrap items-stretch">
+      <div class="flex gap-2 flex-wrap items-stretch" data-testid="package-metrics">
         <PackageLikes :packageName />
+        <PackageSocialMentions :packageName />
 
         <LinkBase
           variant="button-secondary"
@@ -280,7 +282,7 @@ useShortcuts({
       class="w-full container flex flex-col md:flex-row-reverse items-baseline justify-between gap-x-2 gap-y-1 flex-wrap"
     >
       <div
-        class="flex items-center max-md:justify-between max-md:w-full max-md:flex-row-reverse gap-2"
+        class="flex items-center max-md:justify-between max-md:w-full max-md:flex-row-reverse md:grow md:justify-end gap-2"
       >
         <ButtonBase
           variant="secondary"
@@ -292,7 +294,23 @@ useShortcuts({
           :tabindex="showScrollToTop ? 0 : -1"
         />
         <div class="flex-inline items-center flex-nowrap gap-1 font-mono text-fg-muted">
-          <template v-if="displayVersion && hasProvenance(displayVersion)">
+          <template v-if="publishTrustStatus?.stagedPublish">
+            <TooltipApp
+              :text="$t('badges.staged_publish.title')"
+              position="bottom"
+              strategy="fixed"
+            >
+              <LinkBase
+                variant="button-secondary"
+                to="https://docs.npmjs.com/staged-publishing/"
+                :aria-label="$t('badges.staged_publish.title')"
+                class="!py-1.25 !px-2 me-2"
+              >
+                <span class="i-lucide:shield-user size-[1em]" aria-hidden="true" />
+              </LinkBase>
+            </TooltipApp>
+          </template>
+          <template v-if="publishTrustStatus?.provenance">
             <TooltipApp
               :text="
                 provenanceData && provenanceStatus !== 'pending'
@@ -308,7 +326,7 @@ useShortcuts({
                 variant="button-secondary"
                 :to="packageRoute(packageName, resolvedVersion, '#provenance')"
                 :aria-label="$t('package.provenance_section.view_more_details')"
-                classicon="i-lucide:shield-check"
+                classicon="i-lucide:fingerprint"
                 class="py-1.25 px-2 me-2"
               />
             </TooltipApp>
@@ -393,9 +411,13 @@ useShortcuts({
         <LinkBase
           v-if="changelogLink"
           :to="changelogLink"
+          :disabled="!changelogAvailable"
           aria-keyshortcuts="-"
-          class="decoration-none border-b-2 p-1 hover:border-accent/50 focus-visible:[outline-offset:-2px]!"
-          :class="page === 'changelog' ? 'border-accent text-accent!' : 'border-transparent'"
+          class="decoration-none border-b-2 p-1 focus-visible:[outline-offset:-2px]!"
+          :class="[
+            page === 'changelog' ? 'border-accent text-accent!' : 'border-transparent',
+            changelogAvailable ? 'hover:border-accent/50' : 'text-fg-subtle cursor-default',
+          ]"
         >
           {{ $t('package.links.changelog') }}
         </LinkBase>

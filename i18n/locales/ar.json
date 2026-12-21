@@ -65,24 +65,6 @@
       "view_org_packages": "عرض حزم هذه المؤسسة"
     }
   },
-  "command_palette": {
-    "keyboard_shortcuts": {},
-    "state": {},
-    "groups": {},
-    "actions": {},
-    "connections": {},
-    "navigation": {},
-    "links": {},
-    "package_links": {},
-    "theme": {},
-    "package": {},
-    "package_actions": {},
-    "code": {},
-    "diff": {},
-    "version": {},
-    "status": {},
-    "announcements": {}
-  },
   "nav": {
     "main_navigation": "الصفحة الرئيسية",
     "popular_packages": "الحزم الشائعة",
@@ -94,21 +76,6 @@
     "open_menu": "فتح القائمة",
     "links": "روابط",
     "tap_to_search": "اضغط للبحث"
-  },
-  "tools": {
-    "deps_stats": {}
-  },
-  "deps_stats": {
-    "upload": {},
-    "dependencies": {},
-    "stats": {}
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
-  },
-  "noodles": {
-    "missing": {}
   },
   "settings": {
     "title": "الإعدادات",
@@ -146,8 +113,7 @@
     "translation_progress": "تقدم الترجمة",
     "background_themes": {
       "label": "درجة خلفية الصفحة"
-    },
-    "foreground_themes": {}
+    }
   },
   "i18n": {
     "missing_keys": "{count} ترجمات مفقودة | ترجمة واحدة مفقودة | ترجمتان مفقودتان | {count} ترجمات مفقودة | {count} ترجمة مفقودة | {count} ترجمة مفقودة",
@@ -157,7 +123,6 @@
     "edit_on_github": "تعديل على GitHub",
     "view_guide": "دليل الترجمة"
   },
-  "error": {},
   "common": {
     "loading": "جارٍ التحميل…",
     "loading_more": "جارٍ تحميل المزيد…",
@@ -185,9 +150,6 @@
       "github": "عرض على GitHub"
     }
   },
-  "profile": {
-    "invite": {}
-  },
   "package": {
     "not_found": "لم يتم العثور على الحزمة",
     "not_found_message": "تعذّر العثور على الحزمة.",
@@ -200,8 +162,6 @@
       "version": "تم إهمال هذا الإصدار.",
       "no_reason": "لم يتم تقديم سبب"
     },
-    "size_increase": {},
-    "size_decrease": {},
     "replacement": {
       "title": "قد لا تحتاج إلى هذه التبعية.",
       "native": "يمكن استبدالها بـ {replacement}، المتوفرة منذ Node {nodeVersion}.",
@@ -227,10 +187,7 @@
     "skills": {
       "title": "مهارات العميل (Agent Skills)",
       "skills_available": "{count} مهارة متاحة | مهارة واحدة متاحة | ترجمتان متاحتان | {count} مهارات متاحة | {count} مهارة متاحة | {count} مهارة متاحة",
-      "compatible_with": "متوافق مع {tool}",
       "install": "تثبيت",
-      "installation_method": "طريقة التثبيت",
-      "learn_more": "اعرف المزيد",
       "available_skills": "المهارات المتاحة",
       "click_to_expand": "انقر للتوسيع",
       "no_description": "لا يوجد وصف",
@@ -276,7 +233,6 @@
       "title": "تشغيل",
       "locally": "تشغيل محليًا"
     },
-    "command": {},
     "readme": {
       "title": "README (إقرأني)",
       "no_readme": "لا يتوفر README.",
@@ -303,13 +259,8 @@
     },
     "security_downgrade": {
       "title": "تخفيض مستوى الثقة",
-      "description_to_none_provenance": "نُشر هذا الإصدار بدون {provenance}.",
-      "description_to_none_trustedPublisher": "نُشر هذا الإصدار بدون {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "يستخدم هذا الإصدار {provenance} لكن ليس {trustedPublishing}.",
       "fallback_install_provenance": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع إثبات المصدر.",
-      "fallback_install_trustedPublisher": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع النشر الموثوق.",
-      "provenance_link_text": "إثبات المصدر",
-      "trusted_publishing_link_text": "النشر الموثوق"
+      "fallback_install_trustedPublisher": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع النشر الموثوق."
     },
     "keywords_title": "الكلمات المفتاحية",
     "compatibility": "التوافق",
@@ -344,23 +295,28 @@
       "filter_help": "مساعدة فلتر نطاق semver",
       "filter_tooltip": "فلترة الإصدارات باستخدام {link}. مثلاً ^3.0.0 يعرض كل إصدارات 3.x.",
       "filter_tooltip_link": "نطاق semver",
-      "no_matches": "لا توجد إصدارات تطابق هذا النطاق",
-      "copy_alt": {}
-    },
-    "timeline": {
-      "chart": {
-        "copy_alt": {}
-      }
+      "no_matches": "لا توجد إصدارات تطابق هذا النطاق"
     },
     "dependencies": {
       "title": "التبعيات ({count})",
-      "insights": {},
+      "list_label": "تبعيات الحزمة",
+      "show_all": "عرض كل التبعيات ({count})",
       "optional": "اختياري",
+      "view_vulnerabilities": "عرض الثغرات",
       "outdated_major": "أقدم بـ{count} إصدار رئيسي (الأحدث: {latest}) | أقدم بإصدار رئيسي واحد (الأحدث: {latest}) | أقدم بإصدارين رئيسيين (الأحدث: {latest}) | أقدم بـ{count} إصدارات رئيسية (الأحدث: {latest}) | أقدم بـ{count} إصدار رئيسي (الأحدث: {latest}) | أقدم بـ{count} إصدار رئيسي (الأحدث: {latest})",
       "outdated_minor": "أقدم بـ{count} إصدار ثانوي (الأحدث: {latest}) | أقدم بإصدار ثانوي واحد (الأحدث: {latest}) | أقدم بإصدارين ثانويين (الأحدث: {latest}) | أقدم بـ{count} إصدارات ثانوية (الأحدث: {latest}) | أقدم بـ{count} إصدار ثانوي (الأحدث: {latest}) | أقدم بـ{count} إصدار ثانوي (الأحدث: {latest})",
       "outdated_patch": "تحديث تصحيحي متاح (الأحدث: {latest})",
-      "has_replacement": "هذه التبعية لها بدائل مقترحة",
-      "view_vulnerabilities": "عرض الثغرات"
+      "has_replacement": "هذه التبعية لها بدائل مقترحة"
+    },
+    "peer_dependencies": {
+      "title": "تبعيات النظير ({count})",
+      "list_label": "تبعيات نظير الحزمة",
+      "show_all": "عرض كل تبعيات النظير ({count})"
+    },
+    "optional_dependencies": {
+      "title": "تبعيات اختيارية ({count})",
+      "list_label": "تبعيات الحزمة الاختيارية",
+      "show_all": "عرض كل التبعيات الاختيارية ({count})"
     },
     "maintainers": {
       "title": "المشرفون",
@@ -377,7 +333,6 @@
       "show_less": "(عرض أقل)"
     },
     "trends": {
-      "chart_assistive_text": {},
       "granularity": "مستوى التفصيل",
       "granularity_daily": "يومي",
       "granularity_weekly": "أسبوعي",
@@ -400,9 +355,7 @@
         "downloads": "التنزيلات",
         "likes": "الإعجابات",
         "contributors": "المساهمون"
-      },
-      "copy_alt": {},
-      "embedding": {}
+      }
     },
     "downloads": {
       "title": "التنزيلات الأسبوعية",
@@ -495,11 +448,7 @@
       "b": "{size} بايت",
       "kb": "{size} كيلوبايت",
       "mb": "{size} ميجابايت"
-    },
-    "download": {}
-  },
-  "leaderboard": {
-    "likes": {}
+    }
   },
   "connector": {
     "modal": {
@@ -705,8 +654,7 @@
   "badges": {
     "provenance": {
       "verified": "موثّق",
-      "verified_title": "مصدر موثّق",
-      "verified_via": "موثّق: تم النشر عبر {provider}"
+      "verified_title": "مصدر موثّق"
     },
     "jsr": {
       "title": "متوفر أيضًا على JSR"
@@ -843,8 +791,6 @@
         "managers": "مديري"
       }
     },
-    "sponsors": {},
-    "oss_partners": {},
     "team": {
       "title": "الفريق",
       "role_steward": "راعي",
@@ -871,31 +817,11 @@
         "description": "تحدث، اطرح الأسئلة، وشارك الأفكار.",
         "cta": "انضم إلى Discord"
       },
-      "builders": {},
       "follow": {
         "title": "ابقَ على اطلاع",
         "description": "اكتشف آخر الأخبار عن npmx.",
         "cta": "تابع على Bluesky"
       }
-    }
-  },
-  "sponsors_page": {
-    "what_we_do": {},
-    "what_support_means": {},
-    "what_this_means_for_you": {
-      "cards": {
-        "people": {},
-        "visitors": {},
-        "stars": {},
-        "community": {},
-        "adoption": {},
-        "default_source": {}
-      }
-    },
-    "tiers": {
-      "silver": {},
-      "gold": {},
-      "platinum": {}
     }
   },
   "account_menu": {
@@ -965,13 +891,9 @@
       "search_label": "ابحث عن حزم",
       "search_first": "ابحث عن حزمة…",
       "search_add": "أضف حزمة أخرى…",
-      "searching": "جارٍ البحث…",
       "remove_package": "إزالة {package}",
       "packages_selected": "{count}/{max} حزمة محددة.",
       "add_hint": "أضف حزمتين على الأقل للمقارنة."
-    },
-    "scatter_chart": {
-      "copy_alt": {}
     },
     "no_dependency": {
       "label": "(بدون تبعية)",
@@ -1047,11 +969,7 @@
         "vulnerabilities": {
           "label": "الثغرات",
           "description": "ثغرات أمنية معروفة"
-        },
-        "githubStars": {},
-        "githubForks": {},
-        "githubIssues": {},
-        "createdAt": {}
+        }
       },
       "values": {
         "any": "أي من",
@@ -1067,15 +985,7 @@
       "trends": {
         "title": "مقارنة التوجهات"
       }
-    },
-    "version_invalid_url_format": {},
-    "file_filter_option": {},
-    "filter": {}
-  },
-  "pds": {
-    "join": {},
-    "server": {},
-    "community": {}
+    }
   },
   "privacy_policy": {
     "title": "سياسة الخصوصية",
@@ -1186,27 +1096,5 @@
       "p1": "إذا واجهت عائقاً في إمكانية الوصول على {app}، يرجى إبلاغنا بفتح بلاغ في {link}. نأخذ هذه البلاغات على محمل الجد وسنبذل قصارى جهدنا لمعالجتها.",
       "link": "مستودع GitHub"
     }
-  },
-  "translation_status": {
-    "table": {}
-  },
-  "vacations": {
-    "what": {},
-    "meantime": {},
-    "return": {},
-    "stats": {
-      "subtitle": {}
-    }
-  },
-  "action_bar": {},
-  "logo_menu": {},
-  "brand": {
-    "logos": {},
-    "customize": {},
-    "typography": {},
-    "guidelines": {}
-  },
-  "changelog": {
-    "error": {}
   }
 }

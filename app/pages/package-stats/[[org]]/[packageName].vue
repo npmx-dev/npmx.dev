@@ -3,6 +3,8 @@ import {
   getPackageDependencySections,
   getNormalizedDependenciesFromPackageVersion,
 } from '~/utils/npm/package-dependency-sections'
+import { CACHE_CONTROL_PAGE_HOUR, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { isExactVersion } from '#shared/utils/npm'
 
 definePageMeta({
   name: 'stats',
@@ -19,11 +21,19 @@ const packageName = computed(() =>
 )
 const version = computed(() => route.params.version)
 
+usePageCacheControl(
+  isExactVersion(version.value) ? CACHE_CONTROL_PAGE_HOUR : CACHE_CONTROL_PAGE_TAG,
+)
+
 const { data: resolvedVersion } = await useResolvedVersion(packageName, version)
 
-const { data: pkg, status: pkgStatus } = await usePackage(
+const { data: pkg, status: packageStatus } = await usePackage(
   packageName,
   () => resolvedVersion.value ?? version.value,
+)
+
+const versionUnavailable = computed(
+  () => packageStatus.value === 'success' && pkg.value && !pkg.value.requestedVersion,
 )
 
 const displayVersion = computed(() => pkg.value?.requestedVersion ?? null)
@@ -34,7 +44,6 @@ const allDependencies = computed(() => {
 })
 
 const insights = usePackageDependencyInsights(packageName, resolvedVersion, allDependencies)
-
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 
@@ -123,12 +132,29 @@ useSeoMeta({
       <h2 class="text-fg-muted mb-2 uppercase text-xs font-semibold tracking-wider">
         {{ $t('package.stats.main_information') }}
       </h2>
+      <div v-if="versionUnavailable" class="border-y border-y-border py-2 text-sm">
+        <p class="text-fg-muted">
+          {{ $t('package.stats.version_unavailable', { version, package: packageName }) }}
+        </p>
+        <LinkBase
+          v-if="latestVersion"
+          class="mt-2"
+          :to="{
+            name: 'stats',
+            params: { ...route.params, version: 'latest' },
+            query: route.query,
+          }"
+        >
+          {{ $t('package.stats.view_latest') }}
+        </LinkBase>
+      </div>
       <dl
+        v-else
         class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-y-2 gap-x-4 border-y-border border-y py-2"
       >
         <div v-for="row in facetRows" :key="row.id" class="py-1">
           <dt class="text-sm text-fg-muted lowercase">{{ row.label }}</dt>
-          <dd class="text-sm font-mono mt-1">
+          <dd class="text-sm font-mono mt-1 min-h-5">
             <span
               v-if="
                 row.loading || status === 'pending' || (status === 'idle' && row.value === null)
@@ -167,6 +193,14 @@ useSeoMeta({
             permalink
           />
         </section>
+
+        <section id="daily-downloads-heatmap" class="mt-12">
+          <h2 class="text-fg-muted mb-6 uppercase">
+            {{ $t('package.stats.daily_downloads_heatmap') }}
+          </h2>
+          <PackageDailyDownloadsHeatmap :package-name="packageName" />
+        </section>
+
         <section id="distribution" class="mt-12">
           <h2 class="text-fg-muted mb-6 uppercase">
             {{ $t('package.stats.version_distribution') }}

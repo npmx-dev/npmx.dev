@@ -166,9 +166,6 @@
       "changelog": "Registro de cambios",
       "stats": "Estadísticas"
     },
-    "package_actions": {
-      "copy_run": "Copiar comando de ejecución"
-    },
     "code": {
       "copy_file": "Copiar contenido del archivo"
     },
@@ -392,9 +389,7 @@
       "tangled": "Ver en Tangled"
     },
     "collapse": "Contraer",
-    "collapse_with_name": "Contraer {name}",
-    "expand": "Expandir",
-    "expand_with_name": "Expandir {name}"
+    "expand": "Expandir"
   },
   "profile": {
     "display_name": "Nombre visible",
@@ -471,10 +466,7 @@
     "skills": {
       "title": "Habilidades del Agente",
       "skills_available": "{count} habilidad disponible | {count} habilidades disponibles",
-      "compatible_with": "Compatible con {tool}",
       "install": "Instalar",
-      "installation_method": "Método de instalación",
-      "learn_more": "Más información",
       "available_skills": "Habilidades Disponibles",
       "click_to_expand": "Clic para expandir",
       "no_description": "Sin descripción",
@@ -483,8 +475,7 @@
         "refs": "{count} referencia | {count} referencias",
         "assets": "{count} recurso | {count} recursos"
       },
-      "view_source": "Ver fuente",
-      "skills_cli": "CLI de habilidades"
+      "view_source": "Ver fuente"
     },
     "links": {
       "main": "principal",
@@ -563,13 +554,8 @@
     },
     "security_downgrade": {
       "title": "Reducción de confianza",
-      "description_to_none_provenance": "Esta versión se publicó sin {provenance}.",
-      "description_to_none_trustedPublisher": "Esta versión se publicó sin {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Esta versión usa {provenance} pero no {trustedPublishing}.",
       "fallback_install_provenance": "Los comandos de instalación están fijados a la versión {version}, la última con procedencia verificada.",
-      "fallback_install_trustedPublisher": "Los comandos de instalación están fijados a la versión {version}, la última con publicación de confianza.",
-      "provenance_link_text": "procedencia",
-      "trusted_publishing_link_text": "publicación de confianza"
+      "fallback_install_trustedPublisher": "Los comandos de instalación están fijados a la versión {version}, la última con publicación de confianza."
     },
     "keywords_title": "Palabras clave",
     "compatibility": "Compatibilidad",
@@ -633,8 +619,6 @@
     "timeline": {
       "load_more": "Cargar más",
       "load_error": "Error al cargar la línea temporal. Inténtalo de nuevo más tarde.",
-      "size_increase": "Tamaño de instalación aumentado un {percent}% ({size})",
-      "size_decrease": "Tamaño de instalación reducido un {percent}% ({size})",
       "dep_increase": "{count} dependencias añadidas",
       "dep_decrease": "{count} dependencias eliminadas",
       "license_change": "Licencia cambiada de {from} a {to}",
@@ -1086,8 +1070,7 @@
   "badges": {
     "provenance": {
       "verified": "verificado",
-      "verified_title": "Procedencia verificada",
-      "verified_via": "Verificado: publicado vía {provider}"
+      "verified_title": "Procedencia verificada"
     },
     "jsr": {
       "title": "también disponible en JSR"
@@ -1409,7 +1392,6 @@
       "search_label": "Buscar paquetes",
       "search_first": "Buscar un paquete...",
       "search_add": "Añadir otro paquete...",
-      "searching": "Buscando...",
       "remove_package": "Eliminar {package}",
       "packages_selected": "{count}/{max} paquetes seleccionados.",
       "add_hint": "Añade al menos 2 paquetes para comparar."
@@ -1503,18 +1485,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilidades",
           "description": "Vulnerabilidades de seguridad conocidas"
-        },
-        "githubStars": {
-          "label": "Estrellas de GitHub",
-          "description": "Número de estrellas en el repositorio de GitHub"
-        },
-        "githubForks": {
-          "label": "Bifurcaciones de GitHub",
-          "description": "Número de bifurcaciones (forks) en el repositorio de GitHub"
-        },
-        "githubIssues": {
-          "label": "Incidencias de GitHub",
-          "description": "Número de incidencias en el repositorio de GitHub"
         },
         "createdAt": {
           "label": "Fecha de creación",
@@ -1739,18 +1709,10 @@
     "p2": "Antes de comenzar, por favor lee nuestra {guide} para aprender sobre nuestro proceso de traducción y cómo puedes participar.",
     "guide": "guía de localización (i18n)",
     "by_locale": "Progreso de traducción por idioma",
-    "by_file": "Progreso de traducción por archivo",
     "complete_text": "Esta traducción está completa, ¡gran trabajo!",
     "missing_text": "faltante",
     "missing_keys": "No hay traducciones faltantes | Traducción faltante | Traducciones faltantes",
-    "progress_label": "Estado de progreso para {locale}",
-    "table": {
-      "file": "Archivo",
-      "status": "Estado",
-      "error": "Error al cargar la lista de archivos.",
-      "empty": "No se encontraron archivos",
-      "file_link": "Editar {file} ({lang}) en GitHub"
-    }
+    "progress_label": "Estado de progreso para {locale}"
   },
   "vacations": {
     "title": "de vacaciones",
@@ -1851,7 +1813,9 @@
       "p1": "Lo sentimos, no se pudo cargar el registro de cambios de {package}",
       "p2": "Inténtalo de nuevo más tarde o {viewon}"
     },
-    "rate_limit_ungh": "Lo sentimos, se alcanzó el límite de tasa de GitHub, inténtalo de nuevo en un momento",
-    "version_unavailable": "La versión solicitada no está disponible."
+    "version_unavailable": "La versión solicitada no está disponible.",
+    "ungh": {
+      "rate_limit": "Lo sentimos, se alcanzó el límite de tasa de GitHub, inténtalo de nuevo en un momento"
+    }
   }
 }

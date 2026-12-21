@@ -98,7 +98,6 @@
     "current": "actuel",
     "here": "vous êtes ici",
     "connected": "connecté",
-    "keyboard_shortcuts": {},
     "state": {
       "on": "activé",
       "off": "désactivé"
@@ -157,9 +156,6 @@
       "download": "Télécharger le tarball",
       "changelog": "Changements"
     },
-    "package_actions": {
-      "copy_run": "Copier la commande d'exécution"
-    },
     "code": {
       "copy_file": "Copier le contenu du fichier"
     },
@@ -204,14 +200,6 @@
     "links": "Liens",
     "tap_to_search": "Toucher pour rechercher"
   },
-  "tools": {
-    "deps_stats": {}
-  },
-  "deps_stats": {
-    "upload": {},
-    "dependencies": {},
-    "stats": {}
-  },
   "blog": {
     "title": "Blog",
     "heading": "blog",
@@ -237,9 +225,6 @@
       "repost_count": "{count} repartage | {count} repartages",
       "more_replies": "{count} réponse supplémentaire... | {count} réponses supplémentaires..."
     }
-  },
-  "noodles": {
-    "missing": {}
   },
   "settings": {
     "title": "paramètres",
@@ -296,7 +281,6 @@
       "slate": "Ardoise",
       "black": "Noir"
     },
-    "foreground_themes": {},
     "keyboard_shortcuts_enabled": "Activer les raccourcis clavier",
     "keyboard_shortcuts_enabled_description": "Les raccourcis clavier peuvent être désactivés s'ils entrent en conflit avec d'autres raccourcis du navigateur ou du système",
     "enable_code_ligatures": "Activer les ligatures de code",
@@ -361,9 +345,7 @@
       "tangled": "Voir sur Tangled"
     },
     "collapse": "Réduire",
-    "collapse_with_name": "Réduire {name}",
-    "expand": "Développer",
-    "expand_with_name": "Développer {name}"
+    "expand": "Développer"
   },
   "profile": {
     "display_name": "Nom d'affichage",
@@ -430,15 +412,13 @@
       "size_tooltip": {
         "unpacked": "{size} taille décompressée (ce paquet)",
         "total": "{size} taille totale décompressée (incluant les {count} dépendances pour linux-x64)"
-      }
+      },
+      "daily_downloads_heatmap": "Carte thermique des téléchargements quotidiens"
     },
     "skills": {
       "title": "Compétences de l'agent",
       "skills_available": "{count} compétence disponible | {count} compétences disponibles",
-      "compatible_with": "Compatible avec {tool}",
       "install": "Installer",
-      "installation_method": "Méthode d'installation",
-      "learn_more": "En savoir plus",
       "available_skills": "Compétences disponibles",
       "click_to_expand": "Cliquer pour développer",
       "no_description": "Aucune description",
@@ -447,8 +427,7 @@
         "refs": "{count} référence | {count} références",
         "assets": "{count} ressource | {count} ressources"
       },
-      "view_source": "Voir la source",
-      "skills_cli": "CLI skills"
+      "view_source": "Voir la source"
     },
     "links": {
       "main": "principal",
@@ -498,7 +477,6 @@
       "title": "Exécuter",
       "locally": "Exécuter localement"
     },
-    "command": {},
     "readme": {
       "title": "Readme",
       "no_readme": "Aucun README disponible.",
@@ -526,13 +504,8 @@
     },
     "security_downgrade": {
       "title": "Faire confiance au rétrogradage",
-      "description_to_none_provenance": "Cette version a été publiée sans {provenance}.",
-      "description_to_none_trustedPublisher": "Cette version a été publiée sans {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Cette version utilise la {provenance} mais pas la {trustedPublishing}.",
       "fallback_install_provenance": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec preuve de provenance.",
-      "fallback_install_trustedPublisher": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec vérification.",
-      "provenance_link_text": "preuve de provenance",
-      "trusted_publishing_link_text": "vérification"
+      "fallback_install_trustedPublisher": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec vérification."
     },
     "keywords_title": "Mots-clés",
     "compatibility": "Compatibilité",
@@ -597,8 +570,6 @@
     "timeline": {
       "load_more": "Charger plus",
       "load_error": "Échec de chargement de l'historique. Veuillez réessayer plus tard.",
-      "size_increase": "La taille d'installation a augmenté de {percent}% ({size})",
-      "size_decrease": "La taille d'installation a diminué de {percent}% ({size})",
       "dep_increase": "{count} dépendance ajoutée | {count} dépendances ajoutées",
       "dep_decrease": "{count} dépendance retirée | {count} dépendances retirées",
       "license_change": "La licence est passée de {from} à {to}",
@@ -625,14 +596,25 @@
     },
     "dependencies": {
       "title": "Dépendances ({count})",
-      "insights": {},
+      "list_label": "Dépendances du paquet",
+      "show_all": "afficher les {count} dépendances",
       "optional": "optionnelle",
+      "view_vulnerabilities": "Voir les vulnérabilités",
       "outdated_major": "{count} version majeure en retard (dernière : {latest}) | {count} versions majeures en retard (dernière : {latest})",
       "outdated_minor": "{count} version mineure en retard (dernière : {latest}) | {count} versions mineures en retard (dernière : {latest})",
       "outdated_patch": "Mise à jour patch disponible (dernière : {latest})",
       "has_replacement": "Cette dépendance a des remplacements suggérés",
-      "view_vulnerabilities": "Voir les vulnérabilités",
       "vulnerabilities_count": "{count} vulnérabilité | {count} vulnérabilités"
+    },
+    "peer_dependencies": {
+      "title": "Dépendances peer ({count})",
+      "list_label": "Dépendances peer du paquet",
+      "show_all": "afficher les {count} dépendances peer"
+    },
+    "optional_dependencies": {
+      "title": "Dépendances optionnelles ({count})",
+      "list_label": "Dépendances optionnelles du paquet",
+      "show_all": "afficher les {count} dépendances optionnelles"
     },
     "maintainers": {
       "title": "Mainteneurs",
@@ -656,9 +638,11 @@
         "table_available": "Un tableau de données pour ce graphique est disponible ci-dessous.",
         "table_caption": "Tableau de données du graphique"
       },
+      "table_view": "Afficher le tableau",
       "chart_view_toggle": "Changer de vue",
       "chart_view_combined": "Vue groupée",
       "chart_view_split": "Vue séparée",
+      "date": "Date",
       "granularity": "Granularité",
       "granularity_daily": "Par Jour",
       "granularity_weekly": "Par Semaine",
@@ -672,6 +656,7 @@
       "date_range_multiline": "{start}\nau {end}",
       "download_file": "Télécharger {fileType}",
       "toggle_annotator": "Afficher/Masquer l'annotateur",
+      "toggle_fullscreen": "Activer/désactiver le plein écran",
       "toggle_stack_mode": "Basculer le mode empilé",
       "open_options": "Ouvrir les options",
       "close_options": "Fermer les options",
@@ -720,6 +705,29 @@
         "copy_url": "Copiez cette URL pour intégrer le graphique à votre site web",
         "preview": "Aperçu",
         "tip": "Par défaut, si startDate et endDate ne sont pas renseignés, la période couvre les 12 derniers mois."
+      },
+      "sparkline_zoom_reset": {
+        "title": "Réinitialiser le zoom · double-cliquez sur le graphique ou appuyez sur Esc",
+        "aria_label": "Réinitialiser le zoom"
+      },
+      "downloads_heatmap": {
+        "title": "Téléchargements quotidiens: dernières 52 semaines, du {from} au {to}",
+        "legend": {
+          "anomalies": "Jours avec des données manquantes ou en anomalie",
+          "max": "Max: {value} téléchargements le {date}",
+          "min": "Min: {value} téléchargements le {date}"
+        },
+        "nav_hint": "Utilisez ← → ↑ ↓",
+        "copy_alt": {
+          "introduction": "Carte thermique des téléchargements quotidiens du paquet {package_name}. {date_range}.",
+          "no_data": "Aucune donnée de téléchargement fiable n'est disponible pour cette période.",
+          "summary": "Un total de {total} téléchargements a été enregistré sur {days} jours, soit une moyenne de {average} téléchargements par jour.",
+          "peak": "Le pic d'activité a été atteint le {date}, avec {downloads} téléchargements.",
+          "busiest_weekday": "Le jour de la semaine le plus actif était le {weekday}, avec une moyenne de {average} téléchargements.",
+          "weekday_comparison": "En moyenne, les jours de semaine ont enregistré {weekdays} téléchargements par jour, contre {weekends} le week-end.",
+          "weekly_trend": "Entre la première et la dernière semaine complète disposant de données fiables, le nombre de téléchargements hebdomadaires a varié de {change}, passant de {first} à {last}.",
+          "excluded_days": "{count} jours calendaires ont été exclus de ces statistiques en raison de données manquantes, anormales ou pas encore disponibles."
+        }
       }
     },
     "downloads": {
@@ -1044,8 +1052,7 @@
   "badges": {
     "provenance": {
       "verified": "vérifié",
-      "verified_title": "Provenance vérifiée",
-      "verified_via": "Vérifié : publié via {provider}"
+      "verified_title": "Provenance vérifiée"
     },
     "jsr": {
       "title": "aussi disponible sur JSR"
@@ -1232,25 +1239,6 @@
       }
     }
   },
-  "sponsors_page": {
-    "what_we_do": {},
-    "what_support_means": {},
-    "what_this_means_for_you": {
-      "cards": {
-        "people": {},
-        "visitors": {},
-        "stars": {},
-        "community": {},
-        "adoption": {},
-        "default_source": {}
-      }
-    },
-    "tiers": {
-      "silver": {},
-      "gold": {},
-      "platinum": {}
-    }
-  },
   "account_menu": {
     "connect": "connexion",
     "account": "Compte",
@@ -1326,7 +1314,6 @@
       "search_label": "Rechercher des paquets",
       "search_first": "Rechercher un paquet...",
       "search_add": "Ajouter un autre paquet...",
-      "searching": "Recherche...",
       "remove_package": "Supprimer {package}",
       "packages_selected": "{count}/{max} paquets sélectionnés.",
       "add_hint": "Ajoutez au moins 2 paquets à comparer."
@@ -1421,18 +1408,17 @@
           "label": "Vulnérabilités",
           "description": "Vulnérabilités de sécurité connues"
         },
-        "githubStars": {
-          "label": "Étoiles GitHub",
-          "description": "Nombre d’étoiles du dépôt GitHub"
-        },
-        "githubForks": {},
-        "githubIssues": {
-          "label": "Issues GitHub",
-          "description": "Nombre d’issues ouvertes sur GitHub"
-        },
         "createdAt": {
           "label": "Date de création",
           "description": "Date de création du paquet"
+        },
+        "stars": {
+          "label": "Étoiles",
+          "description": "Nombre d’étoiles du dépôt"
+        },
+        "issues": {
+          "label": "Issues",
+          "description": "Nombre d’issues ouvertes dans le dépôt"
         }
       },
       "values": {
@@ -1650,18 +1636,10 @@
     "p2": "Avant de commencer, veuillez lire notre {guide} pour en savoir plus sur notre processus de traduction et sur la façon de contribuer.",
     "guide": "guide de localisation (i18n)",
     "by_locale": "Progression des traductions par langue",
-    "by_file": "Progression des traductions par fichier",
     "complete_text": "Cette traduction est complète, bravo !",
     "missing_text": "manquantes",
     "missing_keys": "Aucune traduction manquante | Traduction manquante | Traductions manquantes",
-    "progress_label": "État d'avancement pour {locale}",
-    "table": {
-      "file": "Fichier",
-      "status": "Statut",
-      "error": "Erreur lors du chargement de la liste des fichiers.",
-      "empty": "Aucun fichier trouvé",
-      "file_link": "Modifier {file} ({lang}) sur GitHub"
-    }
+    "progress_label": "État d'avancement pour {locale}"
   },
   "vacations": {
     "title": "en vacances",
@@ -1762,7 +1740,9 @@
       "p1": "Désolé, les changements de {package} n'ont pas pu être chargés",
       "p2": "Veuillez réessayer plus tard ou {viewon}"
     },
-    "rate_limit_ungh": "Désolé, la limite de requêtes à l'API GitHub a été atteinte, réessayez plus tard",
-    "version_unavailable": "La version demandée n'est pas disponible."
+    "version_unavailable": "La version demandée n'est pas disponible.",
+    "ungh": {
+      "rate_limit": "Désolé, la limite de requêtes à l'API GitHub a été atteinte, réessayez plus tard"
+    }
   }
 }

@@ -8,20 +8,25 @@ async function fetchReplacements(
   if (entries.length === 0) return {}
 
   const names = Array.from(new Set(entries.map(([, spec]) => spec.name)))
-  try {
-    const isSingle = names.length === 1
-    const res = await $fetch<any>(`/api/replacements/${names.map(encodeURIComponent).join(',')}`)
-    if (!res) return {}
+  const results = await Promise.all(
+    names.map(async name => {
+      try {
+        const response = await fetchModuleReplacement(name)
+        const replacement = response?.replacement ?? null
+        return { name, replacement }
+      } catch {
+        return { name, replacement: null }
+      }
+    }),
+  )
 
-    const map: Record<string, ModuleReplacement> = {}
-    for (const [key, spec] of entries) {
-      const match = isSingle ? res : res[spec.name]
-      if (match?.replacement) map[key] = match.replacement
-    }
-    return map
-  } catch {
-    return {}
+  const byName = new Map(results.map(r => [r.name, r.replacement]))
+  const map: Record<string, ModuleReplacement> = {}
+  for (const [key, spec] of entries) {
+    const match = byName.get(spec.name)
+    if (match) map[key] = match
   }
+  return map
 }
 
 /**

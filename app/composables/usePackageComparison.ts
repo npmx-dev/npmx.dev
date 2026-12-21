@@ -1,15 +1,14 @@
-import { normalizeLicense } from '#shared/utils/npm'
+import { NO_DEPENDENCY_ID } from '#shared/utils/compare'
+import { repoApiPath } from '#shared/utils/repo-api'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
 import { getDependencyCount } from '~/utils/npm/dependency-count'
-
-/** Special identifier for the "What Would James Do?" comparison column */
-export const NO_DEPENDENCY_ID = '__no_dependency__'
+import { getRepoMeta } from '#shared/utils/repository-meta'
 
 /**
  * Special display values for the "no dependency" column.
  * These are explicit markers that get special rendering treatment.
  */
-export const NoDependencyDisplay = {
+const NoDependencyDisplay = {
   /** Display as "–" (en-dash) */
   DASH: '__display_dash__',
   /** Display as "Up to you!" with good status */
@@ -50,7 +49,7 @@ export interface PackageComparisonData {
     createdAt?: string
     engines?: { node?: string; npm?: string }
     deprecated?: string
-    github?: {
+    repo?: {
       stars?: number
       forks?: number
       issues?: number
@@ -63,20 +62,6 @@ export interface PackageComparisonData {
 }
 
 /**
- * Resolve a requested version (exact version or dist-tag) against a packument.
- *
- * @returns The concrete version string, or `undefined` if it cannot be resolved.
- */
-function resolveRequestedVersion(pkgData: Packument, requested?: string): string | undefined {
-  if (!requested) return pkgData['dist-tags']?.latest
-  // Allow dist-tags such as "next" or "beta" in addition to exact versions.
-  const fromTag = pkgData['dist-tags']?.[requested]
-  if (fromTag) return fromTag
-  if (pkgData.versions?.[requested]) return requested
-  return undefined
-}
-
-/**
  * Composable for fetching and comparing multiple packages.
  *
  * Each entry may pin a version using the npm spec syntax (e.g. `nuxt`, `react@18.2.0`
@@ -84,11 +69,11 @@ function resolveRequestedVersion(pkgData: Packument, requested?: string): string
  */
 export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
   const { t } = useI18n()
-  const { $npmRegistry } = useNuxtApp()
   const numberFormatter = useNumberFormatter()
   const compactNumberFormatter = useCompactNumberFormatter()
   const bytesFormatter = useBytesFormatter()
   const packages = computed(() => toValue(packageNames))
+  const cachedFetch = useCachedFetch()
 
   // Cache of fetched data by package name (source of truth)
   const cache = shallowRef(new Map<string, PackageComparisonData>())
@@ -138,24 +123,29 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
       const results = await Promise.all(
         namesToFetch.map(async (spec): Promise<PackageComparisonData | null> => {
           try {
-            // A spec may include a version (vue@3.6.0)
+            // A spec may include a version or dist-tag (vue@3.6.0, nuxt@next)
             const { name, version: requestedVersion } = parsePackageSpec(spec)
 
-            // Fetch basic package info first (required)
-            const { data: pkgData } = await $npmRegistry<Packument>(`/${encodePackageName(name)}`)
-            const resolvedVersion = resolveRequestedVersion(pkgData, requestedVersion)
-            if (!resolvedVersion) return null
+            // Fetch the already-trimmed packument from our own cached route. The
+            // route resolves the requested version (exact version or dist-tag,
+            // defaulting to latest) and returns that version's full manifest as
+            // `requestedVersion`.
+            const pkg = await $fetch<SlimPackument>(
+              `/api/registry/packument/${encodePackageName(name)}`,
+              { params: requestedVersion ? { version: requestedVersion } : undefined },
+            )
+            const versionData = pkg.requestedVersion
+            const resolvedVersion = versionData?.version
+            if (!versionData || !resolvedVersion) return null
 
-            // Only target a specific version on the API endpoints when one was
-            // explicitly requested
-            const versionSuffix = requestedVersion
-              ? `/v/${encodeURIComponent(resolvedVersion)}`
-              : ''
+            // Always target the resolved version on the API endpoints. Unversioned
+            // URLs are cached by package name, so they would keep serving the old
+            // latest version after a new release.
+            const versionSuffix = `/v/${encodeURIComponent(resolvedVersion)}`
 
             // Fetch fast additional data in parallel (optional - failures are ok)
-            const repoInfo = parseRepositoryInfo(pkgData.repository)
-            const isGitHub = repoInfo?.provider === 'github'
-            const [downloads, analysis, vulns, likes, ghRepo, ghIssues] = await Promise.all([
+            const repoInfo = parseRepositoryInfo(pkg.repository)
+            const [downloads, analysis, vulns, likes, repoMeta, repoIssues] = await Promise.all([
               // Download counts are per-package, not per-version.
               $fetch<{ downloads: number }>(
                 `https://api.npmjs.org/downloads/point/last-week/${encodePackageName(name)}`,
@@ -166,71 +156,62 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               $fetch<VulnerabilityTreeResult>(
                 `/api/registry/vulnerabilities/${encodePackageName(name)}${versionSuffix}`,
               ).catch(() => null),
-              $fetch<PackageLikes>(`/api/social/likes/${encodePackageName(name)}`).catch(
+              $fetch<PublicPackageLikes>(`/api/social/likes/${encodePackageName(name)}`).catch(
                 () => null,
               ),
-              isGitHub
-                ? $fetch<{ repo: { stars?: number; forks?: number } }>(
-                    `https://ungh.cc/repos/${repoInfo.owner}/${repoInfo.repo}`,
-                  ).catch(() => null)
+              repoInfo
+                ? getRepoMeta(cachedFetch, repoInfo).catch(() => null)
                 : Promise.resolve(null),
-              isGitHub
-                ? $fetch<{ issues: number | null }>(
-                    `/api/github/issues/${repoInfo.owner}/${repoInfo.repo}`,
-                  )
+              // Radicle refs have no owner, and the route takes one as a path segment.
+              repoInfo?.owner
+                ? $fetch<{ issues: number | null }>(repoApiPath(repoInfo, 'issues'))
                     .then(res => (typeof res?.issues === 'number' ? res.issues : null))
                     .catch(() => null)
                 : Promise.resolve(null),
             ])
-            const versionData = pkgData.versions[resolvedVersion]
-            const packageSize = versionData?.dist?.unpackedSize
+            const packageSize = versionData.dist?.unpackedSize
 
             // Detect if package is binary-only
             const isBinary = isBinaryOnlyPackage({
-              name: pkgData.name,
-              bin: versionData?.bin,
-              main: versionData?.main,
-              module: versionData?.module,
-              exports: versionData?.exports,
+              name: pkg.name,
+              bin: versionData.bin,
+              main: versionData.main,
+              module: versionData.module,
+              exports: versionData.exports,
             })
 
-            // Vulnerabilities
-            let vulnsTotal: number = 0
-            let vulnsSeverity = { critical: 0, high: 0, moderate: 0, low: 0 }
-
-            if (vulns) {
+            // Vulnerabilities - a failed fetch or fully-failed scan must stay
+            // "unknown" (undefined) rather than masquerading as a clean 0
+            let vulnerabilities: PackageComparisonData['vulnerabilities']
+            if (vulns && !isVulnerabilityScanFailed(vulns)) {
               const { total, ...severity } = vulns.totalCounts
-              vulnsTotal = total
-              vulnsSeverity = severity
+              vulnerabilities = { count: total, severity }
             }
 
             return {
               package: {
-                name: pkgData.name,
+                name: pkg.name,
                 version: resolvedVersion,
                 description: undefined,
               },
               downloads: downloads?.downloads,
               packageSize,
-              directDeps: versionData ? getDependencyCount(versionData) : null,
+              directDeps: getDependencyCount(versionData),
               installSize: undefined, // Will be filled in second pass
               analysis: analysis ?? undefined,
-              vulnerabilities: {
-                count: vulnsTotal,
-                severity: vulnsSeverity,
-              },
+              vulnerabilities,
               metadata: {
-                license: normalizeLicense(pkgData.license),
+                license: pkg.license,
                 // Use version-specific publish time, NOT time.modified (which can be
                 // updated by metadata changes like maintainer additions)
-                lastUpdated: pkgData.time?.[resolvedVersion],
-                createdAt: pkgData.time?.created,
+                lastUpdated: pkg.time?.[resolvedVersion],
+                createdAt: pkg.time?.created,
                 engines: analysis?.engines,
-                deprecated: versionData?.deprecated,
-                github: {
-                  stars: typeof ghRepo?.repo?.stars === 'number' ? ghRepo.repo.stars : undefined,
-                  forks: typeof ghRepo?.repo?.forks === 'number' ? ghRepo.repo.forks : undefined,
-                  issues: ghIssues ?? undefined,
+                deprecated: versionData.deprecated,
+                repo: {
+                  stars: repoMeta?.stars,
+                  forks: repoMeta?.forks,
+                  issues: repoIssues ?? undefined,
                 },
               },
               isBinaryOnly: isBinary,
@@ -259,17 +240,19 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
       Promise.all(
         namesToFetch.map(async spec => {
           try {
-            const { name, version: requestedVersion } = parsePackageSpec(spec)
-            // Reuse the version resolved during the first pass when one was pinned.
+            const { name } = parsePackageSpec(spec)
+            // Reuse the version resolved during the first pass. Packages that
+            // failed to resolve are not cached, so there is nothing to fill in.
             const resolvedVersion = cache.value.get(spec)?.package.version
-            const versionSuffix =
-              requestedVersion && resolvedVersion ? `/v/${encodeURIComponent(resolvedVersion)}` : ''
+            if (!resolvedVersion) return
 
             const installSize = await $fetch<{
               selfSize: number
               totalSize: number
               dependencyCount: number
-            }>(`/api/registry/install-size/${encodePackageName(name)}${versionSuffix}`)
+            }>(
+              `/api/registry/install-size/${encodePackageName(name)}/v/${encodeURIComponent(resolvedVersion)}`,
+            )
 
             // Update cache with install size
             const existing = cache.value.get(spec)
@@ -596,8 +579,8 @@ function computeFacetValue(
         status: totalDepCount > 50 ? 'warning' : 'neutral',
       }
     }
-    case 'githubStars': {
-      const stars = data.metadata?.github?.stars
+    case 'stars': {
+      const stars = data.metadata?.repo?.stars
       if (stars == null) return null
       return {
         raw: stars,
@@ -605,8 +588,8 @@ function computeFacetValue(
         status: 'neutral',
       }
     }
-    case 'githubForks': {
-      const forks = data.metadata?.github?.forks
+    case 'forks': {
+      const forks = data.metadata?.repo?.forks
       if (forks == null) return null
       return {
         raw: forks,
@@ -614,8 +597,8 @@ function computeFacetValue(
         status: 'neutral',
       }
     }
-    case 'githubIssues': {
-      const issues = data.metadata?.github?.issues
+    case 'issues': {
+      const issues = data.metadata?.repo?.issues
       if (issues == null) return null
       return {
         raw: issues,

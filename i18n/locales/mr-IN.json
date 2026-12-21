@@ -21,9 +21,6 @@
     "builders_chat": "बिल्डर्स",
     "keyboard_shortcuts": "कीबोर्ड शॉर्टकट"
   },
-  "shortcuts": {
-    "section": {}
-  },
   "search": {
     "label": "npm पॅकेजेस शोधा",
     "placeholder": "पॅकेजेस शोधा...",
@@ -59,24 +56,6 @@
     "instant_search_turn_off": "बंद करा",
     "instant_search_advisory": "{label} {state} — {action}"
   },
-  "command_palette": {
-    "keyboard_shortcuts": {},
-    "state": {},
-    "groups": {},
-    "actions": {},
-    "connections": {},
-    "navigation": {},
-    "links": {},
-    "package_links": {},
-    "theme": {},
-    "package": {},
-    "package_actions": {},
-    "code": {},
-    "diff": {},
-    "version": {},
-    "status": {},
-    "announcements": {}
-  },
   "nav": {
     "main_navigation": "मुख्य",
     "popular_packages": "लोकप्रिय पॅकेजेस",
@@ -88,14 +67,6 @@
     "open_menu": "मेनू उघडा",
     "links": "लिंक",
     "tap_to_search": "शोधण्यासाठी टॅप करा"
-  },
-  "tools": {
-    "deps_stats": {}
-  },
-  "deps_stats": {
-    "upload": {},
-    "dependencies": {},
-    "stats": {}
   },
   "blog": {
     "title": "ब्लॉग",
@@ -122,9 +93,6 @@
       "repost_count": "{count} पुनर्पोस्ट | {count} पुनर्पोस्ट्स",
       "more_replies": "{count} आणखी उत्तर... | {count} आणखी उत्तरे..."
     }
-  },
-  "noodles": {
-    "missing": {}
   },
   "settings": {
     "title": "सेटिंग्ज",
@@ -180,7 +148,6 @@
       "slate": "स्लेट",
       "black": "काळा"
     },
-    "foreground_themes": {},
     "keyboard_shortcuts_enabled": "कीबोर्ड शॉर्टकट सक्षम करा",
     "keyboard_shortcuts_enabled_description": "जर कीबोर्ड शॉर्टकट इतर ब्राउझर किंवा सिस्टम शॉर्टकटशी संघर्ष करत असतील तर ते अक्षम करता येतात"
   },
@@ -242,9 +209,6 @@
     "collapse": "आकुंचित करा",
     "expand": "विस्तृत करा"
   },
-  "profile": {
-    "invite": {}
-  },
   "package": {
     "not_found": "पॅकेज सापडले नाही",
     "not_found_message": "पॅकेज सापडले नाही.",
@@ -264,7 +228,6 @@
       "size": "इंस्टॉल आकार {percent} ने वाढला ({size} ने मोठा)",
       "deps": "{count} अधिक निर्भरता"
     },
-    "size_decrease": {},
     "replacement": {
       "title": "कदाचित तुम्हाला या निर्भरतेची गरज नसेल.",
       "native": "हे {replacement} सह बदलले जाऊ शकते, Node {nodeVersion} पासून उपलब्ध आहे.",
@@ -290,10 +253,7 @@
     "skills": {
       "title": "एजंट कौशल्ये",
       "skills_available": "{count} कौशल्य उपलब्ध | {count} कौशल्ये उपलब्ध",
-      "compatible_with": "{tool} शी सुसंगत",
       "install": "स्थापित करा",
-      "installation_method": "स्थापना पद्धत",
-      "learn_more": "अधिक जाणून घ्या",
       "available_skills": "उपलब्ध कौशल्ये",
       "click_to_expand": "विस्तारित करण्यासाठी क्लिक करा",
       "no_description": "कोणतेही वर्णन नाही",
@@ -302,8 +262,7 @@
         "refs": "{count} संदर्भ | {count} संदर्भ",
         "assets": "{count} मालमत्ता | {count} मालमत्ता"
       },
-      "view_source": "स्रोत पहा",
-      "skills_cli": "Skills CLI"
+      "view_source": "स्रोत पहा"
     },
     "links": {
       "main": "मुख्य",
@@ -348,7 +307,6 @@
       "title": "चालवा",
       "locally": "स्थानिकरित्या चालवा"
     },
-    "command": {},
     "readme": {
       "title": "रीडमी",
       "no_readme": "कोणतेही README उपलब्ध नाही.",
@@ -375,13 +333,8 @@
     },
     "security_downgrade": {
       "title": "विश्वास पातळी घट",
-      "description_to_none_provenance": "ही आवृत्ती {provenance} शिवाय प्रकाशित झाली.",
-      "description_to_none_trustedPublisher": "ही आवृत्ती {trustedPublishing} शिवाय प्रकाशित झाली.",
-      "description_to_provenance_trustedPublisher": "ही आवृत्ती {provenance} वापरते पण {trustedPublishing} नाही.",
       "fallback_install_provenance": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी प्रोव्हनन्स असलेली शेवटची आवृत्ती आहे.",
-      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी trusted publishing असलेली शेवटची आवृत्ती आहे.",
-      "provenance_link_text": "प्रोव्हनन्स",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी trusted publishing असलेली शेवटची आवृत्ती आहे."
     },
     "keywords_title": "कीवर्ड",
     "compatibility": "सुसंगतता",
@@ -438,21 +391,27 @@
       "current_tags": "सध्याचे टॅग्स",
       "no_match_filter": "{filter} शी जुळणारी कोणतीही आवृत्ती नाही"
     },
-    "timeline": {
-      "chart": {
-        "copy_alt": {}
-      }
-    },
     "dependencies": {
       "title": "{count} निर्भरता | {count} निर्भरता",
-      "insights": {},
+      "list_label": "पॅकेज निर्भरता",
+      "show_all": "{count} निर्भरता दाखवा | सर्व {count} निर्भरता दाखवा",
       "optional": "ऐच्छिक",
+      "view_vulnerabilities": "असुरक्षा पहा",
       "outdated_major": "{count} प्रमुख आवृत्ती मागे (नवीनतम: {latest}) | {count} प्रमुख आवृत्त्या मागे (नवीनतम: {latest})",
       "outdated_minor": "{count} लघु आवृत्ती मागे (नवीनतम: {latest}) | {count} लघु आवृत्त्या मागे (नवीनतम: {latest})",
       "outdated_patch": "पॅच अद्यतन उपलब्ध (नवीनतम: {latest})",
       "has_replacement": "या निर्भरतेसाठी पर्यायी सूचना आहेत",
-      "view_vulnerabilities": "असुरक्षा पहा",
       "vulnerabilities_count": "{count} असुरक्षा | {count} असुरक्षा"
+    },
+    "peer_dependencies": {
+      "title": "{count} पीअर निर्भरता | {count} पीअर निर्भरता",
+      "list_label": "पॅकेज पीअर निर्भरता",
+      "show_all": "{count} पीअर निर्भरता दाखवा | सर्व {count} पीअर निर्भरता दाखवा"
+    },
+    "optional_dependencies": {
+      "title": "{count} ऐच्छिक निर्भरता | {count} ऐच्छिक निर्भरता",
+      "list_label": "पॅकेज ऐच्छिक निर्भरता",
+      "show_all": "{count} ऐच्छिक निर्भरता दाखवा | सर्व {count} ऐच्छिक निर्भरता दाखवा"
     },
     "maintainers": {
       "title": "देखभालकर्ते",
@@ -470,7 +429,6 @@
       "maintainer_template": "{avatar} {char126}{name}"
     },
     "trends": {
-      "chart_assistive_text": {},
       "granularity": "ग्रॅन्युलॅरिटी",
       "granularity_daily": "दैनिक",
       "granularity_weekly": "साप्ताहिक",
@@ -524,8 +482,7 @@
         "general_description": "Y अक्ष डाउनलोड्सची संख्या दर्शवतो. X अक्ष {start_date} ते {end_date} पर्यंतची दिनांक श्रेणी दर्शवतो, ज्यात {granularity} कालावधी आहे.{estimation_notice} {packages_analysis}. {watermark}.",
         "facet_bar_general_description": "या पॅकेजांसाठी आडवा बार चार्ट: {packages}, {facet} ची तुलना ({description}). {facet_analysis} {watermark}.",
         "facet_bar_analysis": "{package_name} ची किंमत {value} आहे."
-      },
-      "embedding": {}
+      }
     },
     "downloads": {
       "title": "साप्ताहिक डाउनलोड्स",
@@ -625,9 +582,6 @@
       "button": "डाउनलोड",
       "tarball": ".tar.gz स्वरूपात टारबॉल डाउनलोड करा"
     }
-  },
-  "leaderboard": {
-    "likes": {}
   },
   "connector": {
     "modal": {
@@ -836,8 +790,7 @@
   "badges": {
     "provenance": {
       "verified": "सत्यापित",
-      "verified_title": "सत्यापित प्रोव्हनन्स",
-      "verified_via": "सत्यापित: {provider} मार्फत प्रकाशित"
+      "verified_title": "सत्यापित प्रोव्हनन्स"
     },
     "jsr": {
       "title": "JSR वरही उपलब्ध"
@@ -1021,25 +974,6 @@
       }
     }
   },
-  "sponsors_page": {
-    "what_we_do": {},
-    "what_support_means": {},
-    "what_this_means_for_you": {
-      "cards": {
-        "people": {},
-        "visitors": {},
-        "stars": {},
-        "community": {},
-        "adoption": {},
-        "default_source": {}
-      }
-    },
-    "tiers": {
-      "silver": {},
-      "gold": {},
-      "platinum": {}
-    }
-  },
   "account_menu": {
     "connect": "जोडा",
     "account": "खाते",
@@ -1112,13 +1046,9 @@
       "search_label": "पॅकेजेस शोधा",
       "search_first": "एखादे पॅकेज शोधा...",
       "search_add": "आणखी एक पॅकेज जोडा...",
-      "searching": "शोधत आहे...",
       "remove_package": "{package} काढा",
       "packages_selected": "{count}/{max} पॅकेजेस निवडली.",
       "add_hint": "तुलनेसाठी किमान 2 पॅकेजेस जोडा."
-    },
-    "scatter_chart": {
-      "copy_alt": {}
     },
     "no_dependency": {
       "label": "(निर्भरता नाही)",
@@ -1194,11 +1124,7 @@
         "vulnerabilities": {
           "label": "असुरक्षितता",
           "description": "ज्ञात सुरक्षा असुरक्षितता"
-        },
-        "githubStars": {},
-        "githubForks": {},
-        "githubIssues": {},
-        "createdAt": {}
+        }
       },
       "values": {
         "any": "कोणतेही",
@@ -1415,41 +1341,15 @@
     "p2": "सुरू करण्यापूर्वी, आमची भाषांतर प्रक्रिया आणि तुम्ही कसे सहभागी होऊ शकता हे जाणून घेण्यासाठी कृपया आमचे {guide} वाचा.",
     "guide": "स्थानिकीकरण (i18n) मार्गदर्शक",
     "by_locale": "लोकॅलनुसार भाषांतर प्रगती",
-    "by_file": "फाइलनुसार भाषांतर प्रगती",
     "complete_text": "हे भाषांतर पूर्ण झाले आहे, अप्रतिम काम!",
     "missing_text": "गहाळ",
     "missing_keys": "एकही भाषांतर गहाळ नाही | गहाळ भाषांतर | गहाळ भाषांतरे",
-    "progress_label": "{locale} साठी प्रगती स्थिती",
-    "table": {
-      "file": "फाइल",
-      "status": "स्थिती",
-      "error": "फाइल यादी लोड करताना त्रुटी.",
-      "empty": "कोणत्याही फाइल्स सापडल्या नाहीत",
-      "file_link": "GitHub वर {file} ({lang}) संपादित करा"
-    }
-  },
-  "vacations": {
-    "what": {},
-    "meantime": {},
-    "return": {},
-    "stats": {
-      "subtitle": {}
-    }
+    "progress_label": "{locale} साठी प्रगती स्थिती"
   },
   "action_bar": {
     "title": "क्रिया पट्टी",
     "selection": "0 निवडले | 1 निवडले | {count} निवडले",
     "shortcut": "\"{key}\" दाबून क्रियांवर फोकस करा",
     "button_close_aria_label": "क्रिया पट्टी बंद करा"
-  },
-  "logo_menu": {},
-  "brand": {
-    "logos": {},
-    "customize": {},
-    "typography": {},
-    "guidelines": {}
-  },
-  "changelog": {
-    "error": {}
   }
 }

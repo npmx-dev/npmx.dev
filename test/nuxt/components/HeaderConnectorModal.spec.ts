@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { ref, computed, readonly, nextTick } from 'vue'
 import type { VueWrapper } from '@vue/test-utils'
@@ -104,9 +104,6 @@ function resetMockState() {
     error: null,
     lastExecutionTime: null,
   }
-  mockSettings.value.connector = {
-    autoOpenURL: false,
-  }
 }
 
 function simulateConnect() {
@@ -115,29 +112,8 @@ function simulateConnect() {
   mockState.value.avatar = 'https://example.com/avatar.png'
 }
 
-const mockSettings = ref({
-  relativeDates: false,
-  includeTypesInInstall: true,
-  accentColorId: null,
-  hidePlatformPackages: true,
-  selectedLocale: null,
-  preferredBackgroundTheme: null,
-  preferredForegroundTheme: null,
-  searchProvider: 'npm',
-  connector: {
-    autoOpenURL: false,
-  },
-  sidebar: {
-    collapsed: [],
-  },
-})
-
 mockNuxtImport('useConnector', () => {
   return createMockUseConnector
-})
-
-mockNuxtImport('useSettings', () => {
-  return () => ({ settings: mockSettings })
 })
 
 mockNuxtImport('useSelectedPackageManager', () => {

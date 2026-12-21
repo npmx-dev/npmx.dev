@@ -9,6 +9,7 @@ const GRAPHIEROS = { name: 'Graphieros', blueskyHandle: 'graphieros.npmx.social'
 const FELIX = { name: 'Felix Schneider', blueskyHandle: 'felixs.dev' }
 const JVIIDE = { name: 'Joachim Viide', blueskyHandle: 'jviide.iki.fi' }
 const MATTEO = { name: 'Matteo Gabriele', blueskyHandle: 'matteogabriele.bsky.social' }
+const OUTSLEPT = { name: 'Eugene', blueskyHandle: 'outslept.bsky.social' }
 
 const entries: Noodle[] = [
   {
@@ -184,6 +185,72 @@ const entries: Noodle[] = [
       {
         label: 'Node.js Foundation Combines Node.js and io.js Into Single Codebase',
         url: 'https://nodejs.org/en/blog/announcements/foundation-v4-announce',
+      },
+    ],
+  },
+  {
+    key: 'blender',
+    title: 'Blender Goes Open Source',
+    slug: 'blender',
+    date: '2026-10-13',
+    timezone: 'auto',
+    tagline: false,
+    occasion:
+      "On 13 October 2002, Blender's source code was released under the GNU GPL - free for everyone, forever",
+    authors: [ALEX],
+    references: [
+      {
+        label: "Blender's History - blender.org",
+        url: 'https://www.blender.org/about/history/',
+      },
+      {
+        label: 'Blender - Wikipedia',
+        url: 'https://en.wikipedia.org/wiki/Blender_(software)',
+      },
+    ],
+  },
+  {
+    key: 'svelte',
+    title: '10 Years of Svelte',
+    slug: 'svelte',
+    date: '2026-11-29',
+    timezone: 'auto',
+    tagline: false,
+    posterImage: '/extra/svelte.svg',
+    occasion: 'Ten years since Svelte v1 was released on 29 November 2016.',
+    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/3448',
+    authors: [OUTSLEPT],
+    references: [
+      {
+        label: 'Frameworks without the framework - svelte.dev',
+        url: 'https://svelte.dev/blog/frameworks-without-the-framework',
+      },
+      {
+        label: 'Svelte v1.0.0 release',
+        url: 'https://github.com/sveltejs/svelte/releases/tag/v1.0.0',
+      },
+    ],
+  },
+  {
+    key: 'christmas',
+    title: 'Christmas',
+    slug: 'christmas',
+    date: '2026-12-20',
+    dateTo: '2026-12-26',
+    timezone: 'auto',
+    tagline: false,
+    occasion:
+      'Happy holidays from everyone at npmx. The presents under the tree are real GitHub sponsorships, placed on merrychristmas.dev. Maybe leave one for someone whose code you rely on 🩷',
+    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/3513',
+    authors: [FELIX, OUTSLEPT],
+    references: [
+      {
+        label: 'merrychristmas.dev',
+        url: 'https://merrychristmas.dev',
+      },
+      {
+        label: 'Christmas - Wikipedia',
+        url: 'https://en.wikipedia.org/wiki/Christmas',
       },
     ],
   },

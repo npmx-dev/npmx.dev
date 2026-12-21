@@ -6,6 +6,19 @@
  */
 
 /**
+ * Identifier for a security data source that can report vulnerabilities
+ */
+export type SecuritySourceId = 'osv'
+
+/**
+ * Fetch status for a single security data source:
+ * - `ok`: all queries succeeded
+ * - `partial`: some queries failed; results may be incomplete
+ * - `failed`: the source could not be queried at all
+ */
+export type SecuritySourceStatus = 'ok' | 'partial' | 'failed'
+
+/**
  * Severity levels in priority order (highest first)
  */
 export const SEVERITY_LEVELS = ['critical', 'high', 'moderate', 'low'] as const
@@ -18,13 +31,13 @@ export type OsvSeverityLevel = (typeof SEVERITY_LEVELS)[number] | 'unknown'
 /**
  * Counts by severity level
  */
-export type SeverityCounts = Record<(typeof SEVERITY_LEVELS)[number], number>
-export type VulnerabilityCounts = SeverityCounts & { total: number }
+type SeverityCounts = Record<(typeof SEVERITY_LEVELS)[number], number>
+type VulnerabilityCounts = SeverityCounts & { total: number }
 
 /**
  * CVSS severity information from OSV
  */
-export interface OsvSeverity {
+interface OsvSeverity {
   type: 'CVSS_V3' | 'CVSS_V4'
   score: string
 }
@@ -32,7 +45,7 @@ export interface OsvSeverity {
 /**
  * Reference link for a vulnerability
  */
-export interface OsvReference {
+interface OsvReference {
   type: 'ADVISORY' | 'WEB' | 'PACKAGE' | 'REPORT' | 'FIX' | 'ARTICLE' | 'DETECTION' | 'EVIDENCE'
   url: string
 }
@@ -41,7 +54,7 @@ export interface OsvReference {
  * Version range event from OSV affected data
  * @see https://ossf.github.io/osv-schema/#affectedrangesevents-fields
  */
-export interface OsvRangeEvent {
+interface OsvRangeEvent {
   introduced?: string
   fixed?: string
   last_affected?: string
@@ -66,6 +79,9 @@ export interface OsvAffected {
   }
   ranges?: OsvRange[]
   versions?: string[]
+  database_specific?: {
+    last_known_affected_version_range?: string
+  }
 }
 
 /**
@@ -100,7 +116,7 @@ export interface OsvQueryResponse {
 /**
  * Single result from OSV batch query (minimal info - just ID and modified)
  */
-export interface OsvBatchVulnRef {
+interface OsvBatchVulnRef {
   id: string
   modified: string
 }
@@ -108,7 +124,7 @@ export interface OsvBatchVulnRef {
 /**
  * Single result in OSV batch response
  */
-export interface OsvBatchResult {
+interface OsvBatchResult {
   vulns?: OsvBatchVulnRef[]
   next_page_token?: string
 }
@@ -132,16 +148,8 @@ export interface VulnerabilitySummary {
   url: string
   /** Version that fixes this vulnerability (if known) */
   fixedIn?: string
-}
-
-/**
- * Package vulnerability response returned by our API
- */
-export interface PackageVulnerabilities {
-  package: string
-  version: string
-  vulnerabilities: VulnerabilitySummary[]
-  counts: VulnerabilityCounts
+  /** Security data sources that reported this vulnerability */
+  sources: SecuritySourceId[]
 }
 
 /** Depth in dependency tree */
@@ -191,6 +199,8 @@ export interface VulnerabilityTreeResult {
   totalPackages: number
   /** Number of packages that could not be checked (OSV query failed) */
   failedQueries: number
+  /** Per-source fetch status for the security data sources that were queried */
+  sourceStatus: Record<SecuritySourceId, SecuritySourceStatus>
   /** Aggregated counts across all packages */
   totalCounts: VulnerabilityCounts
 }
