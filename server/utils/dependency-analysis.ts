@@ -4,6 +4,7 @@ import type {
   SecuritySourceStatus,
   VulnerabilityTreeResult,
   DeprecatedPackageInfo,
+  UrlDependencyInfo,
   DirectDependencyHealthResult,
 } from '#shared/types/dependency-analysis'
 import { mapWithConcurrency } from '#shared/utils/async'
@@ -48,6 +49,18 @@ export const analyzeDependencyTree = defineCachedFunction(
         const depthOrder: Record<DependencyDepth, number> = { root: 0, direct: 1, transitive: 2 }
         return depthOrder[a.depth] - depthOrder[b.depth]
       })
+
+    // Collect URL dependencies (no API call needed, recorded while resolving the tree)
+    const packagesWithUrlVersion: UrlDependencyInfo[] = [...resolved.values()]
+      .flatMap(parent =>
+        Object.entries(parent.urlDependencies ?? {}).map(([depName, spec]): UrlDependencyInfo => ({
+          name: depName,
+          spec,
+          depth: parent.depth === 'root' ? 'direct' : 'transitive',
+          path: parent.path || [],
+        })),
+      )
+      .sort((a, b) => (a.depth === b.depth ? 0 : a.depth === 'direct' ? -1 : 1))
 
     // Step 1: Use batch API to find which packages have vulnerabilities
     // This is much faster than individual queries - a request per 1000 packages
@@ -114,6 +127,7 @@ export const analyzeDependencyTree = defineCachedFunction(
       version,
       vulnerablePackages,
       deprecatedPackages,
+      packagesWithUrlVersion,
       totalPackages: packages.length,
       failedQueries,
       totalCounts,
