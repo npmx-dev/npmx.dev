@@ -1,17 +1,19 @@
-import type { ModuleReplacement, ModuleReplacementMapping } from 'module-replacements'
+import type { ModuleReplacement } from 'module-replacements'
+import { parseDependencyVersion } from '#shared/utils/npm'
 
 async function fetchReplacements(
   deps: Record<string, string>,
 ): Promise<Record<string, ModuleReplacement>> {
-  const names = Object.keys(deps)
+  const names = [
+    ...new Set(
+      Object.entries(deps).map(([key, value]) => parseDependencyVersion(value).name ?? key),
+    ),
+  ]
 
   const results = await Promise.all(
     names.map(async name => {
       try {
-        const response = await $fetch<{
-          mapping: ModuleReplacementMapping
-          replacement: ModuleReplacement
-        } | null>(`/api/replacements/${name}`)
+        const response = await fetchModuleReplacement(name)
         const replacement = response?.replacement ?? null
         return { name, replacement }
       } catch {

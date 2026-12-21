@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterAll } from 'vitest'
+import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
 import { createError, type H3Event } from 'h3'
 import type { Packument, PackumentVersion } from '#shared/types/npm-registry'
 
@@ -93,6 +93,32 @@ describe('timeline API', () => {
     expect(result.versions[2]!.version).toBe('1.0.0')
   })
 
+  it('sorts by semver (highest first, including pre-releases) when sort=semver', async () => {
+    routerParam = 'my-pkg'
+    queryParams = { offset: 0, limit: 10, sort: 'semver' }
+
+    // Publish-time order deliberately differs from semver order: 1.9.0 was
+    // published most recently (a back-port), and a pre-release sits between
+    // 2.0.0 and 1.9.0 semantically.
+    fetchNpmPackageMock.mockResolvedValue(
+      makePackument({
+        versions: {
+          '1.9.0': {},
+          '2.0.0-beta.1': {},
+          '2.0.0': {},
+        },
+        time: {
+          '2.0.0-beta.1': '2024-01-01T00:00:00Z',
+          '2.0.0': '2024-06-01T00:00:00Z',
+          '1.9.0': '2025-01-01T00:00:00Z',
+        },
+      }),
+    )
+
+    const result = await handler(fakeEvent)
+    expect(result.versions.map(v => v.version)).toEqual(['2.0.0', '2.0.0-beta.1', '1.9.0'])
+  })
+
   it('applies offset and limit correctly', async () => {
     routerParam = 'my-pkg'
     queryParams = { offset: 1, limit: 1 }
@@ -117,6 +143,68 @@ describe('timeline API', () => {
     expect(result.versions).toHaveLength(1)
     // sorted newest first: 3.0.0, 2.0.0, 1.0.0 → offset 1 = 2.0.0
     expect(result.versions[0]!.version).toBe('2.0.0')
+    expect(result.offset).toBe(1)
+  })
+
+  it('returns the page-aligned slice containing the anchor version for around=', async () => {
+    routerParam = 'my-pkg'
+    queryParams = { around: '1.0.3', limit: 10, sort: 'semver' }
+
+    const versions: Record<string, {}> = {}
+    const time: Record<string, string> = {}
+    for (let i = 1; i <= 30; i++) {
+      const v = `1.0.${i}`
+      versions[v] = {}
+      time[v] = new Date(2024, 0, i).toISOString()
+    }
+
+    fetchNpmPackageMock.mockResolvedValue(makePackument({ versions, time }))
+
+    const result = await handler(fakeEvent)
+    // semver descending: 1.0.30 … 1.0.1 → 1.0.3 is at index 27 → page 2 (offset 20)
+    expect(result.offset).toBe(20)
+    expect(result.versions.map(v => v.version)).toContain('1.0.3')
+    expect(result.versions).toHaveLength(10)
+    expect(result.versions[0]!.version).toBe('1.0.10')
+    expect(result.total).toBe(30)
+  })
+
+  it('around= takes precedence over offset', async () => {
+    routerParam = 'my-pkg'
+    queryParams = { around: '1.0.0', offset: 2, limit: 1 }
+
+    fetchNpmPackageMock.mockResolvedValue(
+      makePackument({
+        versions: { '1.0.0': {}, '2.0.0': {} },
+        time: {
+          '1.0.0': '2024-01-01T00:00:00Z',
+          '2.0.0': '2024-06-01T00:00:00Z',
+        },
+      }),
+    )
+
+    const result = await handler(fakeEvent)
+    expect(result.offset).toBe(1)
+    expect(result.versions.map(v => v.version)).toEqual(['1.0.0'])
+  })
+
+  it('falls back to the first page when the around version is unknown', async () => {
+    routerParam = 'my-pkg'
+    queryParams = { around: '9.9.9', limit: 1 }
+
+    fetchNpmPackageMock.mockResolvedValue(
+      makePackument({
+        versions: { '1.0.0': {}, '2.0.0': {} },
+        time: {
+          '1.0.0': '2024-01-01T00:00:00Z',
+          '2.0.0': '2024-06-01T00:00:00Z',
+        },
+      }),
+    )
+
+    const result = await handler(fakeEvent)
+    expect(result.offset).toBe(0)
+    expect(result.versions.map(v => v.version)).toEqual(['2.0.0'])
   })
 
   it('defaults offset to 0 and limit to 25', async () => {
@@ -147,13 +235,39 @@ describe('timeline API', () => {
     for (let i = 1; i <= 150; i++) {
       const v = `1.0.${i}`
       versions[v] = {}
-      time[v] = new Date(2024, 0, (i % 28) + 1, i).toISOString()
+      time[v] = new Date(2024, 0, (i % 28) + 1, i % 24).toISOString()
     }
 
     fetchNpmPackageMock.mockResolvedValue(makePackument({ versions, time }))
 
     const result = await handler(fakeEvent)
     expect(result.versions).toHaveLength(100)
+  })
+
+  it('excludes pre-releases when stable-only=true', async () => {
+    routerParam = 'my-pkg'
+    queryParams = { 'stable-only': 'true', 'sort': 'semver' }
+
+    fetchNpmPackageMock.mockResolvedValue(
+      makePackument({
+        versions: {
+          '1.0.0': {},
+          '2.0.0-beta.1': {},
+          '2.0.0': {},
+          '2.1.0-rc.0': {},
+        },
+        time: {
+          '1.0.0': '2024-01-01T00:00:00Z',
+          '2.0.0-beta.1': '2024-02-01T00:00:00Z',
+          '2.0.0': '2024-03-01T00:00:00Z',
+          '2.1.0-rc.0': '2024-04-01T00:00:00Z',
+        },
+      }),
+    )
+
+    const result = await handler(fakeEvent)
+    expect(result.versions.map(v => v.version)).toEqual(['2.0.0', '1.0.0'])
+    expect(result.total).toBe(2)
   })
 
   it('extracts license string from object format', async () => {
@@ -228,6 +342,29 @@ describe('timeline API', () => {
     expect(result.versions[0]!.hasTypes).toBe(true)
   })
 
+  it.each([
+    [{ preinstall: 'node check.js' }, true],
+    [{ install: 'node install.js' }, true],
+    [{ postinstall: 'node setup.js' }, true],
+    [{ install: 'node install.js', postinstall: 'node setup.js' }, true],
+    [{ prepare: 'node prepare.js', build: 'vite build' }, undefined],
+    [{ install: '' }, undefined],
+  ] as const)('returns only install script presence for %o', async (scripts, expected) => {
+    routerParam = 'my-pkg'
+    fetchNpmPackageMock.mockResolvedValue(
+      makePackument({
+        versions: { '1.0.0': { scripts } },
+        time: { '1.0.0': '2024-01-01T00:00:00Z' },
+      }),
+    )
+
+    const result = await handler(fakeEvent)
+    const version = result.versions[0]
+    expect(version?.hasInstallScripts).toBe(expected)
+    expect(version).not.toHaveProperty('scripts')
+    expect(version).not.toHaveProperty('installScripts')
+  })
+
   it('sets hasTrustedPublisher when trustedPublisher is true', async () => {
     routerParam = 'my-pkg'
 
@@ -289,6 +426,7 @@ describe('timeline API', () => {
     expect(v.license).toBeUndefined()
     expect(v.type).toBeUndefined()
     expect(v.hasTypes).toBeUndefined()
+    expect(v.hasInstallScripts).toBeUndefined()
     expect(v.hasTrustedPublisher).toBeUndefined()
     expect(v.hasProvenance).toBeUndefined()
     expect(v.tags).toEqual([])

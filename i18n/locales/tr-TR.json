@@ -156,9 +156,6 @@
       "download": "Tarball indir",
       "changelog": "Değişiklik günlüğü"
     },
-    "package_actions": {
-      "copy_run": "Çalıştırma komutunu kopyala"
-    },
     "code": {
       "copy_file": "Dosya içeriğini kopyala"
     },
@@ -347,9 +344,7 @@
       "tangled": "Tangled'da görüntüle"
     },
     "collapse": "Daralt",
-    "collapse_with_name": "{name} daralt",
-    "expand": "Genişlet",
-    "expand_with_name": "{name} genişlet"
+    "expand": "Genişlet"
   },
   "profile": {
     "display_name": "Görünen ad",
@@ -358,14 +353,14 @@
     "website": "Web sitesi",
     "website_placeholder": "https://ornek.com",
     "likes": "Beğeniler",
-    "seo_title": "{name} - npmx",
-    "seo_description": "{name} kullanıcısının npm paketleri ve profili",
+    "seo_title": "{handle} - npmx",
+    "seo_description": "{handle} kullanıcısının npm paketleri ve profili",
     "not_found": "Kullanıcı bulunamadı",
     "not_found_message": "Bu kullanıcı mevcut değil",
     "invite": {
       "message": "npmx'i deneyin - npm için daha iyi bir paket tarayıcısı",
       "share_button": "Paylaş",
-      "compose_text": "npmx'i deneyin - npm için daha iyi bir paket tarayıcısı: {url}"
+      "compose_text": "Merhaba {'@'}{handle}! npmx'i deneyin - npm için daha iyi bir paket tarayıcısı: https://npmx.dev"
     }
   },
   "package": {
@@ -421,10 +416,7 @@
     "skills": {
       "title": "Agent Becerileri",
       "skills_available": "{count} beceri mevcut | {count} beceri mevcut",
-      "compatible_with": "{tool} ile uyumlu",
       "install": "Kur",
-      "installation_method": "Kurulum yöntemi",
-      "learn_more": "Daha fazla bilgi",
       "available_skills": "Mevcut Beceriler",
       "click_to_expand": "Genişletmek için tıklayın",
       "no_description": "Açıklama yok",
@@ -433,8 +425,7 @@
         "refs": "{count} referans | {count} referans",
         "assets": "{count} varlık | {count} varlık"
       },
-      "view_source": "Kaynağa bak",
-      "skills_cli": "skills CLI"
+      "view_source": "Kaynağa bak"
     },
     "links": {
       "main": "ana",
@@ -447,7 +438,6 @@
       "fund": "fonlama",
       "compare": "karşılaştır",
       "timeline": "zaman çizelgesi",
-      "compare_this_package": "bu paketi karşılaştır",
       "changelog": "değişiklik günlüğü"
     },
     "likes": {
@@ -512,13 +502,8 @@
     },
     "security_downgrade": {
       "title": "Güvenlik düşüşü",
-      "description_to_none_provenance": "Bu sürüm {provenance} olmadan yayınlandı.",
-      "description_to_none_trustedPublisher": "Bu sürüm {trustedPublishing} olmadan yayınlandı.",
-      "description_to_provenance_trustedPublisher": "Bu sürüm {provenance} kullanıyor, ancak {trustedPublishing} yok.",
       "fallback_install_provenance": "Kurulum komutları {version} sürümüne sabitlendi — kökeni olan son sürüm.",
-      "fallback_install_trustedPublisher": "Kurulum komutları {version} sürümüne sabitlendi — güvenilir yayıncı olan son sürüm.",
-      "provenance_link_text": "köken",
-      "trusted_publishing_link_text": "güvenilir yayın"
+      "fallback_install_trustedPublisher": "Kurulum komutları {version} sürümüne sabitlendi — güvenilir yayıncı olan son sürüm."
     },
     "keywords_title": "Anahtar kelimeler",
     "compatibility": "Uyumluluk",
@@ -581,8 +566,6 @@
     "timeline": {
       "load_more": "Daha fazla yükle",
       "load_error": "Zaman çizelgesi yüklenemedi. Lütfen daha sonra tekrar deneyin.",
-      "size_increase": "Kurulum boyutu {percent}% arttı ({size})",
-      "size_decrease": "Kurulum boyutu {percent}% azaldı ({size})",
       "dep_increase": "{count} bağımlılık eklendi",
       "dep_decrease": "{count} bağımlılık kaldırıldı",
       "license_change": "Lisans {from}'dan {to}'ya değişti",
@@ -688,7 +671,7 @@
       "known_anomalies_description": "npm kayıt defterinde bilinen veri anomalileri",
       "known_anomalies_ranges": "Etkilenen tarih aralıkları",
       "known_anomalies_range": "{start} - {end}",
-      "known_anomalies_range_named": "{name}: {start} - {end}",
+      "known_anomalies_range_named": "{packageName}: {start} - {end}",
       "known_anomalies_none": "Bu paket için bilinen anomali yok",
       "known_anomalies_contribute": "Anomali bildirin",
       "apply_correction": "Düzeltme uygula",
@@ -1030,8 +1013,7 @@
   "badges": {
     "provenance": {
       "verified": "doğrulanmış",
-      "verified_title": "Doğrulanmış köken",
-      "verified_via": "Doğrulandı: {provider} aracılığıyla yayınlandı"
+      "verified_title": "Doğrulanmış köken"
     },
     "jsr": {
       "title": "JSR'de de mevcut"
@@ -1134,9 +1116,9 @@
       "nav_label": "Sayfalama navigasyonu"
     },
     "count": {
-      "showing_filtered": "{filtered} / {total} paket gösteriliyor",
-      "showing_all": "{total} paket gösteriliyor",
-      "showing_paginated": "{start}-{end} / {total} gösteriliyor"
+      "showing_filtered": "{filtered} / {count} paket gösteriliyor",
+      "showing_all": "{count} paket gösteriliyor",
+      "showing_paginated": "{pageSize} / {count} gösteriliyor"
     },
     "table": {
       "security_warning": "Güvenlik uyarısı",
@@ -1290,8 +1272,7 @@
       "search_label": "Paket ara",
       "search_first": "İlk paketi ara...",
       "search_add": "Paket ekle...",
-      "searching": "Aranıyor...",
-      "remove_package": "{name} paketini kaldır",
+      "remove_package": "{package} paketini kaldır",
       "packages_selected": "{count} paket seçildi",
       "add_hint": "Karşılaştırmak için paket ekleyin"
     },
@@ -1385,14 +1366,6 @@
           "label": "Güvenlik açıkları",
           "description": "Bilinen güvenlik açıkları"
         },
-        "githubStars": {
-          "label": "GitHub Yıldızları",
-          "description": "GitHub deposundaki yıldız sayısı"
-        },
-        "githubIssues": {
-          "label": "GitHub Sorunları",
-          "description": "GitHub deposundaki sorun sayısı"
-        },
         "createdAt": {
           "label": "Oluşturulma Tarihi",
           "description": "Paketin oluşturulma tarihi"
@@ -1406,7 +1379,7 @@
         "not_deprecated": "Aktif",
         "types_included": "Dahil",
         "types_none": "Yok",
-        "vulnerabilities_summary": "{critical} kritik, {high} yüksek, {moderate} orta, {low} düşük",
+        "vulnerabilities_summary": "{count} ({critical} kritik/{high} yüksek)",
         "up_to_you": "Size kalmış"
       },
       "trends": {
@@ -1613,18 +1586,10 @@
     "p2": "Başlamadan önce çeviri sürecimiz ve nasıl katkıda bulunabileceğiniz hakkında bilgi edinmek için {guide} okuyun.",
     "guide": "yerelleştirme (i18n) rehberi",
     "by_locale": "Yerel ayara göre çeviri ilerleme durumu",
-    "by_file": "Dosyaya göre çeviri ilerleme durumu",
     "complete_text": "Bu çeviri tamamlandı, harika iş!",
     "missing_text": "eksik",
     "missing_keys": "Eksik çeviri yok | Eksik çeviri | Eksik çeviri",
-    "progress_label": "{locale} için ilerleme durumu",
-    "table": {
-      "file": "Dosya",
-      "status": "Durum",
-      "error": "Dosya listesi yüklenirken hata oluştu.",
-      "empty": "Dosya bulunamadı",
-      "file_link": "GitHub'da {file} ({lang}) düzenle"
-    }
+    "progress_label": "{locale} için ilerleme durumu"
   },
   "vacations": {
     "title": "tatilde",
@@ -1725,7 +1690,9 @@
       "p1": "Üzgünüz, {package} için değişiklik günlüğü yüklenemedi",
       "p2": "Lütfen daha sonra tekrar deneyin veya {viewon}"
     },
-    "rate_limit_ungh": "Üzgünüz, GitHub'ın istek limiti aşıldı, bir süre sonra tekrar deneyin",
-    "version_unavailable": "İstenen sürüm mevcut değil."
+    "version_unavailable": "İstenen sürüm mevcut değil.",
+    "ungh": {
+      "rate_limit": "Üzgünüz, GitHub'ın istek limiti aşıldı, bir süre sonra tekrar deneyin"
+    }
   }
 }

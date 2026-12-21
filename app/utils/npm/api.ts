@@ -24,6 +24,15 @@ export async function fetchNpmDownloadsRange(
   ).data
 }
 
+/**
+ * Fetch the latest day npm has published download counts for.
+ * A day lands some hours after it ends (UTC), until then ranges return 0 for it.
+ */
+export async function fetchNpmLatestDownloadsDay(): Promise<string> {
+  const { $npmApi } = useNuxtApp()
+  return (await $npmApi<{ end: string }>('/downloads/point/last-day')).data.end
+}
+
 // ============================================================================
 // Package Versions
 // ============================================================================
@@ -52,8 +61,11 @@ export async function fetchAllPackageVersions(packageName: string): Promise<Pack
       .map(([version, meta]) => ({
         version,
         time: meta.time,
-        hasProvenance: meta.provenance,
-        hasTrustedPublisher: meta.trustedPublisher,
+        trustStatus: {
+          provenance: !!meta.provenance,
+          trustedPublisher: !!meta.trustedPublisher,
+          stagedPublish: !!meta.staged,
+        },
         deprecated: meta.deprecated,
       }))
       .sort((a, b) => compare(b.version, a.version))

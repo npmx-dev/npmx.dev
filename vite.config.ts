@@ -1,8 +1,43 @@
 import { defineConfig } from 'vite-plus'
 import { defineVitestProject } from '@nuxt/test-utils/config'
 import { playwright } from 'vite-plus/test/browser-playwright'
+import { createRequire } from 'node:module'
 
 const rootDir = import.meta.dirname
+
+/**
+ * The generated `#build/fetch` module binds `$fetch` to a module-scoped copy of `globalThis.$fetch`
+ * at import time. Component tests replace the global with `vi.stubGlobal('$fetch', ...)` after the
+ * Nuxt app has been imported, so the binding has to resolve the global on every call.
+ */
+function liveDollarFetch() {
+  const CLIENT_BINDING_RE =
+    /export const \$fetch = \/\*#__PURE__\*\/ \(\(\) => globalThis\.\$fetch \|\|= _\$fetch\.create\(\{ baseURL: baseURL\(\) \}\)\)\(\)/
+  const SERVER_BINDING_RE = /export const \$fetch = globalThis\.\$fetch/
+  const RESOLVE_GLOBAL = `new Proxy(function () {}, {
+  apply: (_target, _thisArg, args) => globalThis.$fetch(...args),
+  get: (_target, property) => Reflect.get(globalThis.$fetch, property),
+  has: (_target, property) => Reflect.has(globalThis.$fetch, property),
+})`
+  return {
+    name: 'npmx:test:live-dollar-fetch',
+    transform(code: string, id: string) {
+      if (!id.startsWith('virtual:nuxt:')) return
+      if (CLIENT_BINDING_RE.test(code)) {
+        return code.replace(
+          CLIENT_BINDING_RE,
+          `export const $fetch = /*#__PURE__*/ (() => {
+  globalThis.$fetch ||= _$fetch.create({ baseURL: baseURL() })
+  return ${RESOLVE_GLOBAL}
+})()`,
+        )
+      }
+      if (SERVER_BINDING_RE.test(code)) {
+        return code.replace(SERVER_BINDING_RE, `export const $fetch = ${RESOLVE_GLOBAL}`)
+      }
+    },
+  }
+}
 
 export default defineConfig({
   run: {
@@ -12,6 +47,9 @@ export default defineConfig({
       },
       'knip': {
         command: 'knip && knip --production --exclude dependencies',
+      },
+      'check:vite-plus': {
+        command: 'node scripts/check-vite-plus-pins.ts',
       },
       'generate:lexicons': {
         command: 'lex build --lexicons lexicons --out shared/types/lexicons --clear',
@@ -60,6 +98,23 @@ export default defineConfig({
       'no-await-in-loop': 'off',
       'unicorn/no-array-sort': 'off',
       'no-restricted-globals': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'vitest',
+              message: 'Import Vitest APIs from vite-plus/test instead.',
+            },
+          ],
+          patterns: [
+            {
+              group: ['vitest/*'],
+              message: 'Import Vitest APIs from the matching vite-plus/test entry instead.',
+            },
+          ],
+        },
+      ],
       'typescript/consistent-type-imports': 'error',
       'e18e/prefer-array-from-map': 'error',
       'e18e/prefer-timer-args': 'error',
@@ -191,6 +246,18 @@ export default defineConfig({
       },
       () =>
         defineVitestProject({
+          plugins: [liveDollarFetch()],
+          resolve: {
+            alias: {
+              // Work around Vitest mixing browser and CommonJS Vue compiler builds.
+              // https://github.com/vitest-dev/vitest/issues/11177
+              // Remove this alias and the createRequire import once an upstream fix lets
+              // the Nuxt browser suite, including accessibility tests, pass without them.
+              '@vue/compiler-dom': createRequire(import.meta.resolve('@vue/test-utils')).resolve(
+                '@vue/compiler-dom/dist/compiler-dom.esm-browser.js',
+              ),
+            },
+          },
           test: {
             name: 'nuxt',
             include: ['test/nuxt/**/*.{test,spec}.ts'],

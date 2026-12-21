@@ -77,10 +77,6 @@
     "links": "روابط",
     "tap_to_search": "اضغط للبحث"
   },
-  "blog": {
-    "author": {},
-    "atproto": {}
-  },
   "settings": {
     "title": "الإعدادات",
     "tagline": "تخصيص تجربتك على npmx",
@@ -127,7 +123,6 @@
     "edit_on_github": "تعديل على GitHub",
     "view_guide": "دليل الترجمة"
   },
-  "error": {},
   "common": {
     "loading": "جارٍ التحميل…",
     "loading_more": "جارٍ تحميل المزيد…",
@@ -155,9 +150,6 @@
       "github": "عرض على GitHub"
     }
   },
-  "profile": {
-    "invite": {}
-  },
   "package": {
     "not_found": "لم يتم العثور على الحزمة",
     "not_found_message": "تعذّر العثور على الحزمة.",
@@ -170,7 +162,6 @@
       "version": "تم إهمال هذا الإصدار.",
       "no_reason": "لم يتم تقديم سبب"
     },
-    "size_increase": {},
     "replacement": {
       "title": "قد لا تحتاج إلى هذه التبعية.",
       "native": "يمكن استبدالها بـ {replacement}، المتوفرة منذ Node {nodeVersion}.",
@@ -196,10 +187,7 @@
     "skills": {
       "title": "مهارات العميل (Agent Skills)",
       "skills_available": "{count} مهارة متاحة | مهارة واحدة متاحة | ترجمتان متاحتان | {count} مهارات متاحة | {count} مهارة متاحة | {count} مهارة متاحة",
-      "compatible_with": "متوافق مع {tool}",
       "install": "تثبيت",
-      "installation_method": "طريقة التثبيت",
-      "learn_more": "اعرف المزيد",
       "available_skills": "المهارات المتاحة",
       "click_to_expand": "انقر للتوسيع",
       "no_description": "لا يوجد وصف",
@@ -271,13 +259,8 @@
     },
     "security_downgrade": {
       "title": "تخفيض مستوى الثقة",
-      "description_to_none_provenance": "نُشر هذا الإصدار بدون {provenance}.",
-      "description_to_none_trustedPublisher": "نُشر هذا الإصدار بدون {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "يستخدم هذا الإصدار {provenance} لكن ليس {trustedPublishing}.",
       "fallback_install_provenance": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع إثبات المصدر.",
-      "fallback_install_trustedPublisher": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع النشر الموثوق.",
-      "provenance_link_text": "إثبات المصدر",
-      "trusted_publishing_link_text": "النشر الموثوق"
+      "fallback_install_trustedPublisher": "أوامر التثبيت مثبتة على {version}، آخر إصدار مع النشر الموثوق."
     },
     "keywords_title": "الكلمات المفتاحية",
     "compatibility": "التوافق",
@@ -312,8 +295,7 @@
       "filter_help": "مساعدة فلتر نطاق semver",
       "filter_tooltip": "فلترة الإصدارات باستخدام {link}. مثلاً ^3.0.0 يعرض كل إصدارات 3.x.",
       "filter_tooltip_link": "نطاق semver",
-      "no_matches": "لا توجد إصدارات تطابق هذا النطاق",
-      "copy_alt": {}
+      "no_matches": "لا توجد إصدارات تطابق هذا النطاق"
     },
     "dependencies": {
       "title": "التبعيات ({count})",
@@ -373,8 +355,7 @@
         "downloads": "التنزيلات",
         "likes": "الإعجابات",
         "contributors": "المساهمون"
-      },
-      "copy_alt": {}
+      }
     },
     "downloads": {
       "title": "التنزيلات الأسبوعية",
@@ -467,8 +448,7 @@
       "b": "{size} بايت",
       "kb": "{size} كيلوبايت",
       "mb": "{size} ميجابايت"
-    },
-    "download": {}
+    }
   },
   "connector": {
     "modal": {
@@ -674,8 +654,7 @@
   "badges": {
     "provenance": {
       "verified": "موثّق",
-      "verified_title": "مصدر موثّق",
-      "verified_via": "موثّق: تم النشر عبر {provider}"
+      "verified_title": "مصدر موثّق"
     },
     "jsr": {
       "title": "متوفر أيضًا على JSR"
@@ -812,8 +791,6 @@
         "managers": "مديري"
       }
     },
-    "sponsors": {},
-    "oss_partners": {},
     "team": {
       "title": "الفريق",
       "role_steward": "راعي",
@@ -840,7 +817,6 @@
         "description": "تحدث، اطرح الأسئلة، وشارك الأفكار.",
         "cta": "انضم إلى Discord"
       },
-      "builders": {},
       "follow": {
         "title": "ابقَ على اطلاع",
         "description": "اكتشف آخر الأخبار عن npmx.",
@@ -915,7 +891,6 @@
       "search_label": "ابحث عن حزم",
       "search_first": "ابحث عن حزمة…",
       "search_add": "أضف حزمة أخرى…",
-      "searching": "جارٍ البحث…",
       "remove_package": "إزالة {package}",
       "packages_selected": "{count}/{max} حزمة محددة.",
       "add_hint": "أضف حزمتين على الأقل للمقارنة."
@@ -1010,15 +985,7 @@
       "trends": {
         "title": "مقارنة التوجهات"
       }
-    },
-    "version_invalid_url_format": {},
-    "file_filter_option": {},
-    "filter": {}
-  },
-  "pds": {
-    "join": {},
-    "server": {},
-    "community": {}
+    }
   },
   "privacy_policy": {
     "title": "سياسة الخصوصية",
@@ -1129,9 +1096,5 @@
       "p1": "إذا واجهت عائقاً في إمكانية الوصول على {app}، يرجى إبلاغنا بفتح بلاغ في {link}. نأخذ هذه البلاغات على محمل الجد وسنبذل قصارى جهدنا لمعالجتها.",
       "link": "مستودع GitHub"
     }
-  },
-  "translation_status": {
-    "table": {}
-  },
-  "action_bar": {}
+  }
 }

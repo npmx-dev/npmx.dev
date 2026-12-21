@@ -130,6 +130,7 @@ function handleKeydown(event: KeyboardEvent) {
       const item = props.toc[highlightedIndex.value]
       if (item) {
         select()
+        void navigateTo(`#${item.id}`)
       }
       break
     }
@@ -145,15 +146,15 @@ const itemScrollIntoView = (index: number) => {
   if (!item) return
   const el = document.getElementById(`${listboxId}-${item.id}`)
   if (el) {
-    el.scrollIntoView({ block: 'center' })
+    el.scrollIntoView({ block: 'nearest' })
   }
 }
 
 watch(
-  isOpen,
-  open => {
-    if (open && highlightedIndex.value >= 0) {
-      itemScrollIntoView(highlightedIndex.value)
+  [isOpen, highlightedIndex],
+  ([open, index]) => {
+    if (open && index >= 0) {
+      itemScrollIntoView(index)
     }
   },
   {
@@ -175,6 +176,7 @@ watch(
     classicon="i-lucide:list"
     class="px-2.5"
     block
+    v-bind="$attrs"
   >
     <span
       class="i-lucide:chevron-down w-3 h-3"

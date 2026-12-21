@@ -156,9 +156,6 @@
       "download": "Télécharger le tarball",
       "changelog": "Changements"
     },
-    "package_actions": {
-      "copy_run": "Copier la commande d'exécution"
-    },
     "code": {
       "copy_file": "Copier le contenu du fichier"
     },
@@ -347,9 +344,7 @@
       "tangled": "Voir sur Tangled"
     },
     "collapse": "Réduire",
-    "collapse_with_name": "Réduire {name}",
-    "expand": "Développer",
-    "expand_with_name": "Développer {name}"
+    "expand": "Développer"
   },
   "profile": {
     "display_name": "Nom d'affichage",
@@ -416,15 +411,13 @@
       "size_tooltip": {
         "unpacked": "{size} taille décompressée (ce paquet)",
         "total": "{size} taille totale décompressée (incluant les {count} dépendances pour linux-x64)"
-      }
+      },
+      "daily_downloads_heatmap": "Carte thermique des téléchargements quotidiens"
     },
     "skills": {
       "title": "Compétences de l'agent",
       "skills_available": "{count} compétence disponible | {count} compétences disponibles",
-      "compatible_with": "Compatible avec {tool}",
       "install": "Installer",
-      "installation_method": "Méthode d'installation",
-      "learn_more": "En savoir plus",
       "available_skills": "Compétences disponibles",
       "click_to_expand": "Cliquer pour développer",
       "no_description": "Aucune description",
@@ -433,8 +426,7 @@
         "refs": "{count} référence | {count} références",
         "assets": "{count} ressource | {count} ressources"
       },
-      "view_source": "Voir la source",
-      "skills_cli": "CLI skills"
+      "view_source": "Voir la source"
     },
     "links": {
       "main": "principal",
@@ -447,7 +439,6 @@
       "fund": "donner",
       "compare": "comparer",
       "timeline": "historique",
-      "compare_this_package": "comparer ce paquet",
       "changelog": "changements"
     },
     "likes": {
@@ -512,13 +503,8 @@
     },
     "security_downgrade": {
       "title": "Faire confiance au rétrogradage",
-      "description_to_none_provenance": "Cette version a été publiée sans {provenance}.",
-      "description_to_none_trustedPublisher": "Cette version a été publiée sans {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Cette version utilise la {provenance} mais pas la {trustedPublishing}.",
       "fallback_install_provenance": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec preuve de provenance.",
-      "fallback_install_trustedPublisher": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec vérification.",
-      "provenance_link_text": "preuve de provenance",
-      "trusted_publishing_link_text": "vérification"
+      "fallback_install_trustedPublisher": "Les commandes d'installation sont verrouillées sur {version}, qui est la dernière version avec vérification."
     },
     "keywords_title": "Mots-clés",
     "compatibility": "Compatibilité",
@@ -559,6 +545,7 @@
       "grouping_usage_about": "À propos du regroupement par utilisation",
       "grouping_usage_all": "Toutes",
       "grouping_usage_most_used": "Les plus utilisées",
+      "order_by_downloads": "Trier par nombre de téléchargements",
       "recent_versions_only_tooltip": "Ne montrer que les versions publiées durant l'année écoulée.",
       "show_low_usage_tooltip": "Inclure les groupes de versions avec moins d'1% des téléchargements totaux.",
       "y_axis_label": "Téléchargements",
@@ -582,8 +569,6 @@
     "timeline": {
       "load_more": "Charger plus",
       "load_error": "Échec de chargement de l'historique. Veuillez réessayer plus tard.",
-      "size_increase": "La taille d'installation a augmenté de {percent}% ({size})",
-      "size_decrease": "La taille d'installation a diminué de {percent}% ({size})",
       "dep_increase": "{count} dépendance ajoutée | {count} dépendances ajoutées",
       "dep_decrease": "{count} dépendance retirée | {count} dépendances retirées",
       "license_change": "La licence est passée de {from} à {to}",
@@ -652,9 +637,11 @@
         "table_available": "Un tableau de données pour ce graphique est disponible ci-dessous.",
         "table_caption": "Tableau de données du graphique"
       },
+      "table_view": "Afficher le tableau",
       "chart_view_toggle": "Changer de vue",
       "chart_view_combined": "Vue groupée",
       "chart_view_split": "Vue séparée",
+      "date": "Date",
       "granularity": "Granularité",
       "granularity_daily": "Par Jour",
       "granularity_weekly": "Par Semaine",
@@ -662,16 +649,19 @@
       "granularity_yearly": "Par an",
       "start_date": "Début",
       "end_date": "Fin",
+      "last_recorded_value": "* Dernière valeur enregistrée",
       "loading": "Chargement...",
       "date_range": "{start} au {end}",
       "date_range_multiline": "{start}\nau {end}",
       "download_file": "Télécharger {fileType}",
       "toggle_annotator": "Afficher/Masquer l'annotateur",
+      "toggle_fullscreen": "Activer/désactiver le plein écran",
       "toggle_stack_mode": "Basculer le mode empilé",
       "open_options": "Ouvrir les options",
       "close_options": "Fermer les options",
       "legend_estimation": "Estimation",
       "no_data": "Données non disponibles",
+      "no_data_short": "Pas de données",
       "y_axis_label": "{facet} {granularity}",
       "facet": "Mesure",
       "title": "Tendances",
@@ -714,6 +704,29 @@
         "copy_url": "Copiez cette URL pour intégrer le graphique à votre site web",
         "preview": "Aperçu",
         "tip": "Par défaut, si startDate et endDate ne sont pas renseignés, la période couvre les 12 derniers mois."
+      },
+      "sparkline_zoom_reset": {
+        "title": "Réinitialiser le zoom · double-cliquez sur le graphique ou appuyez sur Esc",
+        "aria_label": "Réinitialiser le zoom"
+      },
+      "downloads_heatmap": {
+        "title": "Téléchargements quotidiens: dernières 52 semaines, du {from} au {to}",
+        "legend": {
+          "anomalies": "Jours avec des données manquantes ou en anomalie",
+          "max": "Max: {value} téléchargements le {date}",
+          "min": "Min: {value} téléchargements le {date}"
+        },
+        "nav_hint": "Utilisez ← → ↑ ↓",
+        "copy_alt": {
+          "introduction": "Carte thermique des téléchargements quotidiens du paquet {package_name}. {date_range}.",
+          "no_data": "Aucune donnée de téléchargement fiable n'est disponible pour cette période.",
+          "summary": "Un total de {total} téléchargements a été enregistré sur {days} jours, soit une moyenne de {average} téléchargements par jour.",
+          "peak": "Le pic d'activité a été atteint le {date}, avec {downloads} téléchargements.",
+          "busiest_weekday": "Le jour de la semaine le plus actif était le {weekday}, avec une moyenne de {average} téléchargements.",
+          "weekday_comparison": "En moyenne, les jours de semaine ont enregistré {weekdays} téléchargements par jour, contre {weekends} le week-end.",
+          "weekly_trend": "Entre la première et la dernière semaine complète disposant de données fiables, le nombre de téléchargements hebdomadaires a varié de {change}, passant de {first} à {last}.",
+          "excluded_days": "{count} jours calendaires ont été exclus de ces statistiques en raison de données manquantes, anormales ou pas encore disponibles."
+        }
       }
     },
     "downloads": {
@@ -1038,8 +1051,7 @@
   "badges": {
     "provenance": {
       "verified": "vérifié",
-      "verified_title": "Provenance vérifiée",
-      "verified_via": "Vérifié : publié via {provider}"
+      "verified_title": "Provenance vérifiée"
     },
     "jsr": {
       "title": "aussi disponible sur JSR"
@@ -1301,7 +1313,6 @@
       "search_label": "Rechercher des paquets",
       "search_first": "Rechercher un paquet...",
       "search_add": "Ajouter un autre paquet...",
-      "searching": "Recherche...",
       "remove_package": "Supprimer {package}",
       "packages_selected": "{count}/{max} paquets sélectionnés.",
       "add_hint": "Ajoutez au moins 2 paquets à comparer."
@@ -1396,17 +1407,17 @@
           "label": "Vulnérabilités",
           "description": "Vulnérabilités de sécurité connues"
         },
-        "githubStars": {
-          "label": "Étoiles GitHub",
-          "description": "Nombre d’étoiles du dépôt GitHub"
-        },
-        "githubIssues": {
-          "label": "Issues GitHub",
-          "description": "Nombre d’issues ouvertes sur GitHub"
-        },
         "createdAt": {
           "label": "Date de création",
           "description": "Date de création du paquet"
+        },
+        "stars": {
+          "label": "Étoiles",
+          "description": "Nombre d’étoiles du dépôt"
+        },
+        "issues": {
+          "label": "Issues",
+          "description": "Nombre d’issues ouvertes dans le dépôt"
         }
       },
       "values": {
@@ -1624,18 +1635,10 @@
     "p2": "Avant de commencer, veuillez lire notre {guide} pour en savoir plus sur notre processus de traduction et sur la façon de contribuer.",
     "guide": "guide de localisation (i18n)",
     "by_locale": "Progression des traductions par langue",
-    "by_file": "Progression des traductions par fichier",
     "complete_text": "Cette traduction est complète, bravo !",
     "missing_text": "manquantes",
     "missing_keys": "Aucune traduction manquante | Traduction manquante | Traductions manquantes",
-    "progress_label": "État d'avancement pour {locale}",
-    "table": {
-      "file": "Fichier",
-      "status": "Statut",
-      "error": "Erreur lors du chargement de la liste des fichiers.",
-      "empty": "Aucun fichier trouvé",
-      "file_link": "Modifier {file} ({lang}) sur GitHub"
-    }
+    "progress_label": "État d'avancement pour {locale}"
   },
   "vacations": {
     "title": "en vacances",
@@ -1736,7 +1739,9 @@
       "p1": "Désolé, les changements de {package} n'ont pas pu être chargés",
       "p2": "Veuillez réessayer plus tard ou {viewon}"
     },
-    "rate_limit_ungh": "Désolé, la limite de requêtes à l'API GitHub a été atteinte, réessayez plus tard",
-    "version_unavailable": "La version demandée n'est pas disponible."
+    "version_unavailable": "La version demandée n'est pas disponible.",
+    "ungh": {
+      "rate_limit": "Désolé, la limite de requêtes à l'API GitHub a été atteinte, réessayez plus tard"
+    }
   }
 }

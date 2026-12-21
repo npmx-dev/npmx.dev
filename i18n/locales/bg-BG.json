@@ -65,23 +65,6 @@
       "view_org_packages": "Показване на пакети от тази организация"
     }
   },
-  "command_palette": {
-    "state": {},
-    "groups": {},
-    "actions": {},
-    "connections": {},
-    "navigation": {},
-    "links": {},
-    "package_links": {},
-    "theme": {},
-    "package": {},
-    "package_actions": {},
-    "code": {},
-    "diff": {},
-    "version": {},
-    "status": {},
-    "announcements": {}
-  },
   "nav": {
     "main_navigation": "Главна",
     "popular_packages": "Популярни пакети",
@@ -93,10 +76,6 @@
     "open_menu": "Отваряне на меню",
     "links": "Връзки",
     "tap_to_search": "Докоснете за търсене"
-  },
-  "blog": {
-    "author": {},
-    "atproto": {}
   },
   "settings": {
     "title": "настройки",
@@ -147,7 +126,6 @@
     "edit_on_github": "Редактиране в GitHub",
     "view_guide": "Ръководство за превод"
   },
-  "error": {},
   "common": {
     "loading": "Зареждане...",
     "loading_more": "Зареждане на още...",
@@ -214,7 +192,6 @@
       "size": "Размерът при инсталация се е увеличил с {percent} ({size} по-голям)",
       "deps": "{count} повече зависимости"
     },
-    "size_decrease": {},
     "replacement": {
       "title": "Може да не се нуждаете от тази зависимост.",
       "native": "Това може да бъде заменено с {replacement}, налично от Node {nodeVersion}.",
@@ -240,10 +217,7 @@
     "skills": {
       "title": "Agent умения",
       "skills_available": "{count} налично умение | {count} налични умения",
-      "compatible_with": "Съвместимо с {tool}",
       "install": "Инсталиране",
-      "installation_method": "Метод на инсталиране",
-      "learn_more": "Научете повече",
       "available_skills": "Налични умения",
       "click_to_expand": "Кликнете за разгъване",
       "no_description": "Няма описание",
@@ -315,13 +289,8 @@
     },
     "security_downgrade": {
       "title": "Понижение на доверието",
-      "description_to_none_provenance": "Тази версия е публикувана без {provenance}.",
-      "description_to_none_trustedPublisher": "Тази версия е публикувана без {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Тази версия използва {provenance}, но не и {trustedPublishing}.",
       "fallback_install_provenance": "Командите за инсталация са фиксирани към {version}, последната версия с произход.",
-      "fallback_install_trustedPublisher": "Командите за инсталация са фиксирани към {version}, последната версия с доверено публикуване.",
-      "provenance_link_text": "произход",
-      "trusted_publishing_link_text": "доверено публикуване"
+      "fallback_install_trustedPublisher": "Командите за инсталация са фиксирани към {version}, последната версия с доверено публикуване."
     },
     "keywords_title": "Ключови думи",
     "compatibility": "Съвместимост",
@@ -369,11 +338,6 @@
         "general_description": "Стълбовидна диаграма, показваща изтеглянията по версии за {versions_count} {semver_grouping_mode} версии на пакета {package_name}, {date_range_label} от версия {first_version} до версия {last_version}. Най-изтегляната версия е {max_downloaded_version} с {max_version_downloads} изтегляния. {per_version_analysis}. {watermark}."
       }
     },
-    "timeline": {
-      "chart": {
-        "copy_alt": {}
-      }
-    },
     "dependencies": {
       "title": "Зависимост ({count}) | Зависимости ({count})",
       "list_label": "Зависимости на пакета",
@@ -410,7 +374,6 @@
       "show_less": "(показване на по-малко)"
     },
     "trends": {
-      "chart_assistive_text": {},
       "granularity": "Гранулация",
       "granularity_daily": "Дневна",
       "granularity_weekly": "Седмична",
@@ -553,11 +516,7 @@
       "b": "{size} B",
       "kb": "{size} kB",
       "mb": "{size} MB"
-    },
-    "download": {}
-  },
-  "leaderboard": {
-    "likes": {}
+    }
   },
   "connector": {
     "modal": {
@@ -764,8 +723,7 @@
   "badges": {
     "provenance": {
       "verified": "потвърден",
-      "verified_title": "Потвърден произход",
-      "verified_via": "Потвърдено: публикувано чрез {provider}"
+      "verified_title": "Потвърден произход"
     },
     "jsr": {
       "title": "налично също в JSR"
@@ -934,7 +892,6 @@
         "description": "Чат, задаване на въпроси и споделяне на идеи.",
         "cta": "Присъединяване към Discord"
       },
-      "builders": {},
       "follow": {
         "title": "Следете актуалното",
         "description": "Научете най-новото за npmx.",
@@ -1011,13 +968,9 @@
       "search_label": "Търсене на пакети",
       "search_first": "Търсене на пакет...",
       "search_add": "Добавяне на още пакет...",
-      "searching": "Търсене...",
       "remove_package": "Премахване на {package}",
       "packages_selected": "{count}/{max} избрани пакета.",
       "add_hint": "Добавете поне 2 пакета за сравнение."
-    },
-    "scatter_chart": {
-      "copy_alt": {}
     },
     "no_dependency": {
       "label": "(Без зависимост)",
@@ -1093,10 +1046,7 @@
         "vulnerabilities": {
           "label": "Уязвимости",
           "description": "Известни уязвимости в сигурността"
-        },
-        "githubStars": {},
-        "githubIssues": {},
-        "createdAt": {}
+        }
       },
       "values": {
         "any": "Всякакъв",
@@ -1117,7 +1067,6 @@
     "files_count": "{count} файла",
     "lines_hidden": "{count} реда скрити",
     "compare_versions": "diff",
-    "version_invalid_url_format": {},
     "summary": "Резюме",
     "deps_count": "{count} зависимости",
     "dependencies": "Зависимости",
@@ -1144,11 +1093,6 @@
     "select_file_prompt": "Изберете файл от страничната лента за преглед на разликите",
     "close_files_panel": "Затваряне на панела с файлове",
     "filter_files_label": "Филтриране на файлове по тип на промяна"
-  },
-  "pds": {
-    "join": {},
-    "server": {},
-    "community": {}
   },
   "privacy_policy": {
     "title": "политика за поверителност",
@@ -1259,27 +1203,5 @@
       "p1": "Ако срещнете бариера за достъпност в {app}, моля, уведомете ни, като отворите проблем в нашето {link}. Приемаме сериозно тези доклади и ще направим всичко възможно да ги разгледаме.",
       "link": "GitHub хранилище"
     }
-  },
-  "translation_status": {
-    "table": {}
-  },
-  "vacations": {
-    "what": {},
-    "meantime": {},
-    "return": {},
-    "stats": {
-      "subtitle": {}
-    }
-  },
-  "action_bar": {},
-  "logo_menu": {},
-  "brand": {
-    "logos": {},
-    "customize": {},
-    "typography": {},
-    "guidelines": {}
-  },
-  "changelog": {
-    "error": {}
   }
 }

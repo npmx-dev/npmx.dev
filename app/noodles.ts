@@ -3,12 +3,13 @@ import type { Noodle } from '#shared/schemas/noodle'
 // To add a noodle: drop a Logo.vue under app/components/Noodle/<Name>/,
 // register the key in app/components/Noodle/index.ts, then append an entry below.
 
-const ALEX = { name: 'Alex Savelyev', blueskyHandle: 'alexdln.com' }
+const ALEX = { name: 'Alex Savelyeva', blueskyHandle: 'alexdln.com' }
 const ALFON = { name: 'Alfon', blueskyHandle: 'alfon.dev' }
 const GRAPHIEROS = { name: 'Graphieros', blueskyHandle: 'graphieros.npmx.social' }
 const FELIX = { name: 'Felix Schneider', blueskyHandle: 'felixs.dev' }
 const JVIIDE = { name: 'Joachim Viide', blueskyHandle: 'jviide.iki.fi' }
 const MATTEO = { name: 'Matteo Gabriele', blueskyHandle: 'matteogabriele.bsky.social' }
+const OUTSLEPT = { name: 'Eugene', blueskyHandle: 'outslept.bsky.social' }
 
 const entries: Noodle[] = [
   {
@@ -152,21 +153,104 @@ const entries: Noodle[] = [
       { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/World_Emoji_Day' },
     ],
   },
-
   {
     key: 'gif-day',
     title: 'National GIF Day',
     slug: 'gif-day',
-    date: '2026-09-5',
+    date: '2026-09-05',
+    dateTo: '2026-09-08',
     timezone: 'auto',
     tagline: false,
     occasion: 'National GIF day',
-    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/2778',
+    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/3067',
     authors: [MATTEO],
     references: [
       {
         label: 'National GIF day',
         url: 'https://www.whatnationaldayisit.com/day/Gif/',
+      },
+    ],
+  },
+  {
+    key: 'iojs-nodejs-merge',
+    title: 'IO.js and Node.js merge',
+    slug: 'iojs-nodejs-merge',
+    date: '2026-09-14',
+    timezone: 'auto',
+    tagline: false,
+    occasion: 'IO.js and Node.js merge',
+    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/3238',
+    authors: [ALEX],
+    references: [
+      {
+        label: 'Node.js Foundation Combines Node.js and io.js Into Single Codebase',
+        url: 'https://nodejs.org/en/blog/announcements/foundation-v4-announce',
+      },
+    ],
+  },
+  {
+    key: 'blender',
+    title: 'Blender Goes Open Source',
+    slug: 'blender',
+    date: '2026-10-13',
+    timezone: 'auto',
+    tagline: false,
+    occasion:
+      "On 13 October 2002, Blender's source code was released under the GNU GPL - free for everyone, forever",
+    authors: [ALEX],
+    references: [
+      {
+        label: "Blender's History - blender.org",
+        url: 'https://www.blender.org/about/history/',
+      },
+      {
+        label: 'Blender - Wikipedia',
+        url: 'https://en.wikipedia.org/wiki/Blender_(software)',
+      },
+    ],
+  },
+  {
+    key: 'svelte',
+    title: '10 Years of Svelte',
+    slug: 'svelte',
+    date: '2026-11-29',
+    timezone: 'auto',
+    tagline: false,
+    posterImage: '/extra/svelte.svg',
+    occasion: 'Ten years since Svelte v1 was released on 29 November 2016.',
+    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/3448',
+    authors: [OUTSLEPT],
+    references: [
+      {
+        label: 'Frameworks without the framework - svelte.dev',
+        url: 'https://svelte.dev/blog/frameworks-without-the-framework',
+      },
+      {
+        label: 'Svelte v1.0.0 release',
+        url: 'https://github.com/sveltejs/svelte/releases/tag/v1.0.0',
+      },
+    ],
+  },
+  {
+    key: 'christmas',
+    title: 'Christmas',
+    slug: 'christmas',
+    date: '2026-12-20',
+    dateTo: '2026-12-26',
+    timezone: 'auto',
+    tagline: false,
+    occasion:
+      'Happy holidays from everyone at npmx. The presents under the tree are real GitHub sponsorships, placed on merrychristmas.dev. Maybe leave one for someone whose code you rely on 🩷',
+    prUrl: 'https://github.com/npmx-dev/npmx.dev/pull/3513',
+    authors: [FELIX, OUTSLEPT],
+    references: [
+      {
+        label: 'merrychristmas.dev',
+        url: 'https://merrychristmas.dev',
+      },
+      {
+        label: 'Christmas - Wikipedia',
+        url: 'https://en.wikipedia.org/wiki/Christmas',
       },
     ],
   },

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
-import { setResponseHeader } from 'h3'
 
 definePageMeta({
   name: 'docs',
@@ -9,62 +8,23 @@ definePageMeta({
   scrollMargin: 180,
 })
 
-const route = useRoute('docs')
+const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 
-const parsedRoute = computed(() => {
-  const segments = route.params.path?.filter(Boolean)
-  const vIndex = segments.indexOf('v')
+const { packageName, requestedVersion } = usePackageRoute()
 
-  if (vIndex === -1 || vIndex >= segments.length - 1) {
-    return {
-      packageName: segments.join('/'),
-      version: null as string | null,
-    }
-  }
-
-  return {
-    packageName: segments.slice(0, vIndex).join('/'),
-    version: segments.slice(vIndex + 1).join('/'),
-  }
-})
-
-const packageName = computed(() => parsedRoute.value.packageName)
-const requestedVersion = computed(() => parsedRoute.value.version)
-
-// Validate package name on server-side for early error detection
-if (import.meta.server && packageName.value) {
-  assertValidPackageName(packageName.value)
-}
-
-const { data: pkg } = usePackage(packageName)
+const { data: pkg } = usePackage(packageName, null, { server: false })
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 
 const latestVersion = computed(() => pkg.value?.['dist-tags']?.latest ?? null)
 
-if (import.meta.server && !requestedVersion.value && packageName.value) {
-  const app = useNuxtApp()
-  const version = await fetchLatestVersion(packageName.value)
-  if (version) {
-    setResponseHeader(useRequestEvent()!, 'Cache-Control', 'no-cache')
-    const pathSegments = [...packageName.value.split('/'), 'v', version]
-    app.runWithContext(() =>
-      navigateTo(
-        { name: 'docs', params: { path: pathSegments as [string, ...string[]] } },
-        { redirectCode: 302 },
-      ),
-    )
-  }
-}
-
 watch(
   [requestedVersion, latestVersion, packageName],
   ([version, latest, name]) => {
     if (!version && latest && name) {
-      const pathSegments = [...name.split('/'), 'v', latest]
-      router.replace({ name: 'docs', params: { path: pathSegments as [string, ...string[]] } })
+      router.replace({ path: router.resolve(docsRoute(name, latest)).path, hash: route.hash })
     }
   },
   { immediate: true },
@@ -112,6 +72,22 @@ const { data: docsData, status: docsStatus } = useLazyFetch<DocsResponse>(
     }),
   },
 )
+
+// The docs HTML is only fetched client-side, so on a direct load the router's scroll behavior runs
+// before the hash target exists. Navigate to the hash again once the content has rendered.
+if (import.meta.client) {
+  watch(
+    () => docsData.value?.html,
+    html => {
+      // Wait for the version redirect to land: navigating to the hash first would cancel it.
+      if (html && route.hash && requestedVersion.value) {
+        navigateTo(route.hash, { replace: true })
+      }
+    },
+    { flush: 'post' },
+  )
+}
+
 // Keep latestVersion for comparison (to show "(latest)" badge)
 const latestVersionDetailed = computed(() => {
   if (!pkg.value) return null
@@ -125,15 +101,7 @@ const versionUrlPattern = computed(
 )
 
 function docsVersionRoute(version: string): RouteLocationRaw {
-  const name = pkg.value?.name || packageName.value
-  const [firstSegment = name, ...remainingSegments] = name.split('/')
-
-  return {
-    name: 'docs',
-    params: {
-      path: [firstSegment, ...remainingSegments, 'v', version],
-    },
-  }
+  return docsRoute(pkg.value?.name || packageName.value, version)
 }
 
 useCommandPaletteVersionCommands(commandPalettePackageContext, docsVersionRoute)
@@ -146,24 +114,31 @@ const pageTitle = computed(() => {
   })
 })
 
+const pageDescription = computed(() => {
+  const name = resolvedVersion.value
+    ? `${packageName.value}@${resolvedVersion.value}`
+    : packageName.value
+  return `API documentation for ${name}`
+})
+
 useSeoMeta({
   title: () => pageTitle.value,
   ogTitle: () => t('package.docs.og_title', { name: packageName.value }),
-  twitterTitle: () => pageTitle.value,
-  description: () => pkg.value?.license ?? '',
-  ogDescription: () => pkg.value?.license ?? '',
-  twitterDescription: () => pkg.value?.license ?? '',
+  description: () => pageDescription.value,
+  ogDescription: () => pageDescription.value,
 })
 
-defineOgImage(
-  'Package.takumi',
-  {
-    name: () => packageName.value,
-    version: () => resolvedVersion.value,
-    variant: 'function-tree',
-  },
-  { alt: () => `API documentation for ${packageName.value}` },
-)
+if (import.meta.server) {
+  defineOgImage(
+    'Package.takumi',
+    {
+      name: () => packageName.value,
+      version: () => requestedVersion.value,
+      variant: 'download-chart',
+    },
+    { alt: () => `npm package ${packageName.value} download chart and stats` },
+  )
+}
 
 const showLoading = computed(
   () => docsStatus.value === 'pending' || (docsStatus.value === 'idle' && docsUrl.value !== null),
@@ -192,15 +167,21 @@ const stickyStyle = computed(() => {
     <div class="flex" dir="ltr">
       <!-- Sidebar TOC -->
       <aside
-        v-if="docsData?.toc && !showEmptyState"
+        v-if="showLoading || (docsData?.toc && !showEmptyState)"
         class="hidden lg:block w-64 xl:w-72 shrink-0 border-ie border-border"
       >
         <div class="docs-sidebar sticky overflow-y-auto p-4">
           <h2 class="text-xs font-semibold text-fg-subtle uppercase tracking-wider mb-4">
             {{ $t('package.docs.contents') }}
           </h2>
+          <div v-if="showLoading" class="space-y-3">
+            <SkeletonBlock class="h-4 w-24 rounded" />
+            <SkeletonBlock class="h-3 w-32 rounded ms-3" />
+            <SkeletonBlock class="h-3 w-28 rounded ms-3" />
+            <SkeletonBlock class="h-3 w-36 rounded ms-3" />
+          </div>
           <!-- eslint-disable vue/no-v-html -->
-          <div class="toc-content" v-html="docsData.toc" />
+          <div v-else class="toc-content" v-html="docsData?.toc" />
         </div>
       </aside>
 
@@ -211,6 +192,12 @@ const stickyStyle = computed(() => {
           <SkeletonBlock class="h-4 w-full max-w-2xl rounded" />
           <SkeletonBlock class="h-4 w-5/6 max-w-2xl rounded" />
           <SkeletonBlock class="h-4 w-3/4 max-w-2xl rounded" />
+          <template v-for="n in 3" :key="n">
+            <SkeletonBlock class="h-6 w-48 mt-6 rounded" />
+            <SkeletonBlock class="h-24 w-full max-w-2xl rounded-lg" />
+            <SkeletonBlock class="h-4 w-full max-w-2xl rounded" />
+            <SkeletonBlock class="h-4 w-2/3 max-w-2xl rounded" />
+          </template>
         </div>
 
         <div v-else-if="showEmptyState" class="container mx-auto py-6 sm:py-8 lg:py-12">
@@ -223,6 +210,7 @@ const stickyStyle = computed(() => {
               <NuxtLink
                 v-if="packageName"
                 :to="packageRoute(packageName)"
+                prefetch-on="interaction"
                 class="link-subtle font-mono text-sm"
               >
                 {{ $t('package.docs.view_package') }}
@@ -271,6 +259,24 @@ const stickyStyle = computed(() => {
   @apply text-xs text-fg-subtle hover:text-fg block py-0.5 truncate;
 }
 
+.toc-content li.docs-toc-group:not(:first-child) {
+  @apply mt-6;
+}
+
+/* Ellipsise long entry points from the start so the subpath tail stays readable.
+   Flipping `direction` moves the overflow, and its ellipsis, to the page's
+   inline-start edge; `text-align` pulls labels that fit back to that same edge.
+   The label is wrapped in <bdi> so its own text keeps its natural direction. */
+.toc-content .docs-toc-group > a {
+  direction: rtl;
+  text-align: left;
+}
+
+html[dir='rtl'] .toc-content .docs-toc-group > a {
+  direction: ltr;
+  text-align: right;
+}
+
 /* Main docs content container - no max-width to use full space */
 .docs-content {
   @apply max-w-none;
@@ -284,6 +290,18 @@ const stickyStyle = computed(() => {
 .docs-content .docs-section-title {
   @apply text-lg font-semibold text-fg mb-8 pb-3 pt-4 border-b border-border sticky bg-bg z-[2];
   top: var(--combined-header-height);
+}
+
+.docs-content .docs-group {
+  scroll-margin-top: var(--combined-header-height);
+}
+
+.docs-content .docs-group-title {
+  @apply static mt-20;
+}
+
+.docs-content .docs-group:first-child .docs-group-title {
+  @apply mt-0;
 }
 
 /* Individual symbol articles */
@@ -507,6 +525,11 @@ const stickyStyle = computed(() => {
 
 .docs-content .docs-members pre code {
   @apply text-fg-muted;
+}
+
+/* Members linked via {@link Symbol.member} */
+.docs-content .docs-members :target {
+  @apply scroll-mt-32 bg-badge-yellow/10 rounded-md;
 }
 
 .docs-content .docs-symbol-name,

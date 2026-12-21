@@ -76,23 +76,6 @@
     "instant_search_turn_off": "nonaktifkan",
     "instant_search_advisory": "{label} {state} — {action}"
   },
-  "command_palette": {
-    "state": {},
-    "groups": {},
-    "actions": {},
-    "connections": {},
-    "navigation": {},
-    "links": {},
-    "package_links": {},
-    "theme": {},
-    "package": {},
-    "package_actions": {},
-    "code": {},
-    "diff": {},
-    "version": {},
-    "status": {},
-    "announcements": {}
-  },
   "nav": {
     "main_navigation": "Utama",
     "popular_packages": "Paket populer",
@@ -281,7 +264,6 @@
       "size": "Ukuran instalasi meningkat sebesar {percent} ({size} lebih besar)",
       "deps": "{count} lebih banyak dependensi"
     },
-    "size_decrease": {},
     "replacement": {
       "title": "Mungkin Anda tidak butuh dependensi ini.",
       "native": "Paket ini dapat diganti dengan {replacement}, tersedia sejak Node {nodeVersion}.",
@@ -307,10 +289,7 @@
     "skills": {
       "title": "Keahlian Agen",
       "skills_available": "{count} keahlian tersedia | {count} keahlian tersedia",
-      "compatible_with": "Kompatibel dengan {tool}",
       "install": "Instal",
-      "installation_method": "Metode instalasi",
-      "learn_more": "Pelajari selengkapnya",
       "available_skills": "Keahlian Tersedia",
       "click_to_expand": "Klik untuk memperluas",
       "no_description": "Tidak ada deskripsi",
@@ -319,8 +298,7 @@
         "refs": "{count} ref | {count} ref",
         "assets": "{count} aset | {count} aset"
       },
-      "view_source": "Lihat sumber",
-      "skills_cli": "CLI keahlian"
+      "view_source": "Lihat sumber"
     },
     "links": {
       "main": "utama",
@@ -331,8 +309,7 @@
       "code": "kode",
       "docs": "dokumentasi",
       "fund": "donasi",
-      "compare": "bandingkan",
-      "compare_this_package": "Bandingkan paket ini"
+      "compare": "bandingkan"
     },
     "likes": {
       "like": "Sukai paket ini",
@@ -392,13 +369,8 @@
     },
     "security_downgrade": {
       "title": "Ketidakpercayaan",
-      "description_to_none_provenance": "Versi ini diterbitkan tanpa {provenance}.",
-      "description_to_none_trustedPublisher": "Versi ini diterbitkan tanpa {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Versi ini menggunakan {provenance} tetapi tidak menggunakan {trustedPublishing}.",
       "fallback_install_provenance": "Perintah instal dipatok ke {version}, versi terakhir yang memiliki provenans.",
-      "fallback_install_trustedPublisher": "Perintah instal dipatok ke {version}, versi terakhir yang memiliki penerbit tepercaya.",
-      "provenance_link_text": "provenans",
-      "trusted_publishing_link_text": "penerbitan terpercaya"
+      "fallback_install_trustedPublisher": "Perintah instal dipatok ke {version}, versi terakhir yang memiliki penerbit tepercaya."
     },
     "keywords_title": "Kata Kunci",
     "compatibility": "Kompatibilitas",
@@ -454,11 +426,6 @@
       "page_title": "Riwayat Versi",
       "current_tags": "Tag Saat Ini",
       "no_match_filter": "Tidak ada versi yang cocok dengan {filter}"
-    },
-    "timeline": {
-      "chart": {
-        "copy_alt": {}
-      }
     },
     "dependencies": {
       "title": "Dependensi ({count})",
@@ -661,9 +628,6 @@
       "button": "Unduh",
       "tarball": "Unduh Tarball sebagai .tar.gz"
     }
-  },
-  "leaderboard": {
-    "likes": {}
   },
   "connector": {
     "modal": {
@@ -872,8 +836,7 @@
   "badges": {
     "provenance": {
       "verified": "terverifikasi",
-      "verified_title": "Provenans terverifikasi",
-      "verified_via": "Terverifikasi: diterbitkan via {provider}"
+      "verified_title": "Provenans terverifikasi"
     },
     "jsr": {
       "title": "juga tersedia di JSR"
@@ -1132,13 +1095,9 @@
       "search_label": "Cari paket",
       "search_first": "Cari paket...",
       "search_add": "Tambah paket lain...",
-      "searching": "Mencari...",
       "remove_package": "Hapus {package}",
       "packages_selected": "{count}/{max} paket dipilih.",
       "add_hint": "Tambah setidaknya 2 paket untuk dibandingkan."
-    },
-    "scatter_chart": {
-      "copy_alt": {}
     },
     "no_dependency": {
       "label": "(Tanpa Ketergantungan)",
@@ -1218,10 +1177,7 @@
         "vulnerabilities": {
           "label": "Kerentanan",
           "description": "Kerentanan keamanan yang diketahui"
-        },
-        "githubStars": {},
-        "githubIssues": {},
-        "createdAt": {}
+        }
       },
       "values": {
         "any": "Apa saja",
@@ -1438,18 +1394,10 @@
     "p2": "Sebelum memulai, silakan baca {guide} kami untuk mempelajari proses penerjemahan dan bagaimana Anda dapat berkontribusi.",
     "guide": "panduan lokalisasi (i18n)",
     "by_locale": "Progres terjemahan per locale",
-    "by_file": "Progres terjemahan per file",
     "complete_text": "Terjemahan ini sudah lengkap, pekerjaan yang luar biasa!",
     "missing_text": "tidak ditemukan",
     "missing_keys": "Tidak ada terjemahan yang hilang | Terjemahan hilang | Terjemahan hilang",
-    "progress_label": "Status progres untuk {locale}",
-    "table": {
-      "file": "File",
-      "status": "Status",
-      "error": "Terjadi kesalahan saat memuat daftar file.",
-      "empty": "Tidak ada file yang ditemukan",
-      "file_link": "Ubah {file} ({lang}) di GitHub"
-    }
+    "progress_label": "Status progres untuk {locale}"
   },
   "vacations": {
     "title": "sedang liburan",
@@ -1540,8 +1488,5 @@
       "message": "Aksesibilitas penting bagi kami, dan kami ingin Anda ikut mendukung visi ini. Saat menggunakan media yang disebutkan, pastikan kontras dengan latar cukup, dan jangan gunakan ukuran kurang dari 24px. Jika Anda membutuhkan sumber daya lain atau informasi tambahan tentang proyek ini, silakan hubungi kami di {link}.",
       "discord_link_text": "chat.npmx.dev"
     }
-  },
-  "changelog": {
-    "error": {}
   }
 }

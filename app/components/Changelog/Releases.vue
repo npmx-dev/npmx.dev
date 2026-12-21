@@ -8,11 +8,19 @@ const { info, requestedDate, goToVersion, resolveVersionPending } = defineProps<
   resolveVersionPending?: boolean
 }>()
 
+const url = computed(() => `/api/changelog/releases/${info.provider}/${info.repo}` as const)
+
 const {
   data: releases,
   error,
   pending,
-} = useLazyFetch<ReleaseData[]>(() => `/api/changelog/releases/${info.provider}/${info.repo}`)
+  status,
+} = useLazyFetch<ReleaseData[]>(url, {
+  query: {
+    host: computed(() => info.host),
+  },
+  server: false,
+})
 
 const route = useRoute()
 
@@ -20,7 +28,6 @@ const matchingDateReleases = computed(() => {
   if (!requestedDate || !releases.value) {
     return []
   }
-
   return releases.value.filter(release => {
     if (!release.publishedAt) {
       return
@@ -60,13 +67,20 @@ if (import.meta.client) {
 
       if (goToVersion) {
         for (const match of uMatchingDateReleases) {
-          if (match.title.toLowerCase().includes(goToVersion)) {
-            navigateTo(`#release-${slugify(match.title)}`, { replace: true })
+          if (
+            match.tag.toLowerCase().includes(goToVersion) ||
+            match.title.toLowerCase().includes(goToVersion)
+          ) {
+            if (match !== uReleases[0]) {
+              navigateTo(`#release-${slugify(match.title)}`, { replace: true })
+            }
             return
           }
         }
       }
-      navigateTo(`#date-${date}`, { replace: true })
+      if (uReleases[0]?.publishedAt?.slice(0, 10) !== date) {
+        navigateTo(`#date-${date}`, { replace: true })
+      }
     },
     { flush: 'post' },
   )
@@ -76,10 +90,17 @@ if (import.meta.client) {
 
 prefetchComponents('ChangelogCard')
 </script>
+
 <template>
-  <ChangelogSkeleton v-if="pending" />
+  <ChangelogSkeleton v-if="pending || status === 'idle'" />
   <div class="flex flex-col gap-2 py-3" v-else-if="releases">
-    <ChangelogCard v-for="release of releases" :release :key="release.id" />
+    <ChangelogCard
+      v-for="release of releases"
+      :release
+      :key="release.id"
+      :baseUrl="url"
+      :host="info.host"
+    />
   </div>
-  <slot v-else-if="error" name="error"></slot>
+  <slot v-else-if="error" name="error" :error></slot>
 </template>

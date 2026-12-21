@@ -1,6 +1,7 @@
 import type { RemovableRef } from '@vueuse/core'
 import type { LocaleObject } from '@nuxtjs/i18n'
 import { useLocalStorage, useMounted } from '@vueuse/core'
+import { isEqual } from 'ohash'
 import { ACCENT_COLORS, type AccentColorId } from '#shared/utils/constants'
 import { BACKGROUND_THEMES, FOREGROUND_THEMES } from '#shared/utils/constants'
 
@@ -38,6 +39,8 @@ export interface AppSettings {
   keyboardShortcuts: boolean
   /** Enable/disable auto scrolling to requested version at package changelog */
   changelogAutoScroll: boolean
+  /** Keep the additional install commands panel expanded */
+  installCommandsExpanded: boolean
   /** Connector preferences */
   connector: {
     /** Automatically open the web auth page in the browser */
@@ -58,7 +61,9 @@ export interface AppSettings {
   timelineChart: {
     isZeroBased: boolean
     showZoom: boolean
-    isOrdered: boolean
+  }
+  versionDistributionChart: {
+    isOrderedByDownloads: boolean
   }
 }
 
@@ -75,11 +80,12 @@ const DEFAULT_SETTINGS: AppSettings = {
   instantSearch: true,
   keyboardShortcuts: true,
   changelogAutoScroll: true,
+  installCommandsExpanded: false,
   connector: {
     autoOpenURL: false,
   },
   codeContainerFull: false,
-  codeLigatures: true,
+  codeLigatures: false,
   sidebar: {
     collapsed: [],
   },
@@ -92,7 +98,9 @@ const DEFAULT_SETTINGS: AppSettings = {
   timelineChart: {
     isZeroBased: false,
     showZoom: false,
-    isOrdered: true,
+  },
+  versionDistributionChart: {
+    isOrderedByDownloads: false,
   },
 }
 
@@ -107,13 +115,64 @@ let settingsRef: RemovableRef<AppSettings> | null = null
  */
 export function useSettings() {
   if (!settingsRef) {
-    settingsRef = useLocalStorage<AppSettings>(STORAGE_KEY, DEFAULT_SETTINGS, {
+    // Clone so that changing settings never mutates DEFAULT_SETTINGS
+    settingsRef = useLocalStorage<AppSettings>(STORAGE_KEY, structuredClone(DEFAULT_SETTINGS), {
       mergeDefaults: true,
     })
   }
 
   return {
     settings: settingsRef,
+    resetSettings,
+    areSettingsDefault,
+    resetChartFilter,
+    areChartFilterDefault,
+  }
+}
+
+/**
+ * Whether chart data correction settings match their defaults.
+ */
+function areChartFilterDefault() {
+  if (!settingsRef) return true
+
+  return isEqual(settingsRef.value.chartFilter, DEFAULT_SETTINGS.chartFilter)
+}
+
+/**
+ * Restore chart data correction settings to their defaults.
+ */
+function resetChartFilter() {
+  if (!settingsRef) return
+
+  settingsRef.value.chartFilter = structuredClone(DEFAULT_SETTINGS.chartFilter)
+}
+
+/**
+ * Whether all settings match their defaults, ignoring the selected language.
+ */
+function areSettingsDefault() {
+  if (!settingsRef) return true
+
+  return isEqual({ ...settingsRef.value, selectedLocale: null }, DEFAULT_SETTINGS)
+}
+
+/**
+ * Restore all settings to their defaults, keeping the selected language.
+ */
+function resetSettings() {
+  if (!settingsRef) return
+
+  settingsRef.value = {
+    ...structuredClone(DEFAULT_SETTINGS),
+    selectedLocale: settingsRef.value.selectedLocale,
+  }
+
+  if (import.meta.client) {
+    document.documentElement.style.removeProperty('--accent-color')
+    document.documentElement.removeAttribute('data-bg-theme')
+    document.documentElement.removeAttribute('data-fg-theme')
+    document.documentElement.removeAttribute('data-collapsed')
   }
 }
 
@@ -200,6 +259,7 @@ export function useAccentColor() {
  * Composable for managing the search provider setting.
  */
 export function useSearchProvider() {
+  const route = useRoute()
   const { settings } = useSettings()
   const isMounted = useMounted()
 
@@ -210,7 +270,13 @@ export function useSearchProvider() {
     },
   })
 
-  const isAlgolia = computed(() => searchProvider.value === 'algolia')
+  const searchProviderValue = computed(() => {
+    const p = normalizeSearchParam(route.query.p)
+    if (p === 'npm' || searchProvider.value === 'npm') return 'npm'
+    return 'algolia'
+  })
+
+  const isAlgolia = computed(() => searchProviderValue.value === 'algolia')
 
   function toggle() {
     searchProvider.value = searchProvider.value === 'npm' ? 'algolia' : 'npm'
@@ -218,6 +284,7 @@ export function useSearchProvider() {
 
   return {
     searchProvider,
+    searchProviderValue,
     isAlgolia,
     toggle,
   }
@@ -321,9 +388,9 @@ export const useCodeLigatures = createSharedComposable(function useCodeLigatures
       codeLigatures,
       value => {
         if (value) {
-          delete document.documentElement.dataset.codeLigatures
+          document.documentElement.dataset.codeLigatures = 'true'
         } else {
-          document.documentElement.dataset.codeLigatures = 'false'
+          delete document.documentElement.dataset.codeLigatures
         }
       },
       { immediate: true },
@@ -339,3 +406,17 @@ export const useCodeLigatures = createSharedComposable(function useCodeLigatures
     toggleCodeLigatures,
   }
 })
+
+export function useInstallCommandsExpanded() {
+  const { settings } = useSettings()
+  const installCommandsExpanded = computed(() => settings.value.installCommandsExpanded)
+
+  function toggleInstallCommandsExpanded() {
+    settings.value.installCommandsExpanded = !settings.value.installCommandsExpanded
+  }
+
+  return {
+    installCommandsExpanded,
+    toggleInstallCommandsExpanded,
+  }
+}

@@ -22,9 +22,6 @@ function toggleSkill(dirName: string) {
   expandedSkills.value = new Set(expandedSkills.value)
 }
 
-type InstallMethod = 'skills-npm' | 'skills-cli'
-const selectedMethod = ref<InstallMethod>('skills-npm')
-
 const baseUrl = computed(() =>
   typeof window !== 'undefined' ? window.location.origin : 'https://npmx.dev',
 )
@@ -35,7 +32,12 @@ const installCommand = computed(() => {
 })
 
 const { copied, copy } = useClipboard({ copiedDuring: 2000 })
-const copyCommand = () => installCommand.value && copy(installCommand.value)
+const { polite } = useAnnouncer()
+const copyCommand = () => {
+  if (!installCommand.value) return
+  copy(installCommand.value)
+  polite($t('package.command.copied_skills'))
+}
 
 function getWarningTooltip(skill: SkillListItem): string | undefined {
   if (!skill.warnings?.length) return undefined
@@ -45,76 +47,13 @@ function getWarningTooltip(skill: SkillListItem): string | undefined {
 
 <template>
   <Modal :modal-title="$t('package.skills.title')" id="skills-modal" class="sm:max-w-2xl">
-    <!-- Install header with tabs -->
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <h3 class="text-xs text-fg-subtle uppercase tracking-wider">
-        {{ $t('package.skills.install') }}
-      </h3>
-      <div
-        class="flex items-center gap-1 p-0.5 bg-bg-subtle border border-border-subtle rounded-md"
-        role="tablist"
-        :aria-label="$t('package.skills.installation_method')"
-      >
-        <button
-          role="tab"
-          :aria-selected="selectedMethod === 'skills-npm'"
-          :tabindex="selectedMethod === 'skills-npm' ? 0 : -1"
-          type="button"
-          class="px-2 py-1 font-mono text-xs rounded transition-colors duration-150 border border-solid focus-visible:outline-accent/70"
-          :class="
-            selectedMethod === 'skills-npm'
-              ? 'bg-bg border-border shadow-sm text-fg'
-              : 'border-transparent text-fg-subtle hover:text-fg'
-          "
-          @click="selectedMethod = 'skills-npm'"
-        >
-          skills-npm
-        </button>
-        <button
-          role="tab"
-          :aria-selected="selectedMethod === 'skills-cli'"
-          :tabindex="selectedMethod === 'skills-cli' ? 0 : -1"
-          type="button"
-          class="px-2 py-1 font-mono text-xs rounded transition-colors duration-150 border border-solid focus-visible:outline-accent/70"
-          :class="
-            selectedMethod === 'skills-cli'
-              ? 'bg-bg border-border shadow-sm text-fg'
-              : 'border-transparent text-fg-subtle hover:text-fg'
-          "
-          @click="selectedMethod = 'skills-cli'"
-        >
-          {{ $t('package.skills.skills_cli') }}
-        </button>
-      </div>
-    </div>
-
-    <!-- skills-npm: compatible -->
-    <div
-      v-if="selectedMethod === 'skills-npm'"
-      class="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 bg-bg-subtle border border-border rounded-lg mb-5"
-    >
-      <i18n-t
-        keypath="package.skills.compatible_with"
-        tag="span"
-        class="text-sm text-fg-muted"
-        scope="global"
-      >
-        <template #tool>
-          <code class="font-mono text-fg">skills-npm</code>
-        </template>
-      </i18n-t>
-      <a
-        href="/package/skills-npm"
-        class="inline-flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors shrink-0"
-      >
-        {{ $t('package.skills.learn_more') }}
-        <span class="i-lucide:arrow-right w-3 h-3" />
-      </a>
-    </div>
+    <h3 class="text-xs text-fg-subtle uppercase tracking-wider mb-3">
+      {{ $t('package.skills.install') }}
+    </h3>
 
     <!-- skills CLI: terminal command -->
     <div
-      v-else-if="installCommand"
+      v-if="installCommand"
       class="bg-bg-subtle border border-border rounded-lg overflow-hidden mb-5"
     >
       <div class="flex gap-1.5 px-3 pt-2 sm:px-4 sm:pt-3">
@@ -123,20 +62,19 @@ function getWarningTooltip(skill: SkillListItem): string | undefined {
         <span class="w-2.5 h-2.5 rounded-full bg-fg-subtle" />
       </div>
       <div class="px-3 pt-2 pb-3 sm:px-4 sm:pt-3 sm:pb-4 overflow-x-auto">
-        <div class="relative group/cmd">
-          <code class="font-mono text-sm whitespace-nowrap">
+        <div class="relative flex items-center gap-2 group/cmd">
+          <code class="font-mono text-sm">
             <span class="text-fg-subtle select-none">$ </span>
             <span class="text-fg">npx </span>
             <span class="text-fg-muted">skills add {{ baseUrl }}/{{ packageName }}</span>
           </code>
-          <button
+          <ButtonBase
             type="button"
-            class="absolute top-0 inset-ie-0 px-2 py-0.5 font-mono text-xs text-fg-muted bg-bg-subtle/80 border border-border rounded transition-colors duration-200 opacity-0 group-hover/cmd:opacity-100 hover:(text-fg border-border-hover) active:scale-95 focus-visible:opacity-100 focus-visible:outline-accent/70"
+            class="text-fg-muted bg-bg-subtle/80 border-border media-mouse:opacity-0 media-mouse:group-hover/cmd:opacity-100 media-mouse:focus-within:opacity-100 active:scale-95 focus-visible:opacity-100 select-none"
             :aria-label="$t('package.get_started.copy_command')"
+            :classicon="copied ? 'i-lucide:check' : 'i-lucide:copy'"
             @click.stop="copyCommand"
-          >
-            <span aria-live="polite">{{ copied ? $t('common.copied') : $t('common.copy') }}</span>
-          </button>
+          />
         </div>
       </div>
     </div>

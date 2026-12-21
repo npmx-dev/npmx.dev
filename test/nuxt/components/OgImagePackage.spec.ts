@@ -1,5 +1,5 @@
 import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 
 const {
   mockUseResolvedVersion,
@@ -59,7 +59,7 @@ describe('OgImagePackage', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     vi.spyOn(globalThis, '$fetch').mockImplementation(((url: string) => {
       if (typeof url === 'string' && url.includes('/api/social/likes/')) {
-        return Promise.resolve({ totalLikes: 0, userHasLiked: false })
+        return Promise.resolve({ totalLikes: 0, topLikedRank: null })
       }
       return Promise.resolve(null)
     }) as any)
@@ -92,7 +92,7 @@ describe('OgImagePackage', () => {
 
     registerEndpoint(`/api/social/likes/${packageName}`, () => ({
       totalLikes: 0,
-      userHasLiked: false,
+      topLikedRank: null,
     }))
   }
 
@@ -189,5 +189,24 @@ describe('OgImagePackage', () => {
     })
 
     expect(component.text()).toContain('test/repo')
+  })
+
+  it('bounds the function-tree docs fetch with a timeout and degrades when it rejects', async () => {
+    setupMocks({ packageName: 'test-package' })
+    const fetchSpy = vi.spyOn(globalThis, '$fetch').mockImplementation(((url: string) => {
+      if (typeof url === 'string' && url.includes('/api/registry/docs/')) {
+        return Promise.reject(new Error('timeout'))
+      }
+      return Promise.resolve({ totalLikes: 0, userHasLiked: false })
+    }) as never)
+
+    const component = await mountSuspended(OgImagePackage, {
+      props: { ...baseProps, variant: 'function-tree' },
+    })
+
+    expect(fetchSpy).toHaveBeenCalledWith('/api/registry/docs/test-package/v/1.0.0', {
+      timeout: 3000,
+    })
+    expect(component.text()).toContain('test-package')
   })
 })

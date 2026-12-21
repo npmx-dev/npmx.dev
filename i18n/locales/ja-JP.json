@@ -166,9 +166,6 @@
       "changelog": "Changelog",
       "stats": "統計"
     },
-    "package_actions": {
-      "copy_run": "実行コマンドをコピー"
-    },
     "code": {
       "copy_file": "ファイル内容をコピー"
     },
@@ -382,9 +379,7 @@
       "tangled": "Tangledで表示"
     },
     "collapse": "折りたたむ",
-    "collapse_with_name": "{name} を折りたたむ",
-    "expand": "展開",
-    "expand_with_name": "{name} を展開"
+    "expand": "展開"
   },
   "profile": {
     "display_name": "表示名",
@@ -461,10 +456,7 @@
     "skills": {
       "title": "エージェント スキル",
       "skills_available": "{count} 個のスキルが利用可能",
-      "compatible_with": "{tool} と互換あり",
       "install": "インストール",
-      "installation_method": "インストール方法",
-      "learn_more": "詳細はこちら",
       "available_skills": "利用可能なスキル",
       "click_to_expand": "クリックして展開",
       "no_description": "説明なし",
@@ -473,8 +465,7 @@
         "refs": "{count} 個の参照",
         "assets": "{count} 個のアセット"
       },
-      "view_source": "ソースを表示",
-      "skills_cli": "skills CLI"
+      "view_source": "ソースを表示"
     },
     "links": {
       "main": "メイン",
@@ -488,7 +479,6 @@
       "compare": "比較",
       "timeline": "タイムライン",
       "stats": "統計",
-      "compare_this_package": "このパッケージを比較",
       "changelog": "changelog"
     },
     "likes": {
@@ -553,13 +543,8 @@
     },
     "security_downgrade": {
       "title": "信頼性の低下",
-      "description_to_none_provenance": "このバージョンは {provenance} なしで公開されました。",
-      "description_to_none_trustedPublisher": "このバージョンは {trustedPublishing} なしで公開されました。",
-      "description_to_provenance_trustedPublisher": "このバージョンは {provenance} を使用していますが、{trustedPublishing} は使用していません。",
       "fallback_install_provenance": "インストールコマンドは、provenanceが付与された最後のバージョン {version} に固定されています。",
-      "fallback_install_trustedPublisher": "インストールコマンドは、trusted publishingされた最後のバージョン {version} に固定されています。",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "インストールコマンドは、trusted publishingされた最後のバージョン {version} に固定されています。"
     },
     "keywords_title": "キーワード",
     "compatibility": "互換性",
@@ -623,8 +608,6 @@
     "timeline": {
       "load_more": "さらに読み込む",
       "load_error": "タイムラインの読み込みに失敗しました。後で再試行してください。",
-      "size_increase": "インストールサイズが {percent}% ({size}) 増加",
-      "size_decrease": "インストールサイズが {percent}% ({size}) 減少",
       "dep_increase": "依存関係を {count} 個追加",
       "dep_decrease": "依存関係を {count} 個削除",
       "license_change": "ライセンスを {from} から {to} に変更",
@@ -1079,8 +1062,7 @@
   "badges": {
     "provenance": {
       "verified": "検証済み",
-      "verified_title": "検証済みprovenance",
-      "verified_via": "検証済み: {provider} 経由で公開"
+      "verified_title": "検証済みprovenance"
     },
     "jsr": {
       "title": "JSRでも利用可能"
@@ -1402,7 +1384,6 @@
       "search_label": "パッケージを検索",
       "search_first": "パッケージを検索...",
       "search_add": "パッケージを追加...",
-      "searching": "検索中...",
       "remove_package": "{package} を削除",
       "packages_selected": "{count}/{max} パッケージ選択中。",
       "add_hint": "比較するには少なくとも2つのパッケージを追加してください。"
@@ -1496,18 +1477,6 @@
         "vulnerabilities": {
           "label": "脆弱性",
           "description": "既知のセキュリティ脆弱性"
-        },
-        "githubStars": {
-          "label": "GitHub Stars",
-          "description": "GitHubリポジトリのスター数"
-        },
-        "githubForks": {
-          "label": "GitHub Forks",
-          "description": "GitHubリポジトリのフォーク数"
-        },
-        "githubIssues": {
-          "label": "GitHub Issues",
-          "description": "GitHubリポジトリのIssues数"
         },
         "createdAt": {
           "label": "作成日",
@@ -1732,18 +1701,10 @@
     "p2": "開始する前に、翻訳プロセスと参加方法について説明した {guide} を読んでください。",
     "guide": "ローカライズ (i18n) ガイド",
     "by_locale": "言語別の翻訳進捗",
-    "by_file": "ファイル別の翻訳進捗",
     "complete_text": "この言語の翻訳は完了しています。素晴らしい！",
     "missing_text": "未翻訳",
     "missing_keys": "未翻訳はありません | 未翻訳 1 件 | 未翻訳 {count} 件",
-    "progress_label": "{locale} の進捗状況",
-    "table": {
-      "file": "ファイル",
-      "status": "ステータス",
-      "error": "ファイルリストの読み込み中にエラーが発生しました。",
-      "empty": "ファイルが見つかりません",
-      "file_link": "GitHubで {file} ({lang}) を編集"
-    }
+    "progress_label": "{locale} の進捗状況"
   },
   "vacations": {
     "title": "on vacation",
@@ -1844,7 +1805,9 @@
       "p1": "{package} のchangelogを読み込めませんでした",
       "p2": "後でもう一度試すか、{viewon} を確認してください"
     },
-    "rate_limit_ungh": "GitHubのレート制限に達しました。しばらくしてから再度試してください。",
-    "version_unavailable": "リクエストされたバージョンは利用できません。"
+    "version_unavailable": "リクエストされたバージョンは利用できません。",
+    "ungh": {
+      "rate_limit": "GitHubのレート制限に達しました。しばらくしてから再度試してください。"
+    }
   }
 }

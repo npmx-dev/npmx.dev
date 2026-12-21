@@ -13,7 +13,3 @@ export const GithubReleaseSchama = v.object({
 export const GithubReleaseCollectionSchama = v.object({
   releases: v.array(GithubReleaseSchama),
 })
-
-// keeping this here in case it's needed
-// export type GithubRelease = v.InferOutput<typeof GithubReleaseSchama>
-// export type GithubReleaseCollection = v.InferOutput<typeof GithubReleaseCollectionSchama>

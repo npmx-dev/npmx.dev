@@ -1,6 +1,43 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
+
+interface FetchOptions {
+  baseURL?: string
+  params?: Record<string, unknown>
+}
+
+interface PackumentFixture {
+  'name'?: string
+  'dist-tags'?: Record<string, string>
+  'time'?: Record<string, string>
+  'license'?: string
+  'repository'?: { type?: string; url?: string } | string
+  'versions'?: Record<string, Record<string, unknown>>
+}
+
+/**
+ * Emulates the `/api/registry/packument` route for these tests: given the full
+ * packument a test wants the registry to hold, produce the trimmed response the
+ * compare composable consumes — the resolved version's full manifest as
+ * `requestedVersion`, plus the package-level metadata.
+ */
+function trimmedPackument(pkg: PackumentFixture, version?: unknown) {
+  const distTags = pkg['dist-tags'] ?? {}
+  const requested = typeof version === 'string' ? version : null
+  const resolved = requested
+    ? (distTags[requested] ?? (pkg.versions?.[requested] ? requested : null))
+    : (distTags.latest ?? null)
+  const versionData = resolved ? (pkg.versions?.[resolved] ?? null) : null
+  return {
+    'name': pkg.name,
+    'dist-tags': distTags,
+    'time': pkg['time'] ?? {},
+    'license': pkg.license,
+    'repository': pkg.repository,
+    'requestedVersion': versionData ? { ...versionData, version: resolved } : null,
+  }
+}
 
 /**
  * Helper to test usePackageComparison by wrapping it in a component.
@@ -41,6 +78,50 @@ async function usePackageComparisonInComponent(packageNames: string[]) {
   }
 }
 
+function stubVulnerabilities(name: string, vulnerabilities: () => Promise<unknown>) {
+  vi.stubGlobal(
+    '$fetch',
+    vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
+      const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+      if (fullUrl.startsWith('/api/registry/packument/')) {
+        return Promise.resolve(
+          trimmedPackument(
+            {
+              'name': name,
+              'dist-tags': { latest: '1.0.0' },
+              'versions': {
+                '1.0.0': { dependencies: { dep: '^1.0.0' }, dist: { unpackedSize: 1000 } },
+              },
+            },
+            options?.params?.version,
+          ),
+        )
+      }
+      if (fullUrl.startsWith('/api/registry/vulnerabilities/')) {
+        return vulnerabilities()
+      }
+      return Promise.resolve(null)
+    }),
+  )
+}
+
+function vulnerabilityResult(
+  name: string,
+  totalPackages: number,
+  failedQueries: number,
+  totalCounts = { total: 0, critical: 0, high: 0, moderate: 0, low: 0 },
+) {
+  return {
+    package: name,
+    version: '1.0.0',
+    vulnerablePackages: [],
+    deprecatedPackages: [],
+    totalPackages,
+    failedQueries,
+    totalCounts,
+  }
+}
+
 describe('usePackageComparison', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -64,10 +145,10 @@ describe('usePackageComparison', () => {
       }
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve(registryData)
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(trimmedPackument(registryData, options?.params?.version))
           }
           return Promise.resolve(null)
         }),
@@ -95,21 +176,26 @@ describe('usePackageComparison', () => {
     it('stores version-specific time in metadata', async () => {
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': 'test-package',
-              'dist-tags': { latest: '1.0.0' },
-              'time': {
-                'modified': '2025-01-01T00:00:00.000Z',
-                '1.0.0': '2023-03-20T00:00:00.000Z',
-              },
-              'license': 'MIT',
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 10000 } },
-              },
-            })
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'test-package',
+                  'dist-tags': { latest: '1.0.0' },
+                  'time': {
+                    'modified': '2025-01-01T00:00:00.000Z',
+                    '1.0.0': '2023-03-20T00:00:00.000Z',
+                  },
+                  'license': 'MIT',
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 10000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           return Promise.resolve(null)
         }),
@@ -131,20 +217,25 @@ describe('usePackageComparison', () => {
     it('marks packages not published in 2+ years as stale', async () => {
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': 'old-package',
-              'dist-tags': { latest: '1.0.0' },
-              'time': {
-                '1.0.0': '2020-01-01T00:00:00.000Z', // More than 2 years ago
-              },
-              'license': 'MIT',
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 5000 } },
-              },
-            })
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'old-package',
+                  'dist-tags': { latest: '1.0.0' },
+                  'time': {
+                    '1.0.0': '2020-01-01T00:00:00.000Z', // More than 2 years ago
+                  },
+                  'license': 'MIT',
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 5000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           return Promise.resolve(null)
         }),
@@ -163,20 +254,25 @@ describe('usePackageComparison', () => {
     it('marks recently published packages as neutral', async () => {
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': 'fresh-package',
-              'dist-tags': { latest: '1.0.0' },
-              'time': {
-                '1.0.0': new Date().toISOString(), // Today
-              },
-              'license': 'MIT',
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 5000 } },
-              },
-            })
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'fresh-package',
+                  'dist-tags': { latest: '1.0.0' },
+                  'time': {
+                    '1.0.0': new Date().toISOString(), // Today
+                  },
+                  'license': 'MIT',
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 5000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           return Promise.resolve(null)
         }),
@@ -193,27 +289,32 @@ describe('usePackageComparison', () => {
     })
   })
 
-  describe('github metadata', () => {
-    it('fetches github stars, forks, and issues when repository is on github', async () => {
+  describe('repository metadata', () => {
+    it('fetches stars, forks, and issues when repository has forge metadata', async () => {
       const pkgName = 'github-pkg'
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': pkgName,
-              'dist-tags': { latest: '1.0.0' },
-              'repository': { type: 'git', url: 'https://github.com/owner/repo' },
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 1000 } },
-              },
-            })
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': pkgName,
+                  'dist-tags': { latest: '1.0.0' },
+                  'repository': { type: 'git', url: 'https://github.com/owner/repo' },
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 1000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           if (fullUrl.includes('ungh.cc/repos/owner/repo')) {
             return Promise.resolve({ repo: { stars: 1500, forks: 100 } })
           }
-          if (fullUrl.includes('/api/github/issues/owner/repo')) {
+          if (fullUrl.includes('/api/repo/github/owner/repo/issues')) {
             return Promise.resolve({ issues: 50 })
           }
           return Promise.resolve(null)
@@ -225,36 +326,41 @@ describe('usePackageComparison', () => {
         expect(status.value).toBe('success')
       })
 
-      const stars = getFacetValues('githubStars')[0]
-      const forks = getFacetValues('githubForks')[0]
-      const issues = getFacetValues('githubIssues')[0]
+      const stars = getFacetValues('stars')[0]
+      const forks = getFacetValues('forks')[0]
+      const issues = getFacetValues('issues')[0]
 
       expect(stars).toMatchObject({ raw: 1500, status: 'neutral' })
       expect(forks).toMatchObject({ raw: 100, status: 'neutral' })
       expect(issues).toMatchObject({ raw: 50, status: 'neutral' })
     })
 
-    it('returns null for missing or non-numeric github metrics', async () => {
+    it('returns null for missing or non-numeric repository metrics', async () => {
       const pkgName = 'missing-metrics-pkg'
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': pkgName,
-              'dist-tags': { latest: '1.0.0' },
-              'repository': { type: 'git', url: 'https://github.com/owner/repo' },
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 1000 } },
-              },
-            })
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': pkgName,
+                  'dist-tags': { latest: '1.0.0' },
+                  'repository': { type: 'git', url: 'https://github.com/owner/repo' },
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 1000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           if (fullUrl.includes('ungh.cc/repos/owner/repo')) {
             // Return malformed data (stars missing)
             return Promise.resolve({ repo: {} })
           }
-          if (fullUrl.includes('/api/github/issues/owner/repo')) {
+          if (fullUrl.includes('/api/repo/github/owner/repo/issues')) {
             // Return non-numeric data
             return Promise.resolve({ issues: 'not-a-number' })
           }
@@ -267,29 +373,45 @@ describe('usePackageComparison', () => {
         expect(status.value).toBe('success')
       })
 
-      expect(getFacetValues('githubStars')[0]).toBeNull()
-      expect(getFacetValues('githubForks')[0]).toBeNull()
-      expect(getFacetValues('githubIssues')[0]).toBeNull()
+      expect(getFacetValues('stars')[0]).toBeNull()
+      expect(getFacetValues('forks')[0]).toBeNull()
+      expect(getFacetValues('issues')[0]).toBeNull()
     })
 
-    it('skips github fetches for non-github repositories', async () => {
+    it('fetches stars, forks, and issue counts for non-github repositories', async () => {
       const pkgName = 'gitlab-pkg'
-      const fetchMock = vi
-        .fn()
-        .mockImplementation((url: string, options?: { baseURL?: string }) => {
-          const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': pkgName,
-              'dist-tags': { latest: '1.0.0' },
-              'repository': { type: 'git', url: 'https://gitlab.com/owner/repo' },
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 1000 } },
+      const fetchMock = vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
+        const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+        if (fullUrl.startsWith('/api/registry/packument/')) {
+          return Promise.resolve(
+            trimmedPackument(
+              {
+                'name': pkgName,
+                'dist-tags': { latest: '1.0.0' },
+                'repository': { type: 'git', url: 'https://gitlab.com/owner/repo' },
+                'versions': {
+                  '1.0.0': { dist: { unpackedSize: 1000 } },
+                },
               },
-            })
-          }
-          return Promise.resolve(null)
-        })
+              options?.params?.version,
+            ),
+          )
+        }
+        if (fullUrl.includes('gitlab.com/api/v4/projects/owner%2Frepo')) {
+          return Promise.resolve({
+            id: 1,
+            path_with_namespace: 'owner/repo',
+            web_url: 'https://gitlab.com/owner/repo',
+            default_branch: 'main',
+            star_count: 300,
+            forks_count: 25,
+          })
+        }
+        if (fullUrl.includes('/api/repo/gitlab/owner/repo/issues')) {
+          return Promise.resolve({ issues: 42 })
+        }
+        return Promise.resolve(null)
+      })
       vi.stubGlobal('$fetch', fetchMock)
 
       const { status, getFacetValues } = await usePackageComparisonInComponent([pkgName])
@@ -298,11 +420,49 @@ describe('usePackageComparison', () => {
       })
 
       expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('ungh.cc'))
-      expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('/api/github/issues'))
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('/api/repo/gitlab/owner/repo/issues?host=gitlab.com'),
+      )
 
-      expect(getFacetValues('githubStars')[0]).toBeNull()
-      expect(getFacetValues('githubForks')[0]).toBeNull()
-      expect(getFacetValues('githubIssues')[0]).toBeNull()
+      expect(getFacetValues('stars')[0]).toMatchObject({ raw: 300, status: 'neutral' })
+      expect(getFacetValues('forks')[0]).toMatchObject({ raw: 25, status: 'neutral' })
+      expect(getFacetValues('issues')[0]).toMatchObject({ raw: 42, status: 'neutral' })
+    })
+
+    it('skips the issues route for a repository ref with no owner', async () => {
+      const pkgName = 'radicle-pkg'
+      const fetchMock = vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
+        const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+        if (fullUrl.startsWith('/api/registry/packument/')) {
+          return Promise.resolve(
+            trimmedPackument(
+              {
+                'name': pkgName,
+                'dist-tags': { latest: '1.0.0' },
+                'repository': { type: 'git', url: 'https://radicle.at/rad:z6Mkabc' },
+                'versions': {
+                  '1.0.0': { dist: { unpackedSize: 1000 } },
+                },
+              },
+              options?.params?.version,
+            ),
+          )
+        }
+        return Promise.resolve(null)
+      })
+      vi.stubGlobal('$fetch', fetchMock)
+
+      const { status, getFacetValues } = await usePackageComparisonInComponent([pkgName])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      const requestedUrls = fetchMock.mock.calls.map(([url]) => url as string)
+      expect(requestedUrls.some(url => url.includes('/api/repo/'))).toBe(false)
+      expect(
+        requestedUrls.some(url => url.includes('seed.radicle.at/api/v1/projects/rad:z6Mkabc')),
+      ).toBe(true)
+      expect(getFacetValues('issues')[0]).toBeNull()
     })
   })
 
@@ -311,24 +471,29 @@ describe('usePackageComparison', () => {
       const requestedUrls: string[] = []
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
           requestedUrls.push(fullUrl)
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': 'test-package',
-              'dist-tags': { latest: '2.0.0' },
-              'time': {
-                'modified': '2025-01-01T00:00:00.000Z',
-                '1.0.0': '2022-03-20T00:00:00.000Z',
-                '2.0.0': '2025-01-01T00:00:00.000Z',
-              },
-              'license': 'MIT',
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 10000 } },
-                '2.0.0': { dist: { unpackedSize: 20000 } },
-              },
-            })
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'test-package',
+                  'dist-tags': { latest: '2.0.0' },
+                  'time': {
+                    'modified': '2025-01-01T00:00:00.000Z',
+                    '1.0.0': '2022-03-20T00:00:00.000Z',
+                    '2.0.0': '2025-01-01T00:00:00.000Z',
+                  },
+                  'license': 'MIT',
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 10000 } },
+                    '2.0.0': { dist: { unpackedSize: 20000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           if (fullUrl.includes('/api/registry/install-size/')) {
             return Promise.resolve({ selfSize: 1, totalSize: 2, dependencyCount: 3 })
@@ -366,25 +531,86 @@ describe('usePackageComparison', () => {
       })
     })
 
-    it('resolves a dist-tag spec to its concrete version', async () => {
+    it('fetches latest-version data under /v/<version> when no version is requested', async () => {
+      const requestedUrls: string[] = []
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': 'test-package',
-              'dist-tags': { latest: '1.0.0', next: '2.0.0-beta.1' },
-              'time': {
-                '1.0.0': '2024-01-01T00:00:00.000Z',
-                '2.0.0-beta.1': '2025-01-01T00:00:00.000Z',
-              },
-              'license': 'MIT',
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 10000 } },
-                '2.0.0-beta.1': { dist: { unpackedSize: 20000 } },
-              },
-            })
+          requestedUrls.push(fullUrl)
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'test-package',
+                  'dist-tags': { latest: '2.0.0' },
+                  'time': {
+                    '1.0.0': '2022-03-20T00:00:00.000Z',
+                    '2.0.0': '2025-01-01T00:00:00.000Z',
+                  },
+                  'license': 'MIT',
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 10000 } },
+                    '2.0.0': { dist: { unpackedSize: 20000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
+          }
+          if (fullUrl.includes('/api/registry/install-size/')) {
+            return Promise.resolve({ selfSize: 1, totalSize: 2, dependencyCount: 3 })
+          }
+          return Promise.resolve(null)
+        }),
+      )
+
+      const { status } = await usePackageComparisonInComponent(['test-package'])
+
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      // Unversioned URLs are cached by name, so a new release would show stale data
+      expect(requestedUrls).toContainEqual(
+        expect.stringContaining('/api/registry/analysis/test-package/v/2.0.0'),
+      )
+      expect(requestedUrls).toContainEqual(
+        expect.stringContaining('/api/registry/vulnerabilities/test-package/v/2.0.0'),
+      )
+      await vi.waitFor(() => {
+        expect(requestedUrls).toContainEqual(
+          expect.stringContaining('/api/registry/install-size/test-package/v/2.0.0'),
+        )
+      })
+    })
+
+    it('resolves a dist-tag spec to its concrete version', async () => {
+      const requestedUrls: string[] = []
+      vi.stubGlobal(
+        '$fetch',
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
+          const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+          requestedUrls.push(fullUrl)
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'test-package',
+                  'dist-tags': { latest: '1.0.0', next: '2.0.0-beta.1' },
+                  'time': {
+                    '1.0.0': '2024-01-01T00:00:00.000Z',
+                    '2.0.0-beta.1': '2025-01-01T00:00:00.000Z',
+                  },
+                  'license': 'MIT',
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 10000 } },
+                    '2.0.0-beta.1': { dist: { unpackedSize: 20000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           return Promise.resolve(null)
         }),
@@ -397,21 +623,31 @@ describe('usePackageComparison', () => {
       })
 
       expect(packagesData.value[0]?.package.version).toBe('2.0.0-beta.1')
+      expect(requestedUrls).toContainEqual(
+        expect.stringContaining('/api/registry/analysis/test-package/v/2.0.0-beta.1'),
+      )
     })
 
     it('returns null when the pinned version cannot be resolved', async () => {
+      const requestedUrls: string[] = []
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': 'test-package',
-              'dist-tags': { latest: '1.0.0' },
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 10000 } },
-              },
-            })
+          requestedUrls.push(fullUrl)
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'test-package',
+                  'dist-tags': { latest: '1.0.0' },
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 10000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           return Promise.resolve(null)
         }),
@@ -424,6 +660,89 @@ describe('usePackageComparison', () => {
       })
 
       expect(packagesData.value[0]).toBeNull()
+      // No install size request for a package that could not be resolved
+      expect(requestedUrls.some(url => url.includes('/api/registry/install-size/'))).toBe(false)
+    })
+  })
+
+  describe('vulnerabilities facet', () => {
+    it('treats a failed vulnerabilities fetch as unknown', async () => {
+      stubVulnerabilities('vulns-fetch-failed', () => Promise.reject(new Error('boom')))
+
+      const { packagesData, status, getFacetValues } = await usePackageComparisonInComponent([
+        'vulns-fetch-failed',
+      ])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      // a dropped package would also have no vulnerabilities, so pin that it's still there
+      expect(packagesData.value[0]?.package.name).toBe('vulns-fetch-failed')
+      expect(packagesData.value[0]?.vulnerabilities).toBeUndefined()
+      expect(getFacetValues('vulnerabilities')[0]).toBeNull()
+    })
+
+    it('treats a scan where every query failed as unknown', async () => {
+      stubVulnerabilities('vulns-all-failed', () =>
+        Promise.resolve(vulnerabilityResult('vulns-all-failed', 3, 3)),
+      )
+
+      const { packagesData, status, getFacetValues } = await usePackageComparisonInComponent([
+        'vulns-all-failed',
+      ])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      expect(packagesData.value[0]?.package.name).toBe('vulns-all-failed')
+      expect(packagesData.value[0]?.vulnerabilities).toBeUndefined()
+      expect(getFacetValues('vulnerabilities')[0]).toBeNull()
+    })
+
+    it('maps the counts of a partially failed scan', async () => {
+      stubVulnerabilities('vulns-partial', () =>
+        Promise.resolve(
+          vulnerabilityResult('vulns-partial', 3, 1, {
+            total: 3,
+            critical: 1,
+            high: 2,
+            moderate: 0,
+            low: 0,
+          }),
+        ),
+      )
+
+      const { packagesData, status, getFacetValues } = await usePackageComparisonInComponent([
+        'vulns-partial',
+      ])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      expect(packagesData.value[0]?.vulnerabilities).toEqual({
+        count: 3,
+        severity: { critical: 1, high: 2, moderate: 0, low: 0 },
+      })
+      expect(getFacetValues('vulnerabilities')[0]).toMatchObject({ raw: 3, status: 'bad' })
+    })
+
+    it('maps a clean scan to zero vulnerabilities', async () => {
+      stubVulnerabilities('vulns-clean', () =>
+        Promise.resolve(vulnerabilityResult('vulns-clean', 3, 0)),
+      )
+
+      const { packagesData, status, getFacetValues } = await usePackageComparisonInComponent([
+        'vulns-clean',
+      ])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      expect(packagesData.value[0]?.vulnerabilities).toEqual({
+        count: 0,
+        severity: { critical: 0, high: 0, moderate: 0, low: 0 },
+      })
+      expect(getFacetValues('vulnerabilities')[0]).toMatchObject({ raw: 0, status: 'good' })
     })
   })
 
@@ -432,20 +751,25 @@ describe('usePackageComparison', () => {
       const createdDate = '2020-01-01T00:00:00.000Z'
       vi.stubGlobal(
         '$fetch',
-        vi.fn().mockImplementation((url: string, options?: { baseURL?: string }) => {
+        vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
-          if (fullUrl.startsWith('https://registry.npmjs.org/')) {
-            return Promise.resolve({
-              'name': 'test-package',
-              'dist-tags': { latest: '1.0.0' },
-              'time': {
-                'created': createdDate,
-                '1.0.0': createdDate,
-              },
-              'versions': {
-                '1.0.0': { dist: { unpackedSize: 1000 } },
-              },
-            })
+          if (fullUrl.startsWith('/api/registry/packument/')) {
+            return Promise.resolve(
+              trimmedPackument(
+                {
+                  'name': 'test-package',
+                  'dist-tags': { latest: '1.0.0' },
+                  'time': {
+                    'created': createdDate,
+                    '1.0.0': createdDate,
+                  },
+                  'versions': {
+                    '1.0.0': { dist: { unpackedSize: 1000 } },
+                  },
+                },
+                options?.params?.version,
+              ),
+            )
           }
           return Promise.resolve(null)
         }),

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { VueUiXy, type VueUiXyConfig, type VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
 import { useTooltipPosition } from 'vue-data-ui/composables'
-import { useDebounceFn, useElementSize, useTimeoutFn } from '@vueuse/core'
+import { useDebounceFn, useElementSize, useMediaQuery, useTimeoutFn } from '@vueuse/core'
 import { useColors } from '~/composables/useColors'
 import { OKLCH_NEUTRAL_FALLBACK, transparentizeOklch } from '~/utils/colors'
 import { drawNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
@@ -16,15 +16,25 @@ import type {
 import { DATE_INPUT_MAX } from '~/utils/input'
 import { endDateOnlyToUtcMs } from '~/utils/chart-data-prediction'
 import { applyBlocklistCorrection, getAnomaliesForPackages } from '~/utils/download-anomalies'
-import { copyAltTextForTrendLineChart, sanitise, applyEllipsis } from '~/utils/charts'
+import {
+  CHART_ANNOTATOR_SLOTS,
+  copyAltTextForTrendLineChart,
+  sanitise,
+  applyEllipsis,
+} from '~/utils/charts'
 import {
   buildNormalisedTrendsDataset,
   buildTrendsChartConfig,
   buildTrendsChartData,
   isWeeklyDataset,
   getTrendsDatetimeFormatterOptions,
+  isMissingDownloadValue,
+  isLargeDownloadSeries,
+  MULTI_PACKAGE_MODE_TOP_PADDING,
 } from '#shared/utils/trends-chart'
 import { downloadFileLink } from '~/utils/download'
+import { useCopyChartPng } from '~/composables/useCopyChartPng'
+import { getDownloadChartGaps } from '#shared/utils/download-chart-gaps'
 import { createLastDatapointLabelsSvg } from '#shared/utils/download-chart-last-label'
 
 import('vue-data-ui/style.css')
@@ -33,7 +43,6 @@ const props = withDefaults(
   defineProps<{
     // For single package downloads history
     weeklyDownloads?: WeeklyDataPoint[]
-    inModal?: boolean
 
     /**
      * Backward compatible single package mode.
@@ -53,10 +62,11 @@ const props = withDefaults(
     showFacetSelector?: boolean
     permalink?: boolean
     defaultRange?: 'auto' | '52-weeks'
+    hideControls?: boolean
+    compactXAxisLabels?: boolean
   }>(),
   {
     defaultRange: 'auto',
-    permalink: false,
   },
 )
 
@@ -67,16 +77,51 @@ const { copy, copied } = useClipboard()
 
 const colorMode = useColorMode()
 const resolvedMode = shallowRef<'light' | 'dark'>('light')
+const gapPatternId = useId()
 const rootEl = shallowRef<HTMLElement | null>(null)
 const isZoomed = shallowRef(false)
+const zoomStartIndex = shallowRef(0)
+const zoomEndIndex = shallowRef<number | null>(null)
+
+const showDataTable = shallowRef(false)
+const chartPanel = useTemplateRef('chartPanel')
+const { height: renderedChartHeight } = useElementSize(chartPanel)
+const lastChartHeight = shallowRef(0)
+watch(renderedChartHeight, height => {
+  if (height > 0) lastChartHeight.value = height
+})
 
 const chartRef = useTemplateRef('chartRef')
+const { copiedPng, isCopyingPng, copyChartPng } = useCopyChartPng(chartRef)
 
-function setIsZoom({ isZoom }: { isZoom: boolean }) {
-  isZoomed.value = isZoom
+type ZoomRangeEvent = {
+  index: number
+  isZoom: boolean
 }
 
-const { width } = useElementSize(rootEl)
+function updateZoomState() {
+  const endIndex = zoomEndIndex.value ?? maxDatapoints.value
+  isZoomed.value =
+    zoomStartIndex.value > 0 || (maxDatapoints.value > 0 && endIndex < maxDatapoints.value)
+}
+
+function setZoomStart({ index }: ZoomRangeEvent) {
+  if (!Number.isFinite(index)) return
+  zoomStartIndex.value = index
+  updateZoomState()
+}
+
+function setZoomEnd({ index }: ZoomRangeEvent) {
+  if (!Number.isFinite(index)) return
+  zoomEndIndex.value = index
+  updateZoomState()
+}
+
+function resetZoomTracking() {
+  zoomStartIndex.value = 0
+  zoomEndIndex.value = null
+  isZoomed.value = false
+}
 
 const compactNumberFormatter = useCompactNumberFormatter()
 
@@ -127,8 +172,7 @@ const watermarkColors = computed(() => ({
   fgSubtle: colors.value.fgSubtle ?? OKLCH_NEUTRAL_FALLBACK,
 }))
 
-const mobileBreakpointWidth = 640
-const isMobile = computed(() => width.value > 0 && width.value < mobileBreakpointWidth)
+const isMobile = useMediaQuery('(max-width: 639.9px)')
 
 const DEFAULT_GRANULARITY: ChartTimeGranularity = 'weekly'
 
@@ -154,15 +198,64 @@ const chartData = computed(() =>
   }),
 )
 
-const normalisedDataset = computed(() =>
-  buildNormalisedTrendsDataset({
+const normalisedDataset = computed(() => {
+  const data = buildNormalisedTrendsDataset({
     dataset: chartData.value.dataset,
     dates: chartData.value.dates,
     granularity: displayedGranularity.value,
     selectedMetric: selectedMetric.value,
     chartFilter: settings.value.chartFilter,
     endDateMs: endDate.value ? endDateOnlyToUtcMs(endDate.value) : null,
-  }),
+  })
+
+  data.forEach((item, index) => {
+    const packageName = getPackageNameForSeriesIndex(index)
+
+    if (selectedMetric.value !== DEFAULT_METRIC_ID || !item.series.length) return
+
+    const rawLastValue = chartData.value.dataset?.[index]?.series?.at(-1)
+
+    if (!isLargePackage.value[packageName] && rawLastValue === 0) {
+      const series = item.series as Array<number | null>
+      series[series.length - 1] = 0
+    }
+  })
+
+  return data
+})
+
+const hasEstimatedTableEndpoint = computed(
+  () => supportsEstimation.value && !isEndDateOnPeriodEnd.value,
+)
+
+function getPackageNameForSeriesIndex(index: number): string {
+  return (
+    effectivePackageNamesForMetric.value[index] ??
+    effectivePackageNames.value[index] ??
+    `series-${index}`
+  )
+}
+
+// Package size is evaluated independently for each package.
+const isLargePackage = computed<Record<string, boolean>>(() => {
+  if (selectedMetric.value !== DEFAULT_METRIC_ID) return {}
+
+  const largePackages: Record<string, boolean> = {}
+
+  for (const [index, dataset] of (chartData.value.dataset ?? []).entries()) {
+    largePackages[getPackageNameForSeriesIndex(index)] = isLargeDownloadSeries(
+      (dataset.series ?? []) as number[],
+      displayedGranularity.value,
+    )
+  }
+
+  return largePackages
+})
+
+const largePackageSeries = computed<boolean[]>(() =>
+  (chartData.value.dataset ?? []).map(
+    (_, index) => isLargePackage.value[getPackageNameForSeriesIndex(index)] === true,
+  ),
 )
 
 const datetimeFormatterOptions = computed(() =>
@@ -270,8 +363,18 @@ const supportsEstimation = computed(
     selectedMetric.value !== 'contributors',
 )
 
-const hasDownloadAnomalies = computed(() =>
-  normalisedDataset.value?.some(datapoint => !!datapoint?.dashIndices?.length),
+const hasDashedSegments = computed(() =>
+  normalisedDataset.value.some((datapoint, index) => {
+    if (datapoint.dashIndices?.length) return true
+
+    return (
+      selectedMetric.value === DEFAULT_METRIC_ID &&
+      isLargePackage.value[getPackageNameForSeriesIndex(index)] === true &&
+      datapoint.series.length > 1 &&
+      isMissingDownloadValue(datapoint.series.at(-1)) &&
+      datapoint.series.slice(0, -1).some(value => !isMissingDownloadValue(value))
+    )
+  }),
 )
 
 const shouldRenderEstimationOverlay = computed(() => !pending.value && supportsEstimation.value)
@@ -538,6 +641,13 @@ const effectivePackageNamesForMetric = computed<string[]>(() => {
     name => repoRefsByPackage.value[name]?.provider === 'github',
   )
 })
+
+// Falls back to every package while the repository lookups that exclude some are pending.
+const splitLayoutPackageNames = computed(() =>
+  effectivePackageNamesForMetric.value.length
+    ? effectivePackageNamesForMetric.value
+    : effectivePackageNames.value,
+)
 
 const skippedPackagesWithoutGitHub = computed(() => {
   if (!isMultiPackageMode.value) return []
@@ -906,6 +1016,89 @@ const granularityItems = computed(() =>
  * @returns A string containing SVG elements to be injected, or an empty string
  * when no estimation overlay should be rendered.
  */
+function getNoDataTailGeometries(svg: Record<string, any>) {
+  if (selectedMetric.value !== DEFAULT_METRIC_ID) return []
+
+  const data = Array.isArray(svg?.data) ? svg.data : []
+  if (!data.length) return []
+
+  return data.flatMap((serie: Record<string, any>, seriesIndex: number) => {
+    const renderedName = String(serie?.name ?? '').trim()
+    const packageName =
+      renderedName && isLargePackage.value[renderedName] !== undefined
+        ? renderedName
+        : getPackageNameForSeriesIndex(seriesIndex)
+
+    if (!isLargePackage.value[packageName]) return []
+
+    const plots = Array.isArray(serie?.plots) ? serie.plots : []
+    if (plots.length < 2) return []
+
+    const endpointPlot = plots.at(-1)
+    if (!endpointPlot || !isMissingDownloadValue(endpointPlot.value)) return []
+
+    const x2 = Number(endpointPlot.x)
+    if (!Number.isFinite(x2)) return []
+
+    // Ignore null plots when locating the previous validpoint. Its rendered y is used for the horizontal no-data tail
+    const lastValidPlot = [...plots]
+      .slice(0, -1)
+      .toReversed()
+      .find(plot => {
+        if (isMissingDownloadValue(plot?.value)) return false
+
+        const value = Number(plot?.value)
+        const x = Number(plot?.x)
+        const y = Number(plot?.y)
+        return Number.isFinite(value) && Number.isFinite(x) && Number.isFinite(y)
+      })
+
+    if (!lastValidPlot) return []
+
+    const x1 = Number(lastValidPlot.x)
+    const y = Number(lastValidPlot.y)
+    if (!Number.isFinite(x1) || !Number.isFinite(y)) return []
+
+    return [
+      {
+        seriesIndex,
+        x1,
+        x2,
+        y,
+        value: Number(lastValidPlot.value),
+        color: String(serie?.color ?? colors.value.fg),
+      },
+    ]
+  })
+}
+
+function drawNoDataTail(svg: Record<string, any>) {
+  return getNoDataTailGeometries(svg)
+    .map(
+      geometry => `
+        <line
+          x1="${geometry.x1}"
+          y1="${geometry.y}"
+          x2="${geometry.x2}"
+          y2="${geometry.y}"
+          stroke="${geometry.color}"
+          stroke-width="3"
+          stroke-dasharray="4 8"
+          stroke-linecap="round"
+        />
+        <circle
+          cx="${geometry.x2}"
+          cy="${geometry.y}"
+          r="4"
+          fill="${geometry.color}"
+          stroke="${colors.value.bg}"
+          stroke-width="2"
+        />
+      `,
+    )
+    .join('\n')
+}
+
 function drawEstimationLine(svg: Record<string, any>) {
   if (!shouldRenderEstimationOverlay.value) return ''
 
@@ -914,14 +1107,19 @@ function drawEstimationLine(svg: Record<string, any>) {
 
   // Collect per-series estimates and a global max candidate for the y-axis
   const lines: string[] = []
+  const visibleNoDataSeriesIndices = new Set(
+    getNoDataTailGeometries(svg).map(({ seriesIndex }) => seriesIndex),
+  )
 
-  for (const serie of data) {
+  for (const [seriesIndex, serie] of data.entries()) {
+    if (visibleNoDataSeriesIndices.has(seriesIndex)) continue
+
     const plots = serie?.plots
     if (!Array.isArray(plots) || plots.length < 2) continue
 
     const previousPoint = plots.at(-2)
     const lastPoint = plots.at(-1)
-    if (!previousPoint || !lastPoint) continue
+    if (previousPoint?.value == null || lastPoint?.value == null) continue
 
     const stroke = String(serie?.color ?? colors.value.fg)
 
@@ -991,21 +1189,63 @@ function drawEstimationLine(svg: Record<string, any>) {
  * no labels should be rendered.
  */
 function drawLastDatapointLabel(svg: VueUiXySvgSlotProps['svg']) {
+  const data = Array.isArray(svg?.data) ? svg.data : []
+  if (!data.length) return ''
+
+  // Keep all end labels in one call so `createLastDatapointLabelsSvg` can resolve
+  // collisions across regular values and missing-endpoint labels together.
+  const noDataGeometries = getNoDataTailGeometries(svg)
+  const labelSeries = data.slice()
+  const missingEndpointLabels = new Map<number, string>()
+
+  for (const geometry of noDataGeometries) {
+    const serie = data[geometry.seriesIndex]
+    if (!serie || !Array.isArray(serie.plots) || !serie.plots.length) continue
+
+    const plots = serie.plots.slice()
+    const endpointIndex = plots.length - 1
+    const endpointPlot = plots[endpointIndex]
+    if (!endpointPlot) continue
+
+    // Use a unique synthetic value only for the label formatter. The endpoint
+    // remains positioned at the final x index and at the previous valid y.
+    const labelValueSentinel = Number.MIN_SAFE_INTEGER + geometry.seriesIndex
+    missingEndpointLabels.set(
+      labelValueSentinel,
+      `${compactNumberFormatter.value.format(geometry.value)}*`,
+    )
+
+    const labelEndpointPlot = Object.assign({}, endpointPlot)
+    labelEndpointPlot.x = geometry.x2
+    labelEndpointPlot.y = geometry.y
+    labelEndpointPlot.value = labelValueSentinel
+
+    plots[endpointIndex] = labelEndpointPlot
+
+    const labelSerie = Object.assign({}, serie)
+    labelSerie.plots = plots
+
+    labelSeries[geometry.seriesIndex] = labelSerie
+  }
+
   return createLastDatapointLabelsSvg({
-    series: Array.isArray(svg?.data) ? svg.data : [],
+    series: labelSeries,
+    missingValueLabel: isDownloadsMetric.value ? $t('package.trends.no_data_short') : undefined,
     drawingArea: svg.drawingArea,
     svgWidth: svg.width,
-    fontSize: isMultiPackageMode.value ? 20 : 24,
+    fontSize: 20,
     labelOffset: isMultiPackageMode.value ? 24 : 16,
     colors: {
       foreground: colors.value.fg!,
       background: colors.value.bg!,
       fallbackSerieColor: colors.value.fg!,
     },
-    formatValue: value => compactNumberFormatter.value.format(value),
+    formatValue: value =>
+      missingEndpointLabels.get(value) ?? compactNumberFormatter.value.format(value),
     isDarkMode: isDarkMode.value,
   })
 }
+
 /**
  * Build and return a legend to be injected during the SVG export only, since the custom legend is
  * displayed as an independent div, content has to be injected within the chart's viewBox.
@@ -1047,7 +1287,7 @@ function drawSvgPrintLegend(svg: Record<string, any>) {
   // Inject the estimation legend item when necessary
   if (
     (supportsEstimation.value && !isEndDateOnPeriodEnd.value && !isZoomed.value) ||
-    hasDownloadAnomalies.value
+    hasDashedSegments.value
   ) {
     seriesNames.push(`
         <line
@@ -1081,12 +1321,21 @@ function drawSvgPrintLegend(svg: Record<string, any>) {
 const showCorrectionControls = shallowRef(false)
 const isResizing = shallowRef(false)
 
-const chartHeight = computed(() => {
-  if (isMobile.value) {
-    return 950
+const desktopChartHeight = computed(() => {
+  const additionalHeight = isMultiPackageMode.value ? MULTI_PACKAGE_MODE_TOP_PADDING : 0
+
+  if (props.hideControls) {
+    return 460 + additionalHeight
   }
-  return showCorrectionControls.value && props.inModal ? 494 : 600
+  return 600 + additionalHeight
 })
+
+const chartHeight = computed(() => (isMobile.value ? 950 : desktopChartHeight.value))
+
+const isChartLoading = computed(() => !isMounted.value || pending.value)
+const chartSkeletonStyle = computed(() => ({
+  '--trends-chart-aspect': `1000 / ${desktopChartHeight.value}`,
+}))
 
 const { start } = useTimeoutFn(
   () => {
@@ -1136,11 +1385,11 @@ const chartConfig = computed<VueUiXyConfig>(() => {
     pending: pending.value,
     locale: locale.value,
     chartHeight: chartHeight.value,
-    inModal: props.inModal,
     chartFilter: settings.value.chartFilter,
     t: $t,
     compactNumberFormatter: compactNumberFormatter.value,
     tooltipPosition: tooltipPosition.value,
+    compactXAxisLabels: props.compactXAxisLabels,
   })
 
   return {
@@ -1205,12 +1454,28 @@ const chartConfig = computed<VueUiXyConfig>(() => {
           }
 
           const rows = items
-            .map((datapoint: Record<string, any>) => {
+            .map((datapoint: Record<string, any>, itemIndex: number) => {
               const label = String(datapoint?.name ?? '').trim()
-              const rawValue = Number(datapoint?.value ?? 0)
-              const value = compactNumberFormatter.value.format(
-                Number.isFinite(rawValue) ? rawValue : 0,
+              const matchingSeriesIndex = normalisedDataset.value.findIndex(
+                serie => String((serie as Record<string, any>)?.name ?? '').trim() === label,
               )
+              const seriesIndex = matchingSeriesIndex >= 0 ? matchingSeriesIndex : itemIndex
+              const packageName = getPackageNameForSeriesIndex(seriesIndex)
+              const rawSeries = chartData.value.dataset?.[seriesIndex]?.series ?? []
+              const absoluteDataIndex =
+                absoluteIndex !== undefined ? Number(absoluteIndex) : Number.NaN
+              const rawDataValue = Number.isInteger(absoluteDataIndex)
+                ? rawSeries[absoluteDataIndex]
+                : datapoint?.value
+              const isNoDataValue =
+                selectedMetric.value === DEFAULT_METRIC_ID &&
+                (rawDataValue == null ||
+                  (isLargePackage.value[packageName] === true &&
+                    isMissingDownloadValue(rawDataValue)))
+              const rawValue = Number(datapoint?.value ?? 0)
+              const value = isNoDataValue
+                ? $t('package.trends.no_data_short')
+                : compactNumberFormatter.value.format(Number.isFinite(rawValue) ? rawValue : 0)
 
               if (!hasMultipleItems) {
                 return `<div>
@@ -1237,7 +1502,8 @@ const chartConfig = computed<VueUiXyConfig>(() => {
         },
       },
       zoom: {
-        maxWidth: isMobile.value ? 350 : 500,
+        show: !props.hideControls,
+        autoFit: true,
         highlightColor: colors.value.bgElevated,
         useResetSlot: true,
         keepState: keepZoomState.value,
@@ -1256,6 +1522,15 @@ const chartConfig = computed<VueUiXyConfig>(() => {
           stroke: transparentizeOklch(accent.value, 0.5),
           strokeWidth: 1,
           strokeDasharray: 3,
+        },
+        dragToZoom: {
+          show: true,
+          selection: {
+            fill: accent.value,
+            fillOpacity: isDarkMode.value ? 0.05 : 0.08,
+            stroke: accent.value,
+            strokeDasharray: 3,
+          },
         },
       },
     },
@@ -1303,6 +1578,7 @@ const { start: resetZoomState } = useTimeoutFn(
 
 async function resetZoom() {
   keepZoomState.value = false
+  resetZoomTracking()
   await nextTick()
   chartRef.value?.resetZoom?.()
   resetZoomState()
@@ -1401,7 +1677,7 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
     :aria-busy="activeMetricState.pending ? 'true' : 'false'"
   >
     <TabRoot
-      v-if="isMultiPackageMode"
+      v-if="isMultiPackageMode && !showDataTable"
       v-model="chartLayout"
       id-prefix="chart-layout"
       class="mt-4 mb-8"
@@ -1420,7 +1696,7 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
       </TabList>
     </TabRoot>
 
-    <div class="w-full mb-4 flex flex-col gap-3">
+    <div class="w-full mb-4 flex flex-col gap-3" v-if="!hideControls">
       <div class="grid grid-cols-2 sm:flex sm:flex-row gap-3 sm:gap-2 sm:items-end">
         <SelectField
           v-if="showFacetSelector"
@@ -1566,11 +1842,7 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
                   class="text-2xs font-mono text-fg-subtle tracking-wide uppercase flex items-center justify-between"
                 >
                   {{ $t('package.trends.known_anomalies') }}
-                  <TooltipApp
-                    interactive
-                    :to="inModal ? '#chart-modal' : undefined"
-                    v-if="showCorrectionControls"
-                  >
+                  <TooltipApp interactive v-if="showCorrectionControls">
                     <button
                       type="button"
                       class="i-lucide:info w-3.5 h-3.5 text-fg-muted cursor-help"
@@ -1652,297 +1924,355 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
       {{ $t('package.trends.title') }} — {{ activeMetricDef?.label }}
     </h2>
 
-    <!-- Chart panel (active metric) -->
     <div
-      role="region"
-      aria-labelledby="trends-chart-title"
-      :class="
-        isSparklineLayout || !inModal
-          ? undefined
-          : isMobile === false && width > 0
-            ? showCorrectionControls
-              ? 'h-[491px]'
-              : 'h-[567px]'
-            : 'min-h-[260px]'
-      "
+      v-if="chartData.dataset || isChartLoading"
+      class="flex justify-end mb-3"
+      :class="{ invisible: !chartData.dataset }"
     >
-      <ClientOnly v-if="chartData.dataset">
-        <div
-          v-if="isSparklineLayout"
-          id="split-chart-layout-panel"
-          :role="isMultiPackageMode ? 'tabpanel' : undefined"
-          :aria-labelledby="isMultiPackageMode ? 'split-chart-layout-tab' : undefined"
-        >
-          <ChartSplitSparkline
-            :dataset="normalisedDataset"
-            :dates="chartData.dates"
-            :datetimeFormatterOptions
-            :showLastDatapointEstimation="shouldRenderEstimationOverlay && !isEndDateOnPeriodEnd"
-          />
+      <SettingsToggle v-model="showDataTable" :label="$t('package.trends.table_view')" />
+    </div>
+
+    <!-- Chart panel (active metric) -->
+    <div role="region" aria-labelledby="trends-chart-title">
+      <PackageTrendsDataTable
+        v-if="showDataTable && chartData.dataset"
+        :dataset="normalisedDataset"
+        :package-names="effectivePackageNamesForMetric"
+        :dates="chartData.dates"
+        :metric-label="activeMetricDef?.label ?? ''"
+        :date-formatter="tooltipDateFormatter"
+        :max-height="lastChartHeight || chartHeight"
+        :estimated-last-value="hasEstimatedTableEndpoint"
+      />
+      <div v-else-if="chartData.dataset || isChartLoading" ref="chartPanel">
+        <div v-if="!chartData.dataset">
+          <div v-if="isSparklineLayout" class="mb-4 grid gap-8 sm:grid-cols-2">
+            <div
+              v-for="name in splitLayoutPackageNames"
+              :key="name"
+              class="mx-auto w-full max-w-[400px]"
+            >
+              <div class="h-[26px] flex items-center">
+                <SkeletonBlock class="h-4 w-36 rounded" />
+              </div>
+              <SkeletonBlock class="h-[75px] rounded" />
+            </div>
+          </div>
+          <div v-else class="pt-14 pb-20">
+            <SkeletonBlock
+              class="[aspect-ratio:var(--trends-chart-aspect)] max-sm:aspect-[1000/950]"
+              :style="chartSkeletonStyle"
+            />
+          </div>
         </div>
-
-        <div
-          :data-pending="pending"
-          :data-minimap-visible="maxDatapoints > 6"
-          v-else
-          id="combined-chart-layout-panel"
-          :role="isMultiPackageMode ? 'tabpanel' : undefined"
-          :aria-labelledby="isMultiPackageMode ? 'combined-chart-layout-tab' : undefined"
-        >
-          <VueUiXy
-            ref="chartRef"
-            :dataset="normalisedDataset"
-            :config="chartConfig"
-            :class="{
-              '[direction:ltr]': true,
-              'no-transition': isResizing,
-            }"
-            @zoomStart="setIsZoom"
-            @zoomEnd="setIsZoom"
-            @zoomReset="isZoomed = false"
+        <ClientOnly v-else>
+          <div
+            v-if="isSparklineLayout"
+            id="split-chart-layout-panel"
+            :role="isMultiPackageMode ? 'tabpanel' : undefined"
+            :aria-labelledby="isMultiPackageMode ? 'split-chart-layout-tab' : undefined"
           >
-            <!-- Keyboard navigation hint -->
-            <template #hint="{ isVisible }">
-              <p v-if="isVisible" class="text-accent text-xs -mt-6 text-center" aria-hidden="true">
-                {{ $t('compare.packages.line_chart_nav_hint') }}
-              </p>
-            </template>
+            <ChartSplitSparkline
+              :dataset="normalisedDataset"
+              :dates="chartData.dates"
+              :datetimeFormatterOptions
+              :showLastDatapointEstimation="shouldRenderEstimationOverlay && !isEndDateOnPeriodEnd"
+              :granularity="selectedGranularity"
+              :large-package-series="largePackageSeries"
+            />
+          </div>
 
-            <!-- Injecting custom svg elements -->
-            <template #svg="{ svg }">
-              <!-- Estimation lines for monthly & yearly granularities when the end date induces a downwards trend -->
-              <g
-                v-if="shouldRenderEstimationOverlay && !isEndDateOnPeriodEnd && !isZoomed"
-                v-html="drawEstimationLine(svg)"
-              />
+          <div
+            :data-pending="pending"
+            :data-minimap-visible="maxDatapoints > 6"
+            v-else
+            id="combined-chart-layout-panel"
+            :role="isMultiPackageMode ? 'tabpanel' : undefined"
+            :aria-labelledby="isMultiPackageMode ? 'combined-chart-layout-tab' : undefined"
+          >
+            <VueUiXy
+              ref="chartRef"
+              :dataset="normalisedDataset"
+              :config="chartConfig"
+              :class="{
+                '[direction:ltr]': true,
+                'no-transition': isResizing,
+              }"
+              @zoomStart="setZoomStart"
+              @zoomEnd="setZoomEnd"
+              @zoomReset="resetZoomTracking"
+            >
+              <!-- Keyboard navigation hint -->
+              <template #hint="{ isVisible }">
+                <p
+                  v-if="isVisible"
+                  class="text-accent text-xs -mt-6 text-center"
+                  aria-hidden="true"
+                >
+                  {{ $t('compare.packages.line_chart_nav_hint') }}
+                </p>
+              </template>
 
-              <!-- Last value label for all other cases -->
-              <g v-if="!pending" v-html="drawLastDatapointLabel(svg)" />
+              <!-- Injecting custom svg elements on the bottom layer -->
+              <template #svg-underlayer="{ svg }">
+                <g v-if="!pending && isDownloadsMetric" pointer-events="none" aria-hidden="true">
+                  <template v-for="(gap, index) in getDownloadChartGaps(svg)" :key="index">
+                    <defs>
+                      <pattern
+                        :id="`${gapPatternId}-${index}`"
+                        width="6"
+                        height="6"
+                        patternUnits="userSpaceOnUse"
+                        patternTransform="rotate(45)"
+                      >
+                        <line
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="10"
+                          :stroke="colors.borderHover"
+                          stroke-width="5"
+                        />
+                      </pattern>
+                    </defs>
+                    <rect
+                      :x="gap.x"
+                      :y="gap.y"
+                      :width="gap.width"
+                      :height="gap.height"
+                      :fill="`url(#${gapPatternId}-${index})`"
+                      opacity="0.45"
+                    />
+                    <line
+                      v-for="x in [gap.x, gap.x + gap.width]"
+                      :key="x"
+                      :x1="x"
+                      :x2="x"
+                      :y1="gap.y"
+                      :y2="gap.y + gap.height"
+                      :stroke="colors.borderHover"
+                      stroke-width="0.5"
+                    />
+                  </template>
+                </g>
+              </template>
 
-              <!-- Inject legend during SVG print only -->
-              <g v-if="svg.isPrintingSvg" v-html="drawSvgPrintLegend(svg)" />
+              <!-- Injecting custom svg elements on the top layer -->
+              <template #svg="{ svg }">
+                <!-- Estimation lines for monthly & yearly granularities when the end date induces a downwards trend -->
+                <g
+                  v-if="shouldRenderEstimationOverlay && !isEndDateOnPeriodEnd && !isZoomed"
+                  v-html="drawEstimationLine(svg)"
+                />
 
-              <!-- Inject npmx logo & tagline during SVG and PNG print -->
-              <g
-                v-if="svg.isPrintingSvg || svg.isPrintingImg"
-                v-html="
-                  drawNpmxLogoAndTaglineWatermark({
-                    svg,
-                    colors: watermarkColors,
-                    translateFn: $t,
-                    positioning: 'bottom',
-                  })
-                "
-              />
+                <!-- Flat dashed tail for large packages when the final downloads bucket has no data -->
+                <g v-if="!pending && isDownloadsMetric" v-html="drawNoDataTail(svg)" />
 
-              <!-- Overlay covering the chart area to hide line resizing when switching granularities recalculates VueUiXy scaleMax when estimation lines are necessary -->
-              <rect
-                v-if="pending"
-                :x="svg.drawingArea.left - 3"
-                :y="svg.drawingArea.top - 12"
-                :width="svg.drawingArea.width + 15"
-                :height="svg.drawingArea.height + 48"
-                :fill="colors.bg"
-              />
-            </template>
-
-            <!-- Subtle gradient applied for a unique series (chart modal) -->
-            <template #area-gradient="{ series: chartModalSeries, id: gradientId }">
-              <linearGradient :id="gradientId" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" :stop-color="chartModalSeries.color" stop-opacity="0.2" />
-                <stop offset="100%" :stop-color="colors.bg" stop-opacity="0" />
-              </linearGradient>
-            </template>
-
-            <!-- Custom legend for multiple series -->
-            <template #legend="{ legend }">
-              <div class="flex gap-x-6 gap-y-2 flex-wrap justify-center text-sm">
-                <template v-if="isMultiPackageMode">
-                  <button
-                    v-for="datapoint in legend"
-                    :key="datapoint.name"
-                    :aria-pressed="datapoint.isSegregated"
-                    :aria-label="datapoint.name"
-                    type="button"
-                    class="flex gap-1 place-items-center"
-                    @click="datapoint.segregate()"
+                <!-- Asterisk explaination for the last label value when the last value is null -->
+                <g v-if="!pending && isDownloadsMetric && selectedGranularity === 'daily'">
+                  <text
+                    :x="svg.drawingArea.left"
+                    :y="svg.height - 12"
+                    :fill="colors.fgSubtle"
+                    :font-size="16"
+                    text-anchor="start"
                   >
-                    <div class="h-3 w-3">
-                      <svg viewBox="0 0 2 2" class="w-full">
-                        <rect x="0" y="0" width="2" height="2" rx="0.3" :fill="datapoint.color" />
-                      </svg>
-                    </div>
-                    <span
-                      :style="{
-                        textDecoration: datapoint.isSegregated ? 'line-through' : undefined,
-                      }"
-                    >
-                      {{ datapoint.name }}
-                    </span>
-                  </button>
-                </template>
+                    {{ $t('package.trends.last_recorded_value') }}
+                  </text>
+                </g>
 
-                <!-- Single series legend (no user interaction) -->
-                <template v-else-if="legend.length > 0">
-                  <div class="flex gap-1 place-items-center">
-                    <div class="h-3 w-3">
-                      <svg viewBox="0 0 2 2" class="w-full">
-                        <rect x="0" y="0" width="2" height="2" rx="0.3" :fill="legend[0]?.color" />
-                      </svg>
+                <!-- Last value label for all other cases -->
+                <g v-if="!pending" v-html="drawLastDatapointLabel(svg)" />
+
+                <!-- Inject legend during SVG print only -->
+                <g v-if="svg.isPrintingSvg" v-html="drawSvgPrintLegend(svg)" />
+
+                <!-- Inject npmx logo & tagline during SVG and PNG print -->
+                <g
+                  v-if="svg.isPrintingSvg || svg.isPrintingImg || isCopyingPng"
+                  v-html="
+                    drawNpmxLogoAndTaglineWatermark({
+                      svg,
+                      colors: watermarkColors,
+                      translateFn: $t,
+                      positioning: 'bottom',
+                    })
+                  "
+                />
+
+                <!-- Overlay covering the chart area to hide line resizing when switching granularities recalculates VueUiXy scaleMax when estimation lines are necessary -->
+                <rect
+                  v-if="pending"
+                  :x="svg.drawingArea.left - 3"
+                  :y="svg.drawingArea.top - 12"
+                  :width="svg.drawingArea.width + 15"
+                  :height="svg.drawingArea.height + 48"
+                  :fill="colors.bg"
+                />
+              </template>
+
+              <!-- Subtle gradient applied for a unique series (chart modal) -->
+              <template #area-gradient="{ series: chartModalSeries, id: gradientId }">
+                <linearGradient :id="gradientId" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" :stop-color="chartModalSeries.color" stop-opacity="0.2" />
+                  <stop offset="100%" :stop-color="colors.bg" stop-opacity="0" />
+                </linearGradient>
+              </template>
+
+              <!-- Custom legend for multiple series -->
+              <template #legend="{ legend }">
+                <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+                  <template v-if="isMultiPackageMode">
+                    <button
+                      v-for="datapoint in legend"
+                      :key="datapoint.name"
+                      :aria-pressed="datapoint.isSegregated"
+                      :aria-label="datapoint.name"
+                      type="button"
+                      class="flex shrink-0 items-center gap-1 whitespace-nowrap"
+                      @click="datapoint.segregate()"
+                    >
+                      <div class="h-3 w-3 shrink-0">
+                        <svg viewBox="0 0 2 2" class="w-full">
+                          <rect x="0" y="0" width="2" height="2" rx="0.3" :fill="datapoint.color" />
+                        </svg>
+                      </div>
+
+                      <span
+                        class="shrink-0 whitespace-nowrap"
+                        :style="{
+                          textDecoration: datapoint.isSegregated ? 'line-through' : undefined,
+                        }"
+                      >
+                        {{ datapoint.name }}
+                      </span>
+                    </button>
+                  </template>
+
+                  <!-- Single series legend (no user interaction) -->
+                  <template v-else-if="legend.length > 0">
+                    <div class="flex shrink-0 items-center gap-1 whitespace-nowrap">
+                      <div class="h-3 w-3 shrink-0">
+                        <svg viewBox="0 0 2 2" class="w-full">
+                          <rect
+                            x="0"
+                            y="0"
+                            width="2"
+                            height="2"
+                            rx="0.3"
+                            :fill="legend[0]?.color"
+                          />
+                        </svg>
+                      </div>
+                      <span class="shrink-0 whitespace-nowrap">
+                        {{ legend[0]?.name }}
+                      </span>
                     </div>
-                    <span>
-                      {{ legend[0]?.name }}
+                  </template>
+
+                  <!-- Estimation extra legend item -->
+                  <div
+                    class="flex shrink-0 items-center gap-1 whitespace-nowrap"
+                    v-if="supportsEstimation || hasDashedSegments"
+                  >
+                    <svg viewBox="0 0 20 2" width="20" class="shrink-0">
+                      <line
+                        x1="0"
+                        y1="1"
+                        x2="20"
+                        y2="1"
+                        :stroke="colors.fg"
+                        stroke-dasharray="4"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <span class="shrink-0 whitespace-nowrap text-fg-subtle">
+                      {{ $t('package.trends.legend_estimation') }}
                     </span>
                   </div>
-                </template>
-
-                <!-- Estimation extra legend item -->
-                <div
-                  class="flex gap-1 place-items-center"
-                  v-if="supportsEstimation || hasDownloadAnomalies"
-                >
-                  <svg viewBox="0 0 20 2" width="20">
-                    <line
-                      x1="0"
-                      y1="1"
-                      x2="20"
-                      y2="1"
-                      :stroke="colors.fg"
-                      stroke-dasharray="4"
-                      stroke-linecap="round"
-                    />
-                  </svg>
-                  <span class="text-fg-subtle">{{ $t('package.trends.legend_estimation') }}</span>
                 </div>
-              </div>
-            </template>
+              </template>
 
-            <!-- Custom minimap reset button -->
-            <template #reset-action="{ reset: resetMinimap }">
-              <button
-                type="button"
-                aria-label="reset minimap"
-                class="absolute inset-is-1/2 -translate-x-1/2 -bottom-18 sm:inset-is-unset sm:translate-x-0 sm:bottom-auto sm:-inset-ie-20 sm:-top-3 flex items-center justify-center px-2.5 py-1.75 border border-transparent rounded-md text-fg-subtle hover:text-fg transition-colors hover:border-border focus-visible:outline-accent/70 sm:mb-0"
-                style="pointer-events: all !important"
-                @click="resetMinimap"
-              >
-                <span class="i-lucide:undo-2 w-5 h-5" aria-hidden="true" />
-              </button>
-            </template>
+              <!-- Custom minimap reset button -->
+              <template #reset-action="{ reset: resetMinimap }">
+                <button
+                  type="button"
+                  aria-label="reset minimap"
+                  class="absolute inset-is-1/2 -translate-x-1/2 -bottom-18 sm:inset-is-unset sm:translate-x-0 sm:bottom-auto sm:-inset-ie-16 sm:-top-3 flex items-center justify-center px-2.5 py-1.75 border border-transparent rounded-md text-fg-subtle hover:text-fg transition-colors hover:border-border focus-visible:outline-accent/70 sm:mb-0"
+                  style="pointer-events: all !important"
+                  @click="resetMinimap"
+                >
+                  <span class="i-lucide:undo-2 w-5 h-5" aria-hidden="true" />
+                </button>
+              </template>
 
-            <template #menuIcon="{ isOpen }">
-              <span v-if="isOpen" class="i-lucide:x w-6 h-6" aria-hidden="true" />
-              <span v-else class="i-lucide:ellipsis-vertical w-6 h-6" aria-hidden="true" />
-            </template>
-            <template #optionCsv>
-              <span class="text-fg-subtle font-mono pointer-events-none">CSV</span>
-            </template>
-            <template #optionImg>
-              <span class="text-fg-subtle font-mono pointer-events-none">PNG</span>
-            </template>
-            <template #optionSvg>
-              <span class="text-fg-subtle font-mono pointer-events-none">SVG</span>
-            </template>
-            <template #optionStack="{ isStack }">
-              <span
-                v-if="isStack"
-                class="i-lucide:layers-2 text-fg-subtle w-6 h-6 pointer-events-none"
-                aria-hidden="true"
-              />
-              <span
-                v-else
-                class="i-lucide:chart-line text-fg-subtle w-6 h-6 pointer-events-none"
-                aria-hidden="true"
-              />
-            </template>
+              <template #menuIcon="{ isOpen }">
+                <span v-if="isOpen" class="i-lucide:x w-6 h-6" aria-hidden="true" />
+                <span v-else class="i-lucide:ellipsis-vertical w-6 h-6" aria-hidden="true" />
+              </template>
+              <template #optionCsv>
+                <span class="text-fg-subtle font-mono pointer-events-none">CSV</span>
+              </template>
+              <template #custom-menu-before>
+                <ChartCopyPngButton
+                  :copied="copiedPng"
+                  :copying="isCopyingPng"
+                  @click="copyChartPng"
+                />
+              </template>
+              <template #optionFullscreen="{ isFullscreen }">
+                <ChartFullscreenIcon :is-fullscreen="isFullscreen" />
+              </template>
+              <template #optionImg>
+                <span class="text-fg-subtle font-mono pointer-events-none">PNG</span>
+              </template>
+              <template #optionSvg>
+                <span class="text-fg-subtle font-mono pointer-events-none">SVG</span>
+              </template>
+              <template #optionStack="{ isStack }">
+                <span
+                  v-if="isStack"
+                  class="i-lucide:layers-2 text-fg-subtle w-6 h-6 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <span
+                  v-else
+                  class="i-lucide:chart-line text-fg-subtle w-6 h-6 pointer-events-none"
+                  aria-hidden="true"
+                />
+              </template>
 
-            <template #annotator-action-close>
-              <span
-                class="i-lucide:x w-6 h-6 text-fg-subtle"
-                style="pointer-events: none"
-                aria-hidden="true"
-              />
-            </template>
-            <template #annotator-action-color="{ color }">
-              <span class="i-lucide:palette w-6 h-6" :style="{ color }" aria-hidden="true" />
-            </template>
-            <template #annotator-action-draw="{ mode }">
-              <span
-                v-if="mode === 'arrow'"
-                class="i-lucide:move-up-right text-fg-subtle w-6 h-6"
-                aria-hidden="true"
-              />
-              <span
-                v-if="mode === 'text'"
-                class="i-lucide:type text-fg-subtle w-6 h-6"
-                aria-hidden="true"
-              />
-              <span
-                v-if="mode === 'line'"
-                class="i-lucide:pen-line text-fg-subtle w-6 h-6"
-                aria-hidden="true"
-              />
-              <span
-                v-if="mode === 'draw'"
-                class="i-lucide:line-squiggle text-fg-subtle w-6 h-6"
-                aria-hidden="true"
-              />
-            </template>
-            <template #annotator-action-undo>
-              <span
-                class="i-lucide:undo-2 w-6 h-6 text-fg-subtle"
-                style="pointer-events: none"
-                aria-hidden="true"
-              />
-            </template>
-            <template #annotator-action-redo>
-              <span
-                class="i-lucide:redo-2 w-6 h-6 text-fg-subtle"
-                style="pointer-events: none"
-                aria-hidden="true"
-              />
-            </template>
-            <template #annotator-action-delete>
-              <span
-                class="i-lucide:trash w-6 h-6 text-fg-subtle"
-                style="pointer-events: none"
-                aria-hidden="true"
-              />
-            </template>
-            <template #optionAnnotator="{ isAnnotator }">
-              <span
-                v-if="isAnnotator"
-                class="i-lucide:pen-off w-6 h-6 text-fg-subtle"
-                style="pointer-events: none"
-                aria-hidden="true"
-              />
-              <span
-                v-else
-                class="i-lucide:pen w-6 h-6 text-fg-subtle"
-                style="pointer-events: none"
-                aria-hidden="true"
-              />
-            </template>
-            <template #optionAltCopy>
-              <span
-                class="w-6 h-6"
-                :class="
-                  copied ? 'i-lucide:check text-accent' : 'i-lucide:person-standing text-fg-subtle'
-                "
-                style="pointer-events: none"
-                aria-hidden="true"
-              />
-            </template>
-          </VueUiXy>
-        </div>
+              <template v-for="slotName in CHART_ANNOTATOR_SLOTS" #[slotName]="slotProps">
+                <ChartAnnotatorIcon :slot-name="slotName" :slot-props="slotProps" />
+              </template>
+              <template #optionAltCopy>
+                <span
+                  class="w-6 h-6"
+                  :class="
+                    copied
+                      ? 'i-lucide:check text-accent'
+                      : 'i-lucide:person-standing text-fg-subtle'
+                  "
+                  style="pointer-events: none"
+                  aria-hidden="true"
+                />
+              </template>
+            </VueUiXy>
+          </div>
 
-        <template #fallback>
-          <div class="min-h-[260px]" />
-        </template>
-      </ClientOnly>
+          <template #fallback>
+            <div class="pt-14 pb-20">
+              <SkeletonBlock
+                class="[aspect-ratio:var(--trends-chart-aspect)] max-sm:aspect-[1000/950]"
+                :style="chartSkeletonStyle"
+              />
+            </div>
+          </template>
+        </ClientOnly>
+      </div>
 
       <div
-        v-if="!chartData.dataset && !activeMetricState.pending"
+        v-if="!chartData.dataset && !isChartLoading"
         class="min-h-[260px] flex items-center justify-center text-fg-subtle font-mono text-sm"
       >
         {{ $t('package.trends.no_data') }}
@@ -1959,7 +2289,11 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
     </div>
 
     <!-- Chart embedding -->
-    <div v-if="isDownloadsMetric && !!chartData.dataset">
+    <div
+      v-if="isDownloadsMetric && (!!chartData.dataset || isChartLoading) && !hideControls"
+      class="mt-4"
+      :class="{ invisible: !chartData.dataset }"
+    >
       <div class="flex flex-col gap-2">
         <button
           type="button"
@@ -1994,7 +2328,7 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
             <TooltipApp
               :text="$t('package.trends.embedding.tip')"
               interactive
-              :to="inModal ? '#chart-modal' : undefined"
+              :to="undefined"
               position="top"
             >
               <span
@@ -2056,7 +2390,8 @@ const copyEmbedUrl = () => copyEmbed(embedUrl.value)
   background: var(--bg-elevated) !important;
 }
 
-.vue-ui-pen-and-paper-action {
+.vue-ui-pen-and-paper-action,
+.vue-ui-pen-and-paper-drag-handle {
   background: var(--bg-elevated) !important;
   border: none !important;
 }

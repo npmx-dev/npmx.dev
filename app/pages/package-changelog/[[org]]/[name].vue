@@ -13,7 +13,11 @@ const parsedRoute = computed(() => {
 
   const packageName = org ? `${org}/${name}` : name
 
-  const version = 'version' in route.params ? route.params.version : null
+  // TODO: drop once nuxt emits child route names in `RouteRecordInfo` again. Since 4.5.2 the
+  // child arg is `never`, so `useRoute('changelog')` doesn't union in the `changelog-version`
+  // params and `version` widens to `unknown`.
+  // @ts-expect-error see above
+  const version: string | null = 'version' in route.params ? route.params.version : null
 
   return { packageName, version }
 })
@@ -21,7 +25,9 @@ const parsedRoute = computed(() => {
 const packageName = computed(() => parsedRoute.value.packageName)
 const requestedVersion = computed(() => parsedRoute.value.version)
 
-if (import.meta.server) {
+const nuxtApp = useNuxtApp()
+
+if (import.meta.server && packageName.value) {
   assertValidPackageName(packageName.value)
 }
 
@@ -29,9 +35,14 @@ const {
   data: version,
   pending: resolvingPending,
   error: resolvingError,
-} = await useResolvedVersion(packageName, requestedVersion)
+} = await useResolvedVersion(packageName, requestedVersion, { server: false })
 
-const { data: pkg } = usePackage(packageName, () => version.value ?? requestedVersion.value ?? null)
+const packageRequest = usePackage(
+  packageName,
+  () => version.value ?? requestedVersion.value ?? null,
+  { lazy: false, server: false },
+)
+const { data: pkg } = packageRequest
 
 const versionUrlPattern = computed(() => {
   return `/package-changelog/${packageName.value}/v/{version}`
@@ -45,7 +56,20 @@ const latestVersion = computed(() => {
 })
 
 // getting info
-const { data: changelog, error: changelogError } = usePackageChangelog(packageName, version)
+const {
+  data: changelog,
+  error: changelogError,
+  status: changelogStatus,
+} = usePackageChangelog(() => (resolvingError.value ? '' : packageName.value), version, {
+  server: false,
+})
+
+const showChangelogLoading = computed(
+  () =>
+    !changelog.value &&
+    !changelogError.value &&
+    (changelogStatus.value === 'pending' || changelogStatus.value === 'idle'),
+)
 
 const providerIcon = useProviderIcon(() => changelog.value?.provider)
 const viewOnProvider = useViewOnGitProvider(() => changelog.value?.provider)
@@ -96,17 +120,45 @@ useCommandPalettePackageContext(commandPalettePackageContext, {
 })
 useCommandPalettePackageCommands(commandPalettePackageContext)
 
-// og image
-defineOgImage(
-  'Page.takumi',
-  {
-    title: () => `${packageName.value ?? 'Package'} - Changelogs`,
-  },
-  { alt: () => `npm package ${packageName.value} changelogs` },
+const { t } = useI18n()
+
+const pagePackageLabel = computed(() =>
+  requestedVersion.value ? `${packageName.value}@${requestedVersion.value}` : packageName.value,
 )
+const pageTitle = computed(() => t('changelog.page_title', { name: pagePackageLabel.value }))
+const pageDescription = computed(() =>
+  t('changelog.meta_description', { name: pagePackageLabel.value }),
+)
+
+useSeoMeta({
+  title: () => pageTitle.value,
+  ogTitle: () => pageTitle.value,
+  description: () => pageDescription.value,
+  ogDescription: () => pageDescription.value,
+})
+
+if (import.meta.server) {
+  defineOgImage(
+    'Package.takumi',
+    {
+      name: () => packageName.value,
+      version: () => requestedVersion.value,
+      variant: 'download-chart',
+    },
+    { alt: () => `npm package ${packageName.value} download chart and stats` },
+  )
+}
+
+if (nuxtApp.isHydrating && !resolvingError.value) {
+  await packageRequest
+}
 </script>
 <template>
-  <main class="flex-1 flex flex-col" :style="stickyStyle" v-if="!resolvingError">
+  <main
+    class="flex-1 flex flex-col min-h-[calc(100dvh-3.5rem)]"
+    :style="stickyStyle"
+    v-if="!resolvingError"
+  >
     <PackageHeader
       page="changelog"
       :versionUrlPattern
@@ -130,11 +182,11 @@ defineOgImage(
         >
           {{ changelog.provider }}
         </LinkBase>
-        <div v-if="changelog?.type === 'md'" ref="tptoc" class="w-14 h-8">
-          <!-- prevents layout shift while loading -->
+        <div v-if="changelog?.type === 'md'" ref="tptoc" class="min-w-[150px] h-8 flex gap-2">
+          <!-- Placeholder for toc & copy md -->
         </div>
       </div>
-      <section v-if="!changelog && !changelogError" class="flex flex-col gap-2 py-3">
+      <section v-if="showChangelogLoading" class="flex flex-col gap-2 py-3">
         <ChangelogSkeleton />
       </section>
 
@@ -144,12 +196,13 @@ defineOgImage(
         :requested-date="versionDate"
         :goToVersion="requestedVersion && version"
         :resolveVersionPending="resolvingPending"
-        #error
+        #error="{ error }"
       >
         <LazyChangelogErrorMsg
           :pkgName="pkg?.name"
           :changelog-link="changelog.link"
           :viewOnGit="viewOnProvider"
+          :error="error"
         />
       </LazyChangelogReleases>
       <LazyChangelogMarkdown
@@ -168,15 +221,24 @@ defineOgImage(
       </LazyChangelogMarkdown>
 
       <!-- error handling -->
-      <p class="mt-5" v-else-if="changelogError?.statusMessage == ERROR_UNGH_API_KEY_EXHAUSTED">
-        {{ $t('changelog.rate_limit_ungh') }}
-      </p>
-      <p class="mt-5" v-else-if="!version || !pkg?.versions[version]">
-        {{ $t('changelog.version_unavailable') }}
-      </p>
-      <p class="mt-5" v-else>
-        {{ $t('changelog.no_logs') }}
-      </p>
+      <template v-else-if="!showChangelogLoading">
+        <div v-if="isUnghRateLimitError(changelogError)" class="items-center flex flex-col">
+          <p class="mt-5">{{ $t('changelog.ungh.rate_limit') }}</p>
+          <p>{{ $t('changelog.ungh.hint') }}</p>
+          <LinkBase
+            variant="button-secondary"
+            to="https://github.com/apps/ungh-app"
+            classicon="i-simple-icons:github"
+            >{{ $t('changelog.ungh.install') }}</LinkBase
+          >
+        </div>
+        <p class="mt-5" v-else-if="!version || !pkg?.versions[version]">
+          {{ $t('changelog.version_unavailable') }}
+        </p>
+        <p class="mt-5" v-else>
+          {{ $t('changelog.no_logs') }}
+        </p>
+      </template>
     </section>
   </main>
   <!-- resolving the version didn't succeed, assunming that the package doesn't exist -->

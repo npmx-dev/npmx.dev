@@ -5,7 +5,6 @@ import { NPMX_DOCS_SITE } from '#shared/utils/constants'
 
 const discord = useDiscordLink()
 const { open: openCommandPalette } = useCommandPalette()
-const { commandPaletteShortcutLabel } = usePlatformModifierKey()
 
 withDefaults(
   defineProps<{
@@ -18,11 +17,19 @@ withDefaults(
 
 const { isConnected, npmUser } = useConnector()
 
+const { packageName } = usePackageRoute()
+
+const compareTarget = computed(() =>
+  packageName.value
+    ? { name: 'compare' as const, query: { packages: packageName.value } }
+    : { name: 'compare' as const },
+)
+
 const desktopLinks = computed<NavigationConfig>(() => [
   {
     name: 'Compare',
     label: $t('nav.compare'),
-    to: { name: 'compare' },
+    to: compareTarget.value,
     keyshortcut: 'c',
     type: 'link',
     external: false,
@@ -209,7 +216,7 @@ function handleSearchFocus() {
 }
 
 useShortcuts({
-  'c': () => ({ name: 'compare' }),
+  'c': () => compareTarget.value,
   ',': () => ({ name: 'settings' }),
 })
 </script>
@@ -276,7 +283,8 @@ useShortcuts({
           <kbd
             class="inline-flex items-center justify-center rounded border border-border bg-bg-muted px-1.5 py-0.5 font-mono text-[0.7rem] text-fg-muted"
           >
-            {{ commandPaletteShortcutLabel }}
+            <span data-platform-only="other">{{ $t('shortcuts.ctrl_key') }}+K</span>
+            <span data-platform-only="apple">⌘ K</span>
           </kbd>
         </span>
       </ButtonBase>

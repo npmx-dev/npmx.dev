@@ -151,9 +151,6 @@
       "compare": "比較這個套件",
       "download": "下載 tarball"
     },
-    "package_actions": {
-      "copy_run": "複製執行指令"
-    },
     "code": {
       "copy_file": "複製檔案內容"
     },
@@ -337,9 +334,7 @@
       "tangled": "在 Tangled 上檢視"
     },
     "collapse": "收合",
-    "collapse_with_name": "收合 {name}",
-    "expand": "展開",
-    "expand_with_name": "展開 {name}"
+    "expand": "展開"
   },
   "profile": {
     "display_name": "顯示名稱",
@@ -377,7 +372,6 @@
       "size": "安裝大小增加了 {percent}（多出 {size}）",
       "deps": "增加了 {count} 個相依套件"
     },
-    "size_decrease": {},
     "replacement": {
       "title": "你可能不需要這個相依套件。",
       "native": "此功能自 Node.js {nodeVersion} 起已內建，可直接使用 {replacement} 取代。",
@@ -403,10 +397,7 @@
     "skills": {
       "title": "代理技能",
       "skills_available": "{count} 個技能可用 | {count} 個技能可用",
-      "compatible_with": "相容 {tool}",
       "install": "安裝",
-      "installation_method": "安裝方式",
-      "learn_more": "了解更多",
       "available_skills": "可用技能",
       "click_to_expand": "點擊展開",
       "no_description": "無描述",
@@ -415,8 +406,7 @@
         "refs": "{count} 個參考 | {count} 個參考",
         "assets": "{count} 個資源 | {count} 個資源"
       },
-      "view_source": "檢視原始碼",
-      "skills_cli": "技能 CLI"
+      "view_source": "檢視原始碼"
     },
     "links": {
       "main": "main",
@@ -427,8 +417,7 @@
       "code": "程式碼",
       "docs": "文件",
       "fund": "贊助",
-      "compare": "比較",
-      "compare_this_package": "比較這個套件"
+      "compare": "比較"
     },
     "likes": {
       "like": "喜歡這個套件",
@@ -488,13 +477,8 @@
     },
     "security_downgrade": {
       "title": "信任等級調降",
-      "description_to_none_provenance": "此版本發佈時未包含 {provenance}。",
-      "description_to_none_trustedPublisher": "此版本發佈時未包含 {trustedPublishing}。",
-      "description_to_provenance_trustedPublisher": "此版本使用了 {provenance}，但未使用 {trustedPublishing}。",
       "fallback_install_provenance": "安裝指令已固定在 {version}，這是最後一個具有來源證明 (provenance) 的版本。",
-      "fallback_install_trustedPublisher": "安裝指令已固定在 {version}，這是最後一個具有信任發佈 (trusted publishing) 的版本。",
-      "provenance_link_text": "來源證明 (provenance)",
-      "trusted_publishing_link_text": "信任發佈 (trusted publishing)"
+      "fallback_install_trustedPublisher": "安裝指令已固定在 {version}，這是最後一個具有信任發佈 (trusted publishing) 的版本。"
     },
     "keywords_title": "關鍵字",
     "compatibility": "相容性",
@@ -552,9 +536,7 @@
       "no_match_filter": "沒有版本符合 {filter}"
     },
     "timeline": {
-      "chart": {
-        "copy_alt": {}
-      }
+      "deprecated": "已棄用"
     },
     "dependencies": {
       "title": "相依（{count} 個）",
@@ -651,10 +633,10 @@
         "analysis": "{package_name} 的起始數值為 {start_value}，到 {end_value} 為止， 呈現 {trend} 趨勢，平均每個時間間隔的增減率為 {downloads_slope} 次下載",
         "estimation": "最終數值是根據當前週期的部分數據所做的預估值。",
         "estimations": "最終數值是根據當前週期的部分數據所做的預估值。",
-        "compare": "套件下載量比較折線圖：{package_name}。",
+        "compare": "套件下載量比較折線圖：{packages}。",
         "single_package": "下載 {package} 套件下載量的折線圖。",
         "general_description": "Y 軸代表下載次數。X 軸代表日期範圍，從 {start_date} 至 {end_date}，以 {granularity} 為時間單位。 {estimation_notice} {packages_analysis}. {watermark}.",
-        "facet_bar_general_description": "水平長條圖: {package} 的 {facet} 對比({description}). {facet_analysis} {watermark}.",
+        "facet_bar_general_description": "水平長條圖: {packages} 的 {facet} 對比({description}). {facet_analysis} {watermark}.",
         "facet_bar_analysis": "{package_name} 值為 {value}."
       }
     },
@@ -758,9 +740,6 @@
       "button": "下載",
       "tarball": "下載 Tarball（.tar.gz）"
     }
-  },
-  "leaderboard": {
-    "likes": {}
   },
   "connector": {
     "modal": {
@@ -973,8 +952,7 @@
   "badges": {
     "provenance": {
       "verified": "已驗證",
-      "verified_title": "已驗證來源",
-      "verified_via": "已驗證：透過 {provider} 發布"
+      "verified_title": "已驗證來源"
     },
     "jsr": {
       "title": "也適用於 JSR"
@@ -1233,7 +1211,6 @@
       "search_label": "搜尋套件",
       "search_first": "搜尋套件…",
       "search_add": "新增另一個套件…",
-      "searching": "搜尋中…",
       "remove_package": "移除 {package}",
       "packages_selected": "已選擇 {count}/{max} 個套件。",
       "add_hint": "至少新增 2 個套件以進行比較。"
@@ -1327,10 +1304,7 @@
         "vulnerabilities": {
           "label": "漏洞",
           "description": "已知安全漏洞"
-        },
-        "githubStars": {},
-        "githubIssues": {},
-        "createdAt": {}
+        }
       },
       "values": {
         "any": "不限",
@@ -1547,18 +1521,10 @@
     "p2": "開始之前，請先閱讀我們的 {guide}，瞭解翻譯流程以及參與方式。",
     "guide": "在地化（i18n）指南",
     "by_locale": "依語言的翻譯進度",
-    "by_file": "依檔案的翻譯進度",
     "complete_text": "這個翻譯已經完成，超棒的！",
     "missing_text": "缺少",
     "missing_keys": "沒有缺少的翻譯 | 缺少 1 處翻譯 | 缺少 {count} 處翻譯",
-    "progress_label": "{locale} 的翻譯進度狀態",
-    "table": {
-      "file": "檔案",
-      "status": "狀態",
-      "error": "載入檔案清單時發生錯誤。",
-      "empty": "找不到任何檔案",
-      "file_link": "在 GitHub 上編輯 {file}（{lang}）"
-    }
+    "progress_label": "{locale} 的翻譯進度狀態"
   },
   "vacations": {
     "title": "休假中",
@@ -1650,8 +1616,5 @@
       "discord_link_text": "chat.npmx.dev"
     }
   },
-  "alt_logo_kawaii": "一個可愛、圓潤且色彩繽紛的 npmx 標誌版本。",
-  "changelog": {
-    "error": {}
-  }
+  "alt_logo_kawaii": "一個可愛、圓潤且色彩繽紛的 npmx 標誌版本。"
 }

@@ -76,23 +76,6 @@
     "instant_search_turn_off": "isključite",
     "instant_search_advisory": "{label} {state} — {action}"
   },
-  "command_palette": {
-    "state": {},
-    "groups": {},
-    "actions": {},
-    "connections": {},
-    "navigation": {},
-    "links": {},
-    "package_links": {},
-    "theme": {},
-    "package": {},
-    "package_actions": {},
-    "code": {},
-    "diff": {},
-    "version": {},
-    "status": {},
-    "announcements": {}
-  },
   "nav": {
     "main_navigation": "Glavno",
     "popular_packages": "Popularni paketi",
@@ -281,7 +264,6 @@
       "size": "Veličina instalacije povećana za {percent} ({size} veća)",
       "deps": "{count} više zavisnosti"
     },
-    "size_decrease": {},
     "replacement": {
       "title": "Možda vam ova zavisnost ne treba.",
       "native": "Ovo se može zameniti sa {replacement}, dostupno od Node verzije {nodeVersion}.",
@@ -307,10 +289,7 @@
     "skills": {
       "title": "Agent veštine",
       "skills_available": "{count} veština dostupna | {count} veštine dostupne | {count} veština dostupno",
-      "compatible_with": "Kompatibilno sa {tool}",
       "install": "Instalirajte",
-      "installation_method": "Metoda instalacije",
-      "learn_more": "Saznajte više",
       "available_skills": "Dostupne veštine",
       "click_to_expand": "Kliknite za proširenje",
       "no_description": "Nema opisa",
@@ -319,8 +298,7 @@
         "refs": "{count} referenca | {count} reference | {count} referenci",
         "assets": "{count} stavka | {count} stavke | {count} stavki"
       },
-      "view_source": "Pogledajte izvorni kod",
-      "skills_cli": "skills CLI"
+      "view_source": "Pogledajte izvorni kod"
     },
     "links": {
       "main": "glavno",
@@ -331,8 +309,7 @@
       "code": "kod",
       "docs": "dokumentacija",
       "fund": "podržite",
-      "compare": "uporedite",
-      "compare_this_package": "uporedite ovaj paket"
+      "compare": "uporedite"
     },
     "likes": {
       "like": "Sviđa mi se ovaj paket",
@@ -392,13 +369,8 @@
     },
     "security_downgrade": {
       "title": "Smanjenje poverenja",
-      "description_to_none_provenance": "Ova verzija je objavljena bez {provenance}.",
-      "description_to_none_trustedPublisher": "Ova verzija je objavljena bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ova verzija koristi {provenance}, ali ne i {trustedPublishing}.",
       "fallback_install_provenance": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poreklom.",
-      "fallback_install_trustedPublisher": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poverljivim objavljivanjem.",
-      "provenance_link_text": "poreklo",
-      "trusted_publishing_link_text": "poverljivo objavljivanje"
+      "fallback_install_trustedPublisher": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poverljivim objavljivanjem."
     },
     "keywords_title": "Ključne reči",
     "compatibility": "Kompatibilnost",
@@ -454,11 +426,6 @@
       "page_title": "Istorija verzija",
       "current_tags": "Trenutne oznake",
       "no_match_filter": "Nijedna verzija ne odgovara filteru {filter}"
-    },
-    "timeline": {
-      "chart": {
-        "copy_alt": {}
-      }
     },
     "dependencies": {
       "title": "Zavisnost ({count}) | Zavisnosti ({count})",
@@ -658,9 +625,6 @@
       "button": "Preuzmite",
       "tarball": "Preuzmite Tarball kao .tar.gz"
     }
-  },
-  "leaderboard": {
-    "likes": {}
   },
   "connector": {
     "modal": {
@@ -869,8 +833,7 @@
   "badges": {
     "provenance": {
       "verified": "verifikovano",
-      "verified_title": "Verifikovano poreklo",
-      "verified_via": "Verifikovano: objavljeno preko {provider}"
+      "verified_title": "Verifikovano poreklo"
     },
     "jsr": {
       "title": "takođe dostupno na JSR-u"
@@ -1128,13 +1091,9 @@
       "search_label": "Pretražite pakete",
       "search_first": "Pretražite paket...",
       "search_add": "Dodajte još jedan paket...",
-      "searching": "Pretraživanje...",
       "remove_package": "Uklonite {package}",
       "packages_selected": "{count}/{max} paketa izabrano.",
       "add_hint": "Dodajte najmanje 2 paketa za poređenje."
-    },
-    "scatter_chart": {
-      "copy_alt": {}
     },
     "no_dependency": {
       "label": "(Bez zavisnosti)",
@@ -1214,10 +1173,7 @@
         "vulnerabilities": {
           "label": "Ranjivosti",
           "description": "Poznate bezbednosne ranjivosti"
-        },
-        "githubStars": {},
-        "githubIssues": {},
-        "createdAt": {}
+        }
       },
       "values": {
         "any": "Bilo koje",
@@ -1434,18 +1390,10 @@
     "p2": "Pre nego što počnete, pročitajte naš {guide} da biste naučili o našem procesu prevođenja i kako možete da se uključite.",
     "guide": "vodič za lokalizaciju (i18n)",
     "by_locale": "Napredak prevoda po lokalitetu",
-    "by_file": "Napredak prevoda po datoteci",
     "complete_text": "Ovaj prevod je kompletan, neverovatan posao!",
     "missing_text": "nedostaje",
     "missing_keys": "{count} nedostajući prevod | {count} nedostajuća prevoda | {count} nedostajućih prevoda",
-    "progress_label": "Status napretka za {locale}",
-    "table": {
-      "file": "Datoteka",
-      "status": "Status",
-      "error": "Greška pri učitavanju liste datoteka.",
-      "empty": "Nema pronađenih datoteka",
-      "file_link": "Uredite {file} ({lang}) na GitHub-u"
-    }
+    "progress_label": "Status napretka za {locale}"
   },
   "vacations": {
     "title": "na odmoru",
@@ -1536,8 +1484,5 @@
       "message": "Pristupačnost nam je važna, i voleli bismo da nas pratite u ovoj viziji. Kada koristite pomenute medije, osigurajte dovoljan kontrast u odnosu na pozadinu i nemojte ići manje od 24px. Ako su vam potrebni bilo kakvi drugi resursi ili dodatne informacije o projektu, slobodno nas kontaktirajte na {link}.",
       "discord_link_text": "chat.npmx.dev"
     }
-  },
-  "changelog": {
-    "error": {}
   }
 }

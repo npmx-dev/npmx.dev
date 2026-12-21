@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { NPMX_DOCS_SITE } from '#shared/utils/constants'
-import { SPONSORS } from '~/assets/logos/sponsors'
+import { FOOTER_SPONSOR_NAMES } from '~/assets/logos/sponsors/names'
 
 const route = useRoute()
 const isHome = computed(() => route.name === 'index')
 const { t, locale } = useI18n()
 
 const discord = useDiscordLink()
-const { commandPaletteShortcutLabel } = usePlatformModifierKey()
 const modalRef = useTemplateRef('modalRef')
 const showModal = () => modalRef.value?.showModal?.()
 const closeModal = () => modalRef.value?.close?.()
@@ -38,8 +37,9 @@ const socialLinks = computed(() => [
 ])
 
 const sponsorList = computed(() => {
-  const names = [...SPONSORS.gold, ...SPONSORS.silver].map(s => s.name)
-  return new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(names)
+  return new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(
+    FOOTER_SPONSOR_NAMES,
+  )
 })
 
 const footerSections = computed<Array<{ label: string; links: FooterLink[] }>>(() => [
@@ -78,6 +78,10 @@ const footerSections = computed<Array<{ label: string; links: FooterLink[] }>>((
       {
         name: t('shortcuts.compare'),
         href: '/compare',
+      },
+      {
+        name: t('footer.tools'),
+        href: '/tools',
       },
       {
         name: t('shortcuts.settings'),
@@ -207,7 +211,10 @@ const footerSections = computed<Array<{ label: string; links: FooterLink[] }>>((
       </p>
       <ul class="mb-6 flex flex-col gap-2">
         <li class="flex gap-2 items-center">
-          <kbd class="kbd">{{ commandPaletteShortcutLabel }}</kbd>
+          <kbd class="kbd">
+            <span data-platform-only="other">{{ $t('shortcuts.ctrl_key') }}+K</span>
+            <span data-platform-only="apple">⌘ K</span>
+          </kbd>
           <span>{{ $t('shortcuts.command_palette') }}</span>
         </li>
         <li class="flex gap-2 items-center">

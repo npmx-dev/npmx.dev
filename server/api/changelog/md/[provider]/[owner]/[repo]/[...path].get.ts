@@ -1,4 +1,7 @@
 import * as v from 'valibot'
+import { getFileUrls } from '~~/server/utils/changelog/fileUrls'
+import { createRepoInfo } from '~~/server/utils/changelog/mdRepoInfo'
+import { validateHostWithValibot } from '~~/server/utils/changelog/validateHost'
 import {
   ERROR_CHANGELOG_FILE_FAILED,
   ERROR_THROW_INCOMPLETE_PARAM,
@@ -6,10 +9,21 @@ import {
 
 export default defineCachedEventHandler(
   async event => {
-    const provider = getRouterParam(event, 'provider')
+    const provider = getRouterParam(event, 'provider') as ProviderId
     const repo = getRouterParam(event, 'repo')
-    const owner = getRouterParam(event, 'owner')
+    // A GitLab subgroup owner arrives encoded as one segment (`group%2Fsub`).
+    const owner = getRouterParam(event, 'owner', { decode: true })
     const path = getRouterParam(event, 'path')
+
+    const rawQuery = getQuery(event)
+
+    const { host, raw } = v.parse(
+      v.object({
+        host: validateHostWithValibot(provider),
+        raw: v.optional(v.string()),
+      }),
+      rawQuery,
+    )
 
     if (!repo || !provider || !owner || !path) {
       throw createError({
@@ -19,16 +33,28 @@ export default defineCachedEventHandler(
     }
 
     try {
-      switch (provider as ProviderId) {
-        case 'github':
-          return await getGithubMarkDown(owner, repo, path)
+      const ref = { provider: provider as ProviderId, owner, repo, host }
+      const urls = getFileUrls(ref, path)
+      const mdRepoInfo = createRepoInfo(ref, path)
 
-        default:
-          throw createError({
-            status: 404,
-            statusMessage: ERROR_CHANGELOG_NOT_FOUND,
-          })
+      if (!urls || !mdRepoInfo) {
+        throw createError({
+          status: 404,
+          statusMessage: ERROR_CHANGELOG_NOT_FOUND,
+        })
       }
+      const data = await $fetch(urls.raw, {
+        headers: {
+          'User-Agent': 'npmx.dev',
+        },
+        timeout: 15_000,
+      })
+      const markdown = v.parse(v.string(), data)
+      if (raw != undefined) {
+        setHeader(event, 'content-type', 'text/markdown')
+        return markdown
+      }
+      return (await changelogRenderer(mdRepoInfo))(markdown)
     } catch (error) {
       handleApiError(error, {
         statusCode: 500,
@@ -44,22 +70,20 @@ export default defineCachedEventHandler(
       const repo = getRouterParam(event, 'repo') ?? ''
       const owner = getRouterParam(event, 'owner') ?? ''
       const path = getRouterParam(event, 'path') ?? ''
-      return `changelogMarkdown:v2:${provider}:${owner}:${repo}:${path.replaceAll('/', ':')}`
+
+      const query = getQuery(event)
+
+      const key = [`changelogMarkdown:v2:${provider}:${owner}:${repo}:${path.replaceAll('/', ':')}`]
+
+      if (typeof query.host === 'string') {
+        key.push(query.host)
+      }
+      if ('raw' in query) {
+        key.push('raw')
+      }
+
+      return key.join(':')
     },
     shouldBypassCache: () => import.meta.dev,
   },
 )
-
-async function getGithubMarkDown(owner: string, repo: string, path: string) {
-  const data = await $fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${path}`)
-
-  const markdown = v.parse(v.string(), data)
-
-  return (
-    await changelogRenderer({
-      blobBaseUrl: `https://github.com/${owner}/${repo}/blob/HEAD`,
-      rawBaseUrl: `https://raw.githubusercontent.com/${owner}/${repo}/HEAD`,
-      path,
-    })
-  )(markdown)
-}

@@ -163,9 +163,6 @@
       "changelog": "Endringslogg",
       "stats": "Statistikk"
     },
-    "package_actions": {
-      "copy_run": "Kopier kjørekommando"
-    },
     "code": {
       "copy_file": "Kopier filinnhold"
     },
@@ -379,9 +376,7 @@
       "tangled": "Vis på Tangled"
     },
     "collapse": "Skjul",
-    "collapse_with_name": "Skjul {name}",
-    "expand": "Utvid",
-    "expand_with_name": "Utvid {name}"
+    "expand": "Utvid"
   },
   "profile": {
     "display_name": "Visningsnavn",
@@ -458,10 +453,7 @@
     "skills": {
       "title": "Agentferdigheter",
       "skills_available": "{count} ferdighet tilgjengelig | {count} ferdigheter tilgjengelig",
-      "compatible_with": "Kompatibel med {tool}",
       "install": "Installer",
-      "installation_method": "Installasjonsmetode",
-      "learn_more": "Lær mer",
       "available_skills": "Tilgjengelige ferdigheter",
       "click_to_expand": "Klikk for å utvide",
       "no_description": "Ingen beskrivelse",
@@ -470,8 +462,7 @@
         "refs": "{count} ref | {count} referanser",
         "assets": "{count} ressurs | {count} ressurser"
       },
-      "view_source": "Vis kildekode",
-      "skills_cli": "skills-kommandolinje"
+      "view_source": "Vis kildekode"
     },
     "links": {
       "main": "hoved",
@@ -485,7 +476,6 @@
       "compare": "sammenlign",
       "timeline": "tidslinje",
       "stats": "statistikk",
-      "compare_this_package": "sammenlign denne pakken",
       "changelog": "endringslogg"
     },
     "likes": {
@@ -550,13 +540,8 @@
     },
     "security_downgrade": {
       "title": "Tillitsnedgradering",
-      "description_to_none_provenance": "Denne versjonen ble publisert uten {provenance}.",
-      "description_to_none_trustedPublisher": "Denne versjonen ble publisert uten {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Denne versjonen bruker {provenance} men ikke {trustedPublishing}.",
       "fallback_install_provenance": "Installeringskommandoer er låst til {version}, siste versjon med opprinnelse.",
-      "fallback_install_trustedPublisher": "Installeringskommandoer er låst til {version}, siste versjon med pålitelig publisering.",
-      "provenance_link_text": "opprinnelse",
-      "trusted_publishing_link_text": "pålitelig publisering"
+      "fallback_install_trustedPublisher": "Installeringskommandoer er låst til {version}, siste versjon med pålitelig publisering."
     },
     "keywords_title": "Nøkkelord",
     "compatibility": "Kompatibilitet",
@@ -620,8 +605,6 @@
     "timeline": {
       "load_more": "Last flere",
       "load_error": "Kunne ikke laste tidslinje. Prøv igjen senere.",
-      "size_increase": "Installasjonsstørrelse økt med {percent}% ({size})",
-      "size_decrease": "Installasjonsstørrelse minket med {percent}% ({size})",
       "dep_increase": "{count} avhengigheter lagt til",
       "dep_decrease": "{count} avhengigheter fjernet",
       "license_change": "Lisens endret fra {from} til {to}",
@@ -1076,8 +1059,7 @@
   "badges": {
     "provenance": {
       "verified": "verifisert",
-      "verified_title": "Verifisert opprinnelse",
-      "verified_via": "Verifisert: publisert via {provider}"
+      "verified_title": "Verifisert opprinnelse"
     },
     "jsr": {
       "title": "også tilgjengelig på JSR"
@@ -1339,7 +1321,6 @@
       "search_label": "Søk etter pakker",
       "search_first": "Søk etter en pakke...",
       "search_add": "Legg til en annen pakke...",
-      "searching": "Søker...",
       "remove_package": "Fjern {package}",
       "packages_selected": "{count}/{max} pakker valgt.",
       "add_hint": "Legg til minst 2 pakker for å sammenligne."
@@ -1433,18 +1414,6 @@
         "vulnerabilities": {
           "label": "Sårbarheter",
           "description": "Kjente sikkerhetssårbarheter"
-        },
-        "githubStars": {
-          "label": "GitHub-stjerner",
-          "description": "Antall stjerner på GitHub-repositoriet"
-        },
-        "githubForks": {
-          "label": "GitHub-forks",
-          "description": "Antall forks på GitHub-repositoriet"
-        },
-        "githubIssues": {
-          "label": "GitHub-saker",
-          "description": "Antall saker på GitHub-repositoriet"
         },
         "createdAt": {
           "label": "Opprettet",
@@ -1669,18 +1638,10 @@
     "p2": "Før du begynner, vennligst les vår {guide} for å lære om oversettelsesprosessen vår og hvordan du kan bli involvert.",
     "guide": "lokaliseringsguide (i18n)",
     "by_locale": "Oversettelsesfremdrift etter språk",
-    "by_file": "Oversettelsesfremdrift etter fil",
     "complete_text": "Denne oversettelsen er fullført, fantastisk jobb!",
     "missing_text": "mangler",
     "missing_keys": "Det er ingen manglende oversettelser | Manglende oversettelse | Manglende oversettelser",
-    "progress_label": "Fremdriftsstatus for {locale}",
-    "table": {
-      "file": "Fil",
-      "status": "Status",
-      "error": "Feil ved lasting av filliste.",
-      "empty": "Ingen filer funnet",
-      "file_link": "Rediger {file} ({lang}) på GitHub"
-    }
+    "progress_label": "Fremdriftsstatus for {locale}"
   },
   "vacations": {
     "title": "på ferie",
@@ -1781,7 +1742,9 @@
       "p1": "Beklager, endringsloggen for {package} kunne ikke lastes",
       "p2": "Prøv igjen senere eller {viewon}"
     },
-    "rate_limit_ungh": "Beklager, GitHubs rate limit er nådd, prøv igjen om et øyeblikk",
-    "version_unavailable": "Den forespurte versjonen er ikke tilgjengelig."
+    "version_unavailable": "Den forespurte versjonen er ikke tilgjengelig.",
+    "ungh": {
+      "rate_limit": "Beklager, GitHubs rate limit er nådd, prøv igjen om et øyeblikk"
+    }
   }
 }

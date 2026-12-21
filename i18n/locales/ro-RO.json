@@ -155,9 +155,6 @@
       "compare": "Compară acest pachet",
       "download": "Descarcă arhiva tar"
     },
-    "package_actions": {
-      "copy_run": "Copiază comandă de execuție"
-    },
     "code": {
       "copy_file": "Copiază conținutul fișierului"
     },
@@ -344,9 +341,7 @@
       "tangled": "Vizualizează pe Tangled"
     },
     "collapse": "Reduce",
-    "collapse_with_name": "Reduce {name}",
-    "expand": "Extinde",
-    "expand_with_name": "Extinde {name}"
+    "expand": "Extinde"
   },
   "profile": {
     "display_name": "Nume afișat",
@@ -407,7 +402,7 @@
       "install_size": "Dimensiunea pachetului",
       "vulns": "Vulnerabilități",
       "published": "Publicat",
-      "published_tooltip": "Data la care a fost publicat {pachet}{'@'}{versiune}",
+      "published_tooltip": "Data la care a fost publicat {package}{'@'}{version}",
       "view_dependency_graph": "Vizualizează graficul dependențelor",
       "inspect_dependency_tree": "Verifică arborele de dependențe",
       "size_tooltip": {
@@ -418,10 +413,7 @@
     "skills": {
       "title": "Competențele agentului",
       "skills_available": "{count} competență disponibilă | {count} competențe disponibile",
-      "compatible_with": "Compatibil cu {tool}",
       "install": "Instalează",
-      "installation_method": "Metoda de instalare",
-      "learn_more": "Află mai mult",
       "available_skills": "Competențe Disponibile",
       "click_to_expand": "Dă clic pentru a extinde",
       "no_description": "Fără descriere",
@@ -430,8 +422,7 @@
         "refs": "{count} ref | {count} referințe",
         "assets": "{count} resursă | {count} resurse"
       },
-      "view_source": "Vizualizează sursa",
-      "skills_cli": "skills CLI"
+      "view_source": "Vizualizează sursa"
     },
     "links": {
       "main": "principal",
@@ -443,8 +434,7 @@
       "docs": "documente",
       "fund": "finanțează",
       "compare": "compară",
-      "timeline": "cronologie",
-      "compare_this_package": "compară acest pachet"
+      "timeline": "cronologie"
     },
     "likes": {
       "like": "Dă 'Like' la acest pachet",
@@ -508,13 +498,8 @@
     },
     "security_downgrade": {
       "title": "Retrogradarea ratingului de încredere",
-      "description_to_none_provenance": "Această versiune a fost publicată fără {provenance}.",
-      "description_to_none_trustedPublisher": "Această versiune a fost publicată fără {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Această versiune utilizează {provenance}, dar nu și {trustedPublishing}.",
       "fallback_install_provenance": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu informații privind proveniența.",
-      "fallback_install_trustedPublisher": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu publicare verificată.",
-      "provenance_link_text": "proveniență",
-      "trusted_publishing_link_text": "publicare verificată"
+      "fallback_install_trustedPublisher": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu publicare verificată."
     },
     "keywords_title": "Cuvinte cheie",
     "compatibility": "Compatibilitate",
@@ -574,8 +559,6 @@
     "timeline": {
       "load_more": "Încarcă mai multe",
       "load_error": "Nu s-a putut încărca cronologia. Încearcă din nou mai târziu.",
-      "size_increase": "Dimensiunea instalării a crescut cu {percent}% ({size})",
-      "size_decrease": "Dimensiunea instalării a scăzut cu {percent}% ({size})",
       "dep_increase": "{count} dependențe adăugate",
       "dep_decrease": "{count} dependențe retrase",
       "license_change": "Licența a fost modificată de la {from} la {to}",
@@ -1022,8 +1005,7 @@
   "badges": {
     "provenance": {
       "verified": "verificat",
-      "verified_title": "Provenanță verificată",
-      "verified_via": "Verificat: publicat via {provider}"
+      "verified_title": "Provenanță verificată"
     },
     "jsr": {
       "title": "disponibil și pe JSR"
@@ -1282,7 +1264,6 @@
       "search_label": "Căută pachete",
       "search_first": "Căută pachetul...",
       "search_add": "Adaugă alt pachet...",
-      "searching": "Căutare...",
       "remove_package": "Șterge {package}",
       "packages_selected": "{count}/{max} pachete selectate.",
       "add_hint": "Adaugă cel puțin 2 pachete pentru a le compara."
@@ -1376,14 +1357,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilități",
           "description": "Vulnerabilități de securitate cunoscute"
-        },
-        "githubStars": {
-          "label": "Stele GitHub",
-          "description": "Numărul de stele din repository-ul GitHub"
-        },
-        "githubIssues": {
-          "label": "Probleme GitHub",
-          "description": "Numărul de probleme din repository-ul GitHub"
         },
         "createdAt": {
           "label": "Creat la",
@@ -1605,18 +1578,10 @@
     "p2": "Înainte de a începe, te rugăm să citești al nostru {guide} pentru a afla mai multe despre procesul nostru de traducere și despre cum te poți implica.",
     "guide": "ghid de localizare (i18n)",
     "by_locale": "Progresul traducerii pe setări de localizare",
-    "by_file": "Progresul traducerii pe fișier",
     "complete_text": "Traducerea aceasta este completă, o treabă excelentă!",
     "missing_text": "lipsește",
     "missing_keys": "Nu există traduceri care lipsesc | Traducere care lipsește | Traduceri care lipsesc",
-    "progress_label": "Starea progresului pentru {locale}",
-    "table": {
-      "file": "Fișier",
-      "status": "Statut",
-      "error": "A apărut o eroare la încărcarea listei de fișiere.",
-      "empty": "Nu s-au găsit fișiere",
-      "file_link": "Editează {file} ({lang}) pe GitHub"
-    }
+    "progress_label": "Starea progresului pentru {locale}"
   },
   "vacations": {
     "title": "în vacanță",
@@ -1708,8 +1673,5 @@
       "discord_link_text": "chat.npmx.dev"
     }
   },
-  "alt_logo_kawaii": "O versiune drăguță, rotunjită și colorată a logo-ului npmx.",
-  "changelog": {
-    "error": {}
-  }
+  "alt_logo_kawaii": "O versiune drăguță, rotunjită și colorată a logo-ului npmx."
 }

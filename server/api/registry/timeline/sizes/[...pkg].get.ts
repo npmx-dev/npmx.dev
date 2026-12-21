@@ -1,4 +1,10 @@
 import { getVersions } from 'fast-npm-meta'
+import { compare } from 'verkit'
+import {
+  parseTimelineSort,
+  parseStableOnly,
+  isStableVersion,
+} from '~~/server/api/registry/timeline/[...pkg].get'
 
 const DEFAULT_LIMIT = 25
 
@@ -55,18 +61,38 @@ export default defineCachedEventHandler(
     const query = getQuery(event)
     const offset = Math.max(0, Number(query.offset) || 0)
     const limit = Math.max(1, Math.min(100, Number(query.limit) || DEFAULT_LIMIT))
+    const sort = parseTimelineSort(query.sort)
+    const stableOnly = parseStableOnly(query['stable-only'])
+    const frozenHistory = parseFrozenHistory(query['frozen-history'])
 
     try {
-      const { versions, time } = await getVersions(packageName)
+      const { versions, time, distTags } = await getVersions(packageName)
 
-      const allVersions = versions
-        .filter(v => time[v])
-        .sort((a, b) => Date.parse(time[b]!) - Date.parse(time[a]!))
+      // Must mirror the timeline endpoint's ordering so a given offset/limit page
+      // covers the same versions the client is displaying.
+      const allVersions = versions.filter(v => time[v] && (!stableOnly || isStableVersion(v)))
+
+      if (sort === 'semver') {
+        allVersions.sort((a, b) => compare(b, a))
+      } else {
+        allVersions.sort((a, b) => Date.parse(time[b]!) - Date.parse(time[a]!))
+      }
 
       const pageVersions = allVersions.slice(offset, offset + limit)
 
+      // With frozen history, each version is sized against the registry as it
+      // was while that version was current.
       const results = await Promise.allSettled(
-        pageVersions.map(v => calculateInstallSize(packageName, v)),
+        pageVersions.map(
+          async v =>
+            await calculateInstallSize(
+              packageName,
+              v,
+              frozenHistory
+                ? getDependenciesResolutionLimitPure(v, versions, time, distTags.latest)
+                : undefined,
+            ),
+        ),
       )
 
       const sizes: TimelineSizeEntry[] = []
@@ -99,7 +125,10 @@ export default defineCachedEventHandler(
       const query = getQuery(event)
       const offset = Math.max(0, Number(query.offset) || 0)
       const limit = Math.max(1, Math.min(100, Number(query.limit) || DEFAULT_LIMIT))
-      return `install-size-timeline:v2:${getRouterParam(event, 'pkg')}:${offset}:${limit}`
+      const sort = parseTimelineSort(query.sort)
+      const stableOnly = parseStableOnly(query['stable-only'])
+      const frozenHistory = parseFrozenHistory(query['frozen-history'])
+      return `install-size-timeline:v3:${getRouterParam(event, 'pkg')}:${sort}:${stableOnly}:${frozenHistory}:${offset}:${limit}`
     },
   },
 )

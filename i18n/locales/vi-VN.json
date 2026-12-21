@@ -76,23 +76,6 @@
     "instant_search_turn_off": "tắt",
     "instant_search_advisory": "{label} {state} — {action}"
   },
-  "command_palette": {
-    "state": {},
-    "groups": {},
-    "actions": {},
-    "connections": {},
-    "navigation": {},
-    "links": {},
-    "package_links": {},
-    "theme": {},
-    "package": {},
-    "package_actions": {},
-    "code": {},
-    "diff": {},
-    "version": {},
-    "status": {},
-    "announcements": {}
-  },
   "nav": {
     "main_navigation": "Trang chính",
     "popular_packages": "Package phổ biến",
@@ -281,7 +264,6 @@
       "size": "Kích thước cài đặt tăng {percent} (lớn hơn {size})",
       "deps": "Thêm {count} dependency"
     },
-    "size_decrease": {},
     "replacement": {
       "title": "Bạn có thể không cần dependency này.",
       "native": "Có thể thay thế bằng {replacement}, có sẵn từ Node {nodeVersion}.",
@@ -307,10 +289,7 @@
     "skills": {
       "title": "Kỹ năng Agent",
       "skills_available": "Có {count} kỹ năng | Có {count} kỹ năng",
-      "compatible_with": "Tương thích với {tool}",
       "install": "Cài đặt",
-      "installation_method": "Cách cài đặt",
-      "learn_more": "Tìm hiểu thêm",
       "available_skills": "Các kỹ năng hiện có",
       "click_to_expand": "Nhấn để mở rộng",
       "no_description": "Không có mô tả",
@@ -319,8 +298,7 @@
         "refs": "{count} tham chiếu | {count} tham chiếu",
         "assets": "{count} tài nguyên | {count} tài nguyên"
       },
-      "view_source": "Xem mã nguồn",
-      "skills_cli": "skills CLI"
+      "view_source": "Xem mã nguồn"
     },
     "links": {
       "main": "main",
@@ -331,8 +309,7 @@
       "code": "code",
       "docs": "docs",
       "fund": "fund",
-      "compare": "so sánh",
-      "compare_this_package": "so sánh gói này"
+      "compare": "so sánh"
     },
     "likes": {
       "like": "Thích gói này",
@@ -392,13 +369,8 @@
     },
     "security_downgrade": {
       "title": "Giảm mức độ tin cậy",
-      "description_to_none_provenance": "Phiên bản này được phát hành mà không có {provenance}.",
-      "description_to_none_trustedPublisher": "Phiên bản này được phát hành mà không có {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Phiên bản này dùng {provenance} nhưng không dùng {trustedPublishing}.",
       "fallback_install_provenance": "Lệnh cài đặt được ghim về {version}, phiên bản cuối cùng có provenance.",
-      "fallback_install_trustedPublisher": "Lệnh cài đặt được ghim về {version}, phiên bản cuối cùng có trusted publishing.",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "xuất bản đáng tin cậy"
+      "fallback_install_trustedPublisher": "Lệnh cài đặt được ghim về {version}, phiên bản cuối cùng có trusted publishing."
     },
     "keywords_title": "Từ khóa",
     "compatibility": "Tương thích",
@@ -454,11 +426,6 @@
       "page_title": "Lịch sử phiên bản",
       "current_tags": "Thẻ hiện tại",
       "no_match_filter": "Không có phiên bản khớp {filter}"
-    },
-    "timeline": {
-      "chart": {
-        "copy_alt": {}
-      }
     },
     "dependencies": {
       "title": "Dependency ({count}) | Dependency ({count})",
@@ -658,9 +625,6 @@
       "button": "Tải xuống",
       "tarball": "Tải tarball dạng .tar.gz"
     }
-  },
-  "leaderboard": {
-    "likes": {}
   },
   "connector": {
     "modal": {
@@ -869,8 +833,7 @@
   "badges": {
     "provenance": {
       "verified": "đã xác minh",
-      "verified_title": "Provenance đã xác minh",
-      "verified_via": "Đã xác minh: xuất bản qua {provider}"
+      "verified_title": "Provenance đã xác minh"
     },
     "jsr": {
       "title": "cũng có trên JSR"
@@ -1128,13 +1091,9 @@
       "search_label": "Tìm kiếm package",
       "search_first": "Tìm kiếm package...",
       "search_add": "Thêm một package khác...",
-      "searching": "Đang tìm kiếm...",
       "remove_package": "Gỡ {package}",
       "packages_selected": "Đã chọn {count}/{max} package.",
       "add_hint": "Thêm ít nhất 2 package để so sánh."
-    },
-    "scatter_chart": {
-      "copy_alt": {}
     },
     "no_dependency": {
       "label": "(Không dependency)",
@@ -1214,10 +1173,7 @@
         "vulnerabilities": {
           "label": "Lỗ hổng",
           "description": "Các lỗ hổng bảo mật phổ biến"
-        },
-        "githubStars": {},
-        "githubIssues": {},
-        "createdAt": {}
+        }
       },
       "values": {
         "any": "Bất kỳ",
@@ -1434,18 +1390,10 @@
     "p2": "Trước khi bắt đầu, bạn hãy đọc qua {guide} để hiểu thêm về quy trình dịch và cách đóng góp.",
     "guide": "Hướng dẫn dịch (i18n)",
     "by_locale": "Tiến độ dịch theo ngôn ngữ",
-    "by_file": "Tiến độ dịch theo tệp",
     "complete_text": "Bản dịch đã hoàn chỉnh, tuyệt vời!",
     "missing_text": "thiếu",
     "missing_keys": "Không thiếu bản dịch | Thiếu bản dịch | Thiếu bản dịch",
-    "progress_label": "Tiến độ cho {locale}",
-    "table": {
-      "file": "Tệp",
-      "status": "Trạng thái",
-      "error": "Lỗi trong quá trình tải tệp",
-      "empty": "Không tìm thấy tệp nào",
-      "file_link": "Chỉnh sửa {file} ({lang}) tại GitHub"
-    }
+    "progress_label": "Tiến độ cho {locale}"
   },
   "vacations": {
     "title": "đang nghỉ lễ",
@@ -1536,8 +1484,5 @@
       "message": "Trợ năng là vấn đề rất quan trọng đối với chúng tôi và chúng tôi rất mong bạn cùng chia sẻ tầm nhìn này. Khi sử dụng các phương tiện truyền thông đã đề cập, hãy đảm bảo có đủ độ tương phản với nền và không để kích thước nhỏ hơn 24px. Nếu bạn cần bất kỳ tài nguyên nào khác hoặc thông tin bổ sung về dự án, vui lòng liên hệ với chúng tôi tại {link}.",
       "discord_link_text": "chat.npmx.dev"
     }
-  },
-  "changelog": {
-    "error": {}
   }
 }

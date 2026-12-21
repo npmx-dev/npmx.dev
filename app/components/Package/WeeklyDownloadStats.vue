@@ -325,6 +325,14 @@ const config = computed<VueUiSparklineConfig>(() => {
         top: 0,
         bottom: 0,
       },
+      // Drag to zoom
+      zoom: {
+        show: true,
+        resetButton: {
+          title: $t('package.trends.sparkline_zoom_reset.title'),
+          ariaLabel: $t('package.trends.sparkline_zoom_reset.aria_label'),
+        },
+      },
     },
   }
 })
@@ -347,7 +355,7 @@ const config = computed<VueUiSparklineConfig>(() => {
           :title="$t('package.trends.title')"
           classicon="i-lucide:chart-line"
         />
-        <span v-else-if="isLoadingWeeklyDownloads" class="min-w-6 min-h-6 -m-1 p-1" />
+        <span v-else-if="isLoadingWeeklyDownloads" class="block size-8 -m-1" />
       </template>
 
       <div class="w-full h-[76px] egg-pulse-target" :class="{ 'egg-pulse': eggPulse }">

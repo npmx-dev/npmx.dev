@@ -1,6 +1,20 @@
 <script setup lang="ts">
-import type { FilterChip, SortOption } from '#shared/types/preferences'
+import {
+  type ColumnConfig,
+  type FilterChip,
+  type SortOption,
+  type StructuredFilters,
+  DEFAULT_COLUMNS,
+  DEFAULT_FILTERS,
+  parseDownloadRange,
+  parseSearchScope,
+  parseSecurityFilter,
+  parseUpdatedWithin,
+  parseColumns,
+  serializeVisibleColumns,
+} from '#shared/types/preferences'
 import { normalizeSearchParam } from '#shared/utils/url'
+import { CACHE_CONTROL_PAGE_HOUR } from '#shared/utils/constants'
 import { debounce } from 'perfect-debounce'
 
 definePageMeta({
@@ -14,6 +28,8 @@ const router = useRouter()
 const DEFAULT_SORT = 'downloads-week-desc' satisfies SortOption
 
 const orgName = computed(() => route.params.org.toLowerCase())
+
+usePageCacheControl(CACHE_CONTROL_PAGE_HOUR)
 
 const { isConnected } = useConnector()
 
@@ -39,8 +55,60 @@ const packages = computed(() => results.value?.objects ?? [])
 const packageCount = computed(() => packages.value.length)
 
 // Preferences (persisted to localStorage)
-const { viewMode, paginationMode, pageSize, columns, toggleColumn, resetColumns } =
+const { viewMode, paginationMode, pageSize, columns, toggleColumn, resetColumns, isHydrated } =
   usePackageListPreferences()
+
+const initialFilters: Partial<StructuredFilters> = {}
+const searchScope = parseSearchScope(normalizeSearchParam(route.query.scope))
+const downloadRange = parseDownloadRange(normalizeSearchParam(route.query.downloads))
+const security = parseSecurityFilter(normalizeSearchParam(route.query.security))
+const updatedWithin = parseUpdatedWithin(normalizeSearchParam(route.query.updated))
+
+if (searchScope) initialFilters.searchScope = searchScope
+if (downloadRange) initialFilters.downloadRange = downloadRange
+if (security) initialFilters.security = security
+if (updatedWithin) initialFilters.updatedWithin = updatedWithin
+
+const columnOverride = shallowRef<ColumnConfig[] | null>(null)
+
+watch(
+  [isHydrated, () => route.query.columns],
+  ([hydrated]) => {
+    if (!hydrated) return
+    const ids = parseColumns(
+      route.query.columns === undefined ? undefined : normalizeSearchParam(route.query.columns),
+    )
+    if (!ids) {
+      columnOverride.value = null
+      return
+    }
+    columnOverride.value = columns.value.map(col => ({
+      ...col,
+      visible: col.id === 'name' || ids.includes(col.id),
+    }))
+  },
+  { immediate: true },
+)
+
+const viewColumns = computed(() => columnOverride.value ?? columns.value)
+
+function handleToggleColumn(columnId: ColumnConfig['id']) {
+  if (!columnOverride.value) {
+    toggleColumn(columnId)
+    return
+  }
+  columnOverride.value = columnOverride.value.map(col =>
+    col.id === columnId ? { ...col, visible: !col.visible } : col,
+  )
+}
+
+function handleResetColumns() {
+  if (!columnOverride.value) {
+    resetColumns()
+    return
+  }
+  columnOverride.value = DEFAULT_COLUMNS.map(col => ({ ...col }))
+}
 
 // Structured filters and sorting
 const {
@@ -61,6 +129,7 @@ const {
 } = useStructuredFilters({
   packages,
   initialSort: (normalizeSearchParam(route.query.sort) as SortOption) ?? DEFAULT_SORT,
+  initialFilters,
 })
 
 // Pagination state
@@ -84,24 +153,61 @@ watch(totalPages, newTotal => {
 })
 
 // Debounced URL update for filter/sort
-const updateUrl = debounce((updates: { filter?: string; sort?: string }) => {
-  router.replace({
-    query: {
-      ...route.query,
-      q: updates.filter || undefined,
-      sort: updates.sort && updates.sort !== DEFAULT_SORT ? updates.sort : undefined,
-    },
-  })
-}, 300)
+const updateUrl = debounce(
+  (updates: {
+    filter?: string
+    sort?: string
+    scope?: string
+    downloads?: string
+    security?: string
+    updated?: string
+  }) => {
+    router.replace({
+      query: {
+        ...route.query,
+        q: updates.filter || undefined,
+        sort: updates.sort && updates.sort !== DEFAULT_SORT ? updates.sort : undefined,
+        columns: serializeVisibleColumns(viewColumns.value),
+        scope:
+          updates.scope && updates.scope !== DEFAULT_FILTERS.searchScope
+            ? updates.scope
+            : undefined,
+        downloads:
+          updates.downloads && updates.downloads !== DEFAULT_FILTERS.downloadRange
+            ? updates.downloads
+            : undefined,
+        security:
+          updates.security && updates.security !== DEFAULT_FILTERS.security
+            ? updates.security
+            : undefined,
+        updated:
+          updates.updated && updates.updated !== DEFAULT_FILTERS.updatedWithin
+            ? updates.updated
+            : undefined,
+      },
+    })
+  },
+  300,
+)
 
-// Update URL when filter/sort changes (debounced)
+// Update URL when filter/sort/columns change (debounced)
 watch(
-  [() => filters.value.text, () => filters.value.keywords, () => sortOption.value] as const,
-  ([text, keywords, sort]) => {
+  [
+    () => filters.value.text,
+    () => filters.value.keywords,
+    () => sortOption.value,
+    () => filters.value.searchScope,
+    () => filters.value.downloadRange,
+    () => filters.value.security,
+    () => filters.value.updatedWithin,
+    // serialize so visibility toggles (same array ref) still trigger
+    () => serializeVisibleColumns(viewColumns.value),
+  ] as const,
+  ([text, keywords, sort, scope, downloads, security, updated]) => {
     const filter = [text, ...keywords.map(keyword => `keyword:${keyword}`)]
       .filter(Boolean)
       .join(' ')
-    updateUrl({ filter, sort })
+    updateUrl({ filter, sort, scope, downloads, security, updated })
   },
 )
 
@@ -145,10 +251,8 @@ useHead({
 useSeoMeta({
   title: () => `@${orgName.value} - npmx`,
   ogTitle: () => `@${orgName.value} - npmx`,
-  twitterTitle: () => `@${orgName.value} - npmx`,
   description: () => `npm packages published by the ${orgName.value} organization`,
   ogDescription: () => `npm packages published by the ${orgName.value} organization`,
-  twitterDescription: () => `npm packages published by the ${orgName.value} organization`,
 })
 
 defineOgImage(
@@ -182,10 +286,13 @@ defineOgImage(
           <p v-if="status === 'success'" class="text-fg-muted text-sm mt-1">
             {{ $t('org.public_packages', { count: $n(packageCount) }, packageCount) }}
           </p>
+          <p v-else-if="status === 'pending'" class="mt-1">
+            <SkeletonInline class="block! h-5 w-36" />
+          </p>
         </div>
 
         <!-- Link to npmjs.com org page + vanity downloads -->
-        <div class="ms-auto text-end">
+        <div class="ms-auto min-w-44 text-end">
           <nav aria-label="External links">
             <a
               :href="`https://www.npmjs.com/org/${orgName}`"
@@ -202,10 +309,13 @@ defineOgImage(
             class="text-fg-subtle text-xs mt-1 flex items-center gap-1.5 justify-end cursor-help"
             :title="$t('common.vanity_downloads_hint', { count: filteredCount }, filteredCount)"
           >
-            <span class="i-lucide:chart-line w-3.5 h-3.5" aria-hidden="true" />
-            <span class="font-mono"
-              >{{ $n(totalWeeklyDownloads) }} {{ $t('common.per_week') }}</span
-            >
+            <SkeletonInline v-if="status === 'pending'" class="h-4 w-32" />
+            <template v-else>
+              <span class="i-lucide:chart-line w-3.5 h-3.5" aria-hidden="true" />
+              <span class="font-mono"
+                >{{ $n(totalWeeklyDownloads) }} {{ $t('common.per_week') }}</span
+              >
+            </template>
           </p>
         </div>
       </div>
@@ -249,7 +359,33 @@ defineOgImage(
     </ClientOnly>
 
     <!-- Loading state -->
-    <LoadingSpinner v-if="status === 'pending'" :text="$t('common.loading_packages')" />
+    <section v-if="status === 'pending'" :aria-label="$t('org.page.packages_title')">
+      <h2 class="text-xs text-fg-subtle uppercase tracking-wider mb-4">
+        {{ $t('org.page.packages_title') }}
+      </h2>
+      <div class="space-y-3 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <SkeletonBlock class="h-5 w-24 rounded" />
+          <div class="flex-1" />
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <SkeletonBlock class="h-10 w-58 sm:w-51 rounded-md" />
+            <SkeletonBlock class="h-10 w-20.5 rounded-md" />
+          </div>
+        </div>
+        <SkeletonBlock class="h-11.5 rounded-lg" />
+      </div>
+      <PackageList
+        v-if="viewMode === 'table'"
+        :results="[]"
+        view-mode="table"
+        :columns="viewColumns"
+        :filters="filters"
+        :page-size="pageSize"
+        is-loading
+        selectable
+      />
+      <PackageListSkeleton v-else />
+    </section>
 
     <!-- Error state -->
     <div v-else-if="status === 'error'" role="alert" class="py-12 text-center">
@@ -298,15 +434,15 @@ defineOgImage(
         :filters="filters"
         v-model:sort-option="sortOption"
         v-model:view-mode="viewMode"
-        :columns="columns"
+        :columns="viewColumns"
         v-model:pagination-mode="paginationMode"
         v-model:page-size="pageSize"
         :total-count="packageCount"
         :filtered-count="filteredCount"
         :available-keywords="availableKeywords"
         :active-filters="activeFilters"
-        @toggle-column="toggleColumn"
-        @reset-columns="resetColumns"
+        @toggle-column="handleToggleColumn"
+        @reset-columns="handleResetColumns"
         @clear-filter="handleClearFilter"
         @clear-all-filters="clearAllFilters"
         @update:text="setTextFilter"
@@ -328,7 +464,7 @@ defineOgImage(
         <PackageList
           :results="sortedPackages"
           :view-mode="viewMode"
-          :columns="columns"
+          :columns="viewColumns"
           :filters="filters"
           v-model:sort-option="sortOption"
           :pagination-mode="paginationMode"
