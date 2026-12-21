@@ -82,28 +82,31 @@ describe('badge API', () => {
       'versions': { '4.6.3': { version: '4.6.3' } },
       'time': {},
     } as unknown as Packument)
-    const fetchMock = vi.fn().mockResolvedValue(
-      Response.json({
-        vulns: [
-          {
-            id: 'GHSA-vjh5-4x84-xrqp',
-            modified: '2026-10-22',
-            affected: [
-              {
-                package: { ecosystem: 'npm', name: 'nuxt' },
-                ranges: [{ type: 'SEMVER', events: [{ introduced: '3.0.0' }] }],
-                database_specific: { last_known_affected_version_range: '< 4.0.0' },
-              },
-            ],
-          },
-        ],
-      }),
-    )
-    vi.stubGlobal('fetch', fetchMock)
+    const fetchMock = vi.fn().mockResolvedValue({
+      vulns: [
+        {
+          id: 'GHSA-vjh5-4x84-xrqp',
+          modified: '2026-10-22',
+          affected: [
+            {
+              package: { ecosystem: 'npm', name: 'nuxt' },
+              ranges: [{ type: 'SEMVER', events: [{ introduced: '3.0.0' }] }],
+              database_specific: { last_known_affected_version_range: '< 4.0.0' },
+            },
+          ],
+        },
+      ],
+    })
+    vi.stubGlobal('$fetch', fetchMock)
 
     const svg = await handler(fakeEvent)
 
-    expect(fetchMock).toHaveBeenCalledWith('https://api.osv.dev/v1/query', expect.anything())
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.osv.dev/v1/query',
+      expect.objectContaining({
+        body: { package: { name: 'nuxt', ecosystem: 'npm' }, version: '4.6.3' },
+      }),
+    )
     expect(svg).toContain('>0<')
   })
 
@@ -123,8 +126,8 @@ describe('badge API', () => {
     })
 
     it('passes an abort signal so a hung OSV request cannot stall the badge', async () => {
-      const fetchMock = vi.fn().mockResolvedValue(Response.json({}))
-      vi.stubGlobal('fetch', fetchMock)
+      const fetchMock = vi.fn().mockResolvedValue({})
+      vi.stubGlobal('$fetch', fetchMock)
 
       const svg = await handler(fakeEvent)
 
@@ -137,7 +140,7 @@ describe('badge API', () => {
     })
 
     it('renders the count when OSV reports vulnerabilities', async () => {
-      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ vulns: [vuln('GHSA-1')] })))
+      vi.stubGlobal('$fetch', vi.fn().mockResolvedValue({ vulns: [vuln('GHSA-1')] }))
 
       const svg = await handler(fakeEvent)
 
@@ -146,7 +149,7 @@ describe('badge API', () => {
     })
 
     it('renders an unknown badge when the OSV request fails', async () => {
-      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')))
+      vi.stubGlobal('$fetch', vi.fn().mockRejectedValue(new Error('network down')))
 
       const svg = await handler(fakeEvent)
 
@@ -156,9 +159,15 @@ describe('badge API', () => {
     })
 
     it('renders an unknown badge when OSV responds with an error status', async () => {
+      // $fetch rejects on an error status, with the error body attached
       vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue(Response.json({ message: 'rate limited' }, { status: 429 })),
+        '$fetch',
+        vi.fn().mockRejectedValue(
+          Object.assign(new Error('429 Too Many Requests'), {
+            statusCode: 429,
+            data: { message: 'rate limited' },
+          }),
+        ),
       )
 
       const svg = await handler(fakeEvent)
@@ -170,25 +179,23 @@ describe('badge API', () => {
     it('counts vulnerabilities across followed pages', async () => {
       const fetchMock = vi
         .fn()
-        .mockResolvedValueOnce(Response.json({ vulns: [vuln('GHSA-1')], next_page_token: 'next' }))
-        .mockResolvedValueOnce(Response.json({ vulns: [vuln('GHSA-2')] }))
-      vi.stubGlobal('fetch', fetchMock)
+        .mockResolvedValueOnce({ vulns: [vuln('GHSA-1')], next_page_token: 'next' })
+        .mockResolvedValueOnce({ vulns: [vuln('GHSA-2')] })
+      vi.stubGlobal('$fetch', fetchMock)
 
       const svg = await handler(fakeEvent)
 
       expect(fetchMock).toHaveBeenCalledTimes(2)
-      expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toMatchObject({ page_token: 'next' })
+      expect(fetchMock.mock.calls[1]?.[1]?.body).toMatchObject({ page_token: 'next' })
       expect(svg).toContain('>2<')
     })
 
     it('renders an unknown badge when results are still paginated after the page cap', async () => {
       vi.stubGlobal(
-        'fetch',
+        '$fetch',
         vi
           .fn()
-          .mockImplementation(async () =>
-            Response.json({ vulns: [vuln('GHSA-1')], next_page_token: 'more' }),
-          ),
+          .mockImplementation(async () => ({ vulns: [vuln('GHSA-1')], next_page_token: 'more' })),
       )
 
       const svg = await handler(fakeEvent)
