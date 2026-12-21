@@ -12,6 +12,11 @@ const MAINTAINED_WINDOW_MS = 365 * 24 * 60 * 60 * 1000
 /** `@types/*` tags (`ts5.4`) that pin old versions per TypeScript release, not maintained lines */
 const TYPESCRIPT_TAG_RE = /^ts\d+\.\d+$/
 
+const PRERELEASE_CHANNEL_RE = /^([a-z]+)/i
+
+/** Channel of `0.0.0-*` snapshot builds */
+export const SNAPSHOT_CHANNEL_KEY = '0.0.0'
+
 /**
  * Groups the stable versions of a package into release lines, newest first.
  *
@@ -31,8 +36,18 @@ export function groupReleaseLines(
 ): ReleaseLines {
   const stableEntries = entries.filter(entry => isStableVersion(entry.version))
   const anchor = getAnchorVersion(stableEntries, distTags)
-  const hasPrereleases = stableEntries.length < entries.length
-  if (!anchor) return { hasPrereleases, lines: [], splitsZeroMinors: false, visibleCount: 0 }
+  const prereleaseChannelCount = new Set(
+    entries.map(entry => getPrereleaseChannelKey(entry.version)).filter(key => key !== null),
+  ).size
+  if (!anchor) {
+    return {
+      computedAt: now,
+      lines: [],
+      prereleaseChannelCount,
+      splitsZeroMinors: false,
+      visibleCount: 0,
+    }
+  }
 
   const splitsZeroMinors = tryParse(anchor)?.major === 0
   const entriesByKey = new Map<string, ReleaseLineEntry[]>()
@@ -78,7 +93,7 @@ export function groupReleaseLines(
 
   const anchorIndex = lines.findIndex(line => line.key === anchorKey)
   // When the whole package is deprecated, deprecated lines are all there is to show
-  const isPackageDeprecated = !!lines[anchorIndex]?.isDeprecated
+  const isPackageDeprecated = lines.every(line => line.isDeprecated)
   const isActive = (line: ReleaseLine) => isPackageDeprecated || !line.isDeprecated
   let visibleCount = anchorIndex + 1
   let activeCount = lines.slice(0, visibleCount).filter(isActive).length
@@ -94,8 +109,9 @@ export function groupReleaseLines(
   if (lines.length - visibleCount === 1) visibleCount = lines.length
 
   return {
-    hasPrereleases,
+    computedAt: now,
     lines: lines.map(({ isMaintained: _isMaintained, ...line }) => line),
+    prereleaseChannelCount,
     splitsZeroMinors,
     visibleCount,
   }
@@ -106,15 +122,17 @@ export function groupReleaseLines(
  * the visible lines without their version lists, and the keys of the older ones.
  */
 export function summarizeReleaseLines({
-  hasPrereleases,
+  computedAt,
   lines,
+  prereleaseChannelCount,
   splitsZeroMinors,
   visibleCount,
 }: ReleaseLines): ReleaseLinesSummary {
   return {
-    hasPrereleases,
+    computedAt,
     lines: lines.slice(0, visibleCount).map(({ versions: _versions, ...line }) => line),
     olderKeys: lines.slice(visibleCount).map(line => line.key),
+    prereleaseChannelCount,
     splitsZeroMinors,
   }
 }
@@ -128,8 +146,32 @@ export function summarizeReleaseLines({
 export function getReleaseLineKey(version: string, splitZeroMinors: boolean): string | null {
   const parsed = tryParse(version)
   if (!parsed || parsed.prerelease?.length) return null
-  if (parsed.major === 0 && splitZeroMinors) return `0.${parsed.minor}`
-  return String(parsed.major)
+  return getLineKey(parsed, splitZeroMinors)
+}
+
+/**
+ * Get the channel key of a prerelease version.
+ * All `0.0.0-*` versions are one channel: they are snapshot builds, named after a branch or feature.
+ * @param version - The version string (e.g. `8.0.0-beta.3`)
+ * @returns The channel key (e.g. `8:beta` or `0.0.0`), or `null` for stable and invalid versions
+ */
+export function getPrereleaseChannelKey(version: string): string | null {
+  const parsed = tryParse(version)
+  if (!parsed?.prerelease?.length) return null
+  if (parsed.major === 0 && parsed.minor === 0 && parsed.patch === 0) return SNAPSHOT_CHANNEL_KEY
+  return `${getLineKey(parsed, true)}:${getPrereleaseChannel(version)}`
+}
+
+/**
+ * Extract the prerelease channel from a version string
+ * @param version - The version string (e.g., "1.0.0-beta.1")
+ * @returns The channel name (e.g., "beta") or empty string for stable versions
+ */
+export function getPrereleaseChannel(version: string): string {
+  const tag = tryParse(version)?.prerelease?.[0]
+  if (!tag) return ''
+  const match = String(tag).match(PRERELEASE_CHANNEL_RE)
+  return match ? match[1]!.toLowerCase() : ''
 }
 
 /**
@@ -161,6 +203,10 @@ export function getAnchorVersion(
   )
 }
 
+function getLineKey(parsed: { major: number; minor: number }, splitZeroMinors: boolean): string {
+  return parsed.major === 0 && splitZeroMinors ? `0.${parsed.minor}` : String(parsed.major)
+}
+
 function isStableVersion(version: string): boolean {
   const parsed = tryParse(version)
   return !!parsed && !parsed.prerelease?.length
@@ -186,10 +232,12 @@ export interface ReleaseLine {
 }
 
 export interface ReleaseLines {
-  /** Whether the package has published any prerelease */
-  hasPrereleases: boolean
+  /** Time the lines were computed at, which decides what counts as maintained */
+  computedAt: number
   /** All release lines, newest first */
   lines: ReleaseLine[]
+  /** Number of prerelease channels the package has published */
+  prereleaseChannelCount: number
   /** Whether `0.x` minors are lines of their own, as the package has not reached `1.0.0` */
   splitsZeroMinors: boolean
   /** Number of leading lines to show before the rest collapse */
@@ -197,12 +245,14 @@ export interface ReleaseLines {
 }
 
 export interface ReleaseLinesSummary {
-  /** Whether the package has published any prerelease */
-  hasPrereleases: boolean
+  /** Time the lines were computed at, which decides what counts as maintained */
+  computedAt: number
   /** Visible release lines, newest first */
   lines: Omit<ReleaseLine, 'versions'>[]
   /** Keys of the lines that collapse into "Older versions", newest first */
   olderKeys: string[]
+  /** Number of prerelease channels the package has published */
+  prereleaseChannelCount: number
   /** Whether `0.x` minors are lines of their own */
   splitsZeroMinors: boolean
 }

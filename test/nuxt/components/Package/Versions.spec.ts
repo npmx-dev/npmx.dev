@@ -65,12 +65,13 @@ function versionInfo(version: string, time: string): PackageVersionInfo {
 function summary(
   lines: [key: string, head: string][],
   olderKeys: string[] = [],
-  hasPrereleases = false,
+  prereleaseChannelCount = 0,
 ): ReleaseLinesSummary {
   return {
-    hasPrereleases,
+    computedAt: Date.now(),
     lines: lines.map(([key, head]) => ({ head, isDeprecated: false, key })),
     olderKeys,
+    prereleaseChannelCount,
     splitsZeroMinors: lines[0]?.[0].startsWith('0.') ?? false,
   }
 }
@@ -882,7 +883,7 @@ describe('PackageVersions', () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
           ...prereleaseProps,
-          releaseLines: summary([['8', '8.4.4']], ['7', '6'], true),
+          releaseLines: summary([['8', '8.4.4']], ['7', '6'], 2),
         },
       })
 
@@ -899,11 +900,56 @@ describe('PackageVersions', () => {
           versions: { '2.0.0': createVersion('2.0.0') },
           distTags: { latest: '2.0.0' },
           time: { '2.0.0': '2024-01-01T00:00:00.000Z' },
-          releaseLines: summary([['2', '2.0.0']], [], true),
+          releaseLines: summary([['2', '2.0.0']], [], 1),
         },
       })
 
       expect(component.find('[data-testid="prereleases-section-button"]').exists()).toBe(true)
+    })
+
+    it('does not show the prereleases section when every channel has its own row', async () => {
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: {
+            '2.0.0': createVersion('2.0.0'),
+            '3.0.0-beta.1': createVersion('3.0.0-beta.1'),
+          },
+          distTags: { latest: '2.0.0', next: '3.0.0-beta.1' },
+          time: {
+            '2.0.0': '2024-01-01T00:00:00.000Z',
+            '3.0.0-beta.1': '2024-02-01T00:00:00.000Z',
+          },
+          releaseLines: summary([['2', '2.0.0']], [], 1),
+        },
+      })
+
+      expect(component.text()).toContain('3.0.0-beta.1')
+      expect(component.find('[data-testid="prereleases-section-button"]').exists()).toBe(false)
+    })
+
+    it('shows the newest tagged build of an upcoming channel that is not deprecated', async () => {
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: {
+            '2.0.0': createVersion('2.0.0'),
+            '3.0.0-beta.1': createVersion('3.0.0-beta.1'),
+            '3.0.0-beta.2': createVersion('3.0.0-beta.2', { deprecated: 'Broken build' }),
+          },
+          distTags: { latest: '2.0.0', beta: '3.0.0-beta.1', next: '3.0.0-beta.2' },
+          time: {
+            '2.0.0': '2024-01-01T00:00:00.000Z',
+            '3.0.0-beta.1': '2024-02-01T00:00:00.000Z',
+            '3.0.0-beta.2': '2024-03-01T00:00:00.000Z',
+          },
+          releaseLines: summary([['2', '2.0.0']], [], 1),
+        },
+      })
+
+      const rows = component.findAll('[data-testid="version-group-row"]')
+      expect(rows.at(-1)?.text()).toContain('3.0.0-beta.1')
+      expect(rows.at(-1)?.text()).not.toContain('3.0.0-beta.2')
     })
 
     it('does not show the prereleases section for packages without prereleases', async () => {
@@ -1070,6 +1116,33 @@ describe('PackageVersions', () => {
       const versionLinks = component.findAll('a').filter(isVersionLink)
       const versions = versionLinks.map(l => l.text())
       expect(versions).not.toContain('3.0.0')
+    })
+
+    it('filters the known versions of a line when the full list fails to load', async () => {
+      mockFetchAllPackageVersions.mockRejectedValue(new Error('Network error'))
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: { '1.1.0': createVersion('1.1.0'), '1.0.0': createVersion('1.0.0') },
+          distTags: { latest: '1.1.0' },
+          time: {
+            '1.1.0': '2024-02-01T00:00:00.000Z',
+            '1.0.0': '2024-01-01T00:00:00.000Z',
+          },
+          releaseLines: summary([['1', '1.1.0']]),
+        },
+      })
+
+      await component.find('input[type="text"]').setValue('1.0.0')
+
+      await vi.waitFor(() => {
+        const versions = component
+          .findAll('a')
+          .filter(isVersionLink)
+          .map(l => l.text())
+        expect(versions).toContain('1.0.0')
+        expect(versions).not.toContain('1.1.0')
+      })
     })
 
     it('shows "no matches" message when no versions match', async () => {

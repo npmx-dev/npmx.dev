@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { normalizeRange } from 'verkit'
+import { compare, normalizeRange } from 'verkit'
 import type { RouteLocationRaw } from 'vue-router'
 import type { TrustStatus } from 'packumeta'
 import {
   getAnchorVersion,
+  getPrereleaseChannelKey,
   getReleaseLineKey,
   getReleaseLineLabel,
   groupReleaseLines,
@@ -122,7 +123,9 @@ const anchorVersion = computed(() =>
 // ─── Release lines ─────────────────────────────────────────────────────────────
 
 const loadedReleaseLines = computed(() =>
-  allVersions.value ? groupReleaseLines(allVersions.value, props.distTags) : null,
+  allVersions.value
+    ? groupReleaseLines(allVersions.value, props.distTags, props.releaseLines?.computedAt)
+    : null,
 )
 
 const releaseLinesSummary = computed<ReleaseLinesSummary>(() => {
@@ -133,14 +136,31 @@ const releaseLinesSummary = computed<ReleaseLinesSummary>(() => {
   )
 })
 
+const knownVersionsByLineKey = computed(() => {
+  const { splitsZeroMinors } = releaseLinesSummary.value
+  const versionsByKey = new Map<string, string[]>()
+  for (const { version } of knownEntries.value) {
+    const key = getReleaseLineKey(version, splitsZeroMinors)
+    if (!key) continue
+    const versions = versionsByKey.get(key)
+    if (versions) versions.push(version)
+    else versionsByKey.set(key, [version])
+  }
+  for (const versions of versionsByKey.values()) versions.sort((a, b) => compare(b, a))
+  return versionsByKey
+})
+
 function lineToRow(
   line: Pick<ReleaseLine, 'head' | 'key'> & { versions?: string[] },
 ): VersionGroupRow {
+  const versions = line.versions ?? knownVersionsByLineKey.value.get(line.key) ?? []
   return {
     id: `line:${line.key}`,
     label: getReleaseLineLabel(line.key),
     head: toVersionDisplay(line.head),
-    versions: (line.versions ?? [line.head]).map(toVersionDisplay),
+    versions: (versions.includes(line.head) ? versions : [line.head, ...versions]).map(
+      toVersionDisplay,
+    ),
   }
 }
 
@@ -180,28 +200,33 @@ const isPackageDeprecated = computed(() => {
   return !!props.versions[latestVersion]?.deprecated
 })
 
+function isUpcomingHead(version: VersionDisplay): boolean {
+  return (
+    !!version.tags?.length &&
+    (isPackageDeprecated.value || !version.deprecated) &&
+    isUpcomingPrerelease(version.version, anchorVersion.value, props.time)
+  )
+}
+
 // Tagged channels that are ahead of `latest`, like an active `next` or `canary`
 const upcomingChannelRows = computed(() =>
   prereleaseChannelRows.value
-    .filter(row =>
-      row.versions.some(
-        v =>
-          !!v.tags?.length &&
-          (isPackageDeprecated.value || !v.deprecated) &&
-          isUpcomingPrerelease(v.version, anchorVersion.value, props.time),
-      ),
-    )
+    .flatMap(row => {
+      const head = row.versions.find(isUpcomingHead)
+      return head ? [{ ...row, head }] : []
+    })
     .slice(0, MAX_UPCOMING_CHANNELS),
 )
 
-const otherChannelRows = computed(() =>
-  prereleaseChannelRows.value.filter(row => !upcomingChannelRows.value.includes(row)),
-)
+const otherChannelRows = computed(() => {
+  const upcomingIds = new Set(upcomingChannelRows.value.map(row => row.id))
+  return prereleaseChannelRows.value.filter(row => !upcomingIds.has(row.id))
+})
 
 const hasOtherPrereleases = computed(() =>
   hasLoadedAll.value
     ? otherChannelRows.value.length > 0
-    : releaseLinesSummary.value.hasPrereleases || otherChannelRows.value.length > 0,
+    : releaseLinesSummary.value.prereleaseChannelCount > upcomingChannelRows.value.length,
 )
 
 // ─── Semver range filter ───────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import { compare, normalizeRange, satisfies, tryParse } from 'verkit'
+import { getPrereleaseChannelKey, SNAPSHOT_CHANNEL_KEY } from '#shared/utils/release-lines'
 
 /**
  * Utilities for handling npm package versions and dist-tags
@@ -30,21 +31,6 @@ export function parseStableVersion(version: string): Omit<ParsedVersion, 'prerel
     patch: parsedVersion.patch,
   }
 }
-
-/**
- * Extract the prerelease channel from a version string
- * @param version - The version string (e.g., "1.0.0-beta.1")
- * @returns The channel name (e.g., "beta") or empty string for stable versions
- */
-export function getPrereleaseChannel(version: string): string {
-  const tag = tryParse(version)?.prerelease?.[0]
-  if (!tag) return ''
-  const match = String(tag).match(/^([a-z]+)/i)
-  return match ? match[1]!.toLowerCase() : ''
-}
-
-/** Channel of `0.0.0-*` snapshot builds */
-const SNAPSHOT_CHANNEL_KEY = '0.0.0'
 
 /**
  * Priority order for well-known dist-tags.
@@ -265,19 +251,6 @@ export function groupPrereleaseChannels(
       versions,
     }
   }).sort((a, b) => compare(b.head, a.head))
-}
-
-/**
- * Get the channel key of a prerelease version.
- * All `0.0.0-*` versions are one channel: they are snapshot builds, named after a branch or feature.
- * @param version - The version string (e.g. `8.0.0-beta.3`)
- * @returns The channel key (e.g. `8:beta` or `0.0.0`), or `null` for stable and invalid versions
- */
-export function getPrereleaseChannelKey(version: string): string | null {
-  const parsed = tryParse(version)
-  if (!parsed?.prerelease?.length) return null
-  if (parsed.major === 0 && parsed.minor === 0 && parsed.patch === 0) return SNAPSHOT_CHANNEL_KEY
-  return `${getVersionGroupKey(version)}:${getPrereleaseChannel(version)}`
 }
 
 /**

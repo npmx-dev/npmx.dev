@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core'
 import { compare } from 'verkit'
+import { getPrereleaseChannel } from '#shared/utils/release-lines'
 import {
   buildVersionToTagsMap,
-  getPrereleaseChannel,
   getVersionGroupKey,
   getVersionGroupLabel,
   isSameVersionGroup,

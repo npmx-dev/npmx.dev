@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import {
   getAnchorVersion,
+  getPrereleaseChannel,
+  getPrereleaseChannelKey,
   getReleaseLineKey,
   getReleaseLineLabel,
   groupReleaseLines,
@@ -85,7 +87,7 @@ describe('groupReleaseLines', () => {
       { head: '2.1.0', isDeprecated: false, key: '2', versions: ['2.1.0', '2.0.0'] },
       { head: '1.5.3', isDeprecated: false, key: '1', versions: ['1.5.3', '1.0.0'] },
     ])
-    expect(result.hasPrereleases).toBe(true)
+    expect(result.prereleaseChannelCount).toBe(1)
   })
 
   it('groups by minor while the package is on 0.x', () => {
@@ -188,6 +190,20 @@ describe('groupReleaseLines', () => {
     expect(summarize(result)).toEqual({ visible: ['10.0.0'], older: ['9', '8', '7', '6'] })
   })
 
+  it('collapses deprecated lines when only the newest lines are deprecated', () => {
+    const versions = ['7.0.0', '6.0.0', '5.0.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0']
+    const result = groupReleaseLines(
+      entries(versions, { deprecated: ['7.0.0', '6.0.0', '5.0.0', '4.0.0'] }),
+      { latest: '7.0.0' },
+      NOW,
+    )
+
+    expect(summarize(result)).toEqual({
+      visible: ['7.0.0', '6.0.0', '5.0.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0'],
+      older: [],
+    })
+  })
+
   it('keeps deprecated lines visible when the whole package is deprecated', () => {
     const versions = ['2.0.0', '1.0.0', '0.1.0']
     const result = groupReleaseLines(
@@ -229,8 +245,9 @@ describe('groupReleaseLines', () => {
 
   it('returns no lines without stable versions', () => {
     expect(groupReleaseLines(entries(['1.0.0-beta.1']), { latest: '1.0.0-beta.1' }, NOW)).toEqual({
-      hasPrereleases: true,
+      computedAt: NOW,
       lines: [],
+      prereleaseChannelCount: 1,
       splitsZeroMinors: false,
       visibleCount: 0,
     })
@@ -245,7 +262,7 @@ describe('summarizeReleaseLines', () => {
     )
 
     expect(summary).toEqual({
-      hasPrereleases: false,
+      computedAt: NOW,
       lines: [
         { head: '7.0.0', isDeprecated: false, key: '7' },
         { head: '6.0.0', isDeprecated: false, key: '6' },
@@ -253,7 +270,72 @@ describe('summarizeReleaseLines', () => {
         { head: '4.0.0', isDeprecated: false, key: '4' },
       ],
       olderKeys: ['3', '2', '1'],
+      prereleaseChannelCount: 0,
       splitsZeroMinors: false,
     })
+  })
+
+  it('counts prerelease channels, with all snapshot builds as one', () => {
+    const versions = [
+      '2.0.0',
+      '3.0.0-beta.1',
+      '3.0.0-beta.2',
+      '3.0.0-rc.0',
+      '0.0.0-pr-1',
+      '0.0.0-pr-2',
+    ]
+    const summary = summarizeReleaseLines(
+      groupReleaseLines(entries(versions), { latest: '2.0.0' }, NOW),
+    )
+
+    expect(summary.prereleaseChannelCount).toBe(3)
+  })
+})
+
+describe('getPrereleaseChannelKey', () => {
+  it('combines the version group and the channel', () => {
+    expect(getPrereleaseChannelKey('8.0.0-beta.3')).toBe('8:beta')
+    expect(getPrereleaseChannelKey('0.9.0-rc.1')).toBe('0.9:rc')
+  })
+
+  it('puts every 0.0.0 snapshot build in one channel', () => {
+    expect(getPrereleaseChannelKey('0.0.0-experimental-ad68f00c-20261219')).toBe('0.0.0')
+    expect(getPrereleaseChannelKey('0.0.0-wasm-20220921185024')).toBe('0.0.0')
+  })
+
+  it('returns null for stable and invalid versions', () => {
+    expect(getPrereleaseChannelKey('8.0.0')).toBeNull()
+    expect(getPrereleaseChannelKey('nope')).toBeNull()
+  })
+})
+
+describe('getPrereleaseChannel', () => {
+  it('returns empty string for stable versions', () => {
+    expect(getPrereleaseChannel('1.0.0')).toBe('')
+  })
+
+  it('extracts beta channel', () => {
+    expect(getPrereleaseChannel('1.0.0-beta.1')).toBe('beta')
+  })
+
+  it('extracts alpha channel', () => {
+    expect(getPrereleaseChannel('1.0.0-alpha.1')).toBe('alpha')
+  })
+
+  it('extracts rc channel', () => {
+    expect(getPrereleaseChannel('4.0.0-rc.0')).toBe('rc')
+  })
+
+  it('extracts canary channel (Next.js style)', () => {
+    expect(getPrereleaseChannel('15.3.0-canary.1')).toBe('canary')
+  })
+
+  it('handles versions with just channel name (TypeScript style)', () => {
+    expect(getPrereleaseChannel('5.8.0-beta')).toBe('beta')
+  })
+
+  it('handles versions with numerical prerelease channel name', () => {
+    expect(getPrereleaseChannel('3.0.0-0')).toBe('')
+    expect(getPrereleaseChannel('3.0.0-1')).toBe('')
   })
 })

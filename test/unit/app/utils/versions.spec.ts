@@ -5,8 +5,6 @@ import {
   compareTagRows,
   compareVersionGroupKeys,
   filterVersions,
-  getPrereleaseChannel,
-  getPrereleaseChannelKey,
   getVersionGroupKey,
   getVersionGroupLabel,
   groupPrereleaseChannels,
@@ -14,37 +12,6 @@ import {
   isUpcomingPrerelease,
   parseStableVersion,
 } from '~/utils/versions'
-
-describe('getPrereleaseChannel', () => {
-  it('returns empty string for stable versions', () => {
-    expect(getPrereleaseChannel('1.0.0')).toBe('')
-  })
-
-  it('extracts beta channel', () => {
-    expect(getPrereleaseChannel('1.0.0-beta.1')).toBe('beta')
-  })
-
-  it('extracts alpha channel', () => {
-    expect(getPrereleaseChannel('1.0.0-alpha.1')).toBe('alpha')
-  })
-
-  it('extracts rc channel', () => {
-    expect(getPrereleaseChannel('4.0.0-rc.0')).toBe('rc')
-  })
-
-  it('extracts canary channel (Next.js style)', () => {
-    expect(getPrereleaseChannel('15.3.0-canary.1')).toBe('canary')
-  })
-
-  it('handles versions with just channel name (TypeScript style)', () => {
-    expect(getPrereleaseChannel('5.8.0-beta')).toBe('beta')
-  })
-
-  it('handles versions with numerical prerelease channel name', () => {
-    expect(getPrereleaseChannel('3.0.0-0')).toBe('')
-    expect(getPrereleaseChannel('3.0.0-1')).toBe('')
-  })
-})
 
 describe('buildVersionToTagsMap', () => {
   it('builds map from simple dist-tags', () => {
@@ -540,23 +507,6 @@ describe('parseStableVersion', () => {
 
   it('returns null for versions with invalid build metadata characters', () => {
     expect(parseStableVersion('1.2.3+build/1')).toBeNull()
-  })
-})
-
-describe('getPrereleaseChannelKey', () => {
-  it('combines the version group and the channel', () => {
-    expect(getPrereleaseChannelKey('8.0.0-beta.3')).toBe('8:beta')
-    expect(getPrereleaseChannelKey('0.9.0-rc.1')).toBe('0.9:rc')
-  })
-
-  it('puts every 0.0.0 snapshot build in one channel', () => {
-    expect(getPrereleaseChannelKey('0.0.0-experimental-ad68f00c-20261219')).toBe('0.0.0')
-    expect(getPrereleaseChannelKey('0.0.0-wasm-20220921185024')).toBe('0.0.0')
-  })
-
-  it('returns null for stable and invalid versions', () => {
-    expect(getPrereleaseChannelKey('8.0.0')).toBeNull()
-    expect(getPrereleaseChannelKey('nope')).toBeNull()
   })
 })
 

@@ -109,13 +109,14 @@ describe('transformPackument', () => {
     const transformed = transformPackument(packument, '3.0.5')
 
     expect(transformed.releaseLines).toEqual({
-      hasPrereleases: false,
+      computedAt: expect.any(Number),
       lines: [
         { head: '3.0.5', isDeprecated: false, key: '3' },
         { head: '2.1.0', isDeprecated: false, key: '2' },
         { head: '1.1.0', isDeprecated: false, key: '1' },
       ],
       olderKeys: [],
+      prereleaseChannelCount: 0,
       splitsZeroMinors: false,
     })
     expect(transformed.versions['2.1.0']).toBeDefined()
