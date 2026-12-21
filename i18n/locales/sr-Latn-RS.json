@@ -290,10 +290,7 @@
     "skills": {
       "title": "Agent veštine",
       "skills_available": "{count} veština dostupna | {count} veštine dostupne | {count} veština dostupno",
-      "compatible_with": "Kompatibilno sa {tool}",
       "install": "Instalirajte",
-      "installation_method": "Metoda instalacije",
-      "learn_more": "Saznajte više",
       "available_skills": "Dostupne veštine",
       "click_to_expand": "Kliknite za proširenje",
       "no_description": "Nema opisa",
@@ -302,8 +299,7 @@
         "refs": "{count} referenca | {count} reference | {count} referenci",
         "assets": "{count} stavka | {count} stavke | {count} stavki"
       },
-      "view_source": "Pogledajte izvorni kod",
-      "skills_cli": "skills CLI"
+      "view_source": "Pogledajte izvorni kod"
     },
     "links": {
       "main": "glavno",
@@ -374,13 +370,8 @@
     },
     "security_downgrade": {
       "title": "Smanjenje poverenja",
-      "description_to_none_provenance": "Ova verzija je objavljena bez {provenance}.",
-      "description_to_none_trustedPublisher": "Ova verzija je objavljena bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ova verzija koristi {provenance}, ali ne i {trustedPublishing}.",
       "fallback_install_provenance": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poreklom.",
-      "fallback_install_trustedPublisher": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poverljivim objavljivanjem.",
-      "provenance_link_text": "poreklo",
-      "trusted_publishing_link_text": "poverljivo objavljivanje"
+      "fallback_install_trustedPublisher": "Komande za instalaciju su zaključane na {version}, poslednju verziju sa poverljivim objavljivanjem."
     },
     "keywords_title": "Ključne reči",
     "compatibility": "Kompatibilnost",
@@ -843,8 +834,7 @@
   "badges": {
     "provenance": {
       "verified": "verifikovano",
-      "verified_title": "Verifikovano poreklo",
-      "verified_via": "Verifikovano: objavljeno preko {provider}"
+      "verified_title": "Verifikovano poreklo"
     },
     "jsr": {
       "title": "takođe dostupno na JSR-u"
@@ -1102,7 +1092,6 @@
       "search_label": "Pretražite pakete",
       "search_first": "Pretražite paket...",
       "search_add": "Dodajte još jedan paket...",
-      "searching": "Pretraživanje...",
       "remove_package": "Uklonite {package}",
       "packages_selected": "{count}/{max} paketa izabrano.",
       "add_hint": "Dodajte najmanje 2 paketa za poređenje."

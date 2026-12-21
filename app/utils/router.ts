@@ -31,7 +31,7 @@ export function packageRoute(
     return {
       name: 'package',
       params: {
-        org,
+        org: org || null,
         name,
       },
       query: { semver: version },
@@ -42,7 +42,7 @@ export function packageRoute(
   return {
     name: 'package',
     params: {
-      org,
+      org: org || null,
       name,
     },
   }
@@ -69,7 +69,7 @@ export function docsRoute(packageName: string, version?: string | null): RouteLo
 /** Full version history page (`/package/.../versions`) */
 export function packageVersionsRoute(packageName: string): RouteLocationRaw {
   const { org, name } = splitPackageName(packageName)
-  return { name: 'package-versions', params: { org, name } }
+  return { name: 'package-versions', params: { org: org || null, name } }
 }
 
 export function diffRoute(
@@ -82,7 +82,7 @@ export function diffRoute(
   return {
     name: 'diff',
     params: {
-      org: org || undefined,
+      org: org || null,
       packageName: name,
       versionRange: `${fromVersion}...${toVersion}`,
     },
@@ -124,7 +124,7 @@ export function packageTimelineRoute(packageName: string, version: string): Rout
   return {
     name: 'timeline',
     params: {
-      org: org || undefined,
+      org: org || null,
       packageName: name,
       version: version.replace(/\s+/g, ''),
     },
@@ -142,7 +142,7 @@ export function packageStatsRoute(
     name: 'stats',
     hash,
     params: {
-      org: org || undefined,
+      org: org || null,
       packageName: name,
       version: version.replace(/\s+/g, ''),
     },

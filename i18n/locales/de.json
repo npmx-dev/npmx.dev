@@ -417,10 +417,7 @@
     "skills": {
       "title": "Agentenfähigkeiten",
       "skills_available": "{count} Fähigkeit verfügbar | {count} Fähigkeiten verfügbar",
-      "compatible_with": "Kompatibel mit {tool}",
       "install": "Installieren",
-      "installation_method": "Installationsmethode",
-      "learn_more": "Mehr erfahren",
       "available_skills": "Verfügbare Fähigkeiten",
       "click_to_expand": "Klicken zum Aufklappen",
       "no_description": "Keine Beschreibung",
@@ -429,8 +426,7 @@
         "refs": "{count} Referenz | {count} Referenzen",
         "assets": "{count} Asset | {count} Assets"
       },
-      "view_source": "Quelltext ansehen",
-      "skills_cli": "Skills-CLI"
+      "view_source": "Quelltext ansehen"
     },
     "links": {
       "main": "Hauptseite",
@@ -507,13 +503,8 @@
     },
     "security_downgrade": {
       "title": "Sicherheitsminderung",
-      "description_to_none_provenance": "Diese Version wurde ohne {provenance} veröffentlicht.",
-      "description_to_none_trustedPublisher": "Diese Version wurde ohne {trustedPublishing} veröffentlicht.",
-      "description_to_provenance_trustedPublisher": "Diese Version verwendet {provenance}, aber nicht {trustedPublishing}.",
       "fallback_install_provenance": "Installationsbefehle sind auf {version} fixiert, die letzte Version mit Herkunftsnachweis.",
-      "fallback_install_trustedPublisher": "Installationsbefehle sind auf {version} fixiert, die letzte Version mit vertrauenswürdiger Veröffentlichung.",
-      "provenance_link_text": "Herkunftsnachweis",
-      "trusted_publishing_link_text": "vertrauenswürdige Veröffentlichung"
+      "fallback_install_trustedPublisher": "Installationsbefehle sind auf {version} fixiert, die letzte Version mit vertrauenswürdiger Veröffentlichung."
     },
     "keywords_title": "Schlüsselwörter",
     "compatibility": "Kompatibilität",
@@ -577,8 +568,6 @@
     "timeline": {
       "load_more": "Mehr laden",
       "load_error": "Die Zeitleiste konnte nicht geladen werden. Bitte versuche es später erneut.",
-      "size_increase": "Die Installationsgröße hat sich um {percent} % ({size}) erhöht",
-      "size_decrease": "Die Installationsgröße wurde um {percent} % ({size}) reduziert",
       "dep_increase": "{count} Abhängigkeit hinzugefügt | {count} Abhängigkeiten hinzugefügt",
       "dep_decrease": "{count} Abhängigkeit entfernt | {count} Abhängigkeiten entfernt",
       "license_change": "Die Lizenz wurde von {from} auf {to} geändert",
@@ -1028,8 +1017,7 @@
   "badges": {
     "provenance": {
       "verified": "verifiziert",
-      "verified_title": "Verifizierter Herkunftsnachweis",
-      "verified_via": "Verifiziert: veröffentlicht via {provider}"
+      "verified_title": "Verifizierter Herkunftsnachweis"
     },
     "jsr": {
       "title": "auch auf JSR verfügbar"
@@ -1291,7 +1279,6 @@
       "search_label": "Nach Paketen suchen",
       "search_first": "Nach einem Paket suchen...",
       "search_add": "Weiteres Paket hinzufügen...",
-      "searching": "Suche läuft...",
       "remove_package": "{package} entfernen",
       "packages_selected": "{count}/{max} Pakete ausgewählt.",
       "add_hint": "Füge mindestens 2 Pakete zum Vergleichen hinzu."
@@ -1385,14 +1372,6 @@
         "vulnerabilities": {
           "label": "Sicherheitslücken",
           "description": "Bekannte Sicherheitsrisiken"
-        },
-        "githubStars": {
-          "label": "GitHub-Sterne",
-          "description": "Anzahl der Sterne im GitHub-Repository"
-        },
-        "githubIssues": {
-          "label": "GitHub-Issues",
-          "description": "Anzahl der Issues im GitHub-Repository"
         },
         "createdAt": {
           "label": "Erstellt am",

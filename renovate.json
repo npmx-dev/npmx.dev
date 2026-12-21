@@ -4,9 +4,9 @@
   "extends": ["github>danielroe/renovate"],
   "packageRules": [
     {
-      "description": "Group Vite+ with the Vitest packages that it pins.",
-      "groupName": "vite+",
-      "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-*", "vitest", "@vitest/*"]
+      "description": "vite-plus pins the exact Vite core build and Vitest version it is released against, so these are bumped by hand in the vite-plus catalog whenever vite-plus updates.",
+      "matchPackageNames": ["@voidzero-dev/vite-plus-*", "vitest", "@vitest/*"],
+      "enabled": false
     }
   ]
 }

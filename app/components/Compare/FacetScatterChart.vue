@@ -86,10 +86,22 @@ const chartableFacets = computed(() =>
     }),
 )
 
-const selectedFacetX = ref<ComparisonFacet>(
-  isVersionComparisonComputed.value ? 'dependencies' : 'downloads',
-)
+function defaultFacetX(): ComparisonFacet {
+  return isVersionComparisonComputed.value ? 'dependencies' : 'downloads'
+}
+
+const selectedFacetX = ref<ComparisonFacet>(defaultFacetX())
 const selectedFacetY = ref<ComparisonFacet>('installSize')
+
+// The chart stays mounted while the package list changes (cached packages keep
+// compare.vue from remounting it), so a selected facet can stop being chartable,
+// e.g. downloads once the list becomes a version comparison. Without a reset the
+// chart would be left with no valid axis.
+watchEffect(() => {
+  const available = new Set(chartableFacets.value.map(facet => facet.name))
+  if (!available.has(selectedFacetX.value)) selectedFacetX.value = defaultFacetX()
+  if (!available.has(selectedFacetY.value)) selectedFacetY.value = 'installSize'
+})
 
 const dataset = computed<VueUiScatterDatasetItem[]>(() =>
   buildCompareScatterChartDataset(
@@ -136,6 +148,9 @@ function buildExportFilename(extension: string): string {
 
 const config = computed<VueUiScatterConfig>(() => {
   return {
+    a11y: {
+      includeTable: true,
+    },
     theme: isDarkMode.value ? 'dark' : '',
     userOptions: {
       buttons: {

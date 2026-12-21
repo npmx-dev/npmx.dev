@@ -59,7 +59,8 @@ export async function createCodeHighlighter(): Promise<RendererApi['code']> {
 
   // Syntax highlighting for code blocks (uses shared highlighter)
   return ({ text, lang }: Tokens.Code) => {
-    const html = highlightCodeSync(shiki, text, lang || 'text')
+    const language = lang?.match(/^\S+/)?.[0] || 'text'
+    const html = highlightCodeSync(shiki, text, language)
     // Add copy button
     return `<div class="readme-code-block" >
   <button type="button" class="readme-copy-button" aria-label="Copy code" check-icon="i-lucide:check" copy-icon="i-lucide:copy" data-copy>
@@ -114,8 +115,11 @@ export function createLink(processLink: ProcessLinkFn): RendererApi['link'] {
     if (!resolvedHref) return resolvedText
 
     // prevents package@1.0.0 being made into an email
-    if (href.startsWith('mailto:') && !EMAIL_REGEX.test(plainText)) {
-      return resolvedText
+    if (href.startsWith('mailto:')) {
+      const email = href.slice('mailto:'.length).split('?')[0] ?? ''
+      if (!EMAIL_REGEX.test(email)) {
+        return resolvedText
+      }
     }
 
     return `<a href="${resolvedHref}"${titleAttr}${extraAttrs}>${resolvedText}</a>`

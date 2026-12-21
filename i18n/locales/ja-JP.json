@@ -457,10 +457,7 @@
     "skills": {
       "title": "エージェント スキル",
       "skills_available": "{count} 個のスキルが利用可能",
-      "compatible_with": "{tool} と互換あり",
       "install": "インストール",
-      "installation_method": "インストール方法",
-      "learn_more": "詳細はこちら",
       "available_skills": "利用可能なスキル",
       "click_to_expand": "クリックして展開",
       "no_description": "説明なし",
@@ -469,8 +466,7 @@
         "refs": "{count} 個の参照",
         "assets": "{count} 個のアセット"
       },
-      "view_source": "ソースを表示",
-      "skills_cli": "skills CLI"
+      "view_source": "ソースを表示"
     },
     "links": {
       "main": "メイン",
@@ -548,13 +544,8 @@
     },
     "security_downgrade": {
       "title": "信頼性の低下",
-      "description_to_none_provenance": "このバージョンは {provenance} なしで公開されました。",
-      "description_to_none_trustedPublisher": "このバージョンは {trustedPublishing} なしで公開されました。",
-      "description_to_provenance_trustedPublisher": "このバージョンは {provenance} を使用していますが、{trustedPublishing} は使用していません。",
       "fallback_install_provenance": "インストールコマンドは、provenanceが付与された最後のバージョン {version} に固定されています。",
-      "fallback_install_trustedPublisher": "インストールコマンドは、trusted publishingされた最後のバージョン {version} に固定されています。",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "インストールコマンドは、trusted publishingされた最後のバージョン {version} に固定されています。"
     },
     "keywords_title": "キーワード",
     "compatibility": "互換性",
@@ -618,8 +609,6 @@
     "timeline": {
       "load_more": "さらに読み込む",
       "load_error": "タイムラインの読み込みに失敗しました。後で再試行してください。",
-      "size_increase": "インストールサイズが {percent}% ({size}) 増加",
-      "size_decrease": "インストールサイズが {percent}% ({size}) 減少",
       "dep_increase": "依存関係を {count} 個追加",
       "dep_decrease": "依存関係を {count} 個削除",
       "license_change": "ライセンスを {from} から {to} に変更",
@@ -1074,8 +1063,7 @@
   "badges": {
     "provenance": {
       "verified": "検証済み",
-      "verified_title": "検証済みprovenance",
-      "verified_via": "検証済み: {provider} 経由で公開"
+      "verified_title": "検証済みprovenance"
     },
     "jsr": {
       "title": "JSRでも利用可能"
@@ -1397,7 +1385,6 @@
       "search_label": "パッケージを検索",
       "search_first": "パッケージを検索...",
       "search_add": "パッケージを追加...",
-      "searching": "検索中...",
       "remove_package": "{package} を削除",
       "packages_selected": "{count}/{max} パッケージ選択中。",
       "add_hint": "比較するには少なくとも2つのパッケージを追加してください。"
@@ -1491,18 +1478,6 @@
         "vulnerabilities": {
           "label": "脆弱性",
           "description": "既知のセキュリティ脆弱性"
-        },
-        "githubStars": {
-          "label": "GitHub Stars",
-          "description": "GitHubリポジトリのスター数"
-        },
-        "githubForks": {
-          "label": "GitHub Forks",
-          "description": "GitHubリポジトリのフォーク数"
-        },
-        "githubIssues": {
-          "label": "GitHub Issues",
-          "description": "GitHubリポジトリのIssues数"
         },
         "createdAt": {
           "label": "作成日",

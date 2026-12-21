@@ -467,10 +467,7 @@
     "skills": {
       "title": "에이전트 스킬",
       "skills_available": "사용 가능한 스킬 {count}개 | 사용 가능한 스킬 {count}개",
-      "compatible_with": "{tool}와 호환",
       "install": "설치",
-      "installation_method": "설치 방법",
-      "learn_more": "자세히 알아보기",
       "available_skills": "사용 가능한 스킬",
       "click_to_expand": "클릭해서 펼치기",
       "no_description": "설명 없음",
@@ -479,8 +476,7 @@
         "refs": "참조 {count}개 | 참조 {count}개",
         "assets": "에셋 {count}개 | 에셋 {count}개"
       },
-      "view_source": "소스 보기",
-      "skills_cli": "스킬 CLI"
+      "view_source": "소스 보기"
     },
     "links": {
       "main": "메인",
@@ -567,13 +563,8 @@
     },
     "security_downgrade": {
       "title": "신뢰도 하락",
-      "description_to_none_provenance": "이 버전은 {provenance}를 사용하지 않고 게시되었습니다.",
-      "description_to_none_trustedPublisher": "이 버전은 {trustedPublishing}를 사용하지 않고 게시되었습니다.",
-      "description_to_provenance_trustedPublisher": "이 버전은 {provenance}를 사용하지만 {trustedPublishing}를 사용하지 않습니다.",
       "fallback_install_provenance": "설치 명령은 출처가 포함된 마지막 버전인 {version}에 고정됩니다.",
-      "fallback_install_trustedPublisher": "설치 명령은 신뢰할 수 있는 게시가 포함된 마지막 버전인 {version}에 고정됩니다.",
-      "provenance_link_text": "출처",
-      "trusted_publishing_link_text": "신뢰할 수 있는 게시"
+      "fallback_install_trustedPublisher": "설치 명령은 신뢰할 수 있는 게시가 포함된 마지막 버전인 {version}에 고정됩니다."
     },
     "keywords_title": "키워드",
     "compatibility": "호환성",
@@ -638,8 +629,6 @@
       "load_more": "더 불러오기",
       "load_error": "타임라인을 불러오지 못했습니다. 나중에 다시 시도하세요.",
       "no_stable_versions": "표시할 안정 버전이 없습니다. 프리릴리스를 포함하려면 “안정 버전만”을 끄세요.",
-      "size_increase": "설치 크기가 {percent}% 증가했습니다({size})",
-      "size_decrease": "설치 크기가 {percent}% 감소했습니다({size})",
       "dep_increase": "의존성 {count}개 추가 | 의존성 {count}개 추가",
       "dep_decrease": "의존성 {count}개 제거 | 의존성 {count}개 제거",
       "license_change": "라이선스가 {from}에서 {to}(으)로 변경됨",
@@ -1107,8 +1096,7 @@
   "badges": {
     "provenance": {
       "verified": "검증됨",
-      "verified_title": "검증된 출처",
-      "verified_via": "검증됨: {provider}를 통해 게시됨"
+      "verified_title": "검증된 출처"
     },
     "jsr": {
       "title": "JSR에서도 사용 가능"
@@ -1430,7 +1418,6 @@
       "search_label": "패키지 검색",
       "search_first": "패키지 검색...",
       "search_add": "다른 패키지 추가...",
-      "searching": "검색 중...",
       "remove_package": "{package} 제거",
       "packages_selected": "{count}/{max}개 패키지 선택됨.",
       "add_hint": "비교하려면 패키지를 2개 이상 추가하세요."
@@ -1524,18 +1511,6 @@
         "vulnerabilities": {
           "label": "취약점",
           "description": "알려진 보안 취약점"
-        },
-        "githubStars": {
-          "label": "GitHub 스타",
-          "description": "GitHub 저장소의 스타 수"
-        },
-        "githubForks": {
-          "label": "GitHub 포크",
-          "description": "GitHub 저장소의 포크 수"
-        },
-        "githubIssues": {
-          "label": "GitHub 이슈",
-          "description": "GitHub 저장소의 이슈 수"
         },
         "createdAt": {
           "label": "생성일",
