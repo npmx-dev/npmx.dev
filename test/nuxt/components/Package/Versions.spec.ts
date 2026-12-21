@@ -643,6 +643,39 @@ describe('PackageVersions', () => {
   })
 
   describe('release lines', () => {
+    it('keeps versions from the packument that the loaded list does not have yet', async () => {
+      mockFetchAllPackageVersions.mockResolvedValue([
+        versionInfo('1.0.0', '2024-01-01T00:00:00.000Z'),
+      ])
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: { '2.0.0': createVersion('2.0.0'), '1.0.0': createVersion('1.0.0') },
+          distTags: { latest: '2.0.0' },
+          time: {
+            '2.0.0': '2024-02-01T00:00:00.000Z',
+            '1.0.0': '2024-01-01T00:00:00.000Z',
+          },
+          releaseLines: summary([
+            ['2', '2.0.0'],
+            ['1', '1.0.0'],
+          ]),
+        },
+      })
+
+      await component.find('[data-testid="tag-expand-button"]').trigger('click')
+
+      await vi.waitFor(() => {
+        expect(mockFetchAllPackageVersions).toHaveBeenCalled()
+        const versions = component
+          .findAll('a')
+          .filter(isVersionLink)
+          .map(l => l.text())
+        expect(versions).toContain('2.0.0')
+        expect(versions).toContain('1.0.0')
+      })
+    })
+
     it('shows one row per major with its newest version', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
@@ -1116,6 +1149,32 @@ describe('PackageVersions', () => {
       const versionLinks = component.findAll('a').filter(isVersionLink)
       const versions = versionLinks.map(l => l.text())
       expect(versions).not.toContain('3.0.0')
+    })
+
+    it('filters known versions of older lines when the full list fails to load', async () => {
+      mockFetchAllPackageVersions.mockRejectedValue(new Error('Network error'))
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: { '3.0.0': createVersion('3.0.0'), '1.0.0': createVersion('1.0.0') },
+          distTags: { latest: '3.0.0', legacy: '1.0.0' },
+          time: {
+            '3.0.0': '2024-03-01T00:00:00.000Z',
+            '1.0.0': '2024-01-01T00:00:00.000Z',
+          },
+          releaseLines: summary([['3', '3.0.0']], ['2', '1']),
+        },
+      })
+
+      await component.find('input[type="text"]').setValue('1.0.0')
+
+      await vi.waitFor(() => {
+        const versions = component
+          .findAll('a')
+          .filter(isVersionLink)
+          .map(l => l.text())
+        expect(versions).toEqual(['1.0.0'])
+      })
     })
 
     it('filters the known versions of a line when the full list fails to load', async () => {

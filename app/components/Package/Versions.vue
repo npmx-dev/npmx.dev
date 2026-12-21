@@ -116,15 +116,20 @@ const knownEntries = computed(() => {
   }))
 })
 
-const anchorVersion = computed(() =>
-  getAnchorVersion(allVersions.value ?? knownEntries.value, props.distTags),
-)
+// The loaded list can lag behind the registry, so versions known from the packument are kept
+const versionEntries = computed(() => {
+  if (!allVersions.value) return knownEntries.value
+  const loaded = new Set(allVersions.value.map(info => info.version))
+  return [...allVersions.value, ...knownEntries.value.filter(entry => !loaded.has(entry.version))]
+})
+
+const anchorVersion = computed(() => getAnchorVersion(versionEntries.value, props.distTags))
 
 // ─── Release lines ─────────────────────────────────────────────────────────────
 
 const loadedReleaseLines = computed(() =>
   allVersions.value
-    ? groupReleaseLines(allVersions.value, props.distTags, props.releaseLines?.computedAt)
+    ? groupReleaseLines(versionEntries.value, props.distTags, props.releaseLines?.computedAt)
     : null,
 )
 
@@ -172,7 +177,11 @@ const visibleLineRows = computed(() => {
 
 const olderLineRows = computed(() => {
   const loaded = loadedReleaseLines.value
-  return loaded ? loaded.lines.slice(loaded.visibleCount).map(lineToRow) : []
+  if (loaded) return loaded.lines.slice(loaded.visibleCount).map(lineToRow)
+  return releaseLinesSummary.value.olderKeys.flatMap(key => {
+    const head = knownVersionsByLineKey.value.get(key)?.[0]
+    return head ? [lineToRow({ head, key })] : []
+  })
 })
 
 const olderLinesHint = computed(() => {
@@ -186,7 +195,7 @@ const olderLinesHint = computed(() => {
 // ─── Prerelease channels ───────────────────────────────────────────────────────
 
 const prereleaseChannelRows = computed(() =>
-  groupPrereleaseChannels(allVersions.value ?? knownEntries.value, props.distTags).map(channel => ({
+  groupPrereleaseChannels(versionEntries.value, props.distTags).map(channel => ({
     id: `channel:${channel.key}`,
     label: channel.label,
     head: toVersionDisplay(channel.head),
@@ -248,11 +257,12 @@ watch(semverFilter, async newFilter => {
   }
 })
 
-const filteredVersionSet = computed(() => {
-  const versions =
-    allVersions.value?.map(info => info.version) ?? knownEntries.value.map(entry => entry.version)
-  return filterVersions(versions, semverFilter.value)
-})
+const filteredVersionSet = computed(() =>
+  filterVersions(
+    versionEntries.value.map(entry => entry.version),
+    semverFilter.value,
+  ),
+)
 
 function filterRow(row: VersionGroupRow): VersionGroupRow | null {
   const versions = row.versions.filter(v => filteredVersionSet.value.has(v.version))

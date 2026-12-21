@@ -24,10 +24,10 @@ export const SNAPSHOT_CHANNEL_KEY = '0.0.0'
  * since minors are breaking there. Once a package has reached `1.0.0`, its whole `0.x` history
  * is one line. Prereleases are left out: they belong to channels, not release lines.
  *
- * The lines down to the `latest` one are always visible. Older lines stay visible while they
- * are still maintained (a stable dist-tag points into them or they had a release within a
- * year), with at least {@link MIN_VISIBLE_LINES} and at most {@link MAX_VISIBLE_LINES} lines.
- * Deprecated lines only count when the whole package is deprecated.
+ * The visible lines are one unbroken range from the newest line. It reaches down to the `latest`
+ * line, then to the oldest maintained line (a stable dist-tag points into it or it had a release
+ * within a year), with at least {@link MIN_VISIBLE_LINES} lines and scanning at most
+ * {@link MAX_VISIBLE_LINES}. Deprecated lines only count when the whole package is deprecated.
  */
 export function groupReleaseLines(
   entries: ReleaseLineEntry[],
