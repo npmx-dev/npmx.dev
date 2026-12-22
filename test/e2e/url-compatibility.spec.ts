@@ -156,6 +156,23 @@ test.describe('npmjs.com URL Compatibility', () => {
     })
   })
 
+  test.describe('npmjs.com unknown activeTab Compatibility', () => {
+    test('/package/vue?activeTab=readme → /package/vue', async ({ page, goto }) => {
+      await goto('/package/vue?activeTab=readme', { waitUntil: 'domcontentloaded' })
+
+      await expect(page).toHaveURL(/\/package\/vue$/)
+    })
+
+    test('/package/@nuxt/kit?activeTab=readme&foo=bar → /package/@nuxt/kit?foo=bar', async ({
+      page,
+      goto,
+    }) => {
+      await goto('/package/@nuxt/kit?activeTab=readme&foo=bar', { waitUntil: 'domcontentloaded' })
+
+      await expect(page).toHaveURL(/\/package\/@nuxt\/kit\?foo=bar$/)
+    })
+  })
+
   test.describe('npmjs.com activeTab=code Compatibility', () => {
     test('/package/vue?activeTab=code → /package-code/vue/v/<latest>', async ({ page, goto }) => {
       await goto('/package/vue?activeTab=code', { waitUntil: 'domcontentloaded' })

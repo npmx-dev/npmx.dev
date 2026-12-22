@@ -5,6 +5,7 @@ import { provider } from 'std-env'
 
 const PACKAGE_FUNCTION = 'package/[...]-isr'
 const CRAWLER_FUNCTION = 'package/[...]-isr-crawler'
+const SSR_FUNCTION = '/__fallback'
 const CRAWLER_USER_AGENT =
   '.*(?:[Bb]ot|[Cc]rawl|[Ss]pider|Slurp|facebookexternalhit|Mediapartners|ia_archiver|embedly).*'
 
@@ -64,10 +65,21 @@ export function addCrawlerFunction(outputDir: string) {
   if (!route?.dest) {
     throw new Error(`[isr-fallback] could not find the route to /${PACKAGE_FUNCTION}`)
   }
-  config.routes.splice(index, 0, {
-    ...route,
-    dest: route.dest.replace(`/${PACKAGE_FUNCTION}?`, `/${CRAWLER_FUNCTION}?`),
-    has: [{ type: 'header', key: 'user-agent', value: CRAWLER_USER_AGENT }],
-  })
+  config.routes.splice(
+    index,
+    0,
+    // `activeTab` URLs always redirect, so send them straight to the server instead of ISR.
+    // Keep this before the crawler route, otherwise crawlers would still hit ISR.
+    {
+      src: route.src,
+      dest: SSR_FUNCTION,
+      has: [{ type: 'query', key: 'activeTab' }],
+    },
+    {
+      ...route,
+      dest: route.dest.replace(`/${PACKAGE_FUNCTION}?`, `/${CRAWLER_FUNCTION}?`),
+      has: [{ type: 'header', key: 'user-agent', value: CRAWLER_USER_AGENT }],
+    },
+  )
   writeFileSync(configPath, JSON.stringify(config, null, 2))
 }
