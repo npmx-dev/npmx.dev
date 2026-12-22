@@ -110,13 +110,17 @@ describe('filterVulnerabilityTreeBySources', () => {
       vulnerabilities: [
         makeVuln('GHSA-cccc-cccc-cccc', 'critical', ['osv']),
         makeVuln('UNKNOWN-1', 'unknown', ['osv']),
+        // reported by no source, so it is filtered out whatever is enabled
+        makeVuln('GHSA-dddd-dddd-dddd', 'high', []),
       ],
-      counts: { total: 2, critical: 1, high: 0, moderate: 0, low: 0 },
+      counts: { total: 3, critical: 1, high: 1, moderate: 0, low: 0 },
     }
     const tree = makeTree([mixedPkg])
     const filtered = filterVulnerabilityTreeBySources(tree, { osv: true })
     // unknown severities count toward the total but no severity bucket
-    expect(filtered.totalCounts).toEqual({ total: 2, critical: 1, high: 0, moderate: 0, low: 0 })
+    const expected = { total: 2, critical: 1, high: 0, moderate: 0, low: 0 }
+    expect(filtered.vulnerablePackages[0]!.counts).toEqual(expected)
+    expect(filtered.totalCounts).toEqual(expected)
   })
 
   it('preserves deprecated packages and scan metadata', () => {

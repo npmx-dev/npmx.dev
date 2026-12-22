@@ -106,10 +106,22 @@ describe('SecuritySourceToggle', () => {
     expect(document.activeElement).toBe(trigger.element)
   })
 
-  it('keeps menu items out of the tab order so Tab leaves the menu', async () => {
+  it('keeps menu items out of the tab order and closes the menu on Tab', async () => {
     await mountAndOpenWithKeyboard()
     for (const item of document.querySelectorAll('[role="menuitemcheckbox"]')) {
       expect(item.getAttribute('tabindex')).toBe('-1')
     }
+    const firstItem = document.querySelector<HTMLElement>('[role="menuitemcheckbox"]')!
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(firstItem)
+    })
+
+    firstItem.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
+    )
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="menu"]')).toBeNull()
+    })
   })
 })
