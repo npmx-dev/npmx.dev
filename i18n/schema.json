@@ -2347,6 +2347,9 @@
             "vulnerable": {
               "type": "string"
             },
+            "view_vulnerabilities": {
+              "type": "string"
+            },
             "outdated_major": {
               "type": "string"
             },
@@ -2359,13 +2362,10 @@
             "has_replacement": {
               "type": "string"
             },
-            "aliased_to": {
-              "type": "string"
-            },
-            "view_vulnerabilities": {
-              "type": "string"
-            },
             "vulnerabilities_count": {
+              "type": "string"
+            },
+            "aliased_to": {
               "type": "string"
             }
           },

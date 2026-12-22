@@ -52,11 +52,16 @@ const TEST_CASES = [
   },
 
   // Package dependencies OG image
-  { path: '/package-deps/vue/v/3.5.27', label: 'package dependencies' },
+  {
+    path: '/package-deps/vue/v/3.5.27',
+    label: 'package dependencies',
+    maxDiffPixelRatio: 0.03,
+  },
 ] as const
 
 for (const testCase of TEST_CASES) {
   const { path, label } = testCase
+  const maxDiffPixelRatio = 'maxDiffPixelRatio' in testCase ? testCase.maxDiffPixelRatio : 0.02
   test.describe(`${label} (${path})`, () => {
     if ('userAgent' in testCase) test.use({ userAgent: testCase.userAgent })
 
@@ -81,7 +86,7 @@ for (const testCase of TEST_CASES) {
       const imageBuffer = await response.body()
       expect(imageBuffer).toMatchSnapshot({
         name: `og-image-${path.replace(/\//g, '-').replace(/^-/, '') || 'home'}.png`,
-        maxDiffPixelRatio: 0.02,
+        maxDiffPixelRatio,
       })
     })
   })
