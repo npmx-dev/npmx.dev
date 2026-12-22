@@ -151,6 +151,17 @@ function findMatchingVulnerability(
   )
 }
 
+function compareIds(a: string | undefined, b: string | undefined): number {
+  if (a === b) return 0
+  if (a === undefined) return 1
+  if (b === undefined) return -1
+  return a < b ? -1 : 1
+}
+
+function compareFindings(a: SocketVulnerabilityFinding, b: SocketVulnerabilityFinding): number {
+  return compareIds(a.ghsaId, b.ghsaId) || compareIds(a.cveId, b.cveId) || compareIds(a.id, b.id)
+}
+
 /**
  * Merge Socket vulnerability findings into the OSV results. Findings for the
  * same advisory (matched by GHSA/CVE id or alias) are merged into a single
@@ -185,8 +196,11 @@ function mergeSocketFindings(
 
     // findings naming a GHSA go first: they link GHSA and CVE ids, so a
     // CVE-only finding for the same advisory can then match instead of
-    // becoming a duplicate entry just because Socket listed it earlier
-    const ordered = [...findings].sort((a, b) => Number(!a.ghsaId) - Number(!b.ghsaId))
+    // becoming a duplicate entry just because Socket listed it earlier. The
+    // rest of the order is canonical rather than Socket's, because an earlier
+    // finding binds a record whose aliases are ambiguous between advisories,
+    // and the result must not depend on the order Socket happened to list them
+    const ordered = [...findings].sort(compareFindings)
     for (const finding of ordered) {
       const existing = findMatchingVulnerability(entry.vulnerabilities, finding, bindings)
       if (existing) {
