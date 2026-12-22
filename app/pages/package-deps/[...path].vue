@@ -96,7 +96,11 @@ watch(
 const displayVersion = computed(() => pkg.value?.requestedVersion ?? null)
 
 const isPkgLoading = computed(
-  () => resolvedPending.value || pkgStatus.value === 'idle' || pkgStatus.value === 'pending',
+  () =>
+    resolvedPending.value ||
+    pkgStatus.value === 'idle' ||
+    pkgStatus.value === 'pending' ||
+    (pkgStatus.value === 'success' && !displayVersion.value),
 )
 
 const sections = computed(() => getPackageDependencySections(displayVersion.value))
