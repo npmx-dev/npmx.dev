@@ -222,9 +222,12 @@ export default defineConfig({
     sortImports: {
       newlinesBetween: false,
       groups: [
-        'type-internal',
+        'type-builtin',
         'type-external',
-        ['value-builtin', 'value-external'],
+        'type-internal',
+        ['type-parent', 'type-sibling', 'type-index'],
+        'value-builtin',
+        'value-external',
         'value-internal',
         ['value-parent', 'value-sibling', 'value-index'],
         'unknown',
