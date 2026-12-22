@@ -1,4 +1,4 @@
-export type KeytraceProfile = {
+type KeytraceProfile = {
   name: string
   avatar: string
   banner?: string
