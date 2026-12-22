@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vite-plus/test'
-import { getExecutableInfo, getRunCommand, getRunCommandParts } from '~/utils/run-command'
-import { isBinaryOnlyPackage, isCreatePackage } from '#shared/utils/binary-detection'
 import type { JsrPackageInfo } from '#shared/types/jsr'
+import { describe, expect, it } from 'vite-plus/test'
+import { isBinaryOnlyPackage, isCreatePackage } from '#shared/utils/binary-detection'
+import { getExecutableInfo, getRunCommand, getRunCommandParts } from '~/utils/run-command'
 
 describe('executable detection and run commands', () => {
   const jsrNotAvailable: JsrPackageInfo = { exists: false }

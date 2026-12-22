@@ -1,16 +1,12 @@
 import type { EvolutionOptions } from '~/types/chart'
-
 import { mapWithConcurrency } from '#shared/utils/async'
-
 import {
   buildDailyEvolution,
   buildMonthlyEvolution,
   buildWeeklyEvolution,
   buildYearlyEvolution,
 } from '~/utils/chart-data-buckets'
-
 import { addDays, parseIsoDate, toIsoDate } from '~/utils/date'
-
 import {
   mergeDailyPoints,
   splitIsoRangeIntoChunksInclusive,

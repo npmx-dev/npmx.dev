@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it } from 'vite-plus/test'
 import { LinkBase } from '#components'
 
 async function getPrefetchOn(to: string) {

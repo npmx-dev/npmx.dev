@@ -24,9 +24,9 @@
  * and the DNS check together make exploitation significantly harder.
  */
 
+import ipaddr from 'ipaddr.js'
 import { createHmac } from 'node:crypto'
 import { lookup } from 'node:dns/promises'
-import ipaddr from 'ipaddr.js'
 
 /** Trusted image domains that don't need proxying (first-party or well-known CDNs) */
 export const TRUSTED_IMAGE_DOMAINS = [

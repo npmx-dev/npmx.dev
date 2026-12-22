@@ -1,5 +1,5 @@
-import { CACHE_MAX_AGE_ONE_HOUR, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 import { resolvePackageReadmeSource } from '#server/utils/readme-loaders'
+import { CACHE_MAX_AGE_ONE_HOUR, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 
 /**
  * Returns rendered README HTML for a package.

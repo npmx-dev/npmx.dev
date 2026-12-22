@@ -1,5 +1,5 @@
-import type { MaybeRefOrGetter } from 'vue'
 import type { PackageLikes, PackageLikeStatus, PublicPackageLikes } from '#shared/types/social'
+import type { MaybeRefOrGetter } from 'vue'
 import { useAtproto } from '~/composables/atproto/useAtproto'
 import { useModal } from '~/composables/useModal'
 import { togglePackageLike } from '~/utils/atproto/likes'

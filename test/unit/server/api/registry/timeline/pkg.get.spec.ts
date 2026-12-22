@@ -1,6 +1,6 @@
-import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
-import { createError, type H3Event } from 'h3'
 import type { Packument, PackumentVersion } from '#shared/types/npm-registry'
+import { createError, type H3Event } from 'h3'
+import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
 
 const fetchNpmPackageMock = vi.fn()
 vi.stubGlobal('fetchNpmPackage', fetchNpmPackageMock)

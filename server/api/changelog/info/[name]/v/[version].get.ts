@@ -1,8 +1,8 @@
 import type { ExtendedPackageJson } from '#shared/utils/package-analysis'
-import { VersionSchema, PackageNameSchema } from '#shared/schemas/package'
-import { ERROR_PACKAGE_DETECT_CHANGELOG, NPM_REGISTRY } from '#shared/utils/constants'
 import * as v from 'valibot'
 import { detectChangelog } from '~~/server/utils/changelog/detectChangelog'
+import { VersionSchema, PackageNameSchema } from '#shared/schemas/package'
+import { ERROR_PACKAGE_DETECT_CHANGELOG, NPM_REGISTRY } from '#shared/utils/constants'
 
 function getChangelogRouteParams(event: Parameters<typeof getRouterParam>[0]) {
   const org = getRouterParam(event, 'org')

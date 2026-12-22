@@ -1,8 +1,7 @@
-import crypto from 'node:crypto'
-import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
 import type { CorsOptions } from 'h3-next'
+import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
+import crypto from 'node:crypto'
 import * as v from 'valibot'
-
 import type {
   ConnectorState,
   PendingOperation,
@@ -32,6 +31,8 @@ const _endpointCheck: AssertEndpointsImplemented<
   | 'GET /user/orgs'
 > = true
 void _endpointCheck
+// Read version from package.json
+import pkg from '../package.json' with { type: 'json' }
 import { logDebug, logError } from './logger.ts'
 import {
   getNpmUser,
@@ -68,9 +69,6 @@ import {
   safeParse,
   validateOperationParams,
 } from './schemas.ts'
-
-// Read version from package.json
-import pkg from '../package.json' with { type: 'json' }
 
 export const CONNECTOR_VERSION = pkg.version
 

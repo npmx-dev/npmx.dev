@@ -8,8 +8,8 @@
  */
 
 import type { DenoDocNode } from '#shared/types/deno-doc'
-import type { MergedSymbol, SymbolLookup } from './types'
 import { cleanSymbolName, createMemberId, createSymbolId } from './text'
+import type { MergedSymbol, SymbolLookup } from './types'
 
 /**
  * Flatten namespace elements into top-level nodes for easier display.

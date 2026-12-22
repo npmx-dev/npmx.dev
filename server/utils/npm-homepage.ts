@@ -1,6 +1,6 @@
+import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
 import type { H3Event } from 'h3'
 import * as v from 'valibot'
-import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
 import { isAllowedImageUrl, toProxiedImageUrl } from '#server/utils/image-proxy'
 import { fetchNpmPackage } from '#server/utils/npm'
 import { CACHE_MAX_AGE_ONE_DAY, MICROLINK_API } from '#shared/utils/constants'

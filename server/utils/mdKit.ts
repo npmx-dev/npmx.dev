@@ -6,11 +6,11 @@ import {
   type Marked,
   marked,
 } from 'marked'
-import { highlightCodeSync } from './shiki'
-import { decodeHtmlEntities, stripHtmlTags, slugify } from '#shared/utils/html'
-import { escapeHtml } from './docs/text'
 import sanitizeHtml, { type IOptions } from 'sanitize-html'
 import { hasProtocol } from 'ufo'
+import { decodeHtmlEntities, stripHtmlTags, slugify } from '#shared/utils/html'
+import { escapeHtml } from './docs/text'
+import { highlightCodeSync } from './shiki'
 
 /// for marked
 

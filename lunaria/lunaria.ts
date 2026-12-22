@@ -1,6 +1,6 @@
-import process from 'node:process'
 import { createLunaria } from '@lunariajs/core'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import process from 'node:process'
 import { countryLocaleVariants, currentLocales } from '../config/i18n.ts'
 import type { I18nStatus } from '../shared/types/i18n-status.ts'
 

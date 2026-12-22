@@ -1,6 +1,6 @@
 import type { ExtendedPackageJson, TypesPackageInfo } from '#shared/utils/package-analysis'
-import { Buffer } from 'node:buffer'
 import { getLatestVersion } from 'fast-npm-meta'
+import { Buffer } from 'node:buffer'
 import { flattenFileTree } from '#server/utils/import-resolver'
 
 export const FILE_TREE_CACHE_MAX_BYTES = 8 * 1024 * 1024

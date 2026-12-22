@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-import process from 'node:process'
-import { spawn } from 'node:child_process'
-import { styleText } from 'node:util'
 import * as p from '@clack/prompts'
 import { defineCommand, runMain } from 'citty'
+import { spawn } from 'node:child_process'
+import process from 'node:process'
+import { styleText } from 'node:util'
 import { serve } from 'srvx'
-import { createConnectorApp, generateToken, CONNECTOR_VERSION } from './server.ts'
-import { getNpmUser, NPM_REGISTRY_URL } from './npm-client.ts'
 import { initLogger, showToken, logInfo, logWarning, logError } from './logger.ts'
+import { getNpmUser, NPM_REGISTRY_URL } from './npm-client.ts'
 import { resolveNpmProcessCommand } from './npm-process.ts'
+import { createConnectorApp, generateToken, CONNECTOR_VERSION } from './server.ts'
 
 const DEFAULT_PORT = 31415
 const DEFAULT_FRONTEND_URL = 'https://npmx.dev/'

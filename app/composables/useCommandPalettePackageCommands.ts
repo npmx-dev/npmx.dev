@@ -1,9 +1,9 @@
-// @unocss-include
-import type { MaybeRefOrGetter } from 'vue'
 import type {
   CommandPaletteContextCommandInput,
   CommandPalettePackageContext,
 } from '~/types/command-palette'
+// @unocss-include
+import type { MaybeRefOrGetter } from 'vue'
 import { downloadPackageTarball } from '~/utils/package-download'
 
 function activeLabel(isCurrentRoute: boolean, label: string) {

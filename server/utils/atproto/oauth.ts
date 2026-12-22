@@ -1,12 +1,15 @@
+import type { UserServerSession } from '#shared/types/userSession'
 import type {
   OAuthClientMetadata,
   OAuthRedirectUri,
   OAuthSession,
   WebUri,
 } from '@atproto/oauth-client-node'
-import { JoseKey, Keyset, oauthRedirectUriSchema, webUriSchema } from '@atproto/oauth-client-node'
 import type { EventHandlerRequest, H3Event, SessionManager } from 'h3'
+import { JoseKey, Keyset, oauthRedirectUriSchema, webUriSchema } from '@atproto/oauth-client-node'
 import { NodeOAuthClient, AtprotoDohHandleResolver } from '@atproto/oauth-client-node'
+// @ts-expect-error virtual file from oauth module
+import { clientUri } from '#oauth/config'
 import { getOAuthLock } from '#server/utils/atproto/lock'
 import { oauthFetch, pdsFetch } from '#server/utils/atproto/pds-fetch'
 import { useOAuthStorage } from '#server/utils/atproto/storage'
@@ -16,9 +19,6 @@ import {
   useServerSession,
 } from '#server/utils/server-session'
 import { LIKES_SCOPE, PROFILE_SCOPE } from '#shared/utils/constants'
-import type { UserServerSession } from '#shared/types/userSession'
-// @ts-expect-error virtual file from oauth module
-import { clientUri } from '#oauth/config'
 
 // TODO: If you add writing a new record you will need to add a scope for it
 export const scope = `atproto ${LIKES_SCOPE} ${PROFILE_SCOPE}`

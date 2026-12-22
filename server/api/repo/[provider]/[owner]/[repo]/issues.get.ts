@@ -1,6 +1,6 @@
+import { getRepoRef, repoCacheKey } from '#server/utils/repo-route'
 import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 import { createForgeProvider, toForgeRepoRef } from '#shared/utils/forges'
-import { getRepoRef, repoCacheKey } from '#server/utils/repo-route'
 
 export interface RepoIssueCountResponse {
   owner: string

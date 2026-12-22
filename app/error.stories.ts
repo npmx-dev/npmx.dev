@@ -1,6 +1,6 @@
-import Error from './error.vue'
-import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import type { NuxtError } from '#app'
+import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import Error from './error.vue'
 
 const meta = {
   title: 'pages/error',

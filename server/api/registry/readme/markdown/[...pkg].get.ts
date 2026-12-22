@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3'
-import { ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 import { resolvePackageReadmeSource } from '#server/utils/readme-loaders'
+import { ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 
 export default async function getMarkdownReadme(event: H3Event) {
   try {

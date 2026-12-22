@@ -1,5 +1,5 @@
-import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createError } from 'h3'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 vi.stubGlobal('encodePackageName', (name: string) => {
   if (name.startsWith('@')) return `@${encodeURIComponent(name.slice(1))}`

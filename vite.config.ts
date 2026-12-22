@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite-plus'
 import { defineVitestProject } from '@nuxt/test-utils/config'
-import { playwright } from 'vite-plus/test/browser-playwright'
 import { createRequire } from 'node:module'
+import { defineConfig } from 'vite-plus'
+import { playwright } from 'vite-plus/test/browser-playwright'
 
 const rootDir = import.meta.dirname
 

@@ -1,5 +1,5 @@
-import type { H3Event } from 'h3'
 import type { UserServerSession } from '#shared/types/userSession'
+import type { H3Event } from 'h3'
 import { deleteCookie, getCookie, getHeader, setCookie, useSession } from 'h3'
 import {
   CACHE_MAX_AGE_ONE_DAY,

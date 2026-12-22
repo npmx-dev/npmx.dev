@@ -9,7 +9,6 @@ import type {
   OsvAffected,
   OsvRange,
 } from '#shared/types/dependency-analysis'
-import { mapWithConcurrency } from '#shared/utils/async'
 import {
   compare,
   isGreaterThanOrEqual,
@@ -18,6 +17,7 @@ import {
   isValidRange,
   satisfies,
 } from 'verkit'
+import { mapWithConcurrency } from '#shared/utils/async'
 
 const OSV_QUERY_API = 'https://api.osv.dev/v1/query'
 const OSV_QUERY_BATCH_API = 'https://api.osv.dev/v1/querybatch'

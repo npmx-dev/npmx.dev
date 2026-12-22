@@ -1,8 +1,11 @@
-import { randomUUID } from 'node:crypto'
-import { getDownloadChartGaps } from '#shared/utils/download-chart-gaps'
 import { createError } from 'h3'
+import { randomUUID } from 'node:crypto'
 import { createStaticVueUiXy } from 'vue-data-ui/ssr/vue-ui-xy'
 import { mergeConfigs } from 'vue-data-ui/utils'
+import { fetchDownloadsEvolution } from '~~/server/utils/download-evolution'
+import { getDownloadChartGaps } from '#shared/utils/download-chart-gaps'
+import { createLastDatapointLabelsSvg } from '#shared/utils/download-chart-last-label'
+import { resolveEmbedChartColors } from '#shared/utils/embed-chart-colors'
 import {
   generateWatermarkLogo,
   LOCALES_WITH_EXTRA_SPACE,
@@ -13,11 +16,8 @@ import {
   isMissingDownloadValue,
   isLargeDownloadSeries,
 } from '#shared/utils/trends-chart'
-import { resolveEmbedChartColors } from '#shared/utils/embed-chart-colors'
 import { OKLCH_NEUTRAL_FALLBACK } from '~/utils/colors'
 import { getEffectiveEndDateIso, isLastDayOfMonth, isLastDayOfYear } from '~/utils/date'
-import { fetchDownloadsEvolution } from '~~/server/utils/download-evolution'
-import { createLastDatapointLabelsSvg } from '#shared/utils/download-chart-last-label'
 
 type FetchGranularity = 'day' | 'week' | 'month' | 'year'
 type ChartGranularity = 'daily' | 'weekly' | 'monthly' | 'yearly'

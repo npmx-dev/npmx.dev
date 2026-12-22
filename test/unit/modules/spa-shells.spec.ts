@@ -7,12 +7,12 @@ vi.mock('nuxt/kit', () => ({
   defineNuxtModule: <T>(module: T) => module,
 }))
 
+import { UNFURL_USER_AGENT_PATTERN } from '#shared/utils/unfurl'
 import {
   addSpaShellRoutes,
   CLIENT_ONLY_ROUTES,
   routeToVercelSrc,
 } from '../../../modules/spa-shells'
-import { UNFURL_USER_AGENT_PATTERN } from '#shared/utils/unfurl'
 
 const isClientOnly = (path: string) =>
   CLIENT_ONLY_ROUTES.some(route => new RegExp(routeToVercelSrc(route)).test(path))

@@ -1,9 +1,9 @@
-import type { LookupFunction } from 'node:net'
+import { createSafeFetch } from '@atproto-labs/fetch-node'
 import { Client } from '@atproto/lex'
 import { describe, expect, it, vi } from 'vite-plus/test'
-import { createSafeFetch } from '@atproto-labs/fetch-node'
 import { OAUTH_FETCH_OPTIONS, PDS_FETCH_OPTIONS, pdsFetch } from '#server/utils/atproto/pds-fetch'
 import * as app from '#shared/types/lexicons/app'
+import type { LookupFunction } from 'node:net'
 
 /** A lookup that resolves every hostname to loopback. */
 const loopbackLookup = ((_hostname, _options, callback) => {

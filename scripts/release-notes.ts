@@ -10,9 +10,9 @@
  * Set GITHUB_TOKEN for higher API rate limits.
  */
 
+import { getGitDiff, loadChangelogConfig, parseCommits, generateMarkDown } from 'changelogen'
 import process from 'node:process'
 import { $fetch } from 'ofetch'
-import { getGitDiff, loadChangelogConfig, parseCommits, generateMarkDown } from 'changelogen'
 
 const REPO = 'npmx-dev/npmx.dev'
 const MAX_RELEASE_BODY_LENGTH = 120_000

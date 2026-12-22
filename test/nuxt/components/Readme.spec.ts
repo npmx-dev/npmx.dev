@@ -1,6 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it, onTestFinished } from 'vite-plus/test'
+import { nextTick } from 'vue'
 import Readme from '~/components/Readme.vue'
 
 const darkImage = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="black"/></svg>')}`
