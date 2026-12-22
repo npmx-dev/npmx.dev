@@ -7,6 +7,7 @@ import { getFileUrls } from '~~/server/utils/changelog/fileUrls'
 import { changelogRenderer } from '~~/server/utils/changelog/markdown'
 import { createRepoInfo } from '~~/server/utils/changelog/mdRepoInfo'
 import { validateHostWithValibot } from '~~/server/utils/changelog/validateHost'
+import { getOwnerParam } from '~~/server/utils/repo-route'
 import {
   ERROR_CHANGELOG_FILE_FAILED,
   ERROR_THROW_INCOMPLETE_PARAM,
@@ -17,7 +18,7 @@ export default defineCachedHandler(
     const provider = getRouterParam(event, 'provider') as ProviderId
     const repo = getRouterParam(event, 'repo')
     // A GitLab subgroup owner arrives encoded as one segment (`group%2Fsub`).
-    const owner = getRouterParam(event, 'owner', { decode: true })
+    const owner = getOwnerParam(event)
     const path = getRouterParam(event, 'path')
 
     const rawQuery = getQuery(event)

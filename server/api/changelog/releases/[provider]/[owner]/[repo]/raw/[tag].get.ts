@@ -5,6 +5,7 @@ import { createError } from 'nuxt/server'
 import { $fetch } from 'ofetch'
 import * as v from 'valibot'
 import { validateHostWithValibot } from '~~/server/utils/changelog/validateHost'
+import { getOwnerParam } from '~~/server/utils/repo-route'
 import { GithubReleaseCollectionSchama } from '~~/shared/schemas/changelog/release'
 import { ERROR_THROW_INCOMPLETE_PARAM } from '~~/shared/utils/constants'
 import { createForgeProvider, toForgeRepoRef } from '~~/shared/utils/forges'
@@ -16,7 +17,7 @@ export default defineCachedHandler(
     const provider = getRouterParam(event, 'provider') as ProviderId
     const repo = getRouterParam(event, 'repo')
     // A GitLab subgroup owner arrives encoded as one segment (`group%2Fsub`).
-    const owner = getRouterParam(event, 'owner', { decode: true })
+    const owner = getOwnerParam(event)
     let tag = getRouterParam(event, 'tag')
 
     const rawQuery = getQuery(event)

@@ -2,15 +2,14 @@ import type { H3Event } from 'nitro/h3'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const createForgeProviderMock = vi.hoisted(() => vi.fn())
-const getRouterParamMock = vi.hoisted(() => vi.fn())
 const getQueryMock = vi.hoisted(() => vi.fn())
 
 vi.mock('nitro/cache', () => ({
   defineCachedHandler: (fn: Function) => fn,
 }))
 
-vi.mock('nitro/h3', () => ({
-  getRouterParam: getRouterParamMock,
+vi.mock('nitro/h3', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   getQuery: getQueryMock,
 }))
 
@@ -28,7 +27,7 @@ const issuesHandler = (await import('#server/api/repo/[provider]/[owner]/[repo]/
   .default
 const { repoCacheKey } = await import('#server/utils/repo-route')
 
-const fakeEvent = {} as H3Event
+let fakeEvent = { context: { params: {} as Record<string, string> } } as unknown as H3Event
 
 function params({
   provider = 'gitlab',
@@ -39,14 +38,9 @@ function params({
   owner?: string
   repo?: string
 } = {}) {
-  getRouterParamMock.mockImplementation(
-    (_event: unknown, name: string, options?: { decode?: boolean }) => {
-      if (name === 'provider') return provider
-      if (name === 'owner') return options?.decode ? decodeURIComponent(owner) : owner
-      if (name === 'repo') return repo
-      return undefined
-    },
-  )
+  fakeEvent = {
+    context: { params: { provider, owner, repo } },
+  } as unknown as H3Event
 }
 
 describe('issues route', () => {
@@ -114,6 +108,35 @@ describe('issues route', () => {
       state: 'open',
       perPage: 1,
     })
+  })
+
+  it('decodes a subgroup owner once for the forge request', async () => {
+    params({ provider: 'gitlab', owner: 'group%2Fsub', repo: 'project' })
+    const page = vi.fn().mockResolvedValue({ total: 4 })
+    const threads = vi.fn(() => ({ page }))
+    createForgeProviderMock.mockResolvedValue({ can: () => true, search: { threads } })
+
+    await expect(issuesHandler(fakeEvent)).resolves.toEqual({
+      owner: 'group/sub',
+      repo: 'project',
+      issues: 4,
+    })
+    expect(threads).toHaveBeenCalledWith({
+      repo: { provider: 'gitlab', owner: 'group/sub', repo: 'project', host: 'gitlab.com' },
+      kind: 'issue',
+      state: 'open',
+      perPage: 1,
+    })
+  })
+
+  it('rejects a malformed percent-encoded owner with 400', async () => {
+    params({ provider: 'gitlab', owner: 'group%ZZsub', repo: 'project' })
+
+    await expect(issuesHandler(fakeEvent)).rejects.toEqual({
+      status: 400,
+      statusText: 'Invalid owner parameter.',
+    })
+    expect(createForgeProviderMock).not.toHaveBeenCalled()
   })
 
   it('reports a forge failure as a bad gateway', async () => {

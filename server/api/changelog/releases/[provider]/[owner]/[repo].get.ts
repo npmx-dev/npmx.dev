@@ -9,6 +9,7 @@ import * as v from 'valibot'
 import { changelogRenderer } from '~~/server/utils/changelog/markdown'
 import { createRepoInfo } from '~~/server/utils/changelog/mdRepoInfo'
 import { validateHostWithValibot } from '~~/server/utils/changelog/validateHost'
+import { getOwnerParam } from '~~/server/utils/repo-route'
 import { GithubReleaseCollectionSchama } from '~~/shared/schemas/changelog/release'
 import {
   ERROR_CHANGELOG_RELEASES_FAILED,
@@ -23,7 +24,7 @@ export default defineCachedHandler(
     const provider = getRouterParam(event, 'provider') as ProviderId
     const repo = getRouterParam(event, 'repo')
     // A GitLab subgroup owner arrives encoded as one segment (`group%2Fsub`).
-    const owner = getRouterParam(event, 'owner', { decode: true })
+    const owner = getOwnerParam(event)
 
     if (!repo || !provider || !owner) {
       throw createError({

@@ -6,6 +6,17 @@ import * as v from 'valibot'
 import { validateHostWithValibot } from '#server/utils/changelog/validateHost'
 import { isProviderId, providerNeedsHost } from '#shared/utils/git-providers'
 
+/** Reads the raw `owner` router param and decodes it once (h3 v2 preserves `%2F`). */
+export function getOwnerParam(event: HTTPEvent): string | undefined {
+  const raw = getRouterParam(event, 'owner')
+  if (!raw) return raw
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    throw createError({ status: 400, statusText: 'Invalid owner parameter.' })
+  }
+}
+
 /** Reads and validates the provider, owner, repo and optional host of a repo route. */
 export function getRepoRef(event: HTTPEvent): RepoRef {
   const provider = getRouterParam(event, 'provider')
@@ -13,7 +24,7 @@ export function getRepoRef(event: HTTPEvent): RepoRef {
     throw createError({ status: 400, statusText: 'Unknown git provider.' })
   }
 
-  const owner = getRouterParam(event, 'owner', { decode: true })
+  const owner = getOwnerParam(event)
   const repo = getRouterParam(event, 'repo')
   if (!owner || !repo) {
     throw createError({
