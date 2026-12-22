@@ -524,8 +524,8 @@ importers:
         specifier: 0.6.2
         version: 0.6.2(magicast@0.5.5)
       chromatic:
-        specifier: 18.19.1
-        version: 18.19.1
+        specifier: 19.0.3
+        version: 19.0.3
       eslint-plugin-regexp:
         specifier: 3.3.3
         version: 3.3.3(eslint@10.16.0)
@@ -5954,8 +5954,8 @@ packages:
     resolution: {integrity: sha512-DdCUGv60+pqzfkIoaZhg1n+tbyRB7BpSoBgcTX0d+rIVjrOqOC0VjBjkqMN207DzuCyzSpKOS4rqNCTS7VMCpA==}
     engines: {node: '>= 20.19.0'}
 
-  chromatic@18.19.1:
-    resolution: {integrity: sha512-ejQXqLqce09Wb1SagdT9/lKKD1nntX2g6Y8ZonBl9y8RftjOTgP22lYmQLHJU0dYssGLWt+PjymlQIM4khAIqw==}
+  chromatic@19.0.3:
+    resolution: {integrity: sha512-PgMMOw6+FG4QVIF6XJ4Wz02SVOJa+su+e0nGlu7Ue0CFuE2GZHchqN1IsKjcpaOgReozVj/kcfN9RV7GlNopdQ==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -16534,7 +16534,7 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
-  chromatic@18.19.1:
+  chromatic@19.0.3:
     dependencies:
       semver: 7.8.6
 
