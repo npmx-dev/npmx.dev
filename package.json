@@ -155,7 +155,7 @@
     "schema-dts": "2.1.0",
     "storybook": "catalog:storybook",
     "storybook-i18n": "catalog:storybook",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "unplugin-vue-markdown": "32.1.1",
     "vite": "catalog:vite-plus",
     "vue-i18n-extract": "2.0.7",
