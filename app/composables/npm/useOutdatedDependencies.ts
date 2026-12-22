@@ -1,4 +1,5 @@
 import type { PackageVersionsInfo } from 'fast-npm-meta'
+import type { DependencySpec } from '~/utils/npm/package-dependency-sections'
 import { getVersionsBatch } from 'fast-npm-meta'
 import {
   difference,
@@ -14,7 +15,6 @@ import {
   type OutdatedDependencyInfo,
   constraintIncludesPrerelease,
 } from '~/utils/npm/problematic-dependencies'
-import type { DependencySpec } from '~/utils/npm/package-dependency-sections'
 
 export function resolveOutdated(
   versions: string[],

@@ -1,6 +1,6 @@
+import type { VulnerabilityTreeResult } from '#shared/types/dependency-analysis'
 import { describe, expect, it } from 'vite-plus/test'
 import { getDeprecatedDepInfo, getVulnerableDepInfo } from '~/utils/npm/problematic-dependencies'
-import type { VulnerabilityTreeResult } from '#shared/types/dependency-analysis'
 
 describe('problematic dependencies utils', () => {
   describe('getDeprecatedDepInfo', () => {

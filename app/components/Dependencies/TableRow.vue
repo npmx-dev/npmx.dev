@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PackageDependencyItem } from '#shared/types/package-dependencies'
-import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import type { ColumnConfig, StructuredFilters } from '#shared/types/preferences'
+import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { DEFAULT_COLUMNS, DEFAULT_FILTERS } from '#shared/types/preferences'
 import { getVersionClass, getOutdatedTooltip } from '~/utils/npm/problematic-dependencies'
 

@@ -1,6 +1,6 @@
 import type { DirectDependencyHealthResult } from '#shared/types/dependency-analysis'
-import { DIRECT_DEPS_HEALTH_MAX } from '#shared/utils/constants'
 import type { DependencySpec } from '~/utils/npm/package-dependency-sections'
+import { DIRECT_DEPS_HEALTH_MAX } from '#shared/utils/constants'
 
 const EMPTY_HEALTH: DirectDependencyHealthResult = {
   vulnerable: {},

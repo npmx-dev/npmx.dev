@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { type PackageJsonDependency, getDependencyKey } from '~/utils/parse-package-json-deps'
 import { useRouteQuery } from '@vueuse/router'
+import { type PackageJsonDependency, getDependencyKey } from '~/utils/parse-package-json-deps'
 
 definePageMeta({
   name: 'tools-deps-stats',

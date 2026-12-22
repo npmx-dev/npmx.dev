@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PackageDependencyItem } from '#shared/types/package-dependencies'
-import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import type { StructuredFilters } from '#shared/types/preferences'
+import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { DEFAULT_FILTERS } from '#shared/types/preferences'
 
 const props = defineProps<{

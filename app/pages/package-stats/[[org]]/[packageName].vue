@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { CACHE_CONTROL_PAGE_HOUR, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { isExactVersion } from '#shared/utils/npm'
 import {
   getPackageDependencySections,
   getNormalizedDependenciesFromPackageVersion,
 } from '~/utils/npm/package-dependency-sections'
-import { CACHE_CONTROL_PAGE_HOUR, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
-import { isExactVersion } from '#shared/utils/npm'
 
 definePageMeta({
   name: 'stats',

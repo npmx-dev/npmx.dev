@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { getOutdatedTooltip, getVersionClass } from '~/utils/npm/problematic-dependencies'
-import { normalizeDependencies } from '~/utils/npm/package-dependency-sections'
 import type { RouteLocationRaw } from 'vue-router'
+import { normalizeDependencies } from '~/utils/npm/package-dependency-sections'
+import { getOutdatedTooltip, getVersionClass } from '~/utils/npm/problematic-dependencies'
 
 const props = defineProps<{
   packageName: string

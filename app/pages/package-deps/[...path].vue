@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
-import { setResponseHeader } from 'h3'
-import { DEFAULT_FILTERS } from '#shared/types/preferences'
 import type { DepSectionId, DependencySortOption } from '#shared/types/package-dependencies'
+import { setResponseHeader } from 'h3'
+import { debounce } from 'perfect-debounce'
+import { DEFAULT_FILTERS } from '#shared/types/preferences'
 import { assertValidPackageName } from '#shared/utils/npm'
 import { normalizeSearchParam } from '#shared/utils/url'
-import { debounce } from 'perfect-debounce'
 import {
   getDefaultDependencySection,
   getPackageDependencySections,

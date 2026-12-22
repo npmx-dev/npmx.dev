@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import type { VulnerabilityTreeResult } from '#shared/types/dependency-analysis'
+import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { getVulnerableDepInfo, getDeprecatedDepInfo } from '~/utils/npm/problematic-dependencies'
 
 const props = defineProps<{

@@ -7,9 +7,8 @@ import type {
   SortOption,
   StructuredFilters,
 } from '#shared/types/preferences'
-import { buildSortOption, parseSortOption, toggleDirection } from '#shared/types/preferences'
-
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
+import { buildSortOption, parseSortOption, toggleDirection } from '#shared/types/preferences'
 
 const props = defineProps<{
   results: NpmSearchResult[]

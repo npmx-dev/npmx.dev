@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 import type { StructuredFilters } from '#shared/types/preferences'
-import { getOutdatedTooltip, getVersionClass } from '~/utils/npm/problematic-dependencies'
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
+import { getOutdatedTooltip, getVersionClass } from '~/utils/npm/problematic-dependencies'
 
 const props = defineProps<{
   /** The search result object containing package data */
