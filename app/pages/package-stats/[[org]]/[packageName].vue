@@ -27,10 +27,7 @@ usePageCacheControl(
 
 const { data: resolvedVersion } = await useResolvedVersion(packageName, version)
 
-const { data: pkg, status: packageStatus } = await usePackage(
-  packageName,
-  () => resolvedVersion.value ?? version.value,
-)
+const { data: pkg, status: packageStatus } = await usePackage(packageName, version)
 
 const versionUnavailable = computed(
   () => packageStatus.value === 'success' && pkg.value && !pkg.value.requestedVersion,

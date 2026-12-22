@@ -14,7 +14,7 @@ const { t } = useI18n()
 
 const { packageName, requestedVersion } = usePackageRoute()
 
-const { data: pkg } = usePackage(packageName, null, { server: false })
+const { data: pkg } = await usePackage(packageName, requestedVersion, { lazy: false })
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 
