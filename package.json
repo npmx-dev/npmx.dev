@@ -148,6 +148,7 @@
     "image-meta": "0.3.1",
     "knip": "6.57.0",
     "markdown-it-anchor": "10.1.0",
+    "mocked-exports": "0.1.1",
     "msw": "catalog:msw",
     "msw-storybook-addon": "catalog:storybook",
     "rolldown": "1.5.1",

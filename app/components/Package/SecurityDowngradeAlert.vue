@@ -74,7 +74,8 @@ defineProps<{
       <i18n-t
         v-else-if="
           downgrade.downgradedTrustLevel === 'none' &&
-          downgrade.trustedTrustLevel === 'trustedPublisher'
+          (downgrade.trustedTrustLevel === 'trustedPublisher' ||
+            downgrade.trustedTrustLevel === 'trustedPublisherWithProvenance')
         "
         keypath="package.security_downgrade.to_none_trustedPublisher.description"
         tag="span"
@@ -97,7 +98,8 @@ defineProps<{
       <i18n-t
         v-else-if="
           downgrade.downgradedTrustLevel === 'provenance' &&
-          downgrade.trustedTrustLevel === 'trustedPublisher'
+          (downgrade.trustedTrustLevel === 'trustedPublisher' ||
+            downgrade.trustedTrustLevel === 'trustedPublisherWithProvenance')
         "
         keypath="package.security_downgrade.to_provenance_trustedPublisher.description"
         tag="span"

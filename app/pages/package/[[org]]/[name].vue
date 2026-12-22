@@ -362,7 +362,10 @@ const downgradeFallbackInstallText = computed(() => {
     return $t('package.security_downgrade.fallback_install_provenance', {
       version: d.trustedVersion,
     })
-  if (d.trustedTrustLevel === 'trustedPublisher')
+  if (
+    d.trustedTrustLevel === 'trustedPublisher' ||
+    d.trustedTrustLevel === 'trustedPublisherWithProvenance'
+  )
     return $t('package.security_downgrade.fallback_install_trustedPublisher', {
       version: d.trustedVersion,
     })
