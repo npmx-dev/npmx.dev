@@ -110,10 +110,15 @@ function findMatchingVulnerability(
 
   if (!finding.cveId) return undefined
   const cveId = finding.cveId
-  return vulnerabilities.find(
-    vuln =>
-      (vuln.id === cveId || vuln.aliases.includes(cveId)) &&
-      !(finding.ghsaId && vuln.id.startsWith('GHSA-') && vuln.id !== finding.ghsaId),
+  const notOtherGhsa = (vuln: VulnerabilitySummary) =>
+    !(finding.ghsaId && vuln.id.startsWith('GHSA-') && vuln.id !== finding.ghsaId)
+  // a source's explicit advisory/CVE pairing is stronger evidence than OSV's
+  // transitively expanded aliases, which may list this CVE on several entries
+  return (
+    vulnerabilities.find(vuln => vuln.cveId === cveId && notOtherGhsa(vuln)) ??
+    vulnerabilities.find(
+      vuln => (vuln.id === cveId || vuln.aliases.includes(cveId)) && notOtherGhsa(vuln),
+    )
   )
 }
 
@@ -202,9 +207,15 @@ function mergeSocketFindings(
  * advisories (e.g. an original and its fix-bypass) can cross-list each
  * other's GHSA and CVE ids. Two facts let us correct this: entries here are
  * distinct advisories by their publisher's own account, so none may claim a
- * sibling's primary id as an alias; and a CVE that a source explicitly
+ * sibling's primary id from the same database as an alias (records in
+ * different databases, like MAL- and GHSA-, legitimately alias each other
+ * when they describe the same advisory); and a CVE that a source explicitly
  * paired with one advisory (cveId) cannot also alias a sibling.
  */
+function sameDatabase(a: string, b: string): boolean {
+  return a.slice(0, a.indexOf('-')) === b.slice(0, b.indexOf('-'))
+}
+
 function reconcileAliases(vulnerabilities: VulnerabilitySummary[]): void {
   if (vulnerabilities.length < 2) return
 
@@ -226,7 +237,7 @@ function reconcileAliases(vulnerabilities: VulnerabilitySummary[]): void {
     vuln.aliases = vuln.aliases.filter(alias => {
       const owners = cveOwners.get(alias)
       const belongsToSibling =
-        (primaryIds.has(alias) && alias !== vuln.id) ||
+        (primaryIds.has(alias) && alias !== vuln.id && sameDatabase(alias, vuln.id)) ||
         (owners !== undefined && !owners.has(vuln.id))
       if (belongsToSibling) removed.push(alias)
       return !belongsToSibling
