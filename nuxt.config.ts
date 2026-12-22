@@ -259,7 +259,7 @@ export default defineNuxtConfig({
         passQuery: true,
         allowQuery: ['uri'],
       },
-      cache: { maxAge: 3600 },
+      cache: { maxAge: 3600, allowQuery: ['uri'] },
     },
     '/api/atproto/bluesky-author-profiles': {
       isr: {
@@ -267,7 +267,7 @@ export default defineNuxtConfig({
         passQuery: true,
         allowQuery: ['authors'],
       },
-      cache: { maxAge: 3600 },
+      cache: { maxAge: 3600, allowQuery: ['authors'] },
     },
     '/api/opensearch/suggestions': {
       isr: {
