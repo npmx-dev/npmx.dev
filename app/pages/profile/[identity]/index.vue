@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { useInfiniteScroll } from '@vueuse/core'
-import { updateProfile as updateProfileUtil } from '~/utils/atproto/profile'
-import { fetchProfileLikes } from '~/utils/atproto/likes'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
+import { useInfiniteScroll } from '@vueuse/core'
 import { getSafeHttpUrl } from '#shared/utils/url'
+import { fetchProfileLikes } from '~/utils/atproto/likes'
+import { updateProfile as updateProfileUtil } from '~/utils/atproto/profile'
 
 const route = useRoute('profile-identity')
 const identity = computed(() => route.params.identity)

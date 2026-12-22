@@ -1,8 +1,8 @@
+import type { PackumentLicense } from '#shared/types/npm-registry'
 import { getLatestVersion } from 'fast-npm-meta'
 import { createError } from 'h3'
 import validatePackageName from 'validate-npm-package-name'
 import { isValid } from 'verkit'
-import type { PackumentLicense } from '#shared/types/npm-registry'
 
 /**
  * Encode package name for URL usage.

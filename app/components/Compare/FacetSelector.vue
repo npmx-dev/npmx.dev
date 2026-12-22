@@ -84,16 +84,18 @@ function deselectAllFacet(category: string) {
           size="sm"
           data-facet-category-action="all"
           :data-facet-category="category"
-          :aria-label="
-            $t('compare.facets.select_all_category_facets', {
-              category: getCategoryLabel(category),
-            })
-          "
           :aria-disabled="isCategoryAllSelected(category)"
           class="aria-disabled:(opacity-40 border-transparent)"
           @click="selectAllFacet(category)"
         >
           {{ $t('compare.facets.all') }}
+          <span class="sr-only">
+            {{
+              $t('compare.facets.select_all_category_facets', {
+                category: getCategoryLabel(category),
+              })
+            }}
+          </span>
         </ButtonBase>
 
         <span class="text-2xs text-fg-muted/40" aria-hidden="true">/</span>
@@ -102,16 +104,18 @@ function deselectAllFacet(category: string) {
           size="sm"
           data-facet-category-action="none"
           :data-facet-category="category"
-          :aria-label="
-            $t('compare.facets.deselect_all_category_facets', {
-              category: getCategoryLabel(category),
-            })
-          "
           :aria-disabled="isCategoryNoneSelected(category)"
           class="aria-disabled:(opacity-40 border-transparent)"
           @click="deselectAllFacet(category)"
         >
           {{ $t('compare.facets.none') }}
+          <span class="sr-only">
+            {{
+              $t('compare.facets.deselect_all_category_facets', {
+                category: getCategoryLabel(category),
+              })
+            }}
+          </span>
         </ButtonBase>
       </div>
 

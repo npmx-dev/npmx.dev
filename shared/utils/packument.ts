@@ -1,13 +1,13 @@
-import { getTrustStatus } from 'packumeta'
-import { extractInstallScriptsInfo } from '#shared/utils/install-scripts'
-import { normalizeLicense } from '#shared/utils/npm'
-import { detectSecurityDowngradeForVersion } from '~/utils/publish-security'
 import type {
   Packument,
   SlimPackument,
   SlimPackumentVersion,
   SlimVersion,
 } from '#shared/types/npm-registry'
+import { getTrustStatus } from 'packumeta'
+import { extractInstallScriptsInfo } from '#shared/utils/install-scripts'
+import { normalizeLicense } from '#shared/utils/npm'
+import { detectSecurityDowngradeForVersion } from '~/utils/publish-security'
 
 /** Number of recent versions to include in initial payload */
 const RECENT_VERSIONS_COUNT = 5
@@ -29,6 +29,11 @@ export function transformPackument(
   pkg: Packument,
   requestedVersion?: string | null,
 ): SlimPackument {
+  const resolvedRequestedVersion =
+    requestedVersion == null
+      ? pkg['dist-tags']?.latest
+      : (pkg['dist-tags']?.[requestedVersion] ?? requestedVersion)
+
   // Get versions pointed to by dist-tags
   const distTagVersions = new Set(Object.values(pkg['dist-tags'] ?? {}))
 
@@ -47,8 +52,8 @@ export function transformPackument(
   const includedVersions = new Set([...recentVersions, ...distTagVersions])
 
   // Add the requested version if it exists in the package
-  if (requestedVersion && pkg.versions[requestedVersion]) {
-    includedVersions.add(requestedVersion)
+  if (resolvedRequestedVersion && pkg.versions[resolvedRequestedVersion]) {
+    includedVersions.add(resolvedRequestedVersion)
   }
 
   // Computed from the full version history so only the small result is serialized.
@@ -58,8 +63,8 @@ export function transformPackument(
     trustStatus: getTrustStatus(metadata),
     deprecated: metadata.deprecated,
   }))
-  const publishSecurityDowngrade = requestedVersion
-    ? detectSecurityDowngradeForVersion(securityVersionEntries, requestedVersion)
+  const publishSecurityDowngrade = resolvedRequestedVersion
+    ? detectSecurityDowngradeForVersion(securityVersionEntries, resolvedRequestedVersion)
     : null
 
   // Build filtered versions object with install scripts info per version
@@ -69,7 +74,7 @@ export function transformPackument(
     const version = pkg.versions[v]
     if (version) {
       const versionLicense = normalizeLicense(version.license)
-      if (version.version === requestedVersion) {
+      if (version.version === resolvedRequestedVersion) {
         // Strip readme from each version, extract install scripts info
         const { readme: _readme, scripts, ...slimVersion } = version
 
@@ -102,10 +107,12 @@ export function transformPackument(
   }
 
   // Normalize license field
-  const license = normalizeLicense(requestedVersion ? versionData?.license : pkg.license)
+  const license = normalizeLicense(resolvedRequestedVersion ? versionData?.license : pkg.license)
 
   // Extract storybook field from the requested version (custom package.json field)
-  const requestedPkgVersion = requestedVersion ? pkg.versions[requestedVersion] : null
+  const requestedPkgVersion = resolvedRequestedVersion
+    ? pkg.versions[resolvedRequestedVersion]
+    : null
   const rawStorybook = requestedPkgVersion?.storybook
   const storybook =
     rawStorybook && typeof rawStorybook === 'object' && 'url' in rawStorybook

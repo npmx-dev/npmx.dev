@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
+import { tmpdir } from 'node:os'
+import { resolve } from 'node:path'
 import { createError, createEvent } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 

@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite-plus'
-import { defineVitestProject } from '@nuxt/test-utils/config'
-import { playwright } from 'vite-plus/test/browser-playwright'
 import { createRequire } from 'node:module'
+import { defineVitestProject } from '@nuxt/test-utils/config'
+import { defineConfig } from 'vite-plus'
+import { playwright } from 'vite-plus/test/browser-playwright'
 
 const rootDir = import.meta.dirname
 
@@ -219,6 +219,20 @@ export default defineConfig({
     singleQuote: true,
     arrowParens: 'avoid',
     quoteProps: 'consistent',
+    sortImports: {
+      newlinesBetween: false,
+      groups: [
+        'type-builtin',
+        'type-external',
+        'type-internal',
+        ['type-parent', 'type-sibling', 'type-index'],
+        'value-builtin',
+        'value-external',
+        'value-internal',
+        ['value-parent', 'value-sibling', 'value-index'],
+        'unknown',
+      ],
+    },
   },
   staged: {
     'i18n/locales/*':

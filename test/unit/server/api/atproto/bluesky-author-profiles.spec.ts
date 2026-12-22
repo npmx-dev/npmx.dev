@@ -1,6 +1,6 @@
 import type * as AtprotoLex from '@atproto/lex'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { H3Event } from 'h3'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const callMock = vi.hoisted(() => vi.fn())
 const getQueryMock = vi.hoisted(() => vi.fn())

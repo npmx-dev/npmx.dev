@@ -1,8 +1,8 @@
 import { NO_DEPENDENCY_ID } from '#shared/utils/compare'
-import { repoApiPath } from '#shared/utils/repo-api'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
-import { getDependencyCount } from '~/utils/npm/dependency-count'
+import { repoApiPath } from '#shared/utils/repo-api'
 import { getRepoMeta } from '#shared/utils/repository-meta'
+import { getDependencyCount } from '~/utils/npm/dependency-count'
 
 /**
  * Special display values for the "no dependency" column.

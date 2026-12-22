@@ -1,5 +1,5 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { H3Event } from 'h3'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const createForgeProviderMock = vi.hoisted(() => vi.fn())
 const getRouterParamMock = vi.hoisted(() => vi.fn())

@@ -1,6 +1,6 @@
 import { setTimeout } from 'node:timers/promises'
-import { describe, expect, it, vi } from 'vite-plus/test'
 import * as fc from 'fast-check'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { mapWithConcurrency } from '#shared/utils/async'
 
 describe('mapWithConcurrency', () => {

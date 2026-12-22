@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { fetchNpmPackage } from '#server/utils/npm'
-import { MICROLINK_API } from '#shared/utils/constants'
 import { getHomepageMetadata, getPackageHomepageMetadata } from '#server/utils/npm-homepage'
+import { MICROLINK_API } from '#shared/utils/constants'
 
 vi.mock('#server/utils/npm', () => ({
   fetchNpmPackage: vi.fn(),

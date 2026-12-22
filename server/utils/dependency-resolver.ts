@@ -1,5 +1,5 @@
-import { mapWithConcurrency } from '#shared/utils/async'
 import { findMaxSatisfying, findMinSatisfying, isGreaterThan, isStable, isValidRange } from 'verkit'
+import { mapWithConcurrency } from '#shared/utils/async'
 
 /** Concurrency limit for fetching packuments during dependency resolution */
 const PACKUMENT_FETCH_CONCURRENCY = 20
@@ -247,16 +247,21 @@ type DependencyRequest = {
   path: string[]
 }
 
-function requestKey(name: string, range: string): string {
-  // Match the alias-range extraction used by resolveVersion.
+function parseDependencyRequest(name: string, range: string): [name: string, range: string] {
   if (range.startsWith('npm:')) {
     const atIndex = range.lastIndexOf('@')
     if (atIndex > 4) {
-      range = range.slice(atIndex + 1)
+      return [range.slice(4, atIndex), range.slice(atIndex + 1)]
     }
   }
 
-  return JSON.stringify([name, range])
+  return [name, range]
+}
+
+function requestKey(name: string, range: string): string {
+  const [targetName, targetRange] = parseDependencyRequest(name, range)
+
+  return JSON.stringify([targetName, targetRange])
 }
 
 /**
@@ -356,7 +361,7 @@ export async function resolveDependencyTree(
           size: versionData.dist?.unpackedSize ?? 0,
           tarballUrl,
           optional,
-          deprecated: versionData.deprecated,
+          ...(versionData.deprecated !== undefined && { deprecated: versionData.deprecated }),
           ...(options.trackDepth && {
             depth: level === 0 ? 'root' : level === 1 ? 'direct' : 'transitive',
             path: currentPath,
@@ -368,9 +373,10 @@ export async function resolveDependencyTree(
         for (const [depName, depRange] of Object.entries(deps)) {
           const key = requestKey(depName, depRange)
           if (!seen.has(key) && !nextLevel.has(key)) {
+            const [targetName, targetRange] = parseDependencyRequest(depName, depRange)
             nextLevel.set(key, {
-              name: depName,
-              range: depRange,
+              name: targetName,
+              range: targetRange,
               optional: false,
               path: currentPath,
             })
@@ -382,9 +388,10 @@ export async function resolveDependencyTree(
         for (const [depName, depRange] of Object.entries(optionalDeps)) {
           const key = requestKey(depName, depRange)
           if (!seen.has(key) && !nextLevel.has(key)) {
+            const [targetName, targetRange] = parseDependencyRequest(depName, depRange)
             nextLevel.set(key, {
-              name: depName,
-              range: depRange,
+              name: targetName,
+              range: targetRange,
               optional: true,
               path: currentPath,
             })

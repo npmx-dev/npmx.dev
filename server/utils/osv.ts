@@ -9,7 +9,6 @@ import type {
   OsvAffected,
   OsvRange,
 } from '#shared/types/dependency-analysis'
-import { mapWithConcurrency } from '#shared/utils/async'
 import {
   compare,
   isGreaterThanOrEqual,
@@ -18,6 +17,7 @@ import {
   isValidRange,
   satisfies,
 } from 'verkit'
+import { mapWithConcurrency } from '#shared/utils/async'
 
 const OSV_QUERY_API = 'https://api.osv.dev/v1/query'
 const OSV_QUERY_BATCH_API = 'https://api.osv.dev/v1/querybatch'
@@ -268,6 +268,21 @@ export async function queryOsvDetails(pkg: PackageQueryInfo): Promise<OsvDetails
     )
     return { info: null, complete: false }
   }
+}
+
+/**
+ * Fetch the number of known vulnerabilities for a single package version.
+ * Returns `null` (not 0) when the OSV query fails or is incomplete, so callers
+ * can distinguish "no known vulnerabilities" from "could not check".
+ */
+export async function fetchOsvVulnerabilityCount(
+  name: string,
+  version: string,
+): Promise<number | null> {
+  const { vulns, complete } = await fetchOsvVulnPages(name, version)
+  // a partial count would be shown (and cached) as the real one
+  if (!complete) return null
+  return vulns.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, name, version)).length
 }
 
 function getVulnerabilityUrl(vuln: OsvVulnerability): string {

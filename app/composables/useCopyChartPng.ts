@@ -1,5 +1,5 @@
-import { shallowRef, nextTick, toValue, type MaybeRefOrGetter } from 'vue'
 import { useClipboardItems } from '@vueuse/core'
+import { shallowRef, nextTick, toValue, type MaybeRefOrGetter } from 'vue'
 
 /** The part of a vue-data-ui chart instance we need to export a PNG. */
 type ChartWithImageExport = {

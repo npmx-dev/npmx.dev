@@ -6,11 +6,11 @@ import type {
   WeeklyDataPoint,
   YearlyDataPoint,
 } from '~/types/chart'
+import { toValue } from 'vue'
 import { mapWithConcurrency } from '#shared/utils/async'
 import { splitIsoRangeIntoChunksInclusive, mergeDailyPoints } from '#shared/utils/download-ranges'
-import { fetchNpmDownloadsRange, fetchNpmLatestDownloadsDay } from '~/utils/npm/api'
-import { toValue } from 'vue'
 import { addDays, toIsoDate, parseIsoDate } from '~/utils/date'
+import { fetchNpmDownloadsRange, fetchNpmLatestDownloadsDay } from '~/utils/npm/api'
 
 export type PackumentLikeForTime = {
   time?: Record<string, string>

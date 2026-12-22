@@ -1,7 +1,7 @@
 import { compare, tryParse } from 'verkit'
+import { hasBuiltInTypes } from '~~/shared/utils/package-analysis'
 import { hasInstallScripts } from '#shared/utils/install-scripts'
 import { normalizeLicense } from '#shared/utils/npm'
-import { hasBuiltInTypes } from '~~/shared/utils/package-analysis'
 
 const DEFAULT_LIMIT = 25
 

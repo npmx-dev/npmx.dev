@@ -1729,6 +1729,9 @@
             "pm_label": {
               "type": "string"
             },
+            "pm_trigger_label": {
+              "type": "string"
+            },
             "copy_command": {
               "type": "string"
             },

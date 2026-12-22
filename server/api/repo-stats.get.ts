@@ -1,5 +1,5 @@
-import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 import { createForgeProvider, toForgeRepoRef } from '~~/shared/utils/forges'
+import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 
 const REPO = 'npmx-dev/npmx.dev'
 

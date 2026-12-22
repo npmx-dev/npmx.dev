@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { OsvAffected, OsvVulnerability } from '#shared/types/dependency-analysis'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const $fetchMock = vi.fn()
 vi.stubGlobal('$fetch', $fetchMock)
 
-const { isExcludedByLastKnownAffectedRange, queryOsvDetails } = await import('#server/utils/osv')
+const { fetchOsvVulnerabilityCount, isExcludedByLastKnownAffectedRange, queryOsvDetails } =
+  await import('#server/utils/osv')
 
 function vuln(...affected: Array<Omit<OsvAffected, 'package'>>): OsvVulnerability {
   return {
@@ -133,5 +134,57 @@ describe('queryOsvDetails', () => {
     $fetchMock.mockRejectedValue(new Error('OSV API error'))
 
     await expect(queryOsvDetails(pkg)).resolves.toEqual({ info: null, complete: false })
+  })
+})
+
+describe('fetchOsvVulnerabilityCount', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  it('returns the number of vulnerabilities', async () => {
+    $fetchMock.mockResolvedValue({ vulns: [finding('GHSA-1'), finding('GHSA-2')] })
+
+    await expect(fetchOsvVulnerabilityCount('test-pkg', '1.0.0')).resolves.toBe(2)
+  })
+
+  it('returns 0 when no vulnerabilities are found', async () => {
+    $fetchMock.mockResolvedValue({})
+
+    await expect(fetchOsvVulnerabilityCount('test-pkg', '1.0.0')).resolves.toBe(0)
+  })
+
+  it('counts findings across every page, bounding each request with an abort signal', async () => {
+    $fetchMock
+      .mockResolvedValueOnce({ vulns: [finding('GHSA-1')], next_page_token: 'page-2' })
+      .mockResolvedValueOnce({ vulns: [finding('GHSA-2')] })
+
+    await expect(fetchOsvVulnerabilityCount('test-pkg', '1.0.0')).resolves.toBe(2)
+    expect($fetchMock.mock.calls[1]?.[1]?.body).toMatchObject({ page_token: 'page-2' })
+    for (const [, options] of $fetchMock.mock.calls) {
+      expect(options.signal).toBeInstanceOf(AbortSignal)
+      expect(options).not.toHaveProperty('timeout')
+    }
+  })
+
+  it('returns null (not a partial count) when results are still paginated at the cap', async () => {
+    $fetchMock.mockResolvedValue({ vulns: [finding('GHSA-1')], next_page_token: 'more' })
+
+    await expect(fetchOsvVulnerabilityCount('test-pkg', '1.0.0')).resolves.toBeNull()
+  })
+
+  it('returns null (not a partial count) when a continuation request fails', async () => {
+    $fetchMock
+      .mockResolvedValueOnce({ vulns: [finding('GHSA-1')], next_page_token: 'page-2' })
+      .mockRejectedValueOnce(new Error('OSV continuation failed'))
+
+    await expect(fetchOsvVulnerabilityCount('test-pkg', '1.0.0')).resolves.toBeNull()
+  })
+
+  it('returns null (not 0) when the query fails', async () => {
+    $fetchMock.mockRejectedValue(new Error('OSV API error'))
+
+    await expect(fetchOsvVulnerabilityCount('test-pkg', '1.0.0')).resolves.toBeNull()
   })
 })

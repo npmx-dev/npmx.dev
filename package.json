@@ -137,7 +137,7 @@
     "@vitest/browser-playwright": "catalog:vite-plus",
     "@vitest/coverage-v8": "catalog:vite-plus",
     "@vue/test-utils": "2.6.0",
-    "axe-core": "4.13.0",
+    "axe-core": "4.14.1",
     "changelogen": "0.6.2",
     "chromatic": "18.19.1",
     "eslint-plugin-regexp": "3.3.3",

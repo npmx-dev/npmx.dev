@@ -1,5 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 import type { AbbreviatedPackument, AbbreviatedPackumentVersion } from '#shared/types'
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 
 // Mock Nitro globals before importing the module
 vi.stubGlobal('defineCachedFunction', (fn: Function) => fn)
@@ -484,7 +484,7 @@ describe('dependency-resolver', () => {
         name: 'root',
         version: '1.0.0',
         size: 5000,
-        tarballUrl: '',
+        tarballUrl: 'https://registry.npmjs.org/root/-/root-1.0.0.tgz',
         optional: false,
       })
     })

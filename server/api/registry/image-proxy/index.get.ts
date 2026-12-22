@@ -1,11 +1,11 @@
-import { createError, getQuery, setResponseHeaders, sendStream } from 'h3'
 import { Readable } from 'node:stream'
-import { CACHE_MAX_AGE_ONE_DAY } from '#shared/utils/constants'
+import { createError, getQuery, setResponseHeaders, sendStream } from 'h3'
 import {
   isAllowedImageUrl,
   resolveAndValidateHost,
   verifyImageUrl,
 } from '#server/utils/image-proxy'
+import { CACHE_MAX_AGE_ONE_DAY } from '#shared/utils/constants'
 
 /** Fetch timeout in milliseconds to prevent slow-drip resource exhaustion */
 const FETCH_TIMEOUT_MS = 15_000

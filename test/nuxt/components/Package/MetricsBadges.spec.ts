@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { VueWrapper } from '@vue/test-utils'
+import { registerEndpoint, mountSuspended } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import PackageMetricsBadges from '~/components/Package/MetricsBadges.vue'
 
 describe('PackageMetricsBadges', () => {

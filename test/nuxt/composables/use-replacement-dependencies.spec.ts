@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vite-plus/test'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { ModuleReplacement } from 'module-replacements'
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { replacementsBaseURL } from '#module-replacements'
 import { normalizeDependencies } from '~/utils/npm/package-dependency-sections'
 
 const SIMPLE_REPLACEMENT: ModuleReplacement = {
@@ -18,7 +19,7 @@ async function mountWithDeps(deps: Record<string, string> | undefined) {
       const { data } = useReplacementDependencies(() => normalizeDependencies(deps))
 
       watchEffect(() => {
-        captured.value = { ...(data.value ?? {}) }
+        captured.value = { ...data.value }
       })
 
       return () => h('div')
@@ -32,10 +33,10 @@ async function mountWithDeps(deps: Record<string, string> | undefined) {
 
 describe('useReplacementDependencies', () => {
   it('returns replacements for dependencies that have them', async () => {
-    registerEndpoint('/__module-replacements__/is-even.json', () => ({
+    registerEndpoint(`${replacementsBaseURL}/is-even.json`, () => ({
       replacement: SIMPLE_REPLACEMENT,
     }))
-    registerEndpoint('/__module-replacements__/picoquery.json', () => null)
+    registerEndpoint(`${replacementsBaseURL}/picoquery.json`, () => null)
 
     const replacements = await mountWithDeps({
       'is-even': '^1.0.0',
