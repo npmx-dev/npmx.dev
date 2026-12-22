@@ -159,7 +159,11 @@ export function resolveVersion(
   versions: string[],
   distTagsOrOptions?:
     | Record<string, string>
-    | { before?: number; versionsTimes?: Record<string, string>; distTags?: Record<string, string> },
+    | {
+        before?: number
+        versionsTimes?: Record<string, string>
+        distTags?: Record<string, string>
+      },
 ): string | null {
   if (versions.includes(range)) return range
 
@@ -317,6 +321,9 @@ export async function resolveDependencyTree(
         let versionData = packument.versions[version]
         if (!versionData) return
 
+        const tarballUrl = versionData.dist?.tarball
+        if (!tarballUrl) return
+
         // `os`/`cpu` come from the abbreviated metadata; reject mismatches before paying for
         // the separate libc lookup.
         if (!matchesPlatform({ os: versionData.os, cpu: versionData.cpu })) return
@@ -341,16 +348,19 @@ export async function resolveDependencyTree(
         if (resolved.has(resolvedKey)) return
 
         // Build the path for this package (includes self for tracking in dependencies)
-        const currentPath = [...path, name]
+        const currentPath = [...path, resolvedKey]
 
         resolved.set(resolvedKey, {
           name,
           version,
-          size: versionData.dist.unpackedSize ?? 0,
-          tarballUrl: versionData.dist.tarball,
+          size: versionData.dist?.unpackedSize ?? 0,
+          tarballUrl,
           optional,
           deprecated: versionData.deprecated,
-          ...(options.trackDepth && { depth: level as DependencyDepth, path: currentPath }),
+          ...(options.trackDepth && {
+            depth: level === 0 ? 'root' : level === 1 ? 'direct' : 'transitive',
+            path: currentPath,
+          }),
         })
 
         // Queue dependencies for next level

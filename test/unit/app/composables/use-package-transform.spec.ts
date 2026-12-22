@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { transformPackument } from '../../../../app/composables/npm/usePackage'
+import { describe, expect, it } from 'vite-plus/test'
+import { transformPackument } from '../../../../shared/utils/packument'
 
 function createVersion(version: string) {
   return {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { getDeprecatedDepInfo, getVulnerableDepInfo } from '~/utils/npm/problematic-dependencies'
 import type { VulnerabilityTreeResult } from '#shared/types/dependency-analysis'
 
@@ -20,6 +20,7 @@ describe('problematic dependencies utils', () => {
         ],
         totalPackages: 1,
         failedQueries: 0,
+        sourceStatus: { osv: 'ok' },
         totalCounts: { total: 0, critical: 0, high: 0, moderate: 0, low: 0 },
       }
 
@@ -59,6 +60,7 @@ describe('problematic dependencies utils', () => {
         deprecatedPackages: [],
         totalPackages: 1,
         failedQueries: 0,
+        sourceStatus: { osv: 'ok' },
         totalCounts: { total: 1, critical: 1, high: 0, moderate: 0, low: 0 },
       }
 
@@ -99,6 +101,7 @@ describe('problematic dependencies utils', () => {
         ],
         totalPackages: 1,
         failedQueries: 0,
+        sourceStatus: { osv: 'ok' },
         totalCounts: { total: 1, critical: 0, high: 1, moderate: 0, low: 0 },
       }
 

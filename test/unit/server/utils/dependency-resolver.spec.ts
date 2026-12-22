@@ -70,6 +70,7 @@ function makePackument(
     cpu?: string[]
     libc?: string[]
     unpackedSize?: number
+    omitTarball?: boolean
     deprecated?: string
     time?: string
   }>,
@@ -85,7 +86,12 @@ function makePackument(
       os: v.os,
       cpu: v.cpu,
       libc: v.libc,
-      dist: { unpackedSize: v.unpackedSize },
+      dist: {
+        unpackedSize: v.unpackedSize,
+        ...(!v.omitTarball && {
+          tarball: `https://registry.npmjs.org/${name}/-/${name}-${v.version}.tgz`,
+        }),
+      },
       ...(v.deprecated ? { deprecated: v.deprecated } : {}),
     }
   }
@@ -787,6 +793,16 @@ describe('dependency-resolver', () => {
       const result = await resolveDependencyTree('root', '1.0.0')
 
       expect(result.get('root@1.0.0')!.size).toBe(0)
+    })
+
+    it('skips versions without tarball metadata', async () => {
+      mockAbbreviatedPackument.mockResolvedValue(
+        makePackument('root', [{ version: '1.0.0', omitTarball: true }]),
+      )
+
+      const result = await resolveDependencyTree('root', '1.0.0')
+
+      expect(result.size).toBe(0)
     })
 
     it('deduplicates the same name@version appearing via multiple paths', async () => {

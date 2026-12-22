@@ -66,7 +66,8 @@ function getCodeUrl(args: {
 }
 
 // Fetch package data for version list
-const { data: pkg } = usePackage(packageName, null, { lazy: false, server: false })
+const packageRequest = usePackage(packageName, null, { lazy: false, server: false })
+const { data: pkg } = packageRequest
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 

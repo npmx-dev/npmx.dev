@@ -173,7 +173,7 @@ useSeoMeta({
       <DependenciesInsightsSummary
         :insights="insights"
         :sections="sections"
-        :show-skeleton="pkgStatus === 'pending' || pkgStatus === 'idle'"
+        :show-skeleton="packageStatus === 'pending' || packageStatus === 'idle'"
         :package-name="packageName"
         :interactive="false"
       />

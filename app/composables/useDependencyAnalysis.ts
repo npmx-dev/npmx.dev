@@ -13,7 +13,7 @@ import type { VulnerabilityTreeResult } from '#shared/types/dependency-analysis'
  * `useFetch` dedupes by key (the request URL), so all consumers share the same request/result.
  */
 export function useDependencyAnalysis(
-  packageName: MaybeRefOrGetter<string | undefined>,
+  packageName: MaybeRefOrGetter<string>,
   version: MaybeRefOrGetter<string | null | undefined>,
 ) {
   return useFetch<VulnerabilityTreeResult>(
