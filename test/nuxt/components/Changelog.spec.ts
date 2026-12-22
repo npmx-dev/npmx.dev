@@ -1,6 +1,6 @@
+import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vite-plus/test'
 import { ChangelogErrorMsg } from '#components'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 
 describe('Changelog', () => {
   it('Should display error message', async () => {

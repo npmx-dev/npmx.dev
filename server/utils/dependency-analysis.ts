@@ -1,230 +1,19 @@
 import type {
-  OsvQueryResponse,
-  OsvBatchResponse,
-  OsvVulnerability,
-  OsvSeverityLevel,
-  VulnerabilitySummary,
   DependencyDepth,
   PackageVulnerabilityInfo,
+  SecuritySourceStatus,
   VulnerabilityTreeResult,
   DeprecatedPackageInfo,
   DirectDependencyHealthResult,
-  OsvAffected,
 } from '#shared/types/dependency-analysis'
 import { mapWithConcurrency } from '#shared/utils/async'
+import { CACHE_MAX_AGE_FIVE_MINUTES } from '#shared/utils/constants'
+import { hasTransientSourceFailure } from '#shared/utils/security-sources'
 import { resolveDependencyTree, resolveVersion } from './dependency-resolver'
-import { isExcludedByLastKnownAffectedRange, parseRangeIntervals } from './osv'
-import { compare, isGreaterOrEqual, isLess } from 'verkit'
+import { queryOsvBatch, queryOsvDetails, type PackageQueryInfo } from './osv'
 
 /** Maximum concurrent requests for fetching vulnerability details */
 const OSV_DETAIL_CONCURRENCY = 25
-
-/** Package info needed for OSV queries */
-interface PackageQueryInfo {
-  name: string
-  version: string
-  depth: DependencyDepth
-  path: string[]
-}
-
-/**
- * Query OSV batch API to find which packages have vulnerabilities.
- * Returns indices of packages that have vulnerabilities (for follow-up detailed queries).
- * @see https://google.github.io/osv.dev/post-v1-querybatch/
- */
-async function queryOsvBatch(
-  packages: PackageQueryInfo[],
-): Promise<{ vulnerableIndices: number[]; failed: boolean }> {
-  if (packages.length === 0) return { vulnerableIndices: [], failed: false }
-
-  try {
-    const response = await $fetch<OsvBatchResponse>('https://api.osv.dev/v1/querybatch', {
-      method: 'POST',
-      body: {
-        queries: packages.map(pkg => ({
-          package: { name: pkg.name, ecosystem: 'npm' },
-          version: pkg.version,
-        })),
-      },
-    })
-
-    // Find indices of packages that have vulnerabilities
-    const vulnerableIndices: number[] = []
-    for (let i = 0; i < response.results.length; i++) {
-      const result = response.results[i]
-      if (result?.vulns && result.vulns.length > 0) {
-        vulnerableIndices.push(i)
-      }
-      // Warn if pagination token present (>1000 vulns for single query or >3000 total)
-      // This is extremely unlikely for npm packages but log for visibility
-      if (result?.next_page_token) {
-        // oxlint-disable-next-line no-console -- warn about paginated results
-        console.warn(
-          `[dep-analysis] OSV batch result has pagination token for package index ${i} ` +
-            `(${packages[i]?.name}@${packages[i]?.version}) - some vulnerabilities may be missing`,
-        )
-      }
-    }
-
-    return { vulnerableIndices, failed: false }
-  } catch (error) {
-    // oxlint-disable-next-line no-console -- log OSV API failures for debugging
-    console.warn(`[dep-analysis] OSV batch query failed:`, error)
-    return { vulnerableIndices: [], failed: true }
-  }
-}
-
-/**
- * Query OSV for full vulnerability details for a single package.
- * Only called for packages known to have vulnerabilities.
- */
-async function queryOsvDetails(pkg: PackageQueryInfo): Promise<PackageVulnerabilityInfo | null> {
-  try {
-    const response = await $fetch<OsvQueryResponse>('https://api.osv.dev/v1/query', {
-      method: 'POST',
-      body: {
-        package: { name: pkg.name, ecosystem: 'npm' },
-        version: pkg.version,
-      },
-    })
-
-    if (!response.vulns?.length) return null
-    const vulns = response.vulns.filter(
-      vuln => !isExcludedByLastKnownAffectedRange(vuln, pkg.name, pkg.version),
-    )
-
-    const counts = { total: vulns.length, critical: 0, high: 0, moderate: 0, low: 0 }
-    const vulnerabilities: VulnerabilitySummary[] = []
-
-    const severityOrder: Record<OsvSeverityLevel, number> = {
-      critical: 0,
-      high: 1,
-      moderate: 2,
-      low: 3,
-      unknown: 4,
-    }
-
-    const sortedVulns = [...vulns].sort(
-      (a, b) => severityOrder[getSeverityLevel(a)] - severityOrder[getSeverityLevel(b)],
-    )
-
-    for (const vuln of sortedVulns) {
-      const severity = getSeverityLevel(vuln)
-      if (severity === 'critical') counts.critical++
-      else if (severity === 'high') counts.high++
-      else if (severity === 'moderate') counts.moderate++
-      else if (severity === 'low') counts.low++
-
-      vulnerabilities.push({
-        id: vuln.id,
-        summary: vuln.summary || 'No description available',
-        severity,
-        aliases: vuln.aliases || [],
-        url: getVulnerabilityUrl(vuln),
-        fixedIn: getFixedVersion(vuln.affected, pkg.name, pkg.version),
-      })
-    }
-
-    return {
-      name: pkg.name,
-      version: pkg.version,
-      depth: pkg.depth,
-      path: pkg.path,
-      vulnerabilities,
-      counts,
-    }
-  } catch (error) {
-    // oxlint-disable-next-line no-console -- log OSV API failures for debugging
-    console.warn(`[dep-analysis] OSV detail query failed for ${pkg.name}@${pkg.version}:`, error)
-    return null
-  }
-}
-
-function getVulnerabilityUrl(vuln: OsvVulnerability): string {
-  if (vuln.id.startsWith('GHSA-')) {
-    return `https://github.com/advisories/${vuln.id}`
-  }
-  const cveAlias = vuln.aliases?.find(a => a.startsWith('CVE-'))
-  if (cveAlias) {
-    return `https://nvd.nist.gov/vuln/detail/${cveAlias}`
-  }
-  return `https://osv.dev/vulnerability/${vuln.id}`
-}
-
-/**
- * Extract the fixed version for a specific package version from vulnerability data.
- * Finds all intervals that contain the current version and returns the closest fix,
- * preferring a nearby backport over a distant major-version bump.
- * @see https://ossf.github.io/osv-schema/#affectedrangesevents-fields
- */
-function getFixedVersion(
-  affected: OsvAffected[] | undefined,
-  packageName: string,
-  currentVersion: string,
-): string | undefined {
-  if (!affected) return undefined
-
-  // Find all affected entries for this specific package
-  const packageAffectedEntries = affected.filter(
-    a => a.package.ecosystem === 'npm' && a.package.name === packageName,
-  )
-
-  // Collect all matching fixed versions across all ranges
-  const matchingFixedVersions: string[] = []
-
-  for (const entry of packageAffectedEntries) {
-    if (!entry.ranges) continue
-
-    for (const range of entry.ranges) {
-      // Only handle SEMVER ranges (most common for npm)
-      if (range.type !== 'SEMVER') continue
-
-      const intervals = parseRangeIntervals(range)
-      for (const interval of intervals) {
-        const introVersion = interval.introduced === '0' ? '0.0.0' : interval.introduced
-        try {
-          const afterIntro = isGreaterOrEqual(currentVersion, introVersion)
-          const beforeFixed = !interval.fixed || isLess(currentVersion, interval.fixed)
-          if (afterIntro && beforeFixed && interval.fixed) {
-            matchingFixedVersions.push(interval.fixed)
-          }
-        } catch {
-          continue
-        }
-      }
-    }
-  }
-
-  if (matchingFixedVersions.length === 0) return undefined
-  if (matchingFixedVersions.length === 1) return matchingFixedVersions[0]
-
-  // Return the lowest (closest) fixed version — the smallest bump from the current version
-  return matchingFixedVersions.sort(compare)[0]
-}
-
-function getSeverityLevel(vuln: OsvVulnerability): OsvSeverityLevel {
-  const dbSeverity = vuln.database_specific?.severity?.toLowerCase()
-  if (dbSeverity) {
-    if (dbSeverity === 'critical') return 'critical'
-    if (dbSeverity === 'high') return 'high'
-    if (dbSeverity === 'moderate' || dbSeverity === 'medium') return 'moderate'
-    if (dbSeverity === 'low') return 'low'
-  }
-
-  const severityEntry = vuln.severity?.[0]
-  if (severityEntry?.score) {
-    const match = severityEntry.score.match(/(?:^|[/:])(\d+(?:\.\d+)?)$/)
-    if (match?.[1]) {
-      const score = parseFloat(match[1])
-      if (score >= 9.0) return 'critical'
-      if (score >= 7.0) return 'high'
-      if (score >= 4.0) return 'moderate'
-      if (score > 0) return 'low'
-    }
-  }
-
-  return 'unknown'
-}
 
 /**
  * Analyze entire dependency tree for vulnerabilities and deprecated packages.
@@ -261,13 +50,14 @@ export const analyzeDependencyTree = defineCachedFunction(
       })
 
     // Step 1: Use batch API to find which packages have vulnerabilities
-    // This is much faster than individual queries - one request for all packages
-    const { vulnerableIndices, failed: batchFailed } = await queryOsvBatch(packages)
+    // This is much faster than individual queries - a request per 1000 packages
+    const { vulnerableIndices, failedPackages } = await queryOsvBatch(packages)
+    const batchFailed = packages.length > 0 && failedPackages === packages.length
 
     let vulnerablePackages: PackageVulnerabilityInfo[] = []
-    let failedQueries = batchFailed ? packages.length : 0
+    let failedQueries = failedPackages
 
-    if (!batchFailed && vulnerableIndices.length > 0) {
+    if (vulnerableIndices.length > 0) {
       // Step 2: Fetch full vulnerability details only for packages with vulns
       // This is typically a small fraction of total packages
       const detailResults = await mapWithConcurrency(
@@ -276,12 +66,12 @@ export const analyzeDependencyTree = defineCachedFunction(
         OSV_DETAIL_CONCURRENCY,
       )
 
-      for (const result of detailResults) {
-        if (!result) {
-          failedQueries++
-        } else if (result.counts.total > 0) {
-          vulnerablePackages.push(result)
-        }
+      for (const { info, complete } of detailResults) {
+        if (info && info.counts.total > 0) vulnerablePackages.push(info)
+        // findings already fetched are still shown, but the package also counts
+        // as failed: the UI's only incompleteness warning is driven by
+        // failedQueries, and the partial status keeps the result cached briefly
+        if (!complete) failedQueries++
       }
     }
 
@@ -313,6 +103,12 @@ export const analyzeDependencyTree = defineCachedFunction(
       )
     }
 
+    const osvStatus: SecuritySourceStatus = batchFailed
+      ? 'failed'
+      : failedQueries > 0
+        ? 'partial'
+        : 'ok'
+
     return {
       package: name,
       version,
@@ -321,13 +117,24 @@ export const analyzeDependencyTree = defineCachedFunction(
       totalPackages: packages.length,
       failedQueries,
       totalCounts,
+      sourceStatus: { osv: osvStatus },
     }
   },
   {
     maxAge: 60 * 60,
     swr: true,
     name: 'dependency-analysis',
-    getKey: (name: string, version: string) => `v2:${name}@${version}`,
+    getKey: (name: string, version: string) => `v3:${name}@${version}`,
+    // Results degraded by a transient source failure (e.g. an OSV outage)
+    // are only served from cache briefly, so a blip doesn't strip findings
+    // from the cache for a whole hour after recovery
+    validate: entry => {
+      // a custom validate replaces nitro's default entry.value !== undefined guard
+      const result = entry.value
+      if (!result) return false
+      if (!hasTransientSourceFailure(result.sourceStatus)) return true
+      return Date.now() - (entry.mtime ?? 0) < CACHE_MAX_AGE_FIVE_MINUTES * 1000
+    },
   },
 )
 
@@ -387,8 +194,8 @@ export async function analyzeDirectDependencyHealth(
     return { vulnerable, deprecated }
   }
 
-  const { vulnerableIndices, failed: batchFailed } = await queryOsvBatch(packages)
-  if (batchFailed || vulnerableIndices.length === 0) {
+  const { vulnerableIndices } = await queryOsvBatch(packages)
+  if (vulnerableIndices.length === 0) {
     return { vulnerable, deprecated }
   }
 
@@ -398,12 +205,14 @@ export async function analyzeDirectDependencyHealth(
     OSV_DETAIL_CONCURRENCY,
   )
 
-  for (const result of detailResults) {
-    if (!result?.counts.total) continue
-    vulnerable[result.name] = {
-      name: result.name,
-      version: result.version,
-      counts: result.counts,
+  // findings from incomplete detail queries are kept: a partial warning is
+  // more useful than none, and this result carries no completeness status
+  for (const { info } of detailResults) {
+    if (!info?.counts.total) continue
+    vulnerable[info.name] = {
+      name: info.name,
+      version: info.version,
+      counts: info.counts,
     }
   }
 

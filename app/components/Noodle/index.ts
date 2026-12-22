@@ -1,17 +1,19 @@
 import type { Component } from 'vue'
 import NoodleArtemisLogo from './Artemis/Logo.vue'
+import NoodleBlenderLogo from './Blender/Logo.vue'
+import NoodleChristmasLogo from './Christmas/Logo.vue'
+import NoodleEmojiDayLogo from './EmojiDay/Logo.vue'
+import NoodleGifDayLogo from './GifDay/Logo.vue'
+import NoodleIojsNodejsLogo from './IojsNodejs/Logo.vue'
 import NoodleKawaiiLogo from './Kawaii/Logo.vue'
 import NoodleNodejsLogo from './Nodejs/Logo.vue'
 import NoodlePressLogo from './Press/Logo.vue'
 import NoodlePride1Logo from './Pride1/Logo.vue'
-import NoodleTransgenderVisibilityLogo from './TransgenderVisibility/Logo.vue'
 import NoodlePride2Logo from './Pride2/Logo.vue'
 import NoodlePride3Logo from './Pride3/Logo.vue'
+import NoodleSvelteLogo from './Svelte/Logo.vue'
 import NoodleTetrisLogo from './Tetris/Logo.vue'
-import NoodleEmojiDayLogo from './EmojiDay/Logo.vue'
-import NoodleGifDayLogo from './GifDay/Logo.vue'
-import NoodleIojsNodejsLogo from './IojsNodejs/Logo.vue'
-import NoodleBlenderLogo from './Blender/Logo.vue'
+import NoodleTransgenderVisibilityLogo from './TransgenderVisibility/Logo.vue'
 
 export type Noodle = {
   // Unique identifier for the noodle
@@ -26,6 +28,7 @@ export type Noodle = {
   logo: Component
   // Show npmx tagline or not (default is true)
   tagline?: boolean
+  interactive?: boolean
 }
 
 // Permanent noodles - always shown on specific query param (e.g. ?kawaii)
@@ -46,6 +49,22 @@ export const ACTIVE_NOODLES: Noodle[] = [
     timezone: 'auto',
     tagline: false,
   },
+  {
+    key: 'svelte',
+    logo: NoodleSvelteLogo,
+    date: '2026-11-29',
+    timezone: 'auto',
+    tagline: false,
+  },
+  {
+    key: 'christmas',
+    logo: NoodleChristmasLogo,
+    date: '2026-12-20',
+    dateTo: '2026-12-26',
+    timezone: 'auto',
+    tagline: false,
+    interactive: true,
+  },
 ]
 
 // Logo registry for the /noodles archive, keyed by the entry's `key` in
@@ -65,6 +84,8 @@ const NOODLE_LOGOS: Record<string, Component> = {
   'gif-day': NoodleGifDayLogo,
   'iojs-nodejs-merge': NoodleIojsNodejsLogo,
   'blender': NoodleBlenderLogo,
+  'svelte': NoodleSvelteLogo,
+  'christmas': NoodleChristmasLogo,
 }
 
 export function resolveNoodleLogo(key: string): Component | undefined {

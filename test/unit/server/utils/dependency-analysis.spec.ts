@@ -4,9 +4,12 @@ import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 vi.stubGlobal('defineCachedFunction', (fn: Function) => fn)
 const $fetchMock = vi.fn()
 vi.stubGlobal('$fetch', $fetchMock)
+const fetchNpmPackageAbbreviatedMock = vi.fn()
+vi.stubGlobal('fetchNpmPackageAbbreviated', fetchNpmPackageAbbreviatedMock)
 
 // Import module under test
-const { analyzeDependencyTree } = await import('#server/utils/dependency-analysis')
+const { analyzeDependencyTree, analyzeDirectDependencyHealth } =
+  await import('#server/utils/dependency-analysis')
 
 // Mock the dependency resolver
 vi.mock('#server/utils/dependency-resolver', () => ({
@@ -63,6 +66,105 @@ function mockNuxt(vulns: Array<Record<string, unknown> & { id: string }>) {
   )
 }
 
+interface OsvBatchQuery {
+  package: { name: string; ecosystem: string }
+  version: string
+  page_token?: string
+}
+
+function packageNames(count: number): string[] {
+  return Array.from({ length: count }, (_, i) => `pkg-${i}`)
+}
+
+function resolvedPackages(names: string[]) {
+  return new Map(
+    names.map(name => [
+      `${name}@1.0.0`,
+      {
+        name,
+        version: '1.0.0',
+        size: 100,
+        optional: false,
+        depth: 'transitive' as const,
+        path: ['root@1.0.0', `${name}@1.0.0`],
+        tarballUrl: `https://example.com/${name}-1.0.0.tgz`,
+      },
+    ]),
+  )
+}
+
+function batchQueries(options?: { body?: unknown }): OsvBatchQuery[] {
+  return (options?.body as { queries: OsvBatchQuery[] } | undefined)?.queries ?? []
+}
+
+interface OsvBatchPage {
+  results: Array<{ vulns?: Array<{ id: string; modified: string }>; next_page_token?: string }>
+}
+
+function mockPaginatedOsv(pages: OsvBatchPage[]): OsvBatchQuery[][] {
+  const calls: OsvBatchQuery[][] = []
+  $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) => {
+    if (url === 'https://api.osv.dev/v1/query') {
+      const body = request?.body as { package: { name: string } }
+      return {
+        vulns: [
+          {
+            id: `GHSA-${body.package.name}`,
+            summary: 'A vulnerability',
+            database_specific: { severity: 'MEDIUM' },
+          },
+        ],
+      }
+    }
+    calls.push(batchQueries(request))
+    return pages[calls.length - 1] ?? { results: [] }
+  })
+  return calls
+}
+
+function mockBatchedOsv(
+  vulnerable: Set<string>,
+  options: { failChunk?: (call: number) => boolean } = {},
+): OsvBatchQuery[][] {
+  const calls: OsvBatchQuery[][] = []
+  $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) => {
+    if (url === 'https://api.osv.dev/v1/querybatch') {
+      const queries = batchQueries(request)
+      calls.push(queries)
+      if (options.failChunk?.(calls.length)) throw new Error('OSV batch chunk failed')
+      return {
+        results: queries.map(query =>
+          vulnerable.has(query.package.name)
+            ? { vulns: [{ id: `GHSA-${query.package.name}`, modified: '2024-01-01' }] }
+            : { vulns: [] },
+        ),
+      }
+    }
+    if (url === 'https://api.osv.dev/v1/query') {
+      const body = request?.body as { package: { name: string } }
+      return {
+        vulns: [
+          {
+            id: `GHSA-${body.package.name}`,
+            summary: 'A vulnerability',
+            database_specific: { severity: 'HIGH' },
+          },
+        ],
+      }
+    }
+    throw new Error(`Unexpected fetch to ${url}`)
+  })
+  return calls
+}
+
+function mockDirectOsv(detail: (request?: { body?: unknown }) => unknown) {
+  $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) =>
+    url === 'https://api.osv.dev/v1/querybatch'
+      ? { results: [{ vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }] }] }
+      : detail(request),
+  )
+}
+
 describe('dependency-analysis', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -97,6 +199,7 @@ describe('dependency-analysis', () => {
       expect(result.totalPackages).toBe(1)
       expect(result.failedQueries).toBe(0)
       expect(result.totalCounts).toEqual({ total: 0, critical: 0, high: 0, moderate: 0, low: 0 })
+      expect(result.sourceStatus).toEqual({ osv: 'ok' })
     })
 
     it('tracks failed queries when OSV batch API fails', async () => {
@@ -140,6 +243,42 @@ describe('dependency-analysis', () => {
       // When batch fails, all packages are counted as failed
       expect(result.failedQueries).toBe(2)
       expect(result.totalPackages).toBe(2)
+      expect(result.sourceStatus).toEqual({ osv: 'failed' })
+    })
+
+    it('reports partial source status when some detail queries fail', async () => {
+      // Suppress expected console output from error path
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      const mockResolved = new Map([
+        [
+          'test-pkg@1.0.0',
+          {
+            name: 'test-pkg',
+            version: '1.0.0',
+            size: 1000,
+            optional: false,
+            depth: 'root' as const,
+            path: ['test-pkg@1.0.0'],
+            tarballUrl: 'https://example.com/test-pkg-1.0.0.tgz',
+          },
+        ],
+      ])
+      vi.mocked(resolveDependencyTree).mockResolvedValue(mockResolved)
+
+      // Batch succeeds and reports a vulnerable package, but the detail query fails
+      $fetchMock.mockImplementation(async (url: string) => {
+        if (url === 'https://api.osv.dev/v1/querybatch') {
+          return { results: [{ vulns: [{ id: 'GHSA-test', modified: '2024-01-01' }] }] }
+        }
+        throw new Error('OSV detail query failed')
+      })
+
+      const result = await analyzeDependencyTree('test-pkg', '1.0.0')
+
+      expect(result.vulnerablePackages).toHaveLength(0)
+      expect(result.failedQueries).toBe(1)
+      expect(result.sourceStatus).toEqual({ osv: 'partial' })
     })
 
     it('correctly counts vulnerabilities by severity', async () => {
@@ -189,6 +328,11 @@ describe('dependency-analysis', () => {
 
       expect(result.vulnerablePackages).toHaveLength(1)
       expect(result.totalCounts).toEqual({ total: 4, critical: 1, high: 1, moderate: 1, low: 1 })
+      expect(result.sourceStatus).toEqual({ osv: 'ok' })
+      // Every vulnerability found via OSV is tagged with its source
+      for (const vuln of result.vulnerablePackages[0]!.vulnerabilities) {
+        expect(vuln.sources).toEqual(['osv'])
+      }
 
       const pkg = result.vulnerablePackages[0]
       expect(pkg?.counts.critical).toBe(1)
@@ -701,6 +845,69 @@ describe('dependency-analysis', () => {
       expect(result.vulnerablePackages[0]?.vulnerabilities[0]?.fixedIn).toBe('1.2.3')
     })
 
+    it('handles shorthand semver in range events (e.g. introduced "13.0")', async () => {
+      const mockResolved = new Map([
+        [
+          'next@14.2.5',
+          {
+            name: 'next',
+            version: '14.2.5',
+            size: 1000,
+            optional: false,
+            depth: 'root' as const,
+            path: ['next@14.2.5'],
+            tarballUrl: 'https://example.com/next-14.2.5.tgz',
+          },
+        ],
+      ])
+      vi.mocked(resolveDependencyTree).mockResolvedValue(mockResolved)
+
+      // Mirrors GHSA-3h52-269p-cp9r: OSV publishes the backport range with a
+      // shorthand introduced version ("13.0"), which strict semver rejects
+      mockOsvApi(
+        [{ vulns: [{ id: 'GHSA-3h52-269p-cp9r', modified: '2025-01-01' }] }],
+        new Map([
+          [
+            'next@14.2.5',
+            {
+              vulns: [
+                {
+                  id: 'GHSA-3h52-269p-cp9r',
+                  summary: 'Information exposure in Next.js dev server',
+                  database_specific: { severity: 'LOW' },
+                  affected: [
+                    {
+                      package: { ecosystem: 'npm', name: 'next' },
+                      ranges: [
+                        {
+                          type: 'SEMVER',
+                          events: [{ introduced: '15.0.0' }, { fixed: '15.2.2' }],
+                        },
+                      ],
+                    },
+                    {
+                      package: { ecosystem: 'npm', name: 'next' },
+                      ranges: [
+                        {
+                          type: 'SEMVER',
+                          events: [{ introduced: '13.0' }, { fixed: '14.2.30' }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        ]),
+      )
+
+      const result = await analyzeDependencyTree('next', '14.2.5')
+
+      expect(result.vulnerablePackages).toHaveLength(1)
+      expect(result.vulnerablePackages[0]?.vulnerabilities[0]?.fixedIn).toBe('14.2.30')
+    })
+
     it('extracts correct fixedIn for prerelease versions (e.g., 16.0.0-beta.0)', async () => {
       const mockResolved = new Map([
         [
@@ -1054,6 +1261,334 @@ describe('dependency-analysis', () => {
       expect(result.deprecatedPackages).toHaveLength(1)
       expect(result.deprecatedPackages[0]?.name).toBe('deprecated-pkg')
       expect(result.totalPackages).toBe(3)
+    })
+  })
+
+  describe('OSV batch chunking', () => {
+    it('sends a single request when the tree is under the limit', async () => {
+      const names = packageNames(10)
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(names))
+      const calls = mockBatchedOsv(new Set(['pkg-3']))
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(calls).toHaveLength(1)
+      expect(calls[0]).toHaveLength(10)
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['pkg-3'])
+      expect(result.failedQueries).toBe(0)
+    })
+
+    it('sends a single request at the limit', async () => {
+      const names = packageNames(1000)
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(names))
+      const calls = mockBatchedOsv(new Set(['pkg-999']))
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(calls).toHaveLength(1)
+      expect(calls[0]).toHaveLength(1000)
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['pkg-999'])
+      expect(result.failedQueries).toBe(0)
+    })
+
+    it('chunks trees over the limit and merges results in order', async () => {
+      const names = packageNames(1653)
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(names))
+      const calls = mockBatchedOsv(new Set(['pkg-0', 'pkg-1000', 'pkg-1652']))
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(calls.map(queries => queries.length)).toEqual([1000, 653])
+      expect(calls[1]?.[0]?.package.name).toBe('pkg-1000')
+      expect(result.totalPackages).toBe(1653)
+      expect(result.failedQueries).toBe(0)
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual([
+        'pkg-0',
+        'pkg-1000',
+        'pkg-1652',
+      ])
+    })
+
+    it('keeps results from successful chunks when one chunk fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      const names = packageNames(1200)
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(names))
+      const calls = mockBatchedOsv(new Set(['pkg-3', 'pkg-1003']), {
+        failChunk: call => call === 1,
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(calls).toHaveLength(2)
+      expect(result.totalPackages).toBe(1200)
+      expect(result.failedQueries).toBe(1000)
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['pkg-1003'])
+    })
+
+    it('keeps indices found before a continuation request fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a', 'b']))
+      const calls: OsvBatchQuery[][] = []
+      $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) => {
+        if (url === 'https://api.osv.dev/v1/query') {
+          return {
+            vulns: [
+              {
+                id: 'GHSA-a',
+                summary: 'A vulnerability',
+                database_specific: { severity: 'MEDIUM' },
+              },
+            ],
+          }
+        }
+        calls.push(batchQueries(request))
+        if (calls.length === 1) {
+          return {
+            results: [
+              { vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }] },
+              { vulns: [], next_page_token: 'page-2' },
+            ],
+          }
+        }
+        throw new Error('OSV batch chunk failed')
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(calls).toHaveLength(2)
+      expect(result.failedQueries).toBe(1)
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['a'])
+    })
+
+    it('follows per-query pagination tokens across several pages', async () => {
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a', 'b']))
+      const calls = mockPaginatedOsv([
+        { results: [{ vulns: [] }, { vulns: [], next_page_token: 'page-2' }] },
+        { results: [{ vulns: [], next_page_token: 'page-3' }] },
+        { results: [{ vulns: [{ id: 'GHSA-b', modified: '2024-01-02' }] }] },
+      ])
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(calls).toHaveLength(3)
+      expect(calls[1]).toHaveLength(1)
+      expect(calls[1]?.[0]?.package.name).toBe('b')
+      expect(calls[1]?.[0]?.page_token).toBe('page-2')
+      expect(calls[1]?.[0]?.version).toBe('1.0.0')
+      expect(calls[2]).toHaveLength(1)
+      expect(calls[2]?.[0]?.package.name).toBe('b')
+      expect(calls[2]?.[0]?.page_token).toBe('page-3')
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['b'])
+    })
+
+    it('does not duplicate packages whose vulnerabilities span pages', async () => {
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a', 'b']))
+      const calls = mockPaginatedOsv([
+        {
+          results: [
+            { vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }], next_page_token: 'page-2' },
+            { vulns: [] },
+          ],
+        },
+        { results: [{ vulns: [{ id: 'GHSA-a-2', modified: '2024-01-02' }] }] },
+      ])
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(calls).toHaveLength(2)
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['a'])
+    })
+
+    it('stops paginating after the page cap', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a']))
+      const calls: OsvBatchQuery[][] = []
+      $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) => {
+        if (url === 'https://api.osv.dev/v1/querybatch') {
+          calls.push(batchQueries(request))
+          return {
+            results: [
+              {
+                vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }],
+                next_page_token: 'another-page',
+              },
+            ],
+          }
+        }
+        return {
+          vulns: [
+            { id: 'GHSA-a', summary: 'A vulnerability', database_specific: { severity: 'MEDIUM' } },
+          ],
+        }
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(calls).toHaveLength(5)
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['a'])
+      expect(result.failedQueries).toBe(0)
+    })
+
+    it('counts queries left unanswered at the page cap as failed', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a', 'b']))
+      $fetchMock.mockImplementation(async (_url: string, request?: { body?: unknown }) => ({
+        // 'b' keeps returning empty pages with a continuation token
+        results: batchQueries(request).map(query =>
+          query.package.name === 'b'
+            ? { vulns: [], next_page_token: 'another-page' }
+            : { vulns: [] },
+        ),
+      }))
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.failedQueries).toBe(1)
+      expect(result.sourceStatus.osv).toBe('partial')
+    })
+
+    it('follows pagination tokens on the detail query, including past an empty page', async () => {
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a']))
+      // OSV may answer with an empty page plus a token when it hits its time limit
+      const detailPages: Record<string, { vulns: unknown[]; next_page_token?: string }> = {
+        'first': { vulns: [], next_page_token: 'page-2' },
+        'page-2': {
+          vulns: [{ id: 'GHSA-low', summary: 'Low', database_specific: { severity: 'LOW' } }],
+          next_page_token: 'page-3',
+        },
+        'page-3': {
+          vulns: [{ id: 'GHSA-high', summary: 'High', database_specific: { severity: 'HIGH' } }],
+        },
+      }
+      const detailTokens: Array<string | undefined> = []
+      $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) => {
+        if (url === 'https://api.osv.dev/v1/querybatch') {
+          return { results: [{ vulns: [{ id: 'GHSA-low', modified: '2024-01-01' }] }] }
+        }
+        const token = (request?.body as { page_token?: string } | undefined)?.page_token
+        detailTokens.push(token)
+        return detailPages[token ?? 'first']
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(detailTokens).toEqual([undefined, 'page-2', 'page-3'])
+      // findings from every page are merged, then sorted by severity
+      expect(result.vulnerablePackages[0]?.vulnerabilities.map(vuln => vuln.id)).toEqual([
+        'GHSA-high',
+        'GHSA-low',
+      ])
+      expect(result.sourceStatus.osv).toBe('ok')
+    })
+
+    it('reports a scan as partial when detail results are still paginated at the page cap', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a']))
+      $fetchMock.mockImplementation(async (url: string) =>
+        url === 'https://api.osv.dev/v1/querybatch'
+          ? { results: [{ vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }] }] }
+          : {
+              vulns: [{ id: 'GHSA-a', summary: 'A', database_specific: { severity: 'HIGH' } }],
+              next_page_token: 'more',
+            },
+      )
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.failedQueries).toBe(1)
+      expect(result.sourceStatus.osv).toBe('partial')
+      // the findings that were fetched are still shown
+      expect(result.vulnerablePackages.map(pkg => pkg.name)).toEqual(['a'])
+    })
+
+    it('keeps findings from earlier pages when a detail continuation request fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a']))
+      $fetchMock.mockImplementation(async (url: string, request?: { body?: unknown }) => {
+        if (url === 'https://api.osv.dev/v1/querybatch') {
+          return { results: [{ vulns: [{ id: 'GHSA-a', modified: '2024-01-01' }] }] }
+        }
+        if ((request?.body as { page_token?: string } | undefined)?.page_token) {
+          throw new Error('OSV continuation failed')
+        }
+        return {
+          vulns: [{ id: 'GHSA-a', summary: 'A', database_specific: { severity: 'HIGH' } }],
+          next_page_token: 'page-2',
+        }
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.failedQueries).toBe(1)
+      expect(result.sourceStatus.osv).toBe('partial')
+      expect(result.vulnerablePackages[0]?.vulnerabilities.map(vuln => vuln.id)).toEqual(['GHSA-a'])
+    })
+
+    it('bounds every OSV request, response body included, with an abort signal', async () => {
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a', 'b']))
+      mockBatchedOsv(new Set(['a']))
+
+      await analyzeDependencyTree('root', '1.0.0')
+
+      const osvCalls = $fetchMock.mock.calls.filter(([url]) =>
+        String(url).startsWith('https://api.osv.dev/'),
+      )
+      expect(osvCalls.map(([url]) => url)).toEqual([
+        'https://api.osv.dev/v1/querybatch',
+        'https://api.osv.dev/v1/query',
+      ])
+      for (const [, options] of osvCalls) {
+        expect(options.signal).toBeInstanceOf(AbortSignal)
+        expect(options).not.toHaveProperty('timeout')
+      }
+    })
+  })
+
+  describe('analyzeDirectDependencyHealth', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      fetchNpmPackageAbbreviatedMock.mockImplementation(async (name: string) => ({
+        'dist-tags': { latest: '1.0.0' },
+        'versions': { '1.0.0': { name, version: '1.0.0' } },
+      }))
+    })
+
+    const page = {
+      vulns: [{ id: 'GHSA-a', summary: 'A', database_specific: { severity: 'HIGH' } }],
+    }
+
+    it('keeps the warning when detail results are still paginated at the page cap', async () => {
+      let pages = 0
+      mockDirectOsv(() => {
+        pages++
+        return {
+          vulns: [{ id: `GHSA-${pages}`, database_specific: { severity: 'HIGH' } }],
+          next_page_token: 'more',
+        }
+      })
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest' })
+
+      expect(result.vulnerable.a?.counts.high).toBe(5)
+    })
+
+    it('keeps the warning when a detail continuation request fails', async () => {
+      mockDirectOsv(request => {
+        if ((request?.body as { page_token?: string } | undefined)?.page_token) {
+          throw new Error('OSV continuation failed')
+        }
+        return { ...page, next_page_token: 'page-2' }
+      })
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest' })
+
+      expect(result.vulnerable.a?.counts.high).toBe(1)
     })
   })
 })

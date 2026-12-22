@@ -1,4 +1,14 @@
+import type { UrlTarget } from 'forges'
 import type { ReadmeResponse } from '#shared/types/readme'
+import type { RepositoryInfo } from '#shared/utils/git-providers'
+import matter from 'gray-matter'
+import { marked } from 'marked'
+import { hasProtocol } from 'ufo'
+import { toProxiedImageUrl } from '#server/utils/image-proxy'
+import { convertToEmoji } from '#shared/utils/emoji'
+import { convertBlobOrFileToRawUrl, forgeWeb, toForgeRepoRef } from '#shared/utils/forges'
+import { decodeHtmlEntities, slugify } from '#shared/utils/html'
+import { escapeHtml } from './docs/text'
 import {
   type ProcessLinkFn,
   blockquote,
@@ -15,16 +25,6 @@ import {
   sanitizeRawHTML,
   decodeHashFragment,
 } from './mdKit'
-import type { UrlTarget } from 'forges'
-import matter from 'gray-matter'
-import { marked } from 'marked'
-import { hasProtocol } from 'ufo'
-import { convertBlobOrFileToRawUrl, forgeWeb, toForgeRepoRef } from '#shared/utils/forges'
-import type { RepositoryInfo } from '#shared/utils/git-providers'
-import { decodeHtmlEntities, slugify } from '#shared/utils/html'
-import { convertToEmoji } from '#shared/utils/emoji'
-import { toProxiedImageUrl } from '#server/utils/image-proxy'
-import { escapeHtml } from './docs/text'
 
 /**
  * Playground provider configuration
@@ -138,7 +138,7 @@ const PLAYGROUND_PROVIDERS: PlaygroundProvider[] = [
   {
     id: 'element-plus-playground',
     name: 'Element Plus Playground',
-    domains: ['element-plus.run'],
+    domains: ['element-plus.run', 'run.element-plus.org'],
     icon: 'element-plus',
   },
 ]
@@ -234,6 +234,11 @@ function resolveUrl(
           // as a repository-root file (see mdKit sanitizer $ handling)
           return '$' + parsed.pathname + parsed.search + parsed.hash
         }
+        return url
+      }
+      // Email addresses are URLs too (`mailto:tj@example.com`), but they point to
+      // a contact address, not to a file in the repository, so leave them as-is.
+      if (parsed.protocol === 'mailto:') {
         return url
       }
     } catch {

@@ -1,6 +1,6 @@
-import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
-import { createError, type H3Event } from 'h3'
 import type { Packument, PackumentVersion } from '#shared/types/npm-registry'
+import { createError, type H3Event } from 'h3'
+import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
 
 const fetchNpmPackageMock = vi.fn()
 vi.stubGlobal('fetchNpmPackage', fetchNpmPackageMock)
@@ -342,6 +342,29 @@ describe('timeline API', () => {
     expect(result.versions[0]!.hasTypes).toBe(true)
   })
 
+  it.each([
+    [{ preinstall: 'node check.js' }, true],
+    [{ install: 'node install.js' }, true],
+    [{ postinstall: 'node setup.js' }, true],
+    [{ install: 'node install.js', postinstall: 'node setup.js' }, true],
+    [{ prepare: 'node prepare.js', build: 'vite build' }, undefined],
+    [{ install: '' }, undefined],
+  ] as const)('returns only install script presence for %o', async (scripts, expected) => {
+    routerParam = 'my-pkg'
+    fetchNpmPackageMock.mockResolvedValue(
+      makePackument({
+        versions: { '1.0.0': { scripts } },
+        time: { '1.0.0': '2024-01-01T00:00:00Z' },
+      }),
+    )
+
+    const result = await handler(fakeEvent)
+    const version = result.versions[0]
+    expect(version?.hasInstallScripts).toBe(expected)
+    expect(version).not.toHaveProperty('scripts')
+    expect(version).not.toHaveProperty('installScripts')
+  })
+
   it('sets hasTrustedPublisher when trustedPublisher is true', async () => {
     routerParam = 'my-pkg'
 
@@ -403,6 +426,7 @@ describe('timeline API', () => {
     expect(v.license).toBeUndefined()
     expect(v.type).toBeUndefined()
     expect(v.hasTypes).toBeUndefined()
+    expect(v.hasInstallScripts).toBeUndefined()
     expect(v.hasTrustedPublisher).toBeUndefined()
     expect(v.hasProvenance).toBeUndefined()
     expect(v.tags).toEqual([])

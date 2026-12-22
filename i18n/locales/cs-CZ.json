@@ -515,10 +515,7 @@
     "skills": {
       "title": "Dovednosti agentů",
       "skills_available": "{count} dostupná dovednost | {count} dostupné dovednosti | {count} dostupných dovedností",
-      "compatible_with": "Kompatibilní s {tool}",
       "install": "Instalace",
-      "installation_method": "Metoda instalace",
-      "learn_more": "Zjistit více",
       "available_skills": "Dostupné dovednosti",
       "click_to_expand": "Rozbalte kliknutím",
       "no_description": "Bez popisu",
@@ -527,8 +524,7 @@
         "refs": "{count} odkaz | {count} odkazy | {count} odkazů",
         "assets": "{count} zdroj | {count} zdroje | {count} zdrojů"
       },
-      "view_source": "Zobrazit zdroj",
-      "skills_cli": "skills CLI"
+      "view_source": "Zobrazit zdroj"
     },
     "links": {
       "main": "domů",
@@ -619,14 +615,8 @@
     },
     "security_downgrade": {
       "title": "Snížení důvěryhodnosti",
-      "description_to_none_provenance": "Tato verze byla publikována bez {provenance}.",
-      "description_to_none_trustedPublisher": "Tato verze byla publikována bez {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Tato verze používá {provenance}, ale ne {trustedPublishing}.",
-      "description_to_trustedPublisher_without_provenance": "Tato verze používá {trustedPublishing}, ale byla publikována bez {provenance}.",
       "fallback_install_provenance": "Instalační příkazy jsou připnuty na {version}, poslední verzi s původem.",
-      "fallback_install_trustedPublisher": "Instalační příkazy jsou připnuty na {version}, poslední verzi s důvěryhodným publikováním.",
-      "provenance_link_text": "původu",
-      "trusted_publishing_link_text": "důvěryhodné publikování"
+      "fallback_install_trustedPublisher": "Instalační příkazy jsou připnuty na {version}, poslední verzi s důvěryhodným publikováním."
     },
     "keywords_title": "Klíčová slova",
     "compatibility": "Kompatibilita",
@@ -693,8 +683,6 @@
       "load_more": "Načíst více",
       "load_error": "Nepodařilo se načíst časovou osu. Zkuste to prosím později.",
       "no_stable_versions": "Žádné stabilní verze k zobrazení. Vypněte „pouze stabilní verze“, chcete-li zahrnout předběžné verze.",
-      "size_increase": "Velikost instalace se zvýšila o {percent} % ({size})",
-      "size_decrease": "Velikost instalace se snížila o {percent} % ({size})",
       "dep_increase": "{count} závislost přidána | {count} závislosti přidány | {count} závislostí přidáno",
       "dep_decrease": "{count} závislost odstraněna | {count} závislosti odstraněny | {count} závislostí odstraněno",
       "license_change": "Licence se změnila z {from} na {to}",
@@ -1516,7 +1504,6 @@
       "search_label": "Vyhledat balíčky",
       "search_first": "Vyhledat balíček...",
       "search_add": "Přidat další balíček...",
-      "searching": "Vyhledávání...",
       "remove_package": "Odebrat {package}",
       "packages_selected": "Vybrané balíčky: {count}/{max}.",
       "add_hint": "Přidejte alespoň 2 balíčky ke srovnání.",
@@ -1611,18 +1598,6 @@
         "vulnerabilities": {
           "label": "Zranitelnosti",
           "description": "Známé bezpečnostní zranitelnosti"
-        },
-        "githubStars": {
-          "label": "GitHub Hvězdy",
-          "description": "Počet hvězdiček na GitHub repozitáři"
-        },
-        "githubForks": {
-          "label": "GitHub forky",
-          "description": "Počet forků na GitHub repozitáři"
-        },
-        "githubIssues": {
-          "label": "GitHub úkoly",
-          "description": "Počet úkolů na GitHub repozitáři"
         },
         "createdAt": {
           "label": "Vytvořeno",

@@ -1,7 +1,7 @@
-import Pds from './pds.vue'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import { pageDecorator } from '../../.storybook/decorators'
 import { pdsUsersHandler } from '../storybook/mocks/handlers'
+import Pds from './pds.vue'
 
 const meta = {
   component: Pds,

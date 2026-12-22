@@ -976,6 +976,9 @@
             "app": {
               "type": "string"
             },
+            "data_correction": {
+              "type": "string"
+            },
             "reset": {
               "type": "string"
             }
@@ -1154,6 +1157,12 @@
           "type": "string"
         },
         "reset_settings_confirm": {
+          "type": "string"
+        },
+        "reset_data_correction": {
+          "type": "string"
+        },
+        "data_correction_description": {
           "type": "string"
         }
       },
@@ -1564,6 +1573,12 @@
             "main_information": {
               "type": "string"
             },
+            "version_unavailable": {
+              "type": "string"
+            },
+            "view_latest": {
+              "type": "string"
+            },
             "trends": {
               "type": "string"
             },
@@ -1585,16 +1600,7 @@
             "skills_available": {
               "type": "string"
             },
-            "compatible_with": {
-              "type": "string"
-            },
             "install": {
-              "type": "string"
-            },
-            "installation_method": {
-              "type": "string"
-            },
-            "learn_more": {
               "type": "string"
             },
             "available_skills": {
@@ -1622,9 +1628,6 @@
               "additionalProperties": false
             },
             "view_source": {
-              "type": "string"
-            },
-            "skills_cli": {
               "type": "string"
             }
           },
@@ -1693,6 +1696,18 @@
           },
           "additionalProperties": false
         },
+        "social_mentions": {
+          "type": "object",
+          "properties": {
+            "link_label": {
+              "type": "string"
+            },
+            "tooltip": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "docs": {
           "type": "object",
           "properties": {
@@ -1733,6 +1748,9 @@
               "type": "string"
             },
             "pm_label": {
+              "type": "string"
+            },
+            "pm_trigger_label": {
               "type": "string"
             },
             "copy_command": {
@@ -1897,28 +1915,64 @@
             "title": {
               "type": "string"
             },
-            "description_to_none_provenance": {
-              "type": "string"
+            "to_none_provenance": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "provenance_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             },
-            "description_to_none_trustedPublisher": {
-              "type": "string"
+            "to_none_trustedPublisher": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "trusted_publishing_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             },
-            "description_to_provenance_trustedPublisher": {
-              "type": "string"
+            "to_provenance_trustedPublisher": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "provenance_link_text": {
+                  "type": "string"
+                },
+                "trusted_publishing_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             },
-            "description_to_trustedPublisher_without_provenance": {
-              "type": "string"
+            "to_trustedPublisher_without_provenance": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "trusted_publishing_link_text": {
+                  "type": "string"
+                },
+                "provenance_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
             },
             "fallback_install_provenance": {
               "type": "string"
             },
             "fallback_install_trustedPublisher": {
-              "type": "string"
-            },
-            "provenance_link_text": {
-              "type": "string"
-            },
-            "trusted_publishing_link_text": {
               "type": "string"
             }
           },
@@ -2000,6 +2054,9 @@
               "type": "string"
             },
             "view_all_versions": {
+              "type": "string"
+            },
+            "preview_releases": {
               "type": "string"
             },
             "distribution_title": {
@@ -2119,12 +2176,6 @@
             "no_stable_versions": {
               "type": "string"
             },
-            "size_increase": {
-              "type": "string"
-            },
-            "size_decrease": {
-              "type": "string"
-            },
             "dep_increase": {
               "type": "string"
             },
@@ -2144,6 +2195,12 @@
               "type": "string"
             },
             "types_removed": {
+              "type": "string"
+            },
+            "install_scripts_added": {
+              "type": "string"
+            },
+            "install_scripts_removed": {
               "type": "string"
             },
             "trusted_publisher_added": {
@@ -2774,6 +2831,9 @@
                   "type": "string"
                 },
                 "low": {
+                  "type": "string"
+                },
+                "unknown": {
                   "type": "string"
                 }
               },
@@ -4615,9 +4675,6 @@
             "search_add": {
               "type": "string"
             },
-            "searching": {
-              "type": "string"
-            },
             "remove_package": {
               "type": "string"
             },
@@ -4903,43 +4960,43 @@
                   },
                   "additionalProperties": false
                 },
-                "githubStars": {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "githubForks": {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "githubIssues": {
-                  "type": "object",
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "description": {
-                      "type": "string"
-                    }
-                  },
-                  "additionalProperties": false
-                },
                 "createdAt": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "stars": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "forks": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "issues": {
                   "type": "object",
                   "properties": {
                     "label": {
@@ -5902,6 +5959,12 @@
     "changelog": {
       "type": "object",
       "properties": {
+        "page_title": {
+          "type": "string"
+        },
+        "meta_description": {
+          "type": "string"
+        },
         "pre_release": {
           "type": "string"
         },

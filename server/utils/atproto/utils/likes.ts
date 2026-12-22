@@ -1,9 +1,10 @@
-import { $nsid as likeNsid } from '#shared/types/lexicons/dev/npmx/feed/like.defs'
-import type { Backlink } from '#shared/utils/constellation'
 import type * as blue from '#shared/types/lexicons/blue'
-import * as dev from '#shared/types/lexicons/dev'
-import { Client } from '@atproto/lex'
+import type { Backlink } from '#shared/utils/constellation'
 import * as TID from '@atcute/tid'
+import { Client } from '@atproto/lex'
+import { pdsFetch } from '#server/utils/atproto/pds-fetch'
+import * as dev from '#shared/types/lexicons/dev'
+import { $nsid as likeNsid } from '#shared/types/lexicons/dev/npmx/feed/like.defs'
 
 //Cache keys and helpers
 const CACHE_PREFIX = 'atproto-likes:'
@@ -107,41 +108,31 @@ export class PackageLikesUtils {
   }
 
   /**
+   * Gets the total public like count for an npm package, reading from cache first.
+   */
+  async getTotalLikes(packageName: string): Promise<number> {
+    const totalLikesKey = CACHE_PACKAGE_TOTAL_KEY(packageName)
+    const cachedLikes = await this.cache.get<number>(totalLikesKey)
+    if (cachedLikes !== undefined) {
+      return cachedLikes
+    }
+
+    const totalLikes = await this.constellationLikes(packageSubjectRef(packageName))
+    await this.cache.set(totalLikesKey, totalLikes, CACHE_MAX_AGE)
+    return totalLikes
+  }
+
+  /**
    * Gets the likes for a npm package on npmx. Tries a local cache first; if not found, uses constellation
    * @param packageName
    * @param usersDid
    * @returns
    */
   async getLikes(packageName: string, usersDid?: string | undefined): Promise<PackageLikes> {
-    //TODO: May need to do some clean up on the package name, and maybe even hash it? some of the characters may be a bit odd as keys
-    const totalLikesKey = CACHE_PACKAGE_TOTAL_KEY(packageName)
-    const subjectRef = PACKAGE_SUBJECT_REF(packageName)
-
-    const cachedLikes = await this.cache.get<number>(totalLikesKey)
-    let totalLikes = 0
-    if (cachedLikes) {
-      totalLikes = cachedLikes
-    } else {
-      totalLikes = await this.constellationLikes(subjectRef)
-      await this.cache.set(totalLikesKey, totalLikes, CACHE_MAX_AGE)
-    }
-
-    let userHasLiked = false
-    if (usersDid) {
-      const userCachedLike = await this.cache.get<boolean>(
-        CACHE_USER_LIKES_KEY(packageName, usersDid),
-      )
-      if (userCachedLike) {
-        userHasLiked = userCachedLike
-      } else {
-        userHasLiked = await this.constellationUserHasLiked(subjectRef, usersDid)
-        await this.cache.set(
-          CACHE_USER_LIKES_KEY(packageName, usersDid),
-          userHasLiked,
-          CACHE_MAX_AGE,
-        )
-      }
-    }
+    const [totalLikes, userHasLiked] = await Promise.all([
+      this.getTotalLikes(packageName),
+      usersDid ? this.hasTheUserLikedThePackage(packageName, usersDid) : Promise.resolve(false),
+    ])
 
     return {
       totalLikes,
@@ -161,7 +152,7 @@ export class PackageLikesUtils {
     if (cached !== undefined) {
       return cached
     }
-    const subjectRef = PACKAGE_SUBJECT_REF(packageName)
+    const subjectRef = packageSubjectRef(packageName)
 
     const userHasLiked = await this.constellationUserHasLiked(subjectRef, usersDid)
     await this.cache.set(CACHE_USER_LIKES_KEY(packageName, usersDid), userHasLiked, CACHE_MAX_AGE)
@@ -181,7 +172,7 @@ export class PackageLikesUtils {
     atUri: string,
   ): Promise<PackageLikes> {
     const totalLikesKey = CACHE_PACKAGE_TOTAL_KEY(packageName)
-    const subjectRef = PACKAGE_SUBJECT_REF(packageName)
+    const subjectRef = packageSubjectRef(packageName)
 
     const splitAtUri = atUri.replace('at://', '').split('/')
     const collection = splitAtUri[1]
@@ -200,7 +191,7 @@ export class PackageLikesUtils {
     const usersBackLinkKey = CACHE_USERS_BACK_LINK(packageName, usersDid)
     await this.cache.set(usersBackLinkKey, backLink, CACHE_MAX_AGE)
     let totalLikes = await this.cache.get<number>(totalLikesKey)
-    if (!totalLikes) {
+    if (totalLikes === undefined) {
       totalLikes = await this.constellationLikes(subjectRef)
     }
     totalLikes = totalLikes + 1
@@ -231,7 +222,7 @@ export class PackageLikesUtils {
       return backLink
     }
 
-    const subjectRef = PACKAGE_SUBJECT_REF(packageName)
+    const subjectRef = packageSubjectRef(packageName)
     const { data: userLikes } = await this.constellation.getBackLinks(
       subjectRef,
       likeNsid,
@@ -265,10 +256,10 @@ export class PackageLikesUtils {
    */
   async unlikeAPackageAndReturnLikes(packageName: string, usersDid: string): Promise<PackageLikes> {
     const totalLikesKey = CACHE_PACKAGE_TOTAL_KEY(packageName)
-    const subjectRef = PACKAGE_SUBJECT_REF(packageName)
+    const subjectRef = packageSubjectRef(packageName)
 
     let totalLikes = await this.cache.get<number>(totalLikesKey)
-    if (!totalLikes) {
+    if (totalLikes === undefined) {
       totalLikes = await this.constellationLikes(subjectRef)
     }
     totalLikes = Math.max(totalLikes - 1, 0)
@@ -297,9 +288,10 @@ export class PackageLikesUtils {
     limit: number = 10,
     cursor?: string,
   ) {
-    const client = new Client(miniDoc.pds, {
-      headers: { 'User-Agent': 'npmx' },
-    })
+    const client = new Client(
+      { service: miniDoc.pds, fetch: pdsFetch },
+      { headers: { 'User-Agent': 'npmx' } },
+    )
     const result = await client.list(dev.npmx.feed.like, {
       limit,
       repo: miniDoc.did,
@@ -319,7 +311,7 @@ export class PackageLikesUtils {
     const cached = await this.cache.get<Array<{ day: string; likes: number }>>(cacheKey)
     if (cached) return cached
 
-    const subjectRef = PACKAGE_SUBJECT_REF(packageName)
+    const subjectRef = packageSubjectRef(packageName)
     const allBacklinks: Backlink[] = []
     let cursor: string | undefined
 

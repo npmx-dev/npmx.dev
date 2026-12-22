@@ -7,10 +7,11 @@ import {
   transformerDirectives,
   transformerVariantGroup,
 } from 'unocss'
-import { presetRtl } from './uno-preset-rtl'
-import { presetA11y } from './uno-preset-a11y'
-import { theme } from './uno.theme'
+import storybookIconSafelist from './.storybook/uno-icon-safelist'
 import customIcons from './assets/media/custom-icons.json'
+import { presetA11y } from './uno-preset-a11y'
+import { presetRtl } from './uno-preset-rtl'
+import { theme } from './uno.theme'
 
 export default defineConfig({
   // og-image uses hardcoded classes we don't want bundled into main app
@@ -24,7 +25,7 @@ export default defineConfig({
         '**/OgImage/*.takumi.vue',
       ],
       include: [
-        /\.(vue|mdx|html)($|\?)/,
+        /\.(vue|md|mdx|html)($|\?)/,
         // git provider icons composable
         '**/composables/useProviderIcon.ts',
         // Shared chart annotator icon classes
@@ -94,4 +95,7 @@ export default defineConfig({
     // Ensures elements start in initial state during delay
     ['animate-fill-both', { 'animation-fill-mode': 'both' }],
   ],
+  ...(process.env.STORYBOOK === 'true' && {
+    safelist: storybookIconSafelist,
+  }),
 })

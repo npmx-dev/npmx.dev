@@ -1,10 +1,10 @@
-import Profile from './index.vue'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import { expect, userEvent } from 'storybook/test'
 import { pageDecorator } from '../../../../.storybook/decorators'
 import {
   mockAuthSessionHandler,
   mockPackageLikesHandler,
+  mockPackageLikeStatusHandler,
   mockProfile,
   mockProfileHandle,
   mockProfileHandler,
@@ -12,6 +12,7 @@ import {
   mockUpdateProfileHandler,
 } from '../../../storybook/mocks/handlers/profile'
 import { renderPageAt } from '../../../storybook/render-page'
+import Profile from './index.vue'
 
 const PROFILE_PATH = `/profile/${mockProfileHandle}`
 
@@ -25,6 +26,7 @@ const meta = {
       mockProfileHandler(),
       mockProfileLikesHandler(),
       mockPackageLikesHandler,
+      mockPackageLikeStatusHandler,
       mockAuthSessionHandler(),
       mockUpdateProfileHandler,
     )

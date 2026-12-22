@@ -1,6 +1,6 @@
+import type { VueWrapper } from '@vue/test-utils'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import type { VueWrapper } from '@vue/test-utils'
 import PackageHeader from '~/components/Package/Header.vue'
 
 const { mockUsePackageRoute } = vi.hoisted(() => ({
@@ -102,5 +102,20 @@ describe('PackageHeader version display', () => {
     wrapper = await mountHeader()
 
     expect(wrapper.get('h1').text()).toContain('3.5.0')
+  })
+
+  it('registers only the copy name command while the package and version are loading', async () => {
+    setRoute()
+
+    wrapper = await mountSuspended(PackageHeader, {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      props: { ...baseProps, pkg: null, resolvedVersion: null, displayVersion: null } as any,
+    })
+
+    const commandIds = useCommandPalette()
+      .contextCommands.value.flatMap(entry => entry.commands)
+      .map(command => command.id)
+    expect(commandIds).toContain('package-copy-name')
+    expect(commandIds).not.toContain('package-copy-version')
   })
 })

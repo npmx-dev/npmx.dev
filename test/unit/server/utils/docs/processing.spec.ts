@@ -1,6 +1,6 @@
+import type { DenoDocNode } from '#shared/types/deno-doc'
 import { describe, expect, it } from 'vite-plus/test'
 import { buildSymbolLookup } from '#server/utils/docs/processing'
-import type { DenoDocNode } from '#shared/types/deno-doc'
 
 describe('buildSymbolLookup', () => {
   it('maps top-level symbols to their anchor IDs', () => {

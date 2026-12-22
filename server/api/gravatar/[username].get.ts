@@ -1,8 +1,8 @@
 import { createError } from 'h3'
 import * as v from 'valibot'
-import { GravatarQuerySchema } from '#shared/schemas/user'
-import { getGravatarFromUsername } from '#server/utils/gravatar'
 import { handleApiError } from '#server/utils/error-handler'
+import { getGravatarFromUsername } from '#server/utils/gravatar'
+import { GravatarQuerySchema } from '#shared/schemas/user'
 
 export default defineCachedEventHandler(
   async event => {

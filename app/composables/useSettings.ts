@@ -1,5 +1,5 @@
-import type { RemovableRef } from '@vueuse/core'
 import type { LocaleObject } from '@nuxtjs/i18n'
+import type { RemovableRef } from '@vueuse/core'
 import { useLocalStorage, useMounted } from '@vueuse/core'
 import { isEqual } from 'ohash'
 import { ACCENT_COLORS, type AccentColorId } from '#shared/utils/constants'
@@ -88,7 +88,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     showLikesBadge: true,
   },
   codeContainerFull: false,
-  codeLigatures: true,
+  codeLigatures: false,
   sidebar: {
     collapsed: [],
   },
@@ -128,7 +128,27 @@ export function useSettings() {
     settings: settingsRef,
     resetSettings,
     areSettingsDefault,
+    resetChartFilter,
+    areChartFilterDefault,
   }
+}
+
+/**
+ * Whether chart data correction settings match their defaults.
+ */
+function areChartFilterDefault() {
+  if (!settingsRef) return true
+
+  return isEqual(settingsRef.value.chartFilter, DEFAULT_SETTINGS.chartFilter)
+}
+
+/**
+ * Restore chart data correction settings to their defaults.
+ */
+function resetChartFilter() {
+  if (!settingsRef) return
+
+  settingsRef.value.chartFilter = structuredClone(DEFAULT_SETTINGS.chartFilter)
 }
 
 /**
@@ -371,9 +391,9 @@ export const useCodeLigatures = createSharedComposable(function useCodeLigatures
       codeLigatures,
       value => {
         if (value) {
-          delete document.documentElement.dataset.codeLigatures
+          document.documentElement.dataset.codeLigatures = 'true'
         } else {
-          document.documentElement.dataset.codeLigatures = 'false'
+          delete document.documentElement.dataset.codeLigatures
         }
       },
       { immediate: true },

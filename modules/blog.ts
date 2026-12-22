@@ -1,11 +1,16 @@
+import crypto from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
+import { glob, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import Markdown from 'unplugin-vue-markdown/vite'
-import { addTemplate, addVitePlugin, defineNuxtModule, useNuxt, createResolver } from 'nuxt/kit'
 import shiki from '@shikijs/markdown-exit'
-import MarkdownItAnchor from 'markdown-it-anchor'
 import { defu } from 'defu'
 import { read } from 'gray-matter'
+import { imageMeta } from 'image-meta'
+import MarkdownItAnchor from 'markdown-it-anchor'
+import { addTemplate, addVitePlugin, defineNuxtModule, useNuxt, createResolver } from 'nuxt/kit'
+import Markdown from 'unplugin-vue-markdown/vite'
 import { array, safeParse } from 'valibot'
+import { isProduction } from '../config/env'
 import {
   AuthorSchema,
   RawBlogPostSchema,
@@ -13,11 +18,7 @@ import {
   type BlogPostFrontmatter,
   type ResolvedAuthor,
 } from '../shared/schemas/blog'
-import { isProduction } from '../config/env'
-import { BLUESKY_API } from '../shared/utils/constants'
-import { glob, mkdir, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
-import crypto from 'node:crypto'
+import { BLUESKY_API, BLUESKY_GET_PROFILES_MAX } from '../shared/utils/constants'
 
 /**
  * Fetches Bluesky avatars for a set of authors at build time.
@@ -31,23 +32,31 @@ async function fetchBlueskyAvatars(
   if (handles.length === 0) return avatarMap
 
   try {
-    const params = new URLSearchParams()
-    for (const handle of handles) {
-      params.append('actors', handle)
+    const profiles: Array<{ handle: string; avatar?: string }> = []
+
+    // getProfiles rejects the whole request above its actor limit, so fetch in batches
+    for (let i = 0; i < handles.length; i += BLUESKY_GET_PROFILES_MAX) {
+      const params = new URLSearchParams()
+      for (const handle of handles.slice(i, i + BLUESKY_GET_PROFILES_MAX)) {
+        params.append('actors', handle)
+      }
+
+      const response = await fetch(
+        `${BLUESKY_API}/xrpc/app.bsky.actor.getProfiles?${params.toString()}`,
+      )
+
+      if (!response.ok) {
+        console.warn(`[blog] Failed to fetch Bluesky profiles: ${response.status}`)
+        continue
+      }
+
+      const data = (await response.json()) as {
+        profiles: Array<{ handle: string; avatar?: string }>
+      }
+      profiles.push(...data.profiles)
     }
 
-    const response = await fetch(
-      `${BLUESKY_API}/xrpc/app.bsky.actor.getProfiles?${params.toString()}`,
-    )
-
-    if (!response.ok) {
-      console.warn(`[blog] Failed to fetch Bluesky profiles: ${response.status}`)
-      return avatarMap
-    }
-
-    const data = (await response.json()) as { profiles: Array<{ handle: string; avatar?: string }> }
-
-    for (const profile of data.profiles) {
+    for (const profile of profiles) {
       if (profile.avatar) {
         const hash = crypto.createHash('sha256').update(profile.avatar).digest('hex')
         const dest = join(imagesDir, `${hash}.png`)
@@ -150,6 +159,14 @@ async function loadBlogPosts(
   return posts
 }
 
+/**
+ * Resolves a root-relative image URL to its file in `publicDir`, or `null` for external URLs.
+ */
+export function resolvePublicImagePath(publicDir: string, src: string): string | null {
+  if (!src.startsWith('/') || src.startsWith('//')) return null
+  return join(publicDir, decodeURIComponent(new URL(src, 'file:///').pathname))
+}
+
 export default defineNuxtModule({
   meta: {
     name: 'blog',
@@ -158,6 +175,7 @@ export default defineNuxtModule({
     const nuxt = useNuxt()
     const resolver = createResolver(import.meta.url)
     const blogDir = resolver.resolve('../app/pages/blog')
+    const publicDir = resolver.resolve('../public')
     const blogImagesDir = resolver.resolve('../public/blog/avatar')
     // oxlint-disable-next-line eslint/no-underscore-dangle
     const resolveAvatars = !nuxt.options._prepare
@@ -186,6 +204,20 @@ export default defineNuxtModule({
             }),
           )
           md.use(MarkdownItAnchor as any)
+          md.core.ruler.push('image_dimensions', state => {
+            for (const token of state.tokens) {
+              for (const child of token.children ?? []) {
+                const src = child.type === 'image' ? child.attrGet('src') : null
+                const path = src && resolvePublicImagePath(publicDir, src)
+                if (!path) continue
+                const { width, height } = imageMeta(readFileSync(path))
+                if (width && height) {
+                  child.attrSet('width', String(width))
+                  child.attrSet('height', String(height))
+                }
+              }
+            }
+          })
         },
       }),
     )

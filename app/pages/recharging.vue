@@ -8,8 +8,6 @@ useSeoMeta({
   description: () => $t('vacations.meta_description'),
   ogTitle: () => `${$t('vacations.title')} - npmx`,
   ogDescription: () => $t('vacations.meta_description'),
-  twitterTitle: () => `${$t('vacations.title')} - npmx`,
-  twitterDescription: () => $t('vacations.meta_description'),
 })
 
 defineOgImage(

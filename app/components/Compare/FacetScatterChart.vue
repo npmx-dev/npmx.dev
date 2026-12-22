@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { SelectField } from '#components'
 import { ref, computed } from 'vue'
 import {
   VueUiScatter,
@@ -7,11 +6,12 @@ import {
   type VueUiScatterDatasetItem,
   type VueUiScatterSeries,
 } from 'vue-data-ui/vue-ui-scatter'
-import { buildCompareScatterChartDataset } from '~/utils/compare-scatter-chart'
-import { CHART_ANNOTATOR_SLOTS, copyAltTextForCompareScatterChart } from '~/utils/charts'
+import { SelectField } from '#components'
 import { useColors } from '~/composables/useColors'
-import { downloadFileLink } from '~/utils/download'
 import { useCopyChartPng } from '~/composables/useCopyChartPng'
+import { CHART_ANNOTATOR_SLOTS, copyAltTextForCompareScatterChart } from '~/utils/charts'
+import { buildCompareScatterChartDataset } from '~/utils/compare-scatter-chart'
+import { downloadFileLink } from '~/utils/download'
 
 import('vue-data-ui/style.css')
 
@@ -86,10 +86,22 @@ const chartableFacets = computed(() =>
     }),
 )
 
-const selectedFacetX = ref<ComparisonFacet>(
-  isVersionComparisonComputed.value ? 'dependencies' : 'downloads',
-)
+function defaultFacetX(): ComparisonFacet {
+  return isVersionComparisonComputed.value ? 'dependencies' : 'downloads'
+}
+
+const selectedFacetX = ref<ComparisonFacet>(defaultFacetX())
 const selectedFacetY = ref<ComparisonFacet>('installSize')
+
+// The chart stays mounted while the package list changes (cached packages keep
+// compare.vue from remounting it), so a selected facet can stop being chartable,
+// e.g. downloads once the list becomes a version comparison. Without a reset the
+// chart would be left with no valid axis.
+watchEffect(() => {
+  const available = new Set(chartableFacets.value.map(facet => facet.name))
+  if (!available.has(selectedFacetX.value)) selectedFacetX.value = defaultFacetX()
+  if (!available.has(selectedFacetY.value)) selectedFacetY.value = 'installSize'
+})
 
 const dataset = computed<VueUiScatterDatasetItem[]>(() =>
   buildCompareScatterChartDataset(

@@ -329,9 +329,13 @@ html.light .shiki {
   }
 }
 
-/* Settings-based configuration for code ligatures. On by default. */
-:root[data-code-ligatures='false'] code {
+/* Settings-based configuration for code ligatures. Off by default. */
+:root code {
   font-variant-ligatures: none;
+}
+
+:root[data-code-ligatures='true'] code {
+  font-variant-ligatures: normal;
 }
 
 /* Inline code in package descriptions */
@@ -387,6 +391,12 @@ input[type='search']::-webkit-search-results-decoration {
 
 /* Hide keyboard shortcut hints before hydration when user disabled them */
 :root[data-kbd-shortcuts='false'] [data-kbd-hint] {
+  display: none;
+}
+
+/* Show platform-specific keyboard labels before hydration */
+:root[data-platform='apple'] [data-platform-only='other'],
+:root:not([data-platform='apple']) [data-platform-only='apple'] {
   display: none;
 }
 

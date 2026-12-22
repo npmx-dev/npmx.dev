@@ -8,6 +8,8 @@ import type {
 } from '~~/server/api/registry/timeline/[...pkg].get'
 import type { TimelineSizeResponse } from '~~/server/api/registry/timeline/sizes/[...pkg].get'
 import type { TimelineSizeCacheValue } from '~/utils/charts'
+import { CACHE_CONTROL_PAGE_HOUR, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
+import { isExactVersion } from '#shared/utils/npm'
 
 definePageMeta({
   name: 'timeline',
@@ -23,6 +25,10 @@ const packageName = computed(() =>
   route.params.org ? `${route.params.org}/${route.params.packageName}` : route.params.packageName,
 )
 const version = computed(() => route.params.version)
+
+usePageCacheControl(
+  isExactVersion(version.value) ? CACHE_CONTROL_PAGE_HOUR : CACHE_CONTROL_PAGE_TAG,
+)
 
 const { data: pkg } = usePackage(packageName, version)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
@@ -64,7 +70,7 @@ useCommandPaletteVersionCommands(commandPalettePackageContext, nextVersion =>
 function packageRoute(ver: string): RouteLocationRaw {
   return {
     name: 'package-version',
-    params: { org: route.params.org, name: route.params.packageName, version: ver },
+    params: { org: route.params.org || null, name: route.params.packageName, version: ver },
   }
 }
 
@@ -321,6 +327,7 @@ if (import.meta.client) {
 }
 
 const bytesFormatter = useBytesFormatter()
+const percentFormatter = useNumberFormatter({ style: 'percent' })
 
 // Detect notable changes between consecutive versions (size, license, ESM, types).
 // Each version is compared against the item immediately after it in the
@@ -374,12 +381,12 @@ const versionSubEvents = computed(() => {
           state: sizeDecreased ? 'success' : 'warn',
           icon: sizeDecreased ? 'i-lucide:trending-down' : 'i-lucide:trending-up',
           text: sizeDecreased
-            ? t('package.timeline.size_decrease', {
-                percent: Math.abs(Math.round(sizeRatio * 100)),
+            ? t('package.size_decrease.size', {
+                percent: percentFormatter.value.format(Math.abs(sizeRatio)),
                 size: bytesFormatter.format(Math.abs(sizeDelta)),
               })
-            : t('package.timeline.size_increase', {
-                percent: Math.round(sizeRatio * 100),
+            : t('package.size_increase.size', {
+                percent: percentFormatter.value.format(Math.abs(sizeRatio)),
                 size: bytesFormatter.format(sizeDelta),
               }),
         })
@@ -445,6 +452,17 @@ const versionSubEvents = computed(() => {
         state: 'warn',
         icon: 'i-lucide:braces',
         text: t('package.timeline.types_removed'),
+      })
+    }
+
+    if (Boolean(current.hasInstallScripts) !== Boolean(previous.hasInstallScripts)) {
+      events.push({
+        key: 'installScript',
+        state: current.hasInstallScripts ? 'warn' : 'success',
+        icon: 'i-lucide:terminal',
+        text: current.hasInstallScripts
+          ? t('package.timeline.install_scripts_added')
+          : t('package.timeline.install_scripts_removed'),
       })
     }
 

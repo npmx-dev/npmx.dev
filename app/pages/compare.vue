@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { useRouteQuery } from '@vueuse/router'
-import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
+import { useRouteQuery } from '@vueuse/router'
+import { CACHE_CONTROL_PAGE_HOUR } from '#shared/utils/constants'
+import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
 
 definePageMeta({
   name: 'compare',
   preserveScrollOnQuery: true,
 })
+
+usePageCacheControl(CACHE_CONTROL_PAGE_HOUR)
 
 const { locale } = useI18n()
 const { copied, copy } = useClipboard({ copiedDuring: 2000 })
@@ -261,19 +264,11 @@ useSeoMeta({
     packages.value.length > 0
       ? $t('compare.packages.meta_title', { packages: packages.value.join(' vs ') })
       : $t('compare.packages.meta_title_empty'),
-  twitterTitle: () =>
-    packages.value.length > 0
-      ? $t('compare.packages.meta_title', { packages: packages.value.join(' vs ') })
-      : $t('compare.packages.meta_title_empty'),
   description: () =>
     packages.value.length > 0
       ? $t('compare.packages.meta_description', { packages: packages.value.join(', ') })
       : $t('compare.packages.meta_description_empty'),
   ogDescription: () =>
-    packages.value.length > 0
-      ? $t('compare.packages.meta_description', { packages: packages.value.join(', ') })
-      : $t('compare.packages.meta_description_empty'),
-  twitterDescription: () =>
     packages.value.length > 0
       ? $t('compare.packages.meta_description', { packages: packages.value.join(', ') })
       : $t('compare.packages.meta_description_empty'),

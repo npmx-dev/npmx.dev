@@ -1,8 +1,8 @@
-import * as v from 'valibot'
 import { Client } from '@atproto/lex'
-import * as dev from '#shared/types/lexicons/dev'
-import { PackageLikeBodySchema } from '#shared/schemas/social'
+import * as v from 'valibot'
 import { throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
+import { PackageLikeBodySchema } from '#shared/schemas/social'
+import * as dev from '#shared/types/lexicons/dev'
 
 export default eventHandlerWithOAuthSession(async (event, oAuthSession) => {
   const loggedInUsersDid = oAuthSession?.did.toString()
