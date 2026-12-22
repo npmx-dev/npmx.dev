@@ -5,7 +5,7 @@ import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { SkillNameSchema } from '#shared/schemas/skills'
-import { CACHE_MAX_AGE_ONE_HOUR, CACHE_MAX_AGE_ONE_YEAR } from '#shared/utils/constants'
+import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 
 /**
  * Serves /.well-known/skills endpoints for `npx skills add` CLI.
@@ -47,7 +47,7 @@ export default defineCachedHandler(
         version,
         `skills/${v.parse(SkillNameSchema, skillName)}/SKILL.md`,
       )
-      event.res.headers.set('Cache-Control', `public, max-age=${CACHE_MAX_AGE_ONE_YEAR}, immutable`)
+      event.res.headers.set('Cache-Control', `public, max-age=${CACHE_MAX_AGE_ONE_HOUR}`)
       event.res.headers.set('Content-Type', 'text/markdown; charset=utf-8')
       return content
     }
