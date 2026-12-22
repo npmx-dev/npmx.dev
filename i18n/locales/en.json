@@ -515,6 +515,8 @@
         "frozen": "{size} total unpacked size before the next version was released"
       },
       "main_information": "Main Information",
+      "version_unavailable": "No version or tag “{version}” found for {package}.",
+      "view_latest": "View latest stats",
       "trends": "Trends",
       "version_distribution": "Version Distribution",
       "daily_downloads_heatmap": "Daily downloads heatmap"
@@ -573,6 +575,7 @@
     "get_started": {
       "title": "Get started",
       "pm_label": "Package manager",
+      "pm_trigger_label": "{pm}, Package manager",
       "copy_command": "Copy install command",
       "copy_dev_command": "Copy dev install command",
       "copy_types_command": "Copy types install command",
@@ -627,14 +630,26 @@
     },
     "security_downgrade": {
       "title": "Trust downgrade",
-      "description_to_none_provenance": "This version was published without {provenance}.",
-      "description_to_none_trustedPublisher": "This version was published without {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "This version uses {provenance} but not {trustedPublishing}.",
-      "description_to_trustedPublisher_without_provenance": "This version uses {trustedPublishing} but was published without {provenance}.",
+      "to_none_provenance": {
+        "description": "This version was published without {provenance}.",
+        "provenance_link_text": "provenance"
+      },
+      "to_none_trustedPublisher": {
+        "description": "This version was published without {trustedPublishing}.",
+        "trusted_publishing_link_text": "trusted publishing"
+      },
+      "to_provenance_trustedPublisher": {
+        "description": "This version uses {provenance} but not {trustedPublishing}.",
+        "provenance_link_text": "provenance",
+        "trusted_publishing_link_text": "trusted publishing"
+      },
+      "to_trustedPublisher_without_provenance": {
+        "description": "This version uses {trustedPublishing} but was published without {provenance}.",
+        "trusted_publishing_link_text": "trusted publishing",
+        "provenance_link_text": "provenance"
+      },
       "fallback_install_provenance": "Install commands are pinned to {version}, the last version with provenance.",
-      "fallback_install_trustedPublisher": "Install commands are pinned to {version}, the last version with trusted publishing.",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "Install commands are pinned to {version}, the last version with trusted publishing."
     },
     "keywords_title": "Keywords",
     "compatibility": "Compatibility",
@@ -702,8 +717,6 @@
       "load_more": "Load more",
       "load_error": "Failed to load timeline. Please try again later.",
       "no_stable_versions": "No stable versions to show. Turn off “stable only” to include pre-releases.",
-      "size_increase": "Install size increased by {percent}% ({size})",
-      "size_decrease": "Install size decreased by {percent}% ({size})",
       "dep_increase": "{count} dependency added | {count} dependencies added",
       "dep_decrease": "{count} dependency removed | {count} dependencies removed",
       "license_change": "License changed from {from} to {to}",
