@@ -1,7 +1,7 @@
-import { defineNuxtModule, useNuxt } from 'nuxt/kit'
 import { execSync } from 'node:child_process'
-import { join } from 'node:path'
 import { existsSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { defineNuxtModule, useNuxt } from 'nuxt/kit'
 import { isCI, isTest } from 'std-env'
 
 export default defineNuxtModule({

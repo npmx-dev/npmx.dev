@@ -1,6 +1,6 @@
-import Privacy from './privacy.vue'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import { pageDecorator } from '../../.storybook/decorators'
+import Privacy from './privacy.vue'
 
 const meta = {
   component: Privacy,

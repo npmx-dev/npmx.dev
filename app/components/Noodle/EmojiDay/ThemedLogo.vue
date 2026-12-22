@@ -11,8 +11,8 @@
 </style>
 
 <script setup lang="ts">
-import { init } from './emoji-thing'
 import { onMounted, onUnmounted, useTemplateRef } from 'vue'
+import { init } from './emoji-thing'
 
 const props = defineProps<{
   emojiSets: Record<string, string>

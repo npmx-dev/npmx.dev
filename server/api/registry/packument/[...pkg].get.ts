@@ -1,5 +1,5 @@
-import { transformPackument } from '#shared/utils/packument'
 import { CACHE_MAX_AGE_FIVE_MINUTES, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
+import { transformPackument } from '#shared/utils/packument'
 
 /**
  * Returns an already-trimmed ("slim") packument for a package page render.

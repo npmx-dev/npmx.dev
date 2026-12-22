@@ -1,11 +1,11 @@
-import { CHART_ANNOTATOR_SLOTS, type AnnotatorSlotName } from '~/utils/charts'
-import { DEFAULT_FILTERS, type ColumnConfig, type FilterChip } from '#shared/types/preferences'
+import type { AxeResults, RunOptions } from 'axe-core'
 import { mountSuspended, registerEndpoint, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
-import 'axe-core'
-import type { AxeResults, RunOptions } from 'axe-core'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vite-plus/test'
+import 'axe-core'
 import { createLikesLeaderboardEntry } from '~~/test/fixtures/likes-leaderboard'
+import { DEFAULT_FILTERS, type ColumnConfig, type FilterChip } from '#shared/types/preferences'
+import { CHART_ANNOTATOR_SLOTS, type AnnotatorSlotName } from '~/utils/charts'
 
 // axe-core is a UMD module that exposes itself as window.axe in the browser
 declare const axe: {
@@ -184,6 +184,9 @@ vi.mock('~/composables/useCanGoBack', () => {
   }
 })
 
+import type { VueUiStackbarSvgSlotProps } from 'vue-data-ui/vue-ui-stackbar'
+import type { VueUiXyDatasetItem, VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
+import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
 // Import components from #components where possible
 // For server/client variants, we need to import directly to test the specific variant
 import {
@@ -357,29 +360,25 @@ import {
   TabPanel,
   ButtonCopyMd,
 } from '#components'
-
 // Server variant components must be imported directly to test the server-side render
 // The #components import automatically provides the client variant
 import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
 import CommandPaletteComponent from '~/components/CommandPalette.client.vue'
-import HeaderAccountMenuServer from '~/components/Header/AccountMenu.server.vue'
-import ToggleServer from '~/components/Settings/Toggle.server.vue'
-import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
-import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
-import DailyDownloadsHeatmap from '~/components/Package/DailyDownloadsHeatmap.vue'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
-import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
+import HeaderAccountMenuServer from '~/components/Header/AccountMenu.server.vue'
+import DailyDownloadsHeatmap from '~/components/Package/DailyDownloadsHeatmap.vue'
 import PackageLikeCard from '~/components/Package/LikeCard.vue'
-import PackageTypeahead from '~/components/Package/Typeahead.vue'
-import SizeIncrease from '~/components/Package/SizeIncrease.vue'
-import SizeDecrease from '~/components/Package/SizeDecrease.vue'
 import Likes from '~/components/Package/Likes.vue'
+import SizeDecrease from '~/components/Package/SizeDecrease.vue'
+import SizeIncrease from '~/components/Package/SizeIncrease.vue'
+import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
+import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
+import PackageTypeahead from '~/components/Package/Typeahead.vue'
+import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
+import ToggleServer from '~/components/Settings/Toggle.server.vue'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
 import { buildDependencyTree } from '~/utils/dependency-tree'
-import type { VueUiXyDatasetItem, VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
-import type { VueUiStackbarSvgSlotProps } from 'vue-data-ui/vue-ui-stackbar'
 
 const dependencyTreeDependencies: PackageJsonDependency[] = [
   {

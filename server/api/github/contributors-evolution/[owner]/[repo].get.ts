@@ -1,5 +1,5 @@
-import { CACHE_MAX_AGE_ONE_DAY } from '#shared/utils/constants'
 import { createForgeProvider, toForgeRepoRef } from '~~/shared/utils/forges'
+import { CACHE_MAX_AGE_ONE_DAY } from '#shared/utils/constants'
 
 type GitHubContributorWeek = {
   w: number

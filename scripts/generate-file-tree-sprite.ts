@@ -1,8 +1,8 @@
-import process from 'node:process'
 import type { IconifyJSON } from '@iconify-json/lucide'
 import { promises as fs } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 import {
   ADDITIONAL_ICONS,
   EXTENSION_ICONS,

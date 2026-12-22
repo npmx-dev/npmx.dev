@@ -1,6 +1,6 @@
 import type { ProviderId } from '~~/shared/utils/git-providers'
-import { describe, expect, it } from 'vite-plus/test'
 import { object, safeParse } from 'valibot'
+import { describe, expect, it } from 'vite-plus/test'
 import { validateHostWithValibot } from '~~/server/utils/changelog/validateHost'
 
 function createSchema(provider: ProviderId) {

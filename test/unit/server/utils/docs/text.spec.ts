@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vite-plus/test'
+import type { SymbolLookup } from '#server/utils/docs/types'
 import * as fc from 'fast-check'
+import { describe, expect, it } from 'vite-plus/test'
 import {
   computeEntryPrefixes,
   createSymbolId,
@@ -9,7 +10,6 @@ import {
   renderMarkdown,
   stripAnsi,
 } from '#server/utils/docs/text'
-import type { SymbolLookup } from '#server/utils/docs/types'
 
 describe('stripAnsi', () => {
   it('should strip basic color codes', () => {

@@ -1,5 +1,5 @@
-import type { ProviderId } from '~~/shared/utils/git-providers'
 import type { MarkdownRepoInfo } from '~~/server/utils/changelog/markdown'
+import type { ProviderId } from '~~/shared/utils/git-providers'
 import { describe, expect, it, vi, beforeAll, test } from 'vite-plus/test'
 import { createRepoInfo } from '~~/server/utils/changelog/mdRepoInfo'
 

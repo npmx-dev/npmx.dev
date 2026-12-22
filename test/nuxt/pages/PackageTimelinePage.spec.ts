@@ -1,8 +1,8 @@
+import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { getQuery } from 'h3'
 import { expect, it, vi } from 'vite-plus/test'
-import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import TimelinePage from '~/pages/package-timeline/[[org]]/[packageName].vue'
 import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
+import TimelinePage from '~/pages/package-timeline/[[org]]/[packageName].vue'
 
 mockNuxtImport('usePackage', () => () => ({ data: ref(null) }))
 

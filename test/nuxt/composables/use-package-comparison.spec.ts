@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 interface FetchOptions {
   baseURL?: string

@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { beforeEach, describe, expect, it } from 'vite-plus/test'
 import TerminalExecute from '~/components/Terminal/Execute.vue'
 
 describe('Terminal components', () => {

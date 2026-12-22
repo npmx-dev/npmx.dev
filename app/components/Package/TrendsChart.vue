@@ -1,10 +1,4 @@
 <script setup lang="ts">
-import { VueUiXy, type VueUiXyConfig, type VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
-import { useTooltipPosition } from 'vue-data-ui/composables'
-import { useDebounceFn, useElementSize, useMediaQuery, useTimeoutFn } from '@vueuse/core'
-import { useColors } from '~/composables/useColors'
-import { OKLCH_NEUTRAL_FALLBACK, transparentizeOklch } from '~/utils/colors'
-import { drawNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
 import type { RepoRef } from '#shared/utils/git-providers'
 import type {
   ChartTimeGranularity,
@@ -13,15 +7,11 @@ import type {
   EvolutionOptions,
   WeeklyDataPoint,
 } from '~/types/chart'
-import { DATE_INPUT_MAX } from '~/utils/input'
-import { endDateOnlyToUtcMs } from '~/utils/chart-data-prediction'
-import { applyBlocklistCorrection, getAnomaliesForPackages } from '~/utils/download-anomalies'
-import {
-  CHART_ANNOTATOR_SLOTS,
-  copyAltTextForTrendLineChart,
-  sanitise,
-  applyEllipsis,
-} from '~/utils/charts'
+import { useDebounceFn, useElementSize, useMediaQuery, useTimeoutFn } from '@vueuse/core'
+import { useTooltipPosition } from 'vue-data-ui/composables'
+import { VueUiXy, type VueUiXyConfig, type VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
+import { getDownloadChartGaps } from '#shared/utils/download-chart-gaps'
+import { createLastDatapointLabelsSvg } from '#shared/utils/download-chart-last-label'
 import {
   buildNormalisedTrendsDataset,
   buildTrendsChartConfig,
@@ -32,10 +22,20 @@ import {
   isLargeDownloadSeries,
   MULTI_PACKAGE_MODE_TOP_PADDING,
 } from '#shared/utils/trends-chart'
-import { downloadFileLink } from '~/utils/download'
+import { drawNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
+import { useColors } from '~/composables/useColors'
 import { useCopyChartPng } from '~/composables/useCopyChartPng'
-import { getDownloadChartGaps } from '#shared/utils/download-chart-gaps'
-import { createLastDatapointLabelsSvg } from '#shared/utils/download-chart-last-label'
+import { endDateOnlyToUtcMs } from '~/utils/chart-data-prediction'
+import {
+  CHART_ANNOTATOR_SLOTS,
+  copyAltTextForTrendLineChart,
+  sanitise,
+  applyEllipsis,
+} from '~/utils/charts'
+import { OKLCH_NEUTRAL_FALLBACK, transparentizeOklch } from '~/utils/colors'
+import { downloadFileLink } from '~/utils/download'
+import { applyBlocklistCorrection, getAnomaliesForPackages } from '~/utils/download-anomalies'
+import { DATE_INPUT_MAX } from '~/utils/input'
 
 import('vue-data-ui/style.css')
 

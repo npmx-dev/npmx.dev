@@ -1,5 +1,5 @@
-import process from 'node:process'
 import type { BuildInfo, EnvType } from '../shared/types'
+import process from 'node:process'
 import { createResolver, defineNuxtModule } from 'nuxt/kit'
 import { isCI } from 'std-env'
 import { getEnv, getFileLastUpdated } from '../config/env'

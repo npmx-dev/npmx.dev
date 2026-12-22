@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test'
 import type { PackageFileTree } from '#shared/types'
+import { describe, expect, it } from 'vite-plus/test'
 import {
   createImportResolver,
   flattenFileTree,

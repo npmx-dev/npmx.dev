@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { OsvAffected, OsvVulnerability } from '#shared/types/dependency-analysis'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const $fetchMock = vi.fn()
 vi.stubGlobal('$fetch', $fetchMock)

@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { compare, isStable } from 'verkit'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 function createPackage(
   name: string,

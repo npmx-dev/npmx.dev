@@ -1,6 +1,6 @@
+import { findMaxSatisfying, findMinSatisfying, isGreaterThan, isStable } from 'verkit'
 import { mapWithConcurrency } from '#shared/utils/async'
 import { parseDependencyVersion } from '#shared/utils/npm'
-import { findMaxSatisfying, findMinSatisfying, isGreaterThan, isStable } from 'verkit'
 
 /** Concurrency limit for fetching packuments during dependency resolution */
 const PACKUMENT_FETCH_CONCURRENCY = 20

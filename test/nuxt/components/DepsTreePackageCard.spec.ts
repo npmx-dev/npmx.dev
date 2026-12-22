@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import DepsTreePackageCard from '~/components/DepsTree/PackageCard.vue'
 import { buildDependencyTree } from '~/utils/dependency-tree'
 

@@ -1,13 +1,13 @@
+import type {
+  ChristmasPresent,
+  ChristmasPresentParty,
+  MerryChristmasPresent,
+} from '#shared/schemas/christmas'
 import { randomBytes } from 'node:crypto'
 import * as v from 'valibot'
 import {
   MerryChristmasGiftPageSchema,
   MerryChristmasPresentSchema,
-} from '#shared/schemas/christmas'
-import type {
-  ChristmasPresent,
-  ChristmasPresentParty,
-  MerryChristmasPresent,
 } from '#shared/schemas/christmas'
 
 const MERRY_CHRISTMAS_URL = 'https://merrychristmas.dev'
