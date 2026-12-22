@@ -299,24 +299,12 @@
     },
     "dependencies": {
       "title": "التبعيات ({count})",
-      "list_label": "تبعيات الحزمة",
-      "show_all": "عرض كل التبعيات ({count})",
       "optional": "اختياري",
       "view_vulnerabilities": "عرض الثغرات",
       "outdated_major": "أقدم بـ{count} إصدار رئيسي (الأحدث: {latest}) | أقدم بإصدار رئيسي واحد (الأحدث: {latest}) | أقدم بإصدارين رئيسيين (الأحدث: {latest}) | أقدم بـ{count} إصدارات رئيسية (الأحدث: {latest}) | أقدم بـ{count} إصدار رئيسي (الأحدث: {latest}) | أقدم بـ{count} إصدار رئيسي (الأحدث: {latest})",
       "outdated_minor": "أقدم بـ{count} إصدار ثانوي (الأحدث: {latest}) | أقدم بإصدار ثانوي واحد (الأحدث: {latest}) | أقدم بإصدارين ثانويين (الأحدث: {latest}) | أقدم بـ{count} إصدارات ثانوية (الأحدث: {latest}) | أقدم بـ{count} إصدار ثانوي (الأحدث: {latest}) | أقدم بـ{count} إصدار ثانوي (الأحدث: {latest})",
       "outdated_patch": "تحديث تصحيحي متاح (الأحدث: {latest})",
       "has_replacement": "هذه التبعية لها بدائل مقترحة"
-    },
-    "peer_dependencies": {
-      "title": "تبعيات النظير ({count})",
-      "list_label": "تبعيات نظير الحزمة",
-      "show_all": "عرض كل تبعيات النظير ({count})"
-    },
-    "optional_dependencies": {
-      "title": "تبعيات اختيارية ({count})",
-      "list_label": "تبعيات الحزمة الاختيارية",
-      "show_all": "عرض كل التبعيات الاختيارية ({count})"
     },
     "maintainers": {
       "title": "المشرفون",

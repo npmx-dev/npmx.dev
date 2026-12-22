@@ -16,7 +16,7 @@ import {
   constraintIncludesPrerelease,
 } from '~/utils/npm/problematic-dependencies'
 
-export function resolveOutdated(
+function resolveOutdated(
   versions: string[],
   latestTag: string,
   constraint: string,

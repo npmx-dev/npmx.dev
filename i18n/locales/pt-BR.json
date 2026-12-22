@@ -570,8 +570,6 @@
     },
     "dependencies": {
       "title": "Dependências ({count})",
-      "list_label": "Dependências do pacote",
-      "show_all": "mostrar {count} dep | mostrar todas as {count} deps",
       "optional": "opcional",
       "view_vulnerabilities": "Ver vulnerabilidades",
       "outdated_major": "{count} versão principal desatualizada (mais recente: {latest}) | {count} versões principais desatualizadas (mais recente: {latest})",
@@ -579,16 +577,6 @@
       "outdated_patch": "Atualização de patch disponível (mais recente: {latest})",
       "has_replacement": "Esta dependência tem substituições sugeridas",
       "vulnerabilities_count": "{count} vulnerabilidade | {count} vulnerabilidades"
-    },
-    "peer_dependencies": {
-      "title": "Dependências Pares ({count})",
-      "list_label": "Dependências pares do pacote",
-      "show_all": "mostrar {count} dep par | mostrar todas as {count} deps pares"
-    },
-    "optional_dependencies": {
-      "title": "Dependências Opcionais ({count})",
-      "list_label": "Dependências opcionais do pacote",
-      "show_all": "mostrar {count} dep opcional | mostrar todas as {count} deps opcionais"
     },
     "maintainers": {
       "title": "Mantenedores",

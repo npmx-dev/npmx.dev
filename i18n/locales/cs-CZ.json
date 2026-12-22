@@ -720,8 +720,6 @@
     },
     "dependencies": {
       "title": "Závislosti ({count})",
-      "list_label": "Závislosti balíčku",
-      "show_all": "zobrazit všechny závislosti ({count})",
       "optional": "volitelné",
       "view_vulnerabilities": "Zobrazit zranitelnosti",
       "outdated_major": "o {count} hlavní verzi pozadu (nejnovější: {latest}) | o {count} hlavní verze pozadu (nejnovější: {latest}) | o {count} hlavních verzí pozadu (nejnovější: {latest})",
@@ -730,16 +728,6 @@
       "has_replacement": "Tato závislost má navrhované náhrady",
       "vulnerabilities_count": "{count} zranitelnost | {count} zranitelnosti | {count} zranitelností",
       "aliased_to": "Alias pro {name}"
-    },
-    "peer_dependencies": {
-      "title": "Vzájemné závislosti ({count})",
-      "list_label": "Vzájemné závislosti balíčku",
-      "show_all": "zobrazit všechny vzájemné závislosti ({count})"
-    },
-    "optional_dependencies": {
-      "title": "Volitelné závislosti ({count})",
-      "list_label": "Volitelné závislosti balíčku",
-      "show_all": "zobrazit všechny volitelné závislosti ({count})"
     },
     "maintainers": {
       "title": "Správci",

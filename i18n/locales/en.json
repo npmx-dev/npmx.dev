@@ -756,8 +756,6 @@
     },
     "dependencies": {
       "title": "Dependency ({count}) | Dependencies ({count})",
-      "list_label": "Package dependencies",
-      "show_all": "show {count} dep | show all {count} deps",
       "insights": {
         "title": "Dependency Health",
         "subtitle": "Across all dependencies",
@@ -790,16 +788,6 @@
       "has_replacement": "This dependency has suggested replacements",
       "vulnerabilities_count": "{count} vulnerability | {count} vulnerabilities",
       "aliased_to": "Aliased to {name}"
-    },
-    "peer_dependencies": {
-      "title": "Peer Dependency ({count}) | Peer Dependencies ({count})",
-      "list_label": "Package peer dependencies",
-      "show_all": "show {count} peer dep | show all {count} peer deps"
-    },
-    "optional_dependencies": {
-      "title": "Optional Dependency ({count}) | Optional Dependencies ({count})",
-      "list_label": "Package optional dependencies",
-      "show_all": "show {count} optional dep | show all {count} optional deps"
     },
     "maintainers": {
       "title": "Maintainers",
