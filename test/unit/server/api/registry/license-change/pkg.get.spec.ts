@@ -1,19 +1,23 @@
+import type { H3Event } from 'nitro/h3'
 import type { Packument, PackumentLicense, PackumentVersion } from '#shared/types/npm-registry'
-import { createError, type H3Event } from 'h3'
 import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
-
-const fetchNpmPackageMock = vi.fn()
-vi.stubGlobal('fetchNpmPackage', fetchNpmPackageMock)
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
 
 let routerParam: string | undefined
 let queryParams: Record<string, string | number> = {}
 
-vi.stubGlobal('getRouterParam', (_event: unknown, _name: string) => routerParam)
-vi.stubGlobal('getQuery', () => queryParams)
-vi.stubGlobal('createError', createError)
+vi.mock('nitro/cache', () => ({
+  defineCachedHandler: (fn: Function) => fn,
+}))
+vi.mock('nitro/h3', () => ({
+  getRouterParam: () => routerParam,
+  getQuery: () => queryParams,
+}))
 
-const handler = (await import('#server/api/registry/license-change/[...pkg].get')).default
+const fetchNpmPackageMock = vi.fn()
+vi.stubGlobal('fetchNpmPackage', fetchNpmPackageMock)
+
+const handler = (await import('#server/api/registry/license-change/[...pkg].get'))
+  .default as unknown as (event: H3Event) => Promise<{ change: unknown }>
 
 function makePackument(opts: {
   versions: Record<
@@ -46,7 +50,7 @@ describe('license-change API', () => {
 
   it('throws 400 when package name param is missing', async () => {
     routerParam = undefined
-    await expect(handler(fakeEvent)).rejects.toMatchObject({ statusCode: 400 })
+    await expect(handler(fakeEvent)).rejects.toMatchObject({ status: 400 })
   })
 
   it('reports no change for a new package with a single version (issue #2720)', async () => {

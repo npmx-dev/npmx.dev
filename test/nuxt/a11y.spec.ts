@@ -623,10 +623,6 @@ describe('component accessibility audits', () => {
         props: {
           change: { from: 'MIT', to: 'GPL-3.0' },
         },
-        global: {
-          mocks: { $t: (key: string) => key },
-          stubs: { 'i18n-t': { template: '<span><slot name="license_change" /></span>' } },
-        },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])

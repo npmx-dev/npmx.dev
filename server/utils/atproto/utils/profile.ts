@@ -1,5 +1,8 @@
+import type { CacheAdapter } from '#server/utils/cache/shared'
 import type { MiniDoc, NPMXProfile } from '#shared/types/social'
 import { Client, isAtIdentifierString, isAtUriString } from '@atproto/lex'
+import { createError } from 'nuxt/server'
+import { getCacheAdapter } from '#server/utils/cache/adapter'
 import * as blue from '#shared/types/lexicons/blue'
 import * as dev from '#shared/types/lexicons/dev'
 

@@ -1,5 +1,7 @@
 import type { AtprotoProfile } from '#shared/types/atproto'
 import { Client, type AtIdentifierString } from '@atproto/lex'
+import { defineCachedHandler } from 'nitro/cache'
+import { createError } from 'nuxt/server'
 import * as app from '#shared/types/lexicons/app'
 import { BLUESKY_API, ERROR_PDS_FETCH_FAILED } from '#shared/utils/constants'
 
@@ -47,7 +49,7 @@ async function fetchAllDids(): Promise<string[]> {
   return dids
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async (): Promise<{ nodes: AtprotoProfile[]; links: GraphLink[] }> => {
     const dids = await fetchAllDids()
     const localDids = new Set(dids)
@@ -111,6 +113,7 @@ export default defineCachedEventHandler(
   },
   {
     maxAge: 3600,
+    swr: true,
     name: 'pds-graphs',
     getKey: () => 'pds-graphs',
   },

@@ -1,10 +1,21 @@
+import type { H3Event } from 'nitro/h3'
 import type { Packument, PackumentVersion } from '#shared/types/npm-registry'
-import { createError, type H3Event } from 'h3'
+import { createError } from 'nuxt/server'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+
+let routerParam: string | undefined
+let queryParams: Record<string, string | number> = {}
+
+vi.mock('nitro/cache', () => ({
+  defineCachedHandler: (fn: Function) => fn,
+}))
+vi.mock('nitro/h3', () => ({
+  getRouterParam: () => routerParam,
+  getQuery: () => queryParams,
+}))
 
 const fetchNpmPackageMock = vi.fn()
 vi.stubGlobal('fetchNpmPackage', fetchNpmPackageMock)
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
 vi.stubGlobal('CACHE_MAX_AGE_FIVE_MINUTES', 300)
 
 const handleApiErrorMock = vi.fn(
@@ -14,14 +25,8 @@ const handleApiErrorMock = vi.fn(
 ) as unknown as typeof handleApiError
 vi.stubGlobal('handleApiError', handleApiErrorMock)
 
-let routerParam: string | undefined
-let queryParams: Record<string, string | number> = {}
-
-vi.stubGlobal('getRouterParam', () => routerParam)
-vi.stubGlobal('getQuery', () => queryParams)
-vi.stubGlobal('createError', createError)
-
-const handler = (await import('#server/api/registry/packument/[...pkg].get')).default
+const handler = (await import('#server/api/registry/packument/[...pkg].get'))
+  .default as unknown as (event: H3Event) => Promise<Record<string, any>>
 
 function makePackument(opts: {
   versions: Record<string, Partial<PackumentVersion>>
@@ -55,7 +60,7 @@ describe('packument API', () => {
 
   it('throws 404 when the package name param is missing', async () => {
     routerParam = undefined
-    await expect(handler(fakeEvent)).rejects.toMatchObject({ statusCode: 404 })
+    await expect(handler(fakeEvent)).rejects.toMatchObject({ status: 404 })
   })
 
   it('defaults to the latest dist-tag when no version is requested', async () => {
@@ -140,7 +145,7 @@ describe('packument API', () => {
     const error = new Error('upstream failure')
     fetchNpmPackageMock.mockRejectedValue(error)
 
-    await expect(handler(fakeEvent)).rejects.toMatchObject({ statusCode: 502 })
+    await expect(handler(fakeEvent)).rejects.toMatchObject({ status: 502 })
     expect(handleApiErrorMock).toHaveBeenCalledWith(error, {
       statusCode: 502,
       message: expect.any(String),

@@ -4,7 +4,7 @@ import type { DepSectionId, DependencySortOption } from '#shared/types/package-d
 import { setResponseHeader } from 'h3'
 import { debounce } from 'perfect-debounce'
 import { DEFAULT_FILTERS } from '#shared/types/preferences'
-import { assertValidPackageName } from '#shared/utils/npm'
+import { getInvalidPackageNameError } from '#shared/utils/npm'
 import { normalizeSearchParam } from '#shared/utils/url'
 import {
   getDefaultDependencySection,
@@ -27,8 +27,11 @@ const router = useRouter()
 
 const { packageName, requestedVersion } = usePackageRoute()
 
-if (import.meta.server && packageName.value) {
-  assertValidPackageName(packageName.value)
+if (import.meta.server) {
+  const invalidPackageNameError = getInvalidPackageNameError(packageName.value)
+  if (invalidPackageNameError) {
+    throw createError({ status: 404, message: invalidPackageNameError })
+  }
 }
 
 const {

@@ -1,4 +1,7 @@
 import type { DiffHunk, DiffSkipBlock } from '#shared/types/compare'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageFileDiffQuerySchema } from '#shared/schemas/package'
 import {
@@ -127,7 +130,7 @@ async function fetchFileContentForDiff(
  * - /api/registry/compare-file/packageName/v/1.0.0...2.0.0/path/to/file.ts
  * - /api/registry/compare-file/@scope/packageName/v/1.0.0...2.0.0/path/to/file.ts
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const startTime = Date.now()
 
@@ -325,6 +328,7 @@ export default defineCachedEventHandler(
     // Diff between specific versions never changes - cache permanently
     maxAge: CACHE_MAX_AGE_ONE_YEAR,
     swr: true,
+    allowQuery: ['mergeModifiedLines', 'maxChangeRatio', 'maxDiffDistance', 'inlineMaxCharEdits'],
     getKey: event => {
       const pkg = getRouterParam(event, 'pkg') ?? ''
       const options = parseDiffOptionsQuery(getQuery(event))

@@ -1,6 +1,13 @@
 import type { RepositoryInfo } from '#shared/utils/git-providers'
 import { describe, expect, it, vi, beforeAll } from 'vite-plus/test'
 
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useRuntimeConfig: vi.fn().mockReturnValue({
+    imageProxySecret: 'test-secret-for-readme-tests',
+  }),
+}))
+
 // Mock the global Nuxt auto-imports before importing the module
 beforeAll(() => {
   vi.stubGlobal(
@@ -8,12 +15,6 @@ beforeAll(() => {
     vi.fn().mockResolvedValue({
       getLoadedLanguages: () => [],
       codeToHtml: (code: string) => `<pre><code>${code}</code></pre>`,
-    }),
-  )
-  vi.stubGlobal(
-    'useRuntimeConfig',
-    vi.fn().mockReturnValue({
-      imageProxySecret: 'test-secret-for-readme-tests',
     }),
   )
 })

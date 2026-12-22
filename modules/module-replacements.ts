@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { all } from 'module-replacements'
 import { addTemplate, defineNuxtModule } from 'nuxt/kit'
-import { getModuleReplacement } from '#shared/utils/module-replacements'
+import { getModuleReplacement } from '../shared/utils/module-replacements.ts'
 
 export const REPLACEMENTS_BASE_URL = '/_replacements'
 

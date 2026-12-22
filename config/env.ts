@@ -2,8 +2,8 @@
 
 import * as process from 'node:process'
 import { simpleGit } from 'simple-git'
-import { version as packageVersion } from '../package.json'
-import { getNextVersion } from '../scripts/next-version'
+import pkg from '../package.json' with { type: 'json' }
+import { getNextVersion } from '../scripts/next-version.ts'
 
 /**
  * Environment variable `PULL_REQUEST` provided by Netlify.
@@ -169,7 +169,7 @@ export async function getVersion() {
     const { next } = await getNextVersion()
     return next
   } catch {
-    return packageVersion
+    return pkg.version
   }
 }
 

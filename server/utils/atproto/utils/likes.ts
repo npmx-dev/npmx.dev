@@ -1,10 +1,14 @@
+import type { CacheAdapter } from '#server/utils/cache/shared'
 import type * as blue from '#shared/types/lexicons/blue'
 import type { Backlink } from '#shared/utils/constellation'
 import * as TID from '@atcute/tid'
 import { Client } from '@atproto/lex'
+import { $fetch } from 'ofetch'
 import { pdsFetch } from '#server/utils/atproto/pds-fetch'
+import { getCacheAdapter } from '#server/utils/cache/adapter'
 import * as dev from '#shared/types/lexicons/dev'
 import { $nsid as likeNsid } from '#shared/types/lexicons/dev/npmx/feed/like.defs'
+import { CACHE_MAX_AGE_ONE_MINUTE } from '#shared/utils/constants'
 
 //Cache keys and helpers
 const CACHE_PREFIX = 'atproto-likes:'
@@ -61,7 +65,10 @@ export class PackageLikesUtils {
           options: Parameters<typeof $fetch>[1] = {},
           _ttl?: number,
         ): Promise<CachedFetchResult<T>> => {
-          const data = (await $fetch<T>(url, options)) as T
+          const data = (await $fetch<T, NonNullable<typeof options.responseType>>(
+            url,
+            options,
+          )) as T
           return { data, isStale: false, cachedAt: null }
         },
       )
