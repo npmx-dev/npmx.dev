@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { CACHE_CONTROL_PAGE_HOUR, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
 import { isExactVersion } from '#shared/utils/npm'
-import {
-  getPackageDependencySections,
-  getNormalizedDependenciesFromPackageVersion,
-} from '~/utils/npm/package-dependency-sections'
+import { getPackageDependencyData } from '~/utils/npm/package-dependency-sections'
 
 definePageMeta({
   name: 'stats',
@@ -34,11 +31,9 @@ const versionUnavailable = computed(
 )
 
 const displayVersion = computed(() => pkg.value?.requestedVersion ?? null)
-const sections = computed(() => getPackageDependencySections(displayVersion.value))
-
-const allDependencies = computed(() => {
-  return getNormalizedDependenciesFromPackageVersion(pkg.value?.requestedVersion)
-})
+const dependencyData = computed(() => getPackageDependencyData(displayVersion.value))
+const sections = computed(() => dependencyData.value.sections)
+const allDependencies = computed(() => dependencyData.value.normalizedDependencies)
 
 const insights = usePackageDependencyInsights(packageName, resolvedVersion, allDependencies)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =

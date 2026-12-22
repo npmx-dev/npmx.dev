@@ -27,6 +27,12 @@ export interface DependencySpec {
   version: string
 }
 
+export interface PackageDependencyData {
+  sections: PackageDependencySection[]
+  allItems: PackageDependencyItem[]
+  normalizedDependencies: Record<string, DependencySpec> | undefined
+}
+
 function parseProtocolRange(key: string, rawRange: string): { packageName: string; range: string } {
   if (rawRange.startsWith('npm:') || rawRange.startsWith('jsr:')) {
     const parsed = parsePackageSpec(rawRange)
@@ -68,26 +74,6 @@ export function normalizeDependencies(
   return normalized
 }
 
-export function getNormalizedDependenciesFromPackageVersion(
-  reqVer: Partial<PackumentVersion> | null | undefined,
-): Record<string, DependencySpec> | undefined {
-  if (!reqVer) return undefined
-  const rawRecord: Record<string, string> = {
-    ...reqVer.dependencies,
-    ...reqVer.devDependencies,
-    ...reqVer.peerDependencies,
-    ...reqVer.optionalDependencies,
-  }
-  if (Array.isArray(reqVer.bundledDependencies)) {
-    for (const name of reqVer.bundledDependencies) {
-      if (!rawRecord[name]) {
-        rawRecord[name] = reqVer.dependencies?.[name] ?? '*'
-      }
-    }
-  }
-  return normalizeDependencies(rawRecord)
-}
-
 function entriesToItems(
   record: Record<string, string> | undefined,
   bundledSet: Set<string>,
@@ -99,23 +85,47 @@ function entriesToItems(
     .map(([name, rawRange]) => {
       const flags: DepFlag[] = [...(extraFlags?.(name) ?? [])]
       if (bundledSet.has(name) && !flags.includes('bundled')) flags.push('bundled')
-      const { packageName, range } = parseProtocolRange(name, rawRange)
-
-      return {
-        name,
-        packageName,
-        range,
-        registry: inferDependencyRegistry(name, rawRange),
-        flags,
-      }
+      return createDependencyItem(name, rawRange, flags)
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export function getPackageDependencySections(
+function createDependencyItem(
+  name: string,
+  rawRange: string,
+  flags: DepFlag[],
+): PackageDependencyItem {
+  const { packageName, range } = parseProtocolRange(name, rawRange)
+  return {
+    name,
+    packageName,
+    range,
+    registry: inferDependencyRegistry(name, rawRange),
+    flags,
+  }
+}
+
+function mergeDependencyItems(
+  mergedByName: Map<string, PackageDependencyItem>,
+  items: PackageDependencyItem[],
+): void {
+  for (const item of items) {
+    const existing = mergedByName.get(item.name)
+    if (!existing) {
+      mergedByName.set(item.name, { ...item, flags: [...item.flags] })
+      continue
+    }
+    for (const flag of item.flags) {
+      if (!existing.flags.includes(flag)) existing.flags.push(flag)
+    }
+  }
+}
+
+export function getPackageDependencyData(
   version: Partial<PackumentVersion> | null | undefined,
-): PackageDependencySection[] {
-  if (!version) return []
+  activeSectionIds: readonly DepSectionId[] = [],
+): PackageDependencyData {
+  if (!version) return { sections: [], allItems: [], normalizedDependencies: undefined }
 
   const bundledDeps = Array.isArray(version.bundledDependencies)
     ? version.bundledDependencies
@@ -123,29 +133,35 @@ export function getPackageDependencySections(
       ? Object.keys(version.dependencies ?? {})
       : []
   const bundledSet = new Set(bundledDeps)
+  const activeSectionSet = new Set(activeSectionIds)
+  const mergedByName = new Map<string, PackageDependencyItem>()
+  const normalizedDependencies: Record<string, DependencySpec> = {}
 
-  const sections: PackageDependencySection[] = [
-    {
-      id: 'dependencies',
-      items: entriesToItems(version.dependencies, bundledSet),
-    },
-    {
-      id: 'devDependencies',
-      items: entriesToItems(version.devDependencies, bundledSet, () => ['dev']),
-    },
-    {
-      id: 'peerDependencies',
-      items: entriesToItems(version.peerDependencies, bundledSet, name => {
-        const flags: DepFlag[] = ['peer']
-        if (version.peerDependenciesMeta?.[name]?.optional) flags.push('optional')
-        return flags
-      }),
-    },
-    {
-      id: 'optionalDependencies',
-      items: entriesToItems(version.optionalDependencies, bundledSet, () => ['optional']),
-    },
-  ]
+  const sections: PackageDependencySection[] = []
+  const addSection = (
+    id: DepSectionId,
+    record: Record<string, string> | undefined,
+    extraFlags?: (name: string) => DepFlag[],
+  ): void => {
+    const items = entriesToItems(record, bundledSet, extraFlags)
+    sections.push({ id, items })
+    for (const item of items) {
+      normalizedDependencies[item.name] = {
+        name: item.packageName,
+        version: item.range,
+      }
+    }
+    if (activeSectionSet.has(id)) mergeDependencyItems(mergedByName, items)
+  }
+
+  addSection('dependencies', version.dependencies)
+  addSection('devDependencies', version.devDependencies, () => ['dev'])
+  addSection('peerDependencies', version.peerDependencies, name => {
+    const flags: DepFlag[] = ['peer']
+    if (version.peerDependenciesMeta?.[name]?.optional) flags.push('optional')
+    return flags
+  })
+  addSection('optionalDependencies', version.optionalDependencies, () => ['optional'])
 
   const bundledOnly = bundledDeps
     .filter(name => {
@@ -156,33 +172,37 @@ export function getPackageDependencySections(
         name in (version.optionalDependencies ?? {})
       return !inOther
     })
-    .map((name): PackageDependencyItem => {
-      const rawRange = version.dependencies?.[name] ?? '*'
-      const { packageName, range } = parseProtocolRange(name, rawRange)
-
-      return {
-        name,
-        packageName,
-        range,
-        registry: inferDependencyRegistry(name, rawRange),
-        flags: ['bundled'],
-      }
-    })
+    .map(name => createDependencyItem(name, version.dependencies?.[name] ?? '*', ['bundled']))
     .sort((a, b) => a.name.localeCompare(b.name))
 
   if (bundledOnly.length > 0) {
-    sections.push({ id: 'bundledDependencies', items: bundledOnly })
+    const section = {
+      id: 'bundledDependencies',
+      items: bundledOnly,
+    } satisfies PackageDependencySection
+    sections.push(section)
+    for (const item of section.items) {
+      normalizedDependencies[item.name] = {
+        name: item.packageName,
+        version: item.range,
+      }
+    }
+    if (activeSectionSet.has(section.id)) mergeDependencyItems(mergedByName, section.items)
   }
 
-  return sections
-    .filter(section => section.items.length > 0)
-    .sort((a, b) => SECTION_ORDER.indexOf(a.id) - SECTION_ORDER.indexOf(b.id))
+  return {
+    sections: sections
+      .filter(section => section.items.length > 0)
+      .sort((a, b) => SECTION_ORDER.indexOf(a.id) - SECTION_ORDER.indexOf(b.id)),
+    allItems: Array.from(mergedByName.values()),
+    normalizedDependencies,
+  }
 }
 
 export function hasPackageDependencies(
   version: Partial<PackumentVersion> | null | undefined,
 ): boolean {
-  return getPackageDependencySections(version).length > 0
+  return getPackageDependencyData(version).sections.length > 0
 }
 
 export function getDefaultDependencySection(

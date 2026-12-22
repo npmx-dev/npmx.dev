@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vite-plus/test'
 import {
   getDefaultDependencySection,
-  getPackageDependencySections,
+  getPackageDependencyData,
   hasPackageDependencies,
   inferDependencyRegistry,
   normalizeDependencies,
 } from '~/utils/npm/package-dependency-sections'
+
+function getSections(version: Parameters<typeof getPackageDependencyData>[0]) {
+  return getPackageDependencyData(version).sections
+}
 
 describe('package-dependency-sections', () => {
   it('normalizes dependency records stripping protocol aliases', () => {
@@ -29,7 +33,7 @@ describe('package-dependency-sections', () => {
   })
 
   it('builds sections in order and omits empty ones', () => {
-    const sections = getPackageDependencySections({
+    const sections = getSections({
       dependencies: { lodash: '^4.0.0' },
       devDependencies: { vitest: '^1.0.0' },
       peerDependencies: { vue: '^3.0.0' },
@@ -42,7 +46,7 @@ describe('package-dependency-sections', () => {
   })
 
   it('correctly handles alias dependencies', () => {
-    const sections = getPackageDependencySections({
+    const sections = getSections({
       dependencies: {
         typescript: 'npm:typescript@^7.0.2',
         typescript5: 'npm:typescript@~5.7.3',
@@ -76,7 +80,7 @@ describe('package-dependency-sections', () => {
   })
 
   it('includes optionalDependencies section when present', () => {
-    const sections = getPackageDependencySections({
+    const sections = getSections({
       dependencies: { lodash: '^4.0.0' },
       optionalDependencies: { fsevents: '^2.3.0' },
     })
@@ -101,9 +105,24 @@ describe('package-dependency-sections', () => {
   })
 
   it('defaults to the first available section', () => {
-    const sections = getPackageDependencySections({
+    const sections = getSections({
       devDependencies: { vitest: '^1.0.0' },
     })
     expect(getDefaultDependencySection(sections)).toBe('devDependencies')
+  })
+
+  it('unique items when merging several sections and combines flags', () => {
+    const items = getPackageDependencyData(
+      {
+        devDependencies: { '@astrojs/markdown-remark': '^7.3.0' },
+        peerDependencies: { '@astrojs/markdown-remark': '^7.3.0' },
+        peerDependenciesMeta: { '@astrojs/markdown-remark': { optional: true } },
+        optionalDependencies: { sharp: '^0.35.4' },
+      },
+      ['devDependencies', 'peerDependencies', 'optionalDependencies'],
+    ).allItems
+    expect(items.map(item => item.name)).toEqual(['@astrojs/markdown-remark', 'sharp'])
+    expect(items[0]?.flags).toEqual(['dev', 'peer', 'optional'])
+    expect(items[1]?.flags).toEqual(['optional'])
   })
 })

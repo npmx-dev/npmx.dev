@@ -8,9 +8,8 @@ import { getInvalidPackageNameError } from '#shared/utils/npm'
 import { normalizeSearchParam } from '#shared/utils/url'
 import {
   getDefaultDependencySection,
-  getPackageDependencySections,
+  getPackageDependencyData,
   isDepSectionId,
-  getNormalizedDependenciesFromPackageVersion,
 } from '~/utils/npm/package-dependency-sections'
 import { getVulnerableDepInfo, getDeprecatedDepInfo } from '~/utils/npm/problematic-dependencies'
 
@@ -106,14 +105,12 @@ const isPkgLoading = computed(
     (pkgStatus.value === 'success' && !displayVersion.value),
 )
 
-const sections = computed(() => getPackageDependencySections(displayVersion.value))
-
 const DEFAULT_SORT: DependencySortOption = 'name-asc'
 
-function parseSectionsFromQuery(queryValue: unknown): string[] {
+function parseSectionsFromQuery(queryValue: unknown): DepSectionId[] {
   if (!queryValue) return []
   const rawList = Array.isArray(queryValue) ? queryValue : [queryValue]
-  const parsed: string[] = []
+  const parsed: DepSectionId[] = []
   for (const item of rawList) {
     if (typeof item === 'string') {
       const parts = item.split(',')
@@ -144,9 +141,15 @@ const sort = ref<DependencySortOption>(
 )
 
 const initialQuerySections = parseSectionsFromQuery(route.query.sections ?? route.query.section)
-const activeSections = ref<string[]>(
+const activeSections = ref<DepSectionId[]>(
   initialQuerySections.length > 0 ? initialQuerySections : ['dependencies'],
 )
+
+const dependencyData = computed(() =>
+  getPackageDependencyData(displayVersion.value, activeSections.value),
+)
+const sections = computed(() => dependencyData.value.sections)
+const allSectionItems = computed(() => dependencyData.value.allItems)
 
 watch(
   sections,
@@ -241,16 +244,8 @@ onBeforeUnmount(() => {
   updateUrl.cancel()
 })
 
-const currentSections = computed(() =>
-  sections.value.filter(s => activeSections.value.includes(s.id)),
-)
-
-const allSectionItems = computed(() => {
-  return currentSections.value.flatMap(s => s.items)
-})
-
 const allDependencies = computed(() => {
-  return getNormalizedDependenciesFromPackageVersion(pkg.value?.requestedVersion)
+  return dependencyData.value.normalizedDependencies
 })
 
 const versionUrlPattern = computed(() => {
@@ -260,7 +255,7 @@ const versionUrlPattern = computed(() => {
 })
 
 function depsVersionRoute(nextVersion: string): RouteLocationRaw {
-  return dependenciesRoute(packageName.value, nextVersion, activeSections.value as DepSectionId[])
+  return dependenciesRoute(packageName.value, nextVersion, activeSections.value)
 }
 
 const commandPalettePackageContext = computed(() => {
