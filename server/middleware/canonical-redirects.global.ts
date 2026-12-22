@@ -39,7 +39,9 @@ const pages = [
 const cacheControl = 's-maxage=3600, stale-while-revalidate=36000'
 
 export default defineEventHandler(async event => {
-  const [path = '/', query] = event.path.split('?')
+  // Only the first `?` starts the query, later ones can be part of a value
+  const [path = '/', ...queryParts] = event.path.split('?')
+  const query = queryParts.join('?')
 
   if (query) {
     const params = new URLSearchParams(query)
@@ -104,9 +106,12 @@ export default defineEventHandler(async event => {
 
     // /package/name?activeTab=<anything else> → /package/name
     if (params.has('activeTab') && path.startsWith('/package/')) {
+      // `code` gets here when the latest version can't be fetched, which may be temporary
+      if (params.get('activeTab') !== 'code') {
+        setHeader(event, 'cache-control', cacheControl)
+      }
       params.delete('activeTab')
       const remaining = params.toString()
-      setHeader(event, 'cache-control', cacheControl)
       return sendRedirect(event, path + (remaining ? '?' + remaining : ''), 302)
     }
   }
