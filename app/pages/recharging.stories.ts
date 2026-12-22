@@ -12,6 +12,7 @@ const meta = {
 
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/recharging' },
   },
 
   decorators: [pageDecorator],

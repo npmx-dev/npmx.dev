@@ -6,6 +6,7 @@ const meta = {
   component: Brand,
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/brand' },
   },
   decorators: [pageDecorator],
 } satisfies Meta<typeof Brand>

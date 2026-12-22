@@ -6,6 +6,7 @@ const meta = {
   component: Accessibility,
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/accessibility' },
   },
   decorators: [pageDecorator],
 } satisfies Meta<typeof Accessibility>

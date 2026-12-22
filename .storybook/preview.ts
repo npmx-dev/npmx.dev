@@ -2,14 +2,10 @@ import type { Preview } from '@storybook-vue/nuxt'
 import { withThemeByDataAttribute } from '@storybook/addon-themes'
 import { mswLoader } from 'msw-storybook-addon/csf3'
 import { addons } from 'storybook/preview-api'
-import { fn } from 'storybook/test'
 import { getCurrentInstance } from 'vue'
 import { currentLocales } from '../config/i18n'
 import { ACCENT_COLORS } from '../shared/utils/constants'
 import npmxDark from './theme'
-
-// @ts-expect-error - dynamic global name
-globalThis.defineOgImage = fn()
 
 // Subscribe to locale changes from storybook-i18n addon (once, outside decorator)
 let currentI18nInstance: any = null
