@@ -27,6 +27,7 @@ const pages = [
   '/sponsors',
   '/org',
   '/package',
+  '/package-changelog',
   '/package-code',
   '/package-docs',
   '/pds',
