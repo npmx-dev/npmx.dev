@@ -1,5 +1,5 @@
-import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
 import type { H3Event } from 'h3'
+import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
 import * as v from 'valibot'
 import { isAllowedImageUrl, toProxiedImageUrl } from '#server/utils/image-proxy'
 import { fetchNpmPackage } from '#server/utils/npm'

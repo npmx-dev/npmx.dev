@@ -1,11 +1,11 @@
+// @unocss-include
+import type { MaybeRef, MaybeRefOrGetter } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 import type {
   CommandPaletteCommand,
   CommandPaletteContextCommandInput,
   CommandPalettePackageContext,
 } from '~/types/command-palette'
-// @unocss-include
-import type { MaybeRef, MaybeRefOrGetter } from 'vue'
-import type { RouteLocationRaw } from 'vue-router'
 import { compare, normalizeRange, satisfies } from 'verkit'
 
 type CommandPaletteVersionRoute = (version: string) => RouteLocationRaw

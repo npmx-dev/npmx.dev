@@ -1,5 +1,5 @@
-import * as p from '@clack/prompts'
 import { styleText } from 'node:util'
+import * as p from '@clack/prompts'
 import { createDebug } from 'obug'
 
 let isInitialized = false

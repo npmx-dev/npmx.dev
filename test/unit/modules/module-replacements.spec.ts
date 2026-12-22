@@ -1,8 +1,8 @@
 import type { NitroConfig } from 'nitropack'
-import { all } from 'module-replacements'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { all } from 'module-replacements'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const { addTemplate } = vi.hoisted(() => ({ addTemplate: vi.fn() }))

@@ -8,8 +8,8 @@
  */
 
 import type { DenoDocNode, DenoDocResult, DocEntry } from '#shared/types/deno-doc'
-import { doc, type DocNode } from '@deno/doc'
 import { isBuiltin } from 'node:module'
+import { doc, type DocNode } from '@deno/doc'
 import { mapWithConcurrency } from '#shared/utils/async'
 import { encodePackageName } from '#shared/utils/npm'
 

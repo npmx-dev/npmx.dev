@@ -1,5 +1,5 @@
-import type { Packument } from '#shared/types/npm-registry'
 import type { H3Event } from 'h3'
+import type { Packument } from '#shared/types/npm-registry'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { parsePackageParams } from '#server/utils/parse-package-params'
 

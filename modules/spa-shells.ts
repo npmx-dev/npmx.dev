@@ -1,6 +1,6 @@
-import { defu } from 'defu'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { defu } from 'defu'
 import { defineNuxtModule } from 'nuxt/kit'
 import { provider } from 'std-env'
 import { UNFURL_USER_AGENT_PATTERN } from '#shared/utils/unfurl'

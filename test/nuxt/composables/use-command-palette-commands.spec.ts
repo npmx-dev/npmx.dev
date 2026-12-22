@@ -1,3 +1,4 @@
+import type { RouteLocationRaw } from 'vue-router'
 import type {
   CommandPaletteCommand,
   CommandPaletteCommandGroup,
@@ -5,7 +6,6 @@ import type {
   CommandPalettePackageContext,
   CommandPaletteView,
 } from '~/types/command-palette'
-import type { RouteLocationRaw } from 'vue-router'
 import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { computed, defineComponent, h, ref, watchEffect, type Ref } from 'vue'

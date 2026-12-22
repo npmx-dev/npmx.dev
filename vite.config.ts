@@ -1,5 +1,5 @@
-import { defineVitestProject } from '@nuxt/test-utils/config'
 import { createRequire } from 'node:module'
+import { defineVitestProject } from '@nuxt/test-utils/config'
 import { defineConfig } from 'vite-plus'
 import { playwright } from 'vite-plus/test/browser-playwright'
 

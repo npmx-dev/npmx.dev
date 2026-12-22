@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { SELECT_SIZES } from './types'
 import type { SelectBaseProps } from './types'
+import { SELECT_SIZES } from './types'
 
 const model = defineModel<string | undefined>({ default: undefined })
 

@@ -1,6 +1,6 @@
+import type { UrlTarget } from 'forges'
 import type { ReadmeResponse } from '#shared/types/readme'
 import type { RepositoryInfo } from '#shared/utils/git-providers'
-import type { UrlTarget } from 'forges'
 import matter from 'gray-matter'
 import { marked } from 'marked'
 import { hasProtocol } from 'ufo'

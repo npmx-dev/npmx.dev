@@ -1,7 +1,7 @@
 // @unocss-include
 
-import { SEVERITY_LEVELS } from '../types'
 import type { OsvSeverityLevel } from '../types'
+import { SEVERITY_LEVELS } from '../types'
 
 /**
  * Color classes for severity levels (banner style)

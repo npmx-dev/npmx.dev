@@ -1,3 +1,4 @@
+import type { Dirent } from 'node:fs'
 import { glob, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import process from 'node:process'
@@ -6,7 +7,6 @@ import { presetWind4 } from 'unocss'
 import { presetA11y } from '../uno-preset-a11y.ts'
 import { presetRtl } from '../uno-preset-rtl.ts'
 import { COLORS } from './utils.ts'
-import type { Dirent } from 'node:fs'
 
 const argvFiles = process.argv.slice(2)
 const APP_DIRECTORY = resolve(import.meta.dirname, '../app')

@@ -1,5 +1,5 @@
-import type { NuxtError } from '#app'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import type { NuxtError } from '#app'
 import Error from './error.vue'
 
 const meta = {

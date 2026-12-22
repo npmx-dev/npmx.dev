@@ -1,3 +1,4 @@
+import type { FOOTER_SPONSOR_NAMES } from './names'
 import LogoBadrapLight from './badrap-light.svg'
 import LogoBadrap from './badrap.svg'
 import LogoBlueskyLight from './bluesky-light.svg'
@@ -14,7 +15,6 @@ import LogoVltLight from './vlt-light.svg'
 import LogoVlt from './vlt.svg'
 import LogoVoidZeroLight from './void-zero-light.svg'
 import LogoVoidZero from './void-zero.svg'
-import type { FOOTER_SPONSOR_NAMES } from './names'
 
 // The list is used on the about page. To add, simply upload the logos nearby and add an entry here. Prefer SVGs.
 // For logo src, specify a string or object with the light and dark theme variants.

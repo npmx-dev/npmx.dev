@@ -1,5 +1,6 @@
-import { createApp, eventHandler, toNodeListener } from 'h3'
+import type { AddressInfo } from 'node:net'
 import { createServer } from 'node:http'
+import { createApp, eventHandler, toNodeListener } from 'h3'
 import { afterAll, describe, expect, it, vi } from 'vite-plus/test'
 import {
   clearSessionHintCookie,
@@ -8,7 +9,6 @@ import {
   useServerSession,
 } from '#server/utils/server-session'
 import { CACHE_MAX_AGE_ONE_DAY, SESSION_HINT_COOKIE } from '#shared/utils/constants'
-import type { AddressInfo } from 'node:net'
 
 vi.stubGlobal('useRuntimeConfig', () => ({
   sessionPassword: 'test-session-password-32-chars-long',

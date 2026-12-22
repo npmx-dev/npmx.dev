@@ -1,5 +1,5 @@
-import type { PackageFileTree } from '#shared/types/npm-registry'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import type { PackageFileTree } from '#shared/types/npm-registry'
 import FileTree from './FileTree.vue'
 
 const tree: PackageFileTree[] = [

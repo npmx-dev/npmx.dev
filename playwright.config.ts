@@ -1,7 +1,7 @@
 import type { ConfigOptions } from '@nuxt/test-utils/playwright'
-import { defineConfig, devices } from '@playwright/test'
 import { join } from 'node:path'
 import process from 'node:process'
+import { defineConfig, devices } from '@playwright/test'
 
 const baseURL = 'http://localhost:5678'
 

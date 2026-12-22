@@ -1,5 +1,5 @@
-import type { ModuleReplacementResponse } from '#shared/utils/module-replacements'
 import type { ModuleReplacement } from 'module-replacements'
+import type { ModuleReplacementResponse } from '#shared/utils/module-replacements'
 
 /**
  * Fetch the module replacement for `name`. Packages without one resolve to `null` without a request;

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { StackbarTooltipPoint } from '~/utils/charts'
 import type {
   VueUiStackbarTooltipDatapoint,
   VueUiStackbarTooltipSlotProps,
 } from 'vue-data-ui/vue-ui-stackbar'
+import type { StackbarTooltipPoint } from '~/utils/charts'
 
 const props = defineProps<{
   datapoint: VueUiStackbarTooltipDatapoint[]

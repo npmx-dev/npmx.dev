@@ -4,8 +4,6 @@
  */
 
 import type { CorsOptions } from 'h3-next'
-import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
-import { serve, type Server } from 'srvx'
 import type { MockConnectorStateManager } from './mock-state.ts'
 import type {
   OperationType,
@@ -13,6 +11,8 @@ import type {
   ConnectorEndpoints,
   AssertEndpointsImplemented,
 } from './types.ts'
+import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
+import { serve, type Server } from 'srvx'
 
 // Endpoint completeness check — errors if this list diverges from ConnectorEndpoints.
 // oxlint-disable-next-line no-unused-vars, eslint/no-underscore-dangle

@@ -1,4 +1,3 @@
-import type { ChartTimeGranularity } from '~/types/chart'
 import type {
   AltCopyArgs,
   VueUiHorizontalBarConfig,
@@ -11,6 +10,7 @@ import type {
   VueUiStackbarFormattedDatasetItem,
 } from 'vue-data-ui'
 import type { VueUiHeatmapDatasetItem } from 'vue-data-ui/vue-ui-heatmap'
+import type { ChartTimeGranularity } from '~/types/chart'
 import { addDays, parseIsoDate, toIsoDate } from '~/utils/date'
 
 interface SubEvent {

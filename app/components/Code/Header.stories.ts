@@ -1,5 +1,5 @@
-import type { PackageFileContentResponse } from '#shared/types/npm-registry'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
+import type { PackageFileContentResponse } from '#shared/types/npm-registry'
 import Header from './Header.vue'
 
 const getCodeUrlWithPath = (path?: string) => (path ? `/${path}` : '/')

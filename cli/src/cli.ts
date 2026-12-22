@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import * as p from '@clack/prompts'
-import { defineCommand, runMain } from 'citty'
 import { spawn } from 'node:child_process'
 import process from 'node:process'
 import { styleText } from 'node:util'
+import * as p from '@clack/prompts'
+import { defineCommand, runMain } from 'citty'
 import { serve } from 'srvx'
 import { initLogger, showToken, logInfo, logWarning, logError } from './logger.ts'
 import { getNpmUser, NPM_REGISTRY_URL } from './npm-client.ts'

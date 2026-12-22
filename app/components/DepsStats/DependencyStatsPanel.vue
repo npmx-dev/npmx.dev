@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { InstallSizeResult } from '#shared/types/install-size'
 import type { RouteLocationRaw } from 'vue-router'
+import type { InstallSizeResult } from '#shared/types/install-size'
 import { packageRoute, packageStatsRoute } from '~/utils/router'
 
 const props = defineProps<{

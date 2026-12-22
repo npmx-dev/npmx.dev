@@ -1,4 +1,3 @@
-import type { UserServerSession } from '#shared/types/userSession'
 import type {
   OAuthClientMetadata,
   OAuthRedirectUri,
@@ -6,6 +5,7 @@ import type {
   WebUri,
 } from '@atproto/oauth-client-node'
 import type { EventHandlerRequest, H3Event, SessionManager } from 'h3'
+import type { UserServerSession } from '#shared/types/userSession'
 import { JoseKey, Keyset, oauthRedirectUriSchema, webUriSchema } from '@atproto/oauth-client-node'
 import { NodeOAuthClient, AtprotoDohHandleResolver } from '@atproto/oauth-client-node'
 // @ts-expect-error virtual file from oauth module

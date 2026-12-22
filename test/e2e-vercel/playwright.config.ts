@@ -1,5 +1,5 @@
-import { defineConfig } from '@playwright/test'
 import process from 'node:process'
+import { defineConfig } from '@playwright/test'
 
 const port = 5679
 const baseURL = `http://127.0.0.1:${port}`

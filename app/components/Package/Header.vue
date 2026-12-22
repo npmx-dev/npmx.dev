@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 import type { RouteLocationRaw } from 'vue-router'
+import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 import { SCROLL_TO_TOP_THRESHOLD } from '~/composables/useScrollToTop'
 
 const props = defineProps<{

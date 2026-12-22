@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ChartTimeGranularity } from '~/types/chart'
 import type { VueUiXyDatasetItem } from 'vue-data-ui/vue-ui-xy'
+import type { ChartTimeGranularity } from '~/types/chart'
 import { getPalette, lightenColor } from 'vue-data-ui/utils'
 import { VueUiPatternSeed } from 'vue-data-ui/vue-ui-pattern-seed'
 import {

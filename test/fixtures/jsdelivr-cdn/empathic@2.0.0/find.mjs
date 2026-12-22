@@ -1,7 +1,7 @@
-import * as walk from 'empathic/walk'
 import { existsSync, statSync } from 'node:fs'
 /* oxlint-disable */
 import { join } from 'node:path'
+import * as walk from 'empathic/walk'
 /**
  * Find an item by name, walking parent directories until found.
  *

@@ -1,7 +1,7 @@
-import { all } from 'module-replacements'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { all } from 'module-replacements'
 import { addTemplate, defineNuxtModule } from 'nuxt/kit'
 import { getModuleReplacement } from '#shared/utils/module-replacements'
 

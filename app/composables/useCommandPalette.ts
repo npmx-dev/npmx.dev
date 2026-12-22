@@ -1,3 +1,4 @@
+import type { MaybeRefOrGetter } from 'vue'
 import type {
   CommandPaletteContextCommand,
   CommandPaletteContextCommandInput,
@@ -6,7 +7,6 @@ import type {
   CommandPalettePackageContext,
   CommandPaletteView,
 } from '~/types/command-palette'
-import type { MaybeRefOrGetter } from 'vue'
 
 const actionRegistry = new Map<string, () => void | Promise<void>>()
 const actionIdsByScopeId = new Map<string, string[]>()

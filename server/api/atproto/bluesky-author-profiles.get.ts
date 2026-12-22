@@ -1,6 +1,6 @@
 import type { Author, ResolvedAuthor } from '#shared/schemas/blog'
-import { Client } from '@atproto/lex'
 import crypto from 'node:crypto'
+import { Client } from '@atproto/lex'
 import * as v from 'valibot'
 import { AuthorSchema } from '#shared/schemas/blog'
 import * as app from '#shared/types/lexicons/app'

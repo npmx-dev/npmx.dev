@@ -4,11 +4,11 @@
  * authenticated features without a real npm account.
  */
 
-import * as p from '@clack/prompts'
-import { defineCommand, runMain } from 'citty'
 import crypto from 'node:crypto'
 import process from 'node:process'
 import { styleText } from 'node:util'
+import * as p from '@clack/prompts'
+import { defineCommand, runMain } from 'citty'
 import { MockConnectorServer } from './mock-app.ts'
 import {
   MockConnectorStateManager,

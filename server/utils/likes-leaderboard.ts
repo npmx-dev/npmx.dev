@@ -1,6 +1,6 @@
+import type { H3Event } from 'h3'
 import type { LikesLeaderboardEntry } from '#shared/types/social'
 import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
-import type { H3Event } from 'h3'
 import * as v from 'valibot'
 import { fetchNpmPackage } from '#server/utils/npm'
 import { getHomepageMetadata } from '#server/utils/npm-homepage'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { Comment } from '#shared/types/blog-post'
 import type { AppBskyRichtextFacet } from '@atproto/api'
+import type { Comment } from '#shared/types/blog-post'
 import { segmentize } from '@atcute/bluesky-richtext-segmenter'
 
 type RichtextFeature =

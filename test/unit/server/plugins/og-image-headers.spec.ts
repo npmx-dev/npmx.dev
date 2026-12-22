@@ -1,6 +1,6 @@
-import { createEvent } from 'h3'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
+import { createEvent } from 'h3'
 import { describe, expect, it, vi } from 'vite-plus/test'
 
 vi.stubGlobal('defineNitroPlugin', <T>(fn: T) => fn)

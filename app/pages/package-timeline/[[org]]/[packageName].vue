@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { TimelineSizeCacheValue } from '~/utils/charts'
 import type { RouteLocationRaw } from 'vue-router'
 import type {
   TimelineResponse,
@@ -8,6 +7,7 @@ import type {
   TimelineSort,
 } from '~~/server/api/registry/timeline/[...pkg].get'
 import type { TimelineSizeResponse } from '~~/server/api/registry/timeline/sizes/[...pkg].get'
+import type { TimelineSizeCacheValue } from '~/utils/charts'
 import { CACHE_CONTROL_PAGE_HOUR, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
 import { isExactVersion } from '#shared/utils/npm'
 

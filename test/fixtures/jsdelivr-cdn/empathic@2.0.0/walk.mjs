@@ -1,5 +1,5 @@
-import { absolute } from 'empathic/resolve'
 import { dirname } from 'node:path'
+import { absolute } from 'empathic/resolve'
 /**
  * Get all parent directories of {@link base}.
  * Stops after {@link Options['last']} is processed.

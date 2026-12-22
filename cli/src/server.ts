@@ -1,7 +1,4 @@
 import type { CorsOptions } from 'h3-next'
-import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
-import crypto from 'node:crypto'
-import * as v from 'valibot'
 import type {
   ConnectorState,
   PendingOperation,
@@ -9,6 +6,9 @@ import type {
   ConnectorEndpoints,
   AssertEndpointsImplemented,
 } from './types.ts'
+import crypto from 'node:crypto'
+import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
+import * as v from 'valibot'
 
 // Endpoint completeness check — errors if this list diverges from ConnectorEndpoints.
 // oxlint-disable-next-line eslint/no-underscore-dangle
