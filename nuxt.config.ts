@@ -219,7 +219,10 @@ export default defineNuxtConfig({
     '/:scope/:pkg/.well-known/skills/**': { isr: { expiration: 3600, allowQuery: [] } },
     '/_avatar/**': {
       isr: { expiration: 3600, allowQuery: [] },
-      proxy: 'https://www.gravatar.com/avatar/**',
+      proxy: {
+        to: 'https://www.gravatar.com/avatar/**',
+        filterHeaders: ['cookie', 'authorization'],
+      },
     },
     '/opensearch.xml': { isr: { expiration: false, allowQuery: [] } },
     '/oauth-client-metadata.json': { prerender: true },
