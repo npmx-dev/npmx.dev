@@ -1,3 +1,6 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { CACHE_MAX_AGE_FIVE_MINUTES } from '#shared/utils/constants'
@@ -8,7 +11,7 @@ import { CACHE_MAX_AGE_FIVE_MINUTES } from '#shared/utils/constants'
  * Analyze entire dependency tree for vulnerabilities and deprecated dependencies.
  * I does not rename this endpoint for backward compatibility.
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
     const { rawPackageName, rawVersion } = parsePackageParams(pkgParamSegments)

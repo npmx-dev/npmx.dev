@@ -1,5 +1,12 @@
 import type { EvolutionOptions } from '~/types/chart'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+
+const { $fetch } = vi.hoisted(() => ({ $fetch: vi.fn() }))
+vi.mock('ofetch', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  $fetch,
+}))
+
 import { fetchDownloadsEvolution } from '#server/utils/download-evolution'
 import {
   buildDailyEvolution,
@@ -25,16 +32,13 @@ beforeEach(() => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-06-01T12:00:00.000Z'))
 
-  vi.stubGlobal(
-    '$fetch',
-    vi.fn(async () => ({
-      downloads: [
-        { day: '2026-05-30', downloads: 30 },
-        { day: '2026-05-29', downloads: 20 },
-        { day: '2026-05-31', downloads: 40 },
-      ],
-    })),
-  )
+  $fetch.mockImplementation(async () => ({
+    downloads: [
+      { day: '2026-05-30', downloads: 30 },
+      { day: '2026-05-29', downloads: 20 },
+      { day: '2026-05-31', downloads: 40 },
+    ],
+  }))
 
   buildDailyEvolutionMock.mockReturnValue('daily-result' as never)
   buildWeeklyEvolutionMock.mockReturnValue('weekly-result' as never)

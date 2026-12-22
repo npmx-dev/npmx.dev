@@ -4,21 +4,21 @@ import { glob, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import shiki from '@shikijs/markdown-exit'
 import { defu } from 'defu'
-import { read } from 'gray-matter'
+import matter from 'gray-matter'
 import { imageMeta } from 'image-meta'
 import MarkdownItAnchor from 'markdown-it-anchor'
 import { addTemplate, addVitePlugin, defineNuxtModule, useNuxt, createResolver } from 'nuxt/kit'
 import Markdown from 'unplugin-vue-markdown/vite'
 import { array, safeParse } from 'valibot'
-import { isProduction } from '../config/env'
+import { isProduction } from '../config/env.ts'
 import {
   AuthorSchema,
   RawBlogPostSchema,
   type Author,
   type BlogPostFrontmatter,
   type ResolvedAuthor,
-} from '../shared/schemas/blog'
-import { BLUESKY_API, BLUESKY_GET_PROFILES_MAX } from '../shared/utils/constants'
+} from '../shared/schemas/blog.ts'
+import { BLUESKY_API, BLUESKY_GET_PROFILES_MAX } from '../shared/utils/constants.ts'
 
 /**
  * Fetches Bluesky avatars for a set of authors at build time.
@@ -111,7 +111,7 @@ async function loadBlogPosts(
   const allHandles = new Set<string>()
 
   for (const file of files) {
-    const { data: frontmatter } = read(file)
+    const { data: frontmatter } = matter.read(file)
 
     // Normalise slug → path (same logic as standard-site-sync)
     if (typeof frontmatter.slug === 'string' && !frontmatter.path) {

@@ -1,8 +1,8 @@
 import process from 'node:process'
 import { defineNuxtModule, useNuxt } from 'nuxt/kit'
-import { TRUSTED_IMAGE_DOMAINS } from '#server/utils/image-proxy'
-import { BLUESKY_API } from '#shared/utils/constants'
-import { ALL_KNOWN_GIT_API_ORIGINS } from '#shared/utils/git-providers'
+import { TRUSTED_IMAGE_DOMAINS } from '../server/utils/image-proxy.ts'
+import { BLUESKY_API } from '../shared/utils/constants.ts'
+import { ALL_KNOWN_GIT_API_ORIGINS } from '../shared/utils/git-providers.ts'
 
 /**
  * Adds Content-Security-Policy and other security headers to all pages.
@@ -26,11 +26,7 @@ export default defineNuxtModule({
     const nuxt = useNuxt()
     const devtools = nuxt.options.devtools
 
-    const isDevtoolsRuntime =
-      nuxt.options.dev &&
-      devtools !== false &&
-      (devtools == null || typeof devtools !== 'object' || devtools.enabled !== false) &&
-      !process.env.TEST
+    const isDevtoolsRuntime = nuxt.options.dev && devtools.enabled !== false && !process.env.TEST
 
     // These assets are embedded directly on blog pages and should not affect image-proxy trust.
     const cspOnlyImgOrigins = [

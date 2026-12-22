@@ -36,7 +36,7 @@ export default defineNuxtModule({
     })
 
     nuxt.hook('nitro:init', nitro => {
-      nitro.hooks.hook('rollup:before', async () => {
+      nitro.hooks.hook('build:before', async () => {
         let fonts = 0
         for (const { dir, baseURL = '/' } of nitro.options.publicAssets) {
           const count = await countFonts(dir)

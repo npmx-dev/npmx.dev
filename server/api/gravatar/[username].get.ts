@@ -1,10 +1,12 @@
-import { createError } from 'h3'
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { handleApiError } from '#server/utils/error-handler'
 import { getGravatarFromUsername } from '#server/utils/gravatar'
 import { GravatarQuerySchema } from '#shared/schemas/user'
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const rawUsername = getRouterParam(event, 'username')
 

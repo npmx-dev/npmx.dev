@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CACHE_CONTROL_PAGE_DAY, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
-import { assertValidPackageName, isExactVersion } from '#shared/utils/npm'
+import { getInvalidPackageNameError, isExactVersion } from '#shared/utils/npm'
 import { getDependencyCount } from '~/utils/npm/dependency-count'
 
 const readmeHeader = useTemplateRef('readmeHeader')
@@ -53,7 +53,10 @@ defineOgImage(
 )
 
 if (import.meta.server) {
-  assertValidPackageName(packageName.value)
+  const invalidPackageNameError = getInvalidPackageNameError(packageName.value)
+  if (invalidPackageNameError) {
+    throw createError({ status: 404, message: invalidPackageNameError })
+  }
 }
 
 // Fetch README for specific version if requested; otherwise, latest

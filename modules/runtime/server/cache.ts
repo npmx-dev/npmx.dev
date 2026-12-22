@@ -1,5 +1,9 @@
+import type { H3Event } from 'nitro/h3'
 import type { CachedFetchResult } from '#shared/utils/fetch-cache-config'
 import process from 'node:process'
+import { definePlugin } from 'nitro'
+import { useKV } from 'nitro/kv'
+import { createError } from 'nuxt/server'
 import { createFetch } from 'ofetch'
 import { isExactVersion } from '#shared/utils/npm'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
@@ -332,7 +336,7 @@ function getMockForUrl(url: string, requestBody?: unknown): MockResult | null {
  */
 async function processSingleFastNpmMeta(
   packageQuery: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
   metadata: boolean,
 ): Promise<Record<string, unknown>> {
   let packageName = packageQuery
@@ -406,7 +410,7 @@ async function processSingleFastNpmMeta(
  */
 async function processSingleVersionsMeta(
   packageQuery: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
   metadata: boolean,
 ): Promise<Record<string, unknown>> {
   let packageName = packageQuery
@@ -463,7 +467,7 @@ async function processSingleVersionsMeta(
 
 async function handleFastNpmMeta(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -504,7 +508,7 @@ async function handleFastNpmMeta(
  */
 async function handleGitHubApi(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -555,7 +559,7 @@ async function handleGitHubApi(
 
 async function handleNpmVersionDownloads(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'api.npmjs.org') return null
@@ -578,7 +582,7 @@ async function handleNpmVersionDownloads(
 
 async function handleUnghReleases(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'ungh.cc') return null
@@ -682,7 +686,7 @@ function logUnmockedRequest(type: string, detail: string, url: string): void {
 
 async function handleJsdelivrDataApi(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -726,7 +730,7 @@ async function handleJsdelivrDataApi(
  */
 async function handleJsdelivrCdnFile(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<Response | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'cdn.jsdelivr.net') return null
@@ -769,13 +773,9 @@ async function handleJsdelivrCdnFile(
   })
 }
 
-/**
- * Shared fixture-backed fetch implementation.
- * This is used by both cachedFetch and the global $fetch override.
- */
 async function fetchFromFixtures<T>(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
   requestBody?: unknown,
 ): Promise<CachedFetchResult<T>> {
   const npmVersionDownloadsResult = await handleNpmVersionDownloads(url, storage)
@@ -971,7 +971,7 @@ async function fetchFromFixtures<T>(
 async function handleEsmShFetch(
   urlStr: string,
   init: RequestInit | undefined,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<Response> {
   const method = init?.method?.toUpperCase() || 'GET'
   const urlObj = new URL(urlStr)
@@ -1047,15 +1047,14 @@ export interface StubInterface {
   return new Response(null, { status: 200 })
 }
 
-export default defineNitroPlugin(nitroApp => {
-  const storage = useStorage('fixtures')
+export default definePlugin(nitroApp => {
+  const storage = useKV('fixtures')
 
   if (VERBOSE) {
     process.stdout.write('[test-fixtures] Test mode active (verbose logging enabled)\n')
   }
 
   const originalFetch = globalThis.fetch
-  const original$fetch = globalThis.$fetch
 
   // Override native fetch for esm.sh requests and to inject test fixture responses
   globalThis.fetch = async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
@@ -1107,34 +1106,11 @@ export default defineNitroPlugin(nitroApp => {
     fetch: globalThis.fetch,
   })
 
-  // Create the wrapper function for globalThis.$fetch
-  const fetchWrapper = async <T = unknown>(
-    url: string,
-    options?: Parameters<typeof $fetch>[1],
-  ): Promise<T> => {
-    if (typeof url === 'string' && !url.startsWith('/')) {
-      return $fetch<T>(url, options as any)
-    }
-    return original$fetch<T>(url, options as any) as any
-  }
-
-  // Copy .raw and .create from the created $fetch instance to the wrapper
-  Object.assign(fetchWrapper, {
-    raw: $fetch.raw,
-    create: $fetch.create,
-    // SSR requests from `useFetch` go through `native`, and relative paths only resolve there.
-    native: (original$fetch as any).native.bind(original$fetch),
-  })
-
-  // Replace globalThis.$fetch with our wrapper (must be done AFTER setting .raw/.create)
-  // @ts-expect-error - wrapper function types don't fully match Nitro's $fetch types
-  globalThis.$fetch = fetchWrapper
-
   // Per-request: set up cachedFetch on the event context
   nitroApp.hooks.hook('request', event => {
-    event.context.cachedFetch = async (url: string, options?: any) => {
+    ;(event as H3Event).context.cachedFetch = async (url: string, options?: any) => {
       return {
-        data: await fetchWrapper(url, options),
+        data: await $fetch(url, options),
         isStale: false,
         cachedAt: null,
       }

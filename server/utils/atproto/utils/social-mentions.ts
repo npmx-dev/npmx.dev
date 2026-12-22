@@ -1,4 +1,7 @@
+import type { CacheAdapter } from '#server/utils/cache/shared'
 import type { Backlink } from '#shared/utils/constellation'
+import { $fetch } from 'ofetch'
+import { getCacheAdapter } from '#server/utils/cache/adapter'
 import {
   CACHE_MAX_AGE_ONE_HOUR,
   packageSubjectRef,
@@ -38,7 +41,10 @@ export class PackageSocialMentionsUtils {
           options: Parameters<typeof $fetch>[1] = {},
           _ttl?: number,
         ): Promise<CachedFetchResult<T>> => {
-          const data = (await $fetch<T>(url, options)) as T
+          const data = (await $fetch<T, NonNullable<typeof options.responseType>>(
+            url,
+            options,
+          )) as T
           return { data, isStale: false, cachedAt: null }
         },
       )
