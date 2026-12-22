@@ -1,4 +1,7 @@
-export default defineEventHandler(async event => {
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
+import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
+
+export default defineHandler(async event => {
   const packageName = getRouterParam(event, 'pkg')
   if (!packageName) {
     throw createError({

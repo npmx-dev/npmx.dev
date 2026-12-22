@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { SPONSORS } from '~/assets/logos/sponsors'
 import { OSS_PARTNERS } from '~/assets/logos/oss-partners'
+import { SPONSORS } from '~/assets/logos/sponsors'
 
 useSeoMeta({
   title: () => `${$t('about.title')} - npmx`,
   ogTitle: () => `${$t('about.title')} - npmx`,
-  twitterTitle: () => `${$t('about.title')} - npmx`,
   description: () => $t('about.meta_description'),
   ogDescription: () => $t('about.meta_description'),
-  twitterDescription: () => $t('about.meta_description'),
 })
 
 defineOgImage(

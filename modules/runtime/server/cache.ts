@@ -1,8 +1,12 @@
-import process from 'node:process'
+import type { H3Event } from 'nitro/h3'
 import type { CachedFetchResult } from '#shared/utils/fetch-cache-config'
+import process from 'node:process'
+import { definePlugin } from 'nitro'
+import { useKV } from 'nitro/kv'
+import { createError } from 'nuxt/server'
+import { createFetch } from 'ofetch'
 import { isExactVersion } from '#shared/utils/npm'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
-import { createFetch } from 'ofetch'
 
 /**
  * Test fixtures plugin for CI environments.
@@ -71,19 +75,75 @@ function getFixturePath(type: FixtureType, name: string): string {
   return `${dir}:${filename.replace(/\//g, ':')}`
 }
 
-function getMockForUrl(url: string): MockResult | null {
+/**
+ * Package with fabricated security findings in fixture mode, so e2e tests can
+ * exercise non-empty vulnerability states (batch -> detail -> severity/fixedIn
+ * -> tree banner/stat -> badge count). Keyed by name only to be robust to
+ * version drift. No other fixture package depends on it.
+ */
+const SECURITY_FIXTURE_PACKAGE = 'is-odd'
+
+/** Fabricated advisory reported by OSV for the security fixture package */
+const SECURITY_FIXTURE_SHARED_GHSA = 'GHSA-npmx-test-0001'
+
+function parseJsonBody(body: unknown): unknown {
+  if (typeof body !== 'string') return body ?? null
+  try {
+    return JSON.parse(body)
+  } catch {
+    return null
+  }
+}
+
+function mockOsvBatchResults(body: unknown): { results: Array<{ vulns?: unknown[] }> } {
+  const parsed = parseJsonBody(body) as {
+    queries?: Array<{ package?: { name?: string } }>
+  } | null
+  const queries = parsed?.queries ?? []
+  return {
+    results: queries.map(query =>
+      query?.package?.name === SECURITY_FIXTURE_PACKAGE
+        ? { vulns: [{ id: SECURITY_FIXTURE_SHARED_GHSA, modified: '2024-01-01T00:00:00Z' }] }
+        : {},
+    ),
+  }
+}
+
+function mockOsvQueryResult(body: unknown): { vulns: unknown[] } {
+  const parsed = parseJsonBody(body) as { package?: { name?: string } } | null
+  if (parsed?.package?.name !== SECURITY_FIXTURE_PACKAGE) return { vulns: [] }
+  return {
+    vulns: [
+      {
+        id: SECURITY_FIXTURE_SHARED_GHSA,
+        summary: 'Test fixture vulnerability',
+        modified: '2024-01-01T00:00:00Z',
+        aliases: ['CVE-2024-00001'],
+        database_specific: { severity: 'HIGH' },
+        affected: [
+          {
+            package: { ecosystem: 'npm', name: SECURITY_FIXTURE_PACKAGE },
+            ranges: [{ type: 'SEMVER', events: [{ introduced: '0' }, { fixed: '99.0.0' }] }],
+          },
+        ],
+      },
+    ],
+  }
+}
+
+function getMockForUrl(url: string, requestBody?: unknown): MockResult | null {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
 
   const { host, pathname, searchParams } = urlObj
 
-  // OSV API - return empty vulnerability results
+  // OSV API - empty results except for the designated security fixture package
   if (host === 'api.osv.dev') {
     if (pathname === '/v1/querybatch') {
-      return { data: { results: [] } }
+      return { data: mockOsvBatchResults(requestBody) }
     }
     if (pathname.startsWith('/v1/query')) {
-      return { data: { vulns: [] } }
+      return { data: mockOsvQueryResult(requestBody) }
     }
   }
 
@@ -276,7 +336,7 @@ function getMockForUrl(url: string): MockResult | null {
  */
 async function processSingleFastNpmMeta(
   packageQuery: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
   metadata: boolean,
 ): Promise<Record<string, unknown>> {
   let packageName = packageQuery
@@ -350,7 +410,7 @@ async function processSingleFastNpmMeta(
  */
 async function processSingleVersionsMeta(
   packageQuery: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
   metadata: boolean,
 ): Promise<Record<string, unknown>> {
   let packageName = packageQuery
@@ -407,7 +467,7 @@ async function processSingleVersionsMeta(
 
 async function handleFastNpmMeta(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -448,7 +508,7 @@ async function handleFastNpmMeta(
  */
 async function handleGitHubApi(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -499,7 +559,7 @@ async function handleGitHubApi(
 
 async function handleNpmVersionDownloads(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'api.npmjs.org') return null
@@ -522,7 +582,7 @@ async function handleNpmVersionDownloads(
 
 async function handleUnghReleases(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'ungh.cc') return null
@@ -626,7 +686,7 @@ function logUnmockedRequest(type: string, detail: string, url: string): void {
 
 async function handleJsdelivrDataApi(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -670,7 +730,7 @@ async function handleJsdelivrDataApi(
  */
 async function handleJsdelivrCdnFile(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<Response | null> {
   const urlObj = URL.parse(url)
   if (urlObj?.host !== 'cdn.jsdelivr.net') return null
@@ -713,13 +773,10 @@ async function handleJsdelivrCdnFile(
   })
 }
 
-/**
- * Shared fixture-backed fetch implementation.
- * This is used by both cachedFetch and the global $fetch override.
- */
 async function fetchFromFixtures<T>(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
+  requestBody?: unknown,
 ): Promise<CachedFetchResult<T>> {
   const npmVersionDownloadsResult = await handleNpmVersionDownloads(url, storage)
   if (npmVersionDownloadsResult) {
@@ -734,7 +791,7 @@ async function fetchFromFixtures<T>(
   }
 
   // Check for mock responses (OSV, JSR)
-  const mockResult = getMockForUrl(url)
+  const mockResult = getMockForUrl(url, requestBody)
   if (mockResult) {
     if (VERBOSE) process.stdout.write(`[test-fixtures] Mock: ${url}\n`)
     return { data: mockResult.data as T, isStale: false, cachedAt: Date.now() }
@@ -914,7 +971,7 @@ async function fetchFromFixtures<T>(
 async function handleEsmShFetch(
   urlStr: string,
   init: RequestInit | undefined,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<Response> {
   const method = init?.method?.toUpperCase() || 'GET'
   const urlObj = new URL(urlStr)
@@ -990,15 +1047,14 @@ export interface StubInterface {
   return new Response(null, { status: 200 })
 }
 
-export default defineNitroPlugin(nitroApp => {
-  const storage = useStorage('fixtures')
+export default definePlugin(nitroApp => {
+  const storage = useKV('fixtures')
 
   if (VERBOSE) {
     process.stdout.write('[test-fixtures] Test mode active (verbose logging enabled)\n')
   }
 
   const originalFetch = globalThis.fetch
-  const original$fetch = globalThis.$fetch
 
   // Override native fetch for esm.sh requests and to inject test fixture responses
   globalThis.fetch = async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
@@ -1024,7 +1080,7 @@ export default defineNitroPlugin(nitroApp => {
     }
 
     try {
-      const res = await fetchFromFixtures(urlStr, storage)
+      const res = await fetchFromFixtures(urlStr, storage, init?.body)
       if (res.data) {
         return new Response(JSON.stringify(res.data), {
           status: 200,
@@ -1050,34 +1106,11 @@ export default defineNitroPlugin(nitroApp => {
     fetch: globalThis.fetch,
   })
 
-  // Create the wrapper function for globalThis.$fetch
-  const fetchWrapper = async <T = unknown>(
-    url: string,
-    options?: Parameters<typeof $fetch>[1],
-  ): Promise<T> => {
-    if (typeof url === 'string' && !url.startsWith('/')) {
-      return $fetch<T>(url, options as any)
-    }
-    return original$fetch<T>(url, options as any) as any
-  }
-
-  // Copy .raw and .create from the created $fetch instance to the wrapper
-  Object.assign(fetchWrapper, {
-    raw: $fetch.raw,
-    create: $fetch.create,
-    // SSR requests from `useFetch` go through `native`, and relative paths only resolve there.
-    native: (original$fetch as any).native.bind(original$fetch),
-  })
-
-  // Replace globalThis.$fetch with our wrapper (must be done AFTER setting .raw/.create)
-  // @ts-expect-error - wrapper function types don't fully match Nitro's $fetch types
-  globalThis.$fetch = fetchWrapper
-
   // Per-request: set up cachedFetch on the event context
   nitroApp.hooks.hook('request', event => {
-    event.context.cachedFetch = async (url: string, options?: any) => {
+    ;(event as H3Event).context.cachedFetch = async (url: string, options?: any) => {
       return {
-        data: await fetchWrapper(url, options),
+        data: await $fetch(url, options),
         isStale: false,
         cachedAt: null,
       }

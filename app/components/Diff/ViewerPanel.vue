@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onClickOutside, refDebounced } from '@vueuse/core'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
+import { onClickOutside, refDebounced } from '@vueuse/core'
 
 const bytesFormatter = useBytesFormatter()
 

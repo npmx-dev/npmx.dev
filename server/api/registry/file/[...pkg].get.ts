@@ -1,8 +1,9 @@
-import * as v from 'valibot'
 import type { InternalImportsMap, PackageExportsMap } from '#server/utils/import-resolver'
+import type { ReadmeResponse } from '#shared/types/readme'
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
+import * as v from 'valibot'
 import { publishedRevision } from '#server/utils/readme-loaders'
 import { PackageFileQuerySchema } from '#shared/schemas/package'
-import type { ReadmeResponse } from '#shared/types/readme'
 import { ERROR_PACKAGE_VERSION_AND_FILE_FAILED } from '#shared/utils/constants'
 import { isExactVersion } from '#shared/utils/npm'
 
@@ -99,7 +100,7 @@ async function fetchFileContent(
  * - /api/registry/file/packageName/v/1.2.3/path/to/file.ts
  * - /api/registry/file/@scope/packageName/v/1.2.3/path/to/file.ts
  */
-export default defineEventHandler(async event => {
+export default defineHandler(async event => {
   // Parse: [pkg, 'v', version, ...filePath] or [@scope, pkg, 'v', version, ...filePath]
   const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
 
@@ -197,8 +198,7 @@ export default defineEventHandler(async event => {
       }
     }
 
-    setHeader(
-      event,
+    event.res.headers.set(
       'Cache-Control',
       isExactVersion(version) ? CACHE_CONTROL_IMMUTABLE : CACHE_CONTROL_MUTABLE_VERSION,
     )

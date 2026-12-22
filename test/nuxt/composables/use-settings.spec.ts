@@ -52,25 +52,25 @@ describe('useSettings - codeLigatures', () => {
     vi.resetModules()
   })
 
-  it('has a default value of true', async () => {
+  it('has a default value of false', async () => {
     const { useSettings } = await import('~/composables/useSettings')
     const codeLigatures = useSettings().settings.value.codeLigatures
-    expect(codeLigatures).toBe(true)
+    expect(codeLigatures).toBe(false)
   })
 
   describe('useCodeLigatures', () => {
-    it('has a default value of true', async () => {
+    it('has a default value of false', async () => {
       const { useCodeLigatures } = await import('~/composables/useSettings')
       const codeLigatures = useCodeLigatures().codeLigatures
-      expect(codeLigatures.value).toBe(true)
+      expect(codeLigatures.value).toBe(false)
     })
 
     it('updates after toggle', async () => {
       const { useCodeLigatures } = await import('~/composables/useSettings')
       const { codeLigatures, toggleCodeLigatures } = useCodeLigatures()
-      expect(codeLigatures.value).toBe(true)
-      toggleCodeLigatures()
       expect(codeLigatures.value).toBe(false)
+      toggleCodeLigatures()
+      expect(codeLigatures.value).toBe(true)
     })
   })
 })
@@ -135,5 +135,27 @@ describe('useSettings - resetSettings', () => {
 
     resetSettings()
     expect(areSettingsDefault()).toBe(true)
+  })
+
+  it('reports whether chartFilter settings are default and resets them', async () => {
+    const { useSettings } = await import('~/composables/useSettings')
+    const { settings, resetChartFilter, areChartFilterDefault } = useSettings()
+
+    expect(areChartFilterDefault()).toBe(true)
+
+    settings.value.chartFilter.averageWindow = 3
+    settings.value.chartFilter.smoothingTau = 2
+    settings.value.chartFilter.anomaliesFixed = false
+    settings.value.chartFilter.predictionPoints = 8
+    expect(areChartFilterDefault()).toBe(false)
+
+    resetChartFilter()
+    expect(areChartFilterDefault()).toBe(true)
+    expect(settings.value.chartFilter).toEqual({
+      averageWindow: 0,
+      smoothingTau: 0,
+      anomaliesFixed: true,
+      predictionPoints: 4,
+    })
   })
 })

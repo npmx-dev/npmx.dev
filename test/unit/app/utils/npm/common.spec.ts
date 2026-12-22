@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
-
-import { buildScopeTeam } from '~/utils/npm/common'
 import { validateScopeTeam } from '~~/cli/src/npm-client'
+import { buildScopeTeam } from '~/utils/npm/common'
 
 describe('buildScopeTeam', () => {
   it('constructs scope:team with @ prefix', () => {

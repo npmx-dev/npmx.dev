@@ -1,4 +1,4 @@
-import { expect, test } from './test-utils'
+import { expect, test } from './test-utils.ts'
 
 test.describe('Bluesky post embed', () => {
   test.use({ viewport: { width: 1280, height: 600 } })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { debounce } from 'perfect-debounce'
 import {
   type ColumnConfig,
   type FilterChip,
@@ -13,9 +14,8 @@ import {
   parseColumns,
   serializeVisibleColumns,
 } from '#shared/types/preferences'
-import { normalizeSearchParam } from '#shared/utils/url'
 import { CACHE_CONTROL_PAGE_HOUR } from '#shared/utils/constants'
-import { debounce } from 'perfect-debounce'
+import { normalizeSearchParam } from '#shared/utils/url'
 
 definePageMeta({
   name: 'org',
@@ -251,10 +251,8 @@ useHead({
 useSeoMeta({
   title: () => `@${orgName.value} - npmx`,
   ogTitle: () => `@${orgName.value} - npmx`,
-  twitterTitle: () => `@${orgName.value} - npmx`,
   description: () => `npm packages published by the ${orgName.value} organization`,
   ogDescription: () => `npm packages published by the ${orgName.value} organization`,
-  twitterDescription: () => `npm packages published by the ${orgName.value} organization`,
 })
 
 defineOgImage(

@@ -1,16 +1,17 @@
 import type { PublicPackageLikes } from '#shared/types/social'
-import { setResponseHeader } from 'h3'
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
 import * as v from 'valibot'
-import { PackageRouteParamsSchema } from '#shared/schemas/package'
-import { PACKAGE_SUBJECT_REF } from '#shared/utils/constants'
+import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
 import { getTopLikedRank } from '#server/utils/likes-leaderboard'
+import { PackageRouteParamsSchema } from '#shared/schemas/package'
+import { packageSubjectRef } from '#shared/utils/constants'
 
 /**
  * GET /api/social/likes/:name
  *
  * Gets public like counts and leaderboard rank for an npm package.
  */
-export default defineEventHandler(async (event): Promise<PublicPackageLikes> => {
+export default defineHandler(async (event): Promise<PublicPackageLikes> => {
   const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
   const { rawPackageName } = parsePackageParams(pkgParamSegments)
 
@@ -29,11 +30,10 @@ export default defineEventHandler(async (event): Promise<PublicPackageLikes> => 
     const likesUtil = new PackageLikesUtils()
     const [totalLikes, topLikedRank] = await Promise.all([
       likesUtil.getTotalLikes(packageName),
-      getTopLikedRank(event, PACKAGE_SUBJECT_REF(packageName)),
+      getTopLikedRank(event, packageSubjectRef(packageName)),
     ])
 
-    setResponseHeader(
-      event,
+    event.res.headers.set(
       'Cache-Control',
       'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
     )

@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import DateTime from '~/components/DateTime.vue'
 import { useSettings } from '~/composables/useSettings'
 

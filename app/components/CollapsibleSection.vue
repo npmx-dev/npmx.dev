@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
 import type { IconClass } from '~/types/icon'
+import { shallowRef } from 'vue'
 
 interface Props {
   title: string

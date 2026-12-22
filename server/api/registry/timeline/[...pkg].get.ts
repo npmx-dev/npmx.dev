@@ -1,6 +1,10 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { compare, tryParse } from 'verkit'
-import { normalizeLicense } from '#shared/utils/npm'
 import { hasBuiltInTypes } from '~~/shared/utils/package-analysis'
+import { hasInstallScripts } from '#shared/utils/install-scripts'
+import { normalizeLicense } from '#shared/utils/npm'
 
 const DEFAULT_LIMIT = 25
 
@@ -25,6 +29,7 @@ export interface TimelineVersion {
   license?: string
   type?: string
   hasTypes?: boolean
+  hasInstallScripts?: boolean
   hasTrustedPublisher?: boolean
   hasProvenance?: boolean
   deprecated?: string
@@ -64,7 +69,7 @@ export interface SubEvent {
  * - /api/registry/timeline/packageName?around=3.0.0&limit=25
  * - /api/registry/timeline/@scope/packageName?offset=0&limit=25&sort=semver&stable-only=true
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const pkgParam = getRouterParam(event, 'pkg')
     if (!pkgParam) {
@@ -125,6 +130,7 @@ export default defineCachedEventHandler(
             license: normalizeLicense(version.license),
             type: typeof version.type === 'string' ? version.type : undefined,
             hasTypes: hasBuiltInTypes(version) || undefined,
+            hasInstallScripts: hasInstallScripts(version.scripts) || undefined,
             // oxlint-disable-next-line eslint/no-underscore-dangle
             hasTrustedPublisher: version._npmUser?.trustedPublisher ? true : undefined,
             hasProvenance: version.dist?.attestations ? true : undefined,
@@ -155,6 +161,7 @@ export default defineCachedEventHandler(
   {
     maxAge: CACHE_MAX_AGE_FIVE_MINUTES,
     swr: true,
+    allowQuery: ['offset', 'limit', 'sort', 'stable-only', 'around'],
     getKey: event => {
       const query = getQuery(event)
       const offset = Math.max(0, Number(query.offset) || 0)

@@ -1,5 +1,5 @@
-import type { ModuleFormat, TypesStatus, CreatePackageInfo } from '#shared/utils/package-analysis'
 import type { DevDependencySuggestion } from '#shared/utils/dev-dependency'
+import type { ModuleFormat, TypesStatus, CreatePackageInfo } from '#shared/utils/package-analysis'
 
 export interface PackageAnalysisResponse {
   package: string

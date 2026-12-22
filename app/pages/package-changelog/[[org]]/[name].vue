@@ -28,7 +28,10 @@ const requestedVersion = computed(() => parsedRoute.value.version)
 const nuxtApp = useNuxtApp()
 
 if (import.meta.server && packageName.value) {
-  assertValidPackageName(packageName.value)
+  const invalidPackageNameError = getInvalidPackageNameError(packageName.value)
+  if (invalidPackageNameError) {
+    throw createError({ status: 404, message: invalidPackageNameError })
+  }
 }
 
 const {
@@ -133,10 +136,8 @@ const pageDescription = computed(() =>
 useSeoMeta({
   title: () => pageTitle.value,
   ogTitle: () => pageTitle.value,
-  twitterTitle: () => pageTitle.value,
   description: () => pageDescription.value,
   ogDescription: () => pageDescription.value,
-  twitterDescription: () => pageDescription.value,
 })
 
 if (import.meta.server) {

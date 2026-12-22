@@ -338,8 +338,8 @@ export const ERROR_NPM_FETCH_FAILED = 'Failed to fetch package from npm registry
 4. No blank lines between groups
 
 ```typescript
-import type { Packument, NpmSearchResponse } from '#shared/types'
 import type { Tokens } from 'marked'
+import type { Packument, NpmSearchResponse } from '#shared/types'
 import { marked } from 'marked'
 import { hasProtocol } from 'ufo'
 ```

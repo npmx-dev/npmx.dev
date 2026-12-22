@@ -1,16 +1,19 @@
-import * as v from 'valibot'
+import type { Author, ResolvedAuthor } from '#shared/schemas/blog'
 import crypto from 'node:crypto'
+import { Client } from '@atproto/lex'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery } from 'nitro/h3'
+import { createError } from 'nuxt/server'
+import * as v from 'valibot'
+import { AuthorSchema } from '#shared/schemas/blog'
+import * as app from '#shared/types/lexicons/app'
 import {
   CACHE_MAX_AGE_ONE_DAY,
   BLUESKY_API,
   BLUESKY_GET_PROFILES_MAX,
 } from '#shared/utils/constants'
-import { AuthorSchema } from '#shared/schemas/blog'
-import { Client } from '@atproto/lex'
-import type { Author, ResolvedAuthor } from '#shared/schemas/blog'
-import * as app from '#shared/types/lexicons/app'
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const query = getQuery(event)
     const authorsParam = query.authors
@@ -87,6 +90,8 @@ export default defineCachedEventHandler(
   {
     name: 'author-profiles',
     maxAge: CACHE_MAX_AGE_ONE_DAY,
+    swr: true,
+    allowQuery: ['authors'],
     getKey: event => {
       const { authors } = getQuery(event)
       const hash = crypto

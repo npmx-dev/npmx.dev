@@ -1,5 +1,20 @@
 import { getVersions } from 'fast-npm-meta'
+import { defineCachedFunction } from 'nitro/cache'
+import { createError } from 'nuxt/server'
+import { $fetch } from 'ofetch'
 import { findMaxSatisfying } from 'verkit'
+import { getInvalidPackageNameError } from '#shared/utils/npm'
+
+export function assertValidPackageName(name: string): void {
+  const message = getInvalidPackageNameError(name)
+  if (message) {
+    throw createError({
+      // TODO: throwing 404 rather than 400 as it's cacheable
+      status: 404,
+      message,
+    })
+  }
+}
 
 export const fetchNpmPackage = defineCachedFunction(
   async (name: string): Promise<Packument> => {

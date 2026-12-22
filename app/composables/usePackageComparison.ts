@@ -1,8 +1,8 @@
 import { NO_DEPENDENCY_ID } from '#shared/utils/compare'
-import { repoApiPath } from '#shared/utils/repo-api'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
-import { getDependencyCount } from '~/utils/npm/dependency-count'
+import { repoApiPath } from '#shared/utils/repo-api'
 import { getRepoMeta } from '#shared/utils/repository-meta'
+import { getDependencyCount } from '~/utils/npm/dependency-count'
 
 /**
  * Special display values for the "no dependency" column.
@@ -132,17 +132,16 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
             // `requestedVersion`.
             const pkg = await $fetch<SlimPackument>(
               `/api/registry/packument/${encodePackageName(name)}`,
-              { params: requestedVersion ? { version: requestedVersion } : undefined },
+              { query: requestedVersion ? { version: requestedVersion } : undefined },
             )
             const versionData = pkg.requestedVersion
             const resolvedVersion = versionData?.version
             if (!versionData || !resolvedVersion) return null
 
-            // Only target a specific version on the API endpoints when one was
-            // explicitly requested
-            const versionSuffix = requestedVersion
-              ? `/v/${encodeURIComponent(resolvedVersion)}`
-              : ''
+            // Always target the resolved version on the API endpoints. Unversioned
+            // URLs are cached by package name, so they would keep serving the old
+            // latest version after a new release.
+            const versionSuffix = `/v/${encodeURIComponent(resolvedVersion)}`
 
             // Fetch fast additional data in parallel (optional - failures are ok)
             const repoInfo = parseRepositoryInfo(pkg.repository)
@@ -181,14 +180,12 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               exports: versionData.exports,
             })
 
-            // Vulnerabilities
-            let vulnsTotal: number = 0
-            let vulnsSeverity = { critical: 0, high: 0, moderate: 0, low: 0 }
-
-            if (vulns) {
+            // Vulnerabilities - a failed fetch or fully-failed scan must stay
+            // "unknown" (undefined) rather than masquerading as a clean 0
+            let vulnerabilities: PackageComparisonData['vulnerabilities']
+            if (vulns && !isVulnerabilityScanFailed(vulns)) {
               const { total, ...severity } = vulns.totalCounts
-              vulnsTotal = total
-              vulnsSeverity = severity
+              vulnerabilities = { count: total, severity }
             }
 
             return {
@@ -202,10 +199,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
               directDeps: getDependencyCount(versionData),
               installSize: undefined, // Will be filled in second pass
               analysis: analysis ?? undefined,
-              vulnerabilities: {
-                count: vulnsTotal,
-                severity: vulnsSeverity,
-              },
+              vulnerabilities,
               metadata: {
                 license: pkg.license,
                 // Use version-specific publish time, NOT time.modified (which can be
@@ -246,17 +240,19 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
       Promise.all(
         namesToFetch.map(async spec => {
           try {
-            const { name, version: requestedVersion } = parsePackageSpec(spec)
-            // Reuse the version resolved during the first pass when one was pinned.
+            const { name } = parsePackageSpec(spec)
+            // Reuse the version resolved during the first pass. Packages that
+            // failed to resolve are not cached, so there is nothing to fill in.
             const resolvedVersion = cache.value.get(spec)?.package.version
-            const versionSuffix =
-              requestedVersion && resolvedVersion ? `/v/${encodeURIComponent(resolvedVersion)}` : ''
+            if (!resolvedVersion) return
 
             const installSize = await $fetch<{
               selfSize: number
               totalSize: number
               dependencyCount: number
-            }>(`/api/registry/install-size/${encodePackageName(name)}${versionSuffix}`)
+            }>(
+              `/api/registry/install-size/${encodePackageName(name)}/v/${encodeURIComponent(resolvedVersion)}`,
+            )
 
             // Update cache with install size
             const existing = cache.value.get(spec)

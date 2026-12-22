@@ -2,7 +2,6 @@ import type { VueWrapper } from '@vue/test-utils'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { SESSION_HINT_COOKIE, SESSION_HINT_VALUE } from '#shared/utils/constants'
-
 import ProfilePage from '~/pages/profile/[identity]/index.vue'
 
 function createAtprotoUser(handle: string) {
