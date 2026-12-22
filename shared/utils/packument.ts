@@ -12,6 +12,18 @@ import { detectSecurityDowngradeForVersion } from '~/utils/publish-security'
 /** Number of recent versions to include in initial payload */
 const RECENT_VERSIONS_COUNT = 5
 
+export function resolveRequestedVersion(
+  pkg: Packument,
+  requestedVersion: string | null | undefined,
+  defaultToLatest: boolean,
+): string | undefined {
+  if (requestedVersion != null) {
+    return pkg['dist-tags']?.[requestedVersion] ?? requestedVersion
+  }
+
+  return defaultToLatest ? pkg['dist-tags']?.latest : undefined
+}
+
 /**
  * Transform a full Packument into a slimmed version for client-side use.
  * Reduces payload size by:
@@ -28,11 +40,13 @@ const RECENT_VERSIONS_COUNT = 5
 export function transformPackument(
   pkg: Packument,
   requestedVersion?: string | null,
+  options: { defaultToLatest?: boolean } = {},
 ): SlimPackument {
-  const resolvedRequestedVersion =
-    requestedVersion == null
-      ? pkg['dist-tags']?.latest
-      : (pkg['dist-tags']?.[requestedVersion] ?? requestedVersion)
+  const resolvedRequestedVersion = resolveRequestedVersion(
+    pkg,
+    requestedVersion,
+    options.defaultToLatest !== false,
+  )
 
   // Get versions pointed to by dist-tags
   const distTagVersions = new Set(Object.values(pkg['dist-tags'] ?? {}))

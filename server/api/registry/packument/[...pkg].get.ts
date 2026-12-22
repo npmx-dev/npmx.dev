@@ -1,5 +1,5 @@
 import { CACHE_MAX_AGE_FIVE_MINUTES, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
-import { transformPackument } from '#shared/utils/packument'
+import { resolveRequestedVersion, transformPackument } from '#shared/utils/packument'
 
 /**
  * Returns an already-trimmed ("slim") packument for a package page render.
@@ -37,12 +37,11 @@ export default defineCachedEventHandler(
       // Resolve the requested version (an exact version or a dist-tag) to a
       // concrete version so the transform includes that version's full
       // manifest. Defaults to the `latest` dist-tag when none was requested.
-      const resolvedVersion = requestedVersion
-        ? (packument['dist-tags']?.[requestedVersion] ??
-          (packument.versions[requestedVersion] ? requestedVersion : null))
-        : (packument['dist-tags']?.latest ?? null)
+      const resolvedVersion = resolveRequestedVersion(packument, requestedVersion, true)
+      const concreteVersion =
+        resolvedVersion && packument.versions[resolvedVersion] ? resolvedVersion : null
 
-      return transformPackument(packument, resolvedVersion)
+      return transformPackument(packument, concreteVersion, { defaultToLatest: false })
     } catch (error: unknown) {
       handleApiError(error, {
         statusCode: 502,
