@@ -60,6 +60,7 @@ const orderedRegistryNames = computed(() => {
 const outdatedDeps = useOutdatedDependencies(registryDeps)
 const replacementDeps = useReplacementDependencies(registryDeps)
 const { health, requestHealth } = useDirectDependencyHealth(registryDeps, orderedRegistryNames)
+const { effectiveSources } = useSecuritySources()
 
 const grouped = computed(() => {
   const query = filter.value.trim().toLowerCase()
@@ -83,10 +84,14 @@ const grouped = computed(() => {
 
 const totalCount = computed(() => props.dependencies.length)
 
+// direct-deps-health findings come only from OSV, so they follow the OSV source preference
 function getVulnerableInfo(dep: PackageJsonDependency): DirectVulnerableDependency | null {
+  if (!effectiveSources.value.osv) return null
   return health.value.vulnerable[dep.packageName] ?? null
 }
 
+// deprecation comes from npm packument data, not from security sources,
+// so it is intentionally not gated by the security-source preference
 function getDeprecatedInfo(dep: PackageJsonDependency): DirectDeprecatedDependency | null {
   return health.value.deprecated[dep.packageName] ?? null
 }
