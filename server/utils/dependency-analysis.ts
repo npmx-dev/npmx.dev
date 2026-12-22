@@ -158,8 +158,19 @@ function compareIds(a: string | undefined, b: string | undefined): number {
   return a < b ? -1 : 1
 }
 
+// a total order over every field the merge keeps from the first finding, so
+// duplicate alerts for one advisory yield the same entry in any input order;
+// the most severe duplicate goes first because a new entry takes its severity
 function compareFindings(a: SocketVulnerabilityFinding, b: SocketVulnerabilityFinding): number {
-  return compareIds(a.ghsaId, b.ghsaId) || compareIds(a.cveId, b.cveId) || compareIds(a.id, b.id)
+  return (
+    compareIds(a.ghsaId, b.ghsaId) ||
+    compareIds(a.cveId, b.cveId) ||
+    compareIds(a.id, b.id) ||
+    SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] ||
+    compareIds(a.summary, b.summary) ||
+    compareIds(a.url, b.url) ||
+    compareIds(a.fixedIn, b.fixedIn)
+  )
 }
 
 /**

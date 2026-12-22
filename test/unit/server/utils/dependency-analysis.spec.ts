@@ -2507,7 +2507,10 @@ describe('dependency-analysis', () => {
       })
     })
 
-    it('keeps the strongest reachability verdict when duplicate Socket findings merge', async () => {
+    it.each([
+      ['as listed', false],
+      ['reversed', true],
+    ])('merges duplicate Socket findings deterministically (%s)', async (_, reverse) => {
       mockOsvApi([{ vulns: [] }, { vulns: [] }])
 
       mockSocketScan({
@@ -2515,7 +2518,7 @@ describe('dependency-analysis', () => {
         vulnerabilities: new Map([
           [
             'root@1.0.0',
-            [
+            orderFindings(reverse, [
               {
                 id: 'GHSA-dupe-0001',
                 ghsaId: 'GHSA-dupe-0001',
@@ -2530,9 +2533,9 @@ describe('dependency-analysis', () => {
                 summary: 'Duplicated advisory (second alert)',
                 severity: 'high' as const,
                 reachability: 'unreachable' as const,
-                url: 'https://github.com/advisories/GHSA-dupe-0001',
+                url: 'https://socket.dev/npm/package/root/alerts/1.0.0',
               },
-            ],
+            ]),
           ],
         ]),
       })
@@ -2540,8 +2543,12 @@ describe('dependency-analysis', () => {
       const result = await analyzeDependencyTree('root', '1.0.0')
       const vulns = result.vulnerablePackages[0]!.vulnerabilities
       expect(vulns).toHaveLength(1)
-      // 'reachable' must not be downgraded by the later 'unreachable' verdict
+      // 'reachable' must not be downgraded by the other 'unreachable' verdict
       expect(vulns[0]!.reachability).toBe('reachable')
+      expect(vulns[0]).toMatchObject({
+        summary: 'Duplicated advisory',
+        url: 'https://github.com/advisories/GHSA-dupe-0001',
+      })
     })
 
     it('ignores Socket findings for packages outside the resolved tree', async () => {
