@@ -1,4 +1,4 @@
-import { expect, test } from './test-utils'
+import { expect, test } from './test-utils.ts'
 
 const cases = [
   { name: 'enabled', storedValue: true, expectedCss: 'normal' },

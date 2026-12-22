@@ -1,5 +1,6 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
+import { useRuntimeConfig } from 'nuxt/server'
 import * as v from 'valibot'
 import { isAllowedImageUrl, toProxiedImageUrl } from '#server/utils/image-proxy'
 import { fetchNpmPackage } from '#server/utils/npm'
@@ -52,34 +53,33 @@ export function emptyHomepageMetadata(homepageUrl: string | null = null): Homepa
   }
 }
 
-function getDisplayImageUrl(event: H3Event, url: string): string | null {
+function getDisplayImageUrl(url: string): string | null {
   if (!isAllowedImageUrl(url)) return null
 
-  const imageProxySecret = useRuntimeConfig(event).imageProxySecret
+  const imageProxySecret = useRuntimeConfig().imageProxySecret
   return imageProxySecret ? toProxiedImageUrl(url, imageProxySecret) : url
 }
 
-function getDisplayIconUrl(event: H3Event, url: string): string | null {
+function getDisplayIconUrl(url: string): string | null {
   if (url.startsWith('data:image/')) return url.length <= MAX_DATA_ICON_LENGTH ? url : null
-  return getDisplayImageUrl(event, url)
+  return getDisplayImageUrl(url)
 }
 
 function getDisplayLogo(
-  event: H3Event,
   data: v.InferOutput<typeof MicrolinkResponseSchema>['data'],
 ): MicrolinkAsset | null {
   // Microlink's logo guess can pick any image on the page, so prefer the declared icons
   for (const icon of [data.icon, data.touchIcon]) {
-    const url = icon ? getDisplayIconUrl(event, icon) : null
+    const url = icon ? getDisplayIconUrl(icon) : null
     if (url) return { url }
   }
 
-  const url = data.logo ? getDisplayImageUrl(event, data.logo.url) : null
+  const url = data.logo ? getDisplayImageUrl(data.logo.url) : null
   return url ? { ...data.logo, url } : null
 }
 
 export async function getHomepageMetadata(
-  event: H3Event,
+  event: RequestEvent,
   homepageUrl: string | null | undefined,
 ): Promise<HomepageMetadata> {
   if (!homepageUrl) return emptyHomepageMetadata()
@@ -115,11 +115,11 @@ export async function getHomepageMetadata(
     if (!parsedResponse.success) return emptyHomepageMetadata(homepageUrl)
 
     const image = parsedResponse.output.data.image
-    const logo = getDisplayLogo(event, parsedResponse.output.data)
+    const logo = getDisplayLogo(parsedResponse.output.data)
 
     return {
       homepageUrl,
-      homepagePreviewUrl: image ? getDisplayImageUrl(event, image.url) : null,
+      homepagePreviewUrl: image ? getDisplayImageUrl(image.url) : null,
       homepagePreviewWidth: image?.width ?? null,
       homepagePreviewHeight: image?.height ?? null,
       homepageLogoUrl: logo?.url ?? null,
@@ -132,7 +132,7 @@ export async function getHomepageMetadata(
 }
 
 export async function getPackageHomepageMetadata(
-  event: H3Event,
+  event: RequestEvent,
   packageName: string,
 ): Promise<HomepageMetadata> {
   try {

@@ -1,6 +1,8 @@
 import { Client } from '@atproto/lex'
+import { createError, readBody } from 'nuxt/server'
 import * as v from 'valibot'
-import { throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
+import { eventHandlerWithOAuthSession, throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
+import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
 import { PackageLikeBodySchema } from '#shared/schemas/social'
 import * as dev from '#shared/types/lexicons/dev'
 

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { createError } from 'h3'
+import { createError } from 'nuxt/server'
 import { createStaticVueUiXy } from 'vue-data-ui/ssr/vue-ui-xy'
 import { mergeConfigs } from 'vue-data-ui/utils'
 import { fetchDownloadsEvolution } from '~~/server/utils/download-evolution'

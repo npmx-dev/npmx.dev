@@ -1,4 +1,4 @@
-import type { NitroConfig } from 'nitropack'
+import type { NitroConfig } from 'nitro/types'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'

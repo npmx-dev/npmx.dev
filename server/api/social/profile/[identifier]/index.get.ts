@@ -1,4 +1,7 @@
-export default defineEventHandler(async event => {
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
+import { ProfileUtils } from '#server/utils/atproto/utils/profile'
+
+export default defineHandler(async event => {
   const identifier = getRouterParam(event, 'identifier')
   if (!identifier) {
     throw createError({

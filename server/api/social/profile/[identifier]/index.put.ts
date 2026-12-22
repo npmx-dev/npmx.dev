@@ -1,6 +1,9 @@
 import type { NPMXProfile } from '#shared/types/social'
 import { Client } from '@atproto/lex'
-import { parse } from 'valibot'
+import { createError, readBody } from 'nuxt/server'
+import { safeParse } from 'valibot'
+import { eventHandlerWithOAuthSession, throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
+import { ProfileUtils } from '#server/utils/atproto/utils/profile'
 import { ProfileEditBodySchema } from '#shared/schemas/social'
 import * as dev from '#shared/types/lexicons/dev'
 
@@ -13,12 +16,15 @@ export default eventHandlerWithOAuthSession(async (event, oAuthSession) => {
 
   await throwOnMissingOAuthScope(oAuthSession, PROFILE_SCOPE)
 
-  const requestBody = await readBody(event)
-  if (requestBody.website && !URL.canParse(requestBody.website)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid website' })
+  const parsed = safeParse(ProfileEditBodySchema, await readBody(event))
+  if (!parsed.success) {
+    throw createError({
+      status: 400,
+      statusText: parsed.issues[0]?.message ?? 'Invalid profile data',
+    })
   }
 
-  const body = parse(ProfileEditBodySchema, requestBody)
+  const body = parsed.output
   const client = new Client(oAuthSession)
 
   const profile = dev.npmx.actor.profile.$build({

@@ -1,5 +1,4 @@
 import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import { getQuery } from 'h3'
 import { expect, it, vi } from 'vite-plus/test'
 import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
 import TimelinePage from '~/pages/package-timeline/[[org]]/[packageName].vue'
@@ -17,7 +16,7 @@ it('reports the first install script added and the last removed across timeline 
   ]
 
   registerEndpoint('/api/registry/timeline/test-package', event => {
-    const offset = Number(getQuery(event).offset ?? 0)
+    const offset = Number(event.url.searchParams.get('offset') ?? 0)
     return { versions: versions.slice(offset, offset + 4), total: versions.length, offset }
   })
   registerEndpoint('/api/registry/timeline/sizes/test-package', () => ({ sizes: [] }))

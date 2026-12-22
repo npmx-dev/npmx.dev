@@ -1,14 +1,17 @@
 import { createCanvas, type SKRSContext2D } from '@napi-rs/canvas'
-import { createError, getRouterParam, getQuery, setHeader } from 'h3'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { hash } from 'ohash'
 import * as v from 'valibot'
+import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
 import { handleApiError } from '#server/utils/error-handler'
 import { fetchPackageWithTypesAndFiles } from '#server/utils/file-tree'
-import { fetchNpmPackage } from '#server/utils/npm'
+import { assertValidPackageName, fetchNpmPackage } from '#server/utils/npm'
 import { fetchOsvVulnerabilityCount } from '#server/utils/osv'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { CACHE_MAX_AGE_ONE_HOUR, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
-import { assertValidPackageName, normalizeLicense } from '#shared/utils/npm'
+import { normalizeLicense } from '#shared/utils/npm'
 
 const NPM_DOWNLOADS_API = 'https://api.npmjs.org/downloads/point'
 const BUNDLEPHOBIA_API = 'https://bundlephobia.com/api/size'
@@ -701,7 +704,7 @@ const COMPACT_LABEL_MAP: Record<string, string> = {
   'maintainers': 'maint',
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const query = getQuery(event)
     const typeParam = getRouterParam(event, 'type')
@@ -765,9 +768,8 @@ export default defineCachedEventHandler(
         valueTextColor,
       })
 
-      setHeader(event, 'Content-Type', 'image/svg+xml')
-      setHeader(
-        event,
+      event.res.headers.set('Content-Type', 'image/svg+xml')
+      event.res.headers.set(
         'Cache-Control',
         `public, max-age=${CACHE_MAX_AGE_ONE_HOUR}, s-maxage=${CACHE_MAX_AGE_ONE_HOUR}`,
       )
@@ -783,6 +785,7 @@ export default defineCachedEventHandler(
   {
     maxAge: CACHE_MAX_AGE_ONE_HOUR,
     swr: true,
+    allowQuery: ['color', 'labelColor', 'label', 'name', 'style', 'value'],
     getKey: event => {
       const type = getRouterParam(event, 'type') ?? 'version'
       const pkg = getRouterParam(event, 'pkg') ?? ''

@@ -1,3 +1,5 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
 import { resolvePackageReadmeSource } from '#server/utils/readme-loaders'
 import { CACHE_MAX_AGE_ONE_HOUR, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 
@@ -10,7 +12,7 @@ import { CACHE_MAX_AGE_ONE_HOUR, ERROR_NPM_FETCH_FAILED } from '#shared/utils/co
  * - /api/registry/readme/@scope/packageName - scoped package, latest
  * - /api/registry/readme/@scope/packageName/v/1.2.3 - scoped package, specific version
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     try {
       const packagePath = getRouterParam(event, 'pkg') ?? ''

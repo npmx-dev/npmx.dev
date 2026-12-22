@@ -1,11 +1,14 @@
 import type { TangledStats } from '#shared/utils/repository-meta'
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { pdsFetch } from '#server/utils/atproto/pds-fetch'
 import { CACHE_MAX_AGE_ONE_MINUTE } from '#shared/utils/constants'
 import { createForgeProvider, toForgeRepoRef } from '#shared/utils/forges'
 
 // Proxied because Tangled reads go to each author's PDS and knot, whose hosts
 // can be anything, so the browser's CSP cannot allow them.
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async (event): Promise<TangledStats> => {
     const owner = getRouterParam(event, 'owner')
     const repo = getRouterParam(event, 'repo')
@@ -27,5 +30,6 @@ export default defineCachedEventHandler(
   },
   {
     maxAge: CACHE_MAX_AGE_ONE_MINUTE * 10,
+    swr: true,
   },
 )

@@ -3,6 +3,7 @@ import { withThemeByDataAttribute } from '@storybook/addon-themes'
 import { mswLoader } from 'msw-storybook-addon/csf3'
 import { addons } from 'storybook/preview-api'
 import { fn } from 'storybook/test'
+import { getCurrentInstance } from 'vue'
 import { currentLocales } from '../config/i18n'
 import { ACCENT_COLORS } from '../shared/utils/constants'
 import npmxDark from './theme'
@@ -85,13 +86,15 @@ const preview: Preview = {
 
       return {
         template: '<story />',
-        created() {
+        setup() {
+          const i18n = getCurrentInstance()?.appContext.config.globalProperties.$i18n
+
           // Store i18n instance for LOCALE_CHANGED events
-          currentI18nInstance = this.$i18n
+          currentI18nInstance = i18n
 
           // Set initial locale when component is created
-          if (locale && this.$i18n) {
-            this.$i18n.setLocale(locale)
+          if (locale && i18n) {
+            i18n.setLocale(locale)
           }
         },
       }

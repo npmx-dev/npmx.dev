@@ -1,3 +1,6 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { createForgeProvider, toForgeRepoRef } from '~~/shared/utils/forges'
 import { CACHE_MAX_AGE_ONE_DAY } from '#shared/utils/constants'
 
@@ -13,7 +16,7 @@ type GitHubContributorStats = {
   weeks: GitHubContributorWeek[]
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const owner = getRouterParam(event, 'owner')
     const repo = getRouterParam(event, 'repo')
@@ -54,5 +57,6 @@ export default defineCachedEventHandler(
   },
   {
     maxAge: CACHE_MAX_AGE_ONE_DAY,
+    swr: true,
   },
 )

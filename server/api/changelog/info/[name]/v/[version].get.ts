@@ -1,4 +1,7 @@
 import type { ExtendedPackageJson } from '#shared/utils/package-analysis'
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { $fetch } from 'ofetch'
 import * as v from 'valibot'
 import { detectChangelog } from '~~/server/utils/changelog/detectChangelog'
 import { VersionSchema, PackageNameSchema } from '#shared/schemas/package'
@@ -14,7 +17,7 @@ function getChangelogRouteParams(event: Parameters<typeof getRouterParam>[0]) {
 }
 
 // setting cache options
-export const defaultChangelogCacheOptions: Parameters<typeof defineCachedEventHandler>[1] = {
+export const defaultChangelogCacheOptions: Parameters<typeof defineCachedHandler>[1] = {
   maxAge: CACHE_MAX_AGE_ONE_DAY, // 24 hours
   swr: true,
   getKey: event => {
@@ -25,7 +28,7 @@ export const defaultChangelogCacheOptions: Parameters<typeof defineCachedEventHa
 }
 
 // handler
-export default defineCachedEventHandler(async event => {
+export default defineCachedHandler(async event => {
   const { rawPackageName, rawVersion } = getChangelogRouteParams(event)
 
   try {

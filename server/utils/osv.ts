@@ -9,6 +9,7 @@ import type {
   OsvAffected,
   OsvRange,
 } from '#shared/types/dependency-analysis'
+import { $fetch } from 'ofetch'
 import {
   compare,
   isGreaterThanOrEqual,
