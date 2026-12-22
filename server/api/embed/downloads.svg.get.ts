@@ -3,7 +3,7 @@
  * A static svg is generated from the endpoint.
  */
 import { defineCachedHandler } from 'nitro/cache'
-import { getQuery, getRequestURL } from 'nitro/h3'
+import { getQuery } from 'nitro/h3'
 import { createDownloadsSvgResponse } from '~~/server/utils/embed-downloads-svg'
 import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 
@@ -39,9 +39,5 @@ export default defineCachedHandler(
       'weeks',
       'months',
     ],
-    getKey: event => {
-      const url = getRequestURL(event)
-      return url.pathname + url.search
-    },
   },
 )
