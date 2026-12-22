@@ -80,44 +80,73 @@ async function runOsvScan(packages: PackageQueryInfo[]): Promise<{
 }
 
 /**
- * Locate the existing entry a Socket finding refers to. Match strength is
- * evaluated across ALL entries before weakening: alias groups (e.g. OSV
- * expands aliases to the whole group) can join distinct advisories, even
- * cross-listing each other's GHSA and CVE ids - so an exact primary-id match
- * anywhere must beat any alias match, and a finding that names one GHSA must
- * never CVE-merge into an entry whose primary id is a different GHSA.
+ * Entries whose GHSA identity a source declared while merging (a non-GHSA
+ * record that a GHSA-naming finding merged into). Kept beside the results
+ * rather than on them because it is merge-time evidence, not display data.
+ */
+type GhsaBindings = Map<VulnerabilitySummary, string>
+
+/**
+ * The GHSA an entry is known to be: its own id, or the one a source bound to
+ * it. OSV aliases never establish this, since an expanded alias group can
+ * list several distinct GHSAs on one record.
+ */
+function ghsaIdentity(vuln: VulnerabilitySummary, bindings: GhsaBindings): string | undefined {
+  return vuln.id.startsWith('GHSA-') ? vuln.id : bindings.get(vuln)
+}
+
+/**
+ * Locate the existing entry a Socket finding refers to.
+ *
+ * Evidence comes in two strengths. Explicit: ids a source declared itself -
+ * an entry's primary id, the GHSA bound to it by an earlier merge, and the
+ * CVE a source paired with that GHSA (cveId). Inferred: OSV's aliases, which
+ * are expanded to the whole transitive alias group and so can join distinct
+ * advisories, even cross-listing each other's GHSA and CVE ids. Each step
+ * scans ALL entries before falling back to weaker evidence, and an alias
+ * match never overrides explicit evidence: a finding that names one GHSA
+ * never merges into an entry whose GHSA identity is a different one. A
+ * shared CVE is the weakest evidence of all, so it also never outweighs a
+ * GHSA alias: aliases cannot establish an entry's identity, but a GHSA alias
+ * pointing elsewhere rules out a CVE match.
  */
 function findMatchingVulnerability(
   vulnerabilities: VulnerabilitySummary[],
   finding: SocketVulnerabilityFinding,
+  bindings: GhsaBindings,
 ): VulnerabilitySummary | undefined {
   // identical ids (including synthetic SOCKET-* ids) refer to the same entry
   const exact = vulnerabilities.find(vuln => vuln.id === finding.id)
   if (exact) return exact
 
+  const compatible = (vuln: VulnerabilitySummary) => {
+    const ghsa = ghsaIdentity(vuln, bindings)
+    return !finding.ghsaId || !ghsa || ghsa === finding.ghsaId
+  }
+
   if (finding.ghsaId) {
     const ghsaId = finding.ghsaId
-    const byGhsaId = vulnerabilities.find(vuln => vuln.id === ghsaId)
-    if (byGhsaId) return byGhsaId
-    // a GHSA-primary entry here is necessarily a different advisory (the
-    // exact one was checked above), so its claim on this GHSA is pollution;
-    // non-GHSA records (MAL-, PYSEC-, ...) aliasing it are the same advisory
+    const byGhsa = vulnerabilities.find(vuln => ghsaIdentity(vuln, bindings) === ghsaId)
+    if (byGhsa) return byGhsa
     const byGhsaAlias = vulnerabilities.find(
-      vuln => !vuln.id.startsWith('GHSA-') && vuln.aliases.includes(ghsaId),
+      vuln => vuln.aliases.includes(ghsaId) && compatible(vuln),
     )
     if (byGhsaAlias) return byGhsaAlias
   }
 
   if (!finding.cveId) return undefined
   const cveId = finding.cveId
-  const notOtherGhsa = (vuln: VulnerabilitySummary) =>
-    !(finding.ghsaId && vuln.id.startsWith('GHSA-') && vuln.id !== finding.ghsaId)
-  // a source's explicit advisory/CVE pairing is stronger evidence than OSV's
-  // transitively expanded aliases, which may list this CVE on several entries
+  // the GHSA steps above already took any entry aliasing the finding's GHSA,
+  // so a GHSA alias left on an unbound record ties it to a different advisory
+  const cveCompatible = (vuln: VulnerabilitySummary) =>
+    compatible(vuln) &&
+    (!finding.ghsaId ||
+      ghsaIdentity(vuln, bindings) === finding.ghsaId ||
+      !vuln.aliases.some(alias => alias.startsWith('GHSA-')))
   return (
-    vulnerabilities.find(vuln => vuln.cveId === cveId && notOtherGhsa(vuln)) ??
+    vulnerabilities.find(vuln => vuln.cveId === cveId && cveCompatible(vuln)) ??
     vulnerabilities.find(
-      vuln => (vuln.id === cveId || vuln.aliases.includes(cveId)) && notOtherGhsa(vuln),
+      vuln => (vuln.id === cveId || vuln.aliases.includes(cveId)) && cveCompatible(vuln),
     )
   )
 }
@@ -131,6 +160,7 @@ function mergeSocketFindings(
   vulnerablePackages: PackageVulnerabilityInfo[],
   packagesByKey: Map<string, PackageQueryInfo>,
   socketVulnerabilities: Map<string, SocketVulnerabilityFinding[]>,
+  bindings: GhsaBindings,
 ): PackageVulnerabilityInfo[] {
   const byKey = new Map(vulnerablePackages.map(pkg => [`${pkg.name}@${pkg.version}`, pkg]))
 
@@ -158,7 +188,7 @@ function mergeSocketFindings(
     // becoming a duplicate entry just because Socket listed it earlier
     const ordered = [...findings].sort((a, b) => Number(!a.ghsaId) - Number(!b.ghsaId))
     for (const finding of ordered) {
-      const existing = findMatchingVulnerability(entry.vulnerabilities, finding)
+      const existing = findMatchingVulnerability(entry.vulnerabilities, finding, bindings)
       if (existing) {
         if (!existing.sources.includes('socket')) existing.sources.push('socket')
         if (finding.reachability) {
@@ -167,7 +197,15 @@ function mergeSocketFindings(
           existing.reachability = strongerReachability(existing.reachability, finding.reachability)
         }
         existing.fixedIn ??= finding.fixedIn
-        existing.cveId ??= finding.cveId
+        // only a finding that names the advisory declares its CVE pairing; a
+        // CVE-only finding matched through OSV aliases chose this entry by
+        // array order, which is no evidence against siblings sharing the CVE
+        if (finding.ghsaId || existing.id === finding.cveId) {
+          existing.cveId ??= finding.cveId
+        }
+        if (finding.ghsaId && !existing.id.startsWith('GHSA-')) {
+          bindings.set(existing, finding.ghsaId)
+        }
         // matching reads only id + aliases, so ids learned here must become
         // aliases for later findings to match; a second GHSA is never added
         // to a GHSA-primary entry, mirroring the guards in the matcher
@@ -201,44 +239,55 @@ function mergeSocketFindings(
   return [...byKey.values()]
 }
 
-/**
- * Repair alias-group pollution among a package's findings. OSV expands each
- * record's aliases to the whole transitive alias group, so two distinct
- * advisories (e.g. an original and its fix-bypass) can cross-list each
- * other's GHSA and CVE ids. Two facts let us correct this: entries here are
- * distinct advisories by their publisher's own account, so none may claim a
- * sibling's primary id from the same database as an alias (records in
- * different databases, like MAL- and GHSA-, legitimately alias each other
- * when they describe the same advisory); and a CVE that a source explicitly
- * paired with one advisory (cveId) cannot also alias a sibling.
- */
 function sameDatabase(a: string, b: string): boolean {
   return a.slice(0, a.indexOf('-')) === b.slice(0, b.indexOf('-'))
 }
 
-function reconcileAliases(vulnerabilities: VulnerabilitySummary[]): void {
+/**
+ * Repair alias-group pollution among a package's findings. OSV expands each
+ * record's aliases to the whole transitive alias group, so two distinct
+ * advisories (e.g. an original and its fix-bypass) can cross-list each
+ * other's GHSA and CVE ids.
+ *
+ * Entries are either equivalent (records of one advisory in different
+ * databases, like MAL- and GHSA-, which legitimately alias each other) or
+ * distinct. Distinct means: their GHSA identities differ, or they come from
+ * the same database (the publisher listed them separately), or neither lists
+ * the other's primary id. An alias is disputed only when the explicit
+ * evidence behind it - a sibling's primary id, or a CVE a source paired with
+ * other entries (cveId) - belongs exclusively to distinct entries; ids
+ * belonging to an equivalent entry belong to this one too.
+ */
+function reconcileAliases(vulnerabilities: VulnerabilitySummary[], bindings: GhsaBindings): void {
   if (vulnerabilities.length < 2) return
 
-  const primaryIds = new Set(vulnerabilities.map(vuln => vuln.id))
+  const distinct = (a: VulnerabilitySummary, b: VulnerabilitySummary) => {
+    const ghsaA = ghsaIdentity(a, bindings)
+    const ghsaB = ghsaIdentity(b, bindings)
+    return (
+      (ghsaA !== undefined && ghsaB !== undefined && ghsaA !== ghsaB) ||
+      sameDatabase(a.id, b.id) ||
+      (!a.aliases.includes(b.id) && !b.aliases.includes(a.id))
+    )
+  }
+
+  const byId = new Map(vulnerabilities.map(vuln => [vuln.id, vuln]))
   // A CVE can legitimately be shared by two distinct advisories (two GHSAs,
-  // one CVE), so track the full set of source-declared owners per CVE; an
-  // alias is only disputed when its owner set excludes this entry entirely.
-  const cveOwners = new Map<string, Set<string>>()
+  // one CVE), so track every source-declared owner per CVE
+  const cveOwners = new Map<string, VulnerabilitySummary[]>()
   for (const vuln of vulnerabilities) {
-    if (vuln.cveId) {
-      const owners = cveOwners.get(vuln.cveId) ?? new Set<string>()
-      owners.add(vuln.id)
-      cveOwners.set(vuln.cveId, owners)
-    }
+    if (vuln.cveId) cveOwners.set(vuln.cveId, [...(cveOwners.get(vuln.cveId) ?? []), vuln])
   }
 
   for (const vuln of vulnerabilities) {
     const removed: string[] = []
+    const ownedElsewhere = (owner: VulnerabilitySummary) => owner !== vuln && distinct(vuln, owner)
     vuln.aliases = vuln.aliases.filter(alias => {
+      const sibling = byId.get(alias)
       const owners = cveOwners.get(alias)
       const belongsToSibling =
-        (primaryIds.has(alias) && alias !== vuln.id && sameDatabase(alias, vuln.id)) ||
-        (owners !== undefined && !owners.has(vuln.id))
+        (sibling !== undefined && ownedElsewhere(sibling)) ||
+        (owners !== undefined && owners.every(ownedElsewhere))
       if (belongsToSibling) removed.push(alias)
       return !belongsToSibling
     })
@@ -312,17 +361,19 @@ export const analyzeDependencyTree = defineCachedFunction(
       querySocketForTree(packages),
     ])
 
+    const ghsaBindings: GhsaBindings = new Map()
     const vulnerablePackages = mergeSocketFindings(
       osvScan.vulnerablePackages,
       packagesByKey,
       socketScan.vulnerabilities,
+      ghsaBindings,
     )
 
     // Only packages Socket contributed to: reconciliation rewrites aliases,
     // and OSV-only results must stay exactly as they were before Socket
     for (const pkg of vulnerablePackages) {
       if (pkg.vulnerabilities.some(vuln => vuln.sources.includes('socket'))) {
-        reconcileAliases(pkg.vulnerabilities)
+        reconcileAliases(pkg.vulnerabilities, ghsaBindings)
       }
     }
 
