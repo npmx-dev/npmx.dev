@@ -15,7 +15,10 @@ const config = {
   ],
   framework: {
     name: '@storybook-vue/nuxt',
-    options: { docgen: { plugin: 'vue-component-meta', tsconfig: '.nuxt/tsconfig.app.json' } },
+    options: { docgen: 'vue-component-meta' },
+  },
+  typescript: {
+    docgenTsconfig: '../.nuxt/tsconfig.app.json',
   },
   staticDirs: [
     './.public',
