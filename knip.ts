@@ -34,6 +34,8 @@ const config: KnipConfig = {
         '@vueuse/shared',
         '@nuxt/devtools',
         'lru-cache',
+        // Imported by nuxt-og-image's virtual Nitro modules from the project root.
+        'mocked-exports',
       ],
       ignoreUnresolved: ['#oauth/config'],
       ignoreFiles: ['app/components/UserCombobox.vue'],

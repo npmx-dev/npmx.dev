@@ -58,6 +58,14 @@ minimumReleaseAgeExclude:
   - '@nuxt/devtools-kit@4.4.0'
   - env-runner@0.3.13
   - lru-cache@11.6.6
+  - '@typescript-native-bridge/darwin-arm64@6.0.3-tsgo.7.1.2.bridge.1'
+  - '@typescript-native-bridge/darwin-x64@6.0.3-tsgo.7.1.2.bridge.1'
+  - '@typescript-native-bridge/linux-arm64@6.0.3-tsgo.7.1.2.bridge.1'
+  - '@typescript-native-bridge/linux-arm@6.0.3-tsgo.7.1.2.bridge.1'
+  - '@typescript-native-bridge/linux-x64@6.0.3-tsgo.7.1.2.bridge.1'
+  - '@typescript-native-bridge/win32-arm64@6.0.3-tsgo.7.1.2.bridge.1'
+  - '@typescript-native-bridge/win32-x64@6.0.3-tsgo.7.1.2.bridge.1'
+  - typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
 
 minimumReleaseAgeExcludePrune: true
 
@@ -66,7 +74,7 @@ overrides:
   nuxt-og-image: ^7.4.1
   sharp: 0.35.6
   vue: 3.5.48
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
+  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
   vue-router: 5.7.6
   oxc-parser: 0.163.0
   '@nuxtjs/i18n>@nuxt/kit': '5.0.0-alpha.0'
@@ -95,8 +103,8 @@ peerDependencyRules:
     vitest: '*'
     nuxt: '5.0.0-alpha.0'
     'storybook>vite-plus': '1.11.1'
-    '@storybook/vue3>typescript': '6.0.3-bridge.19.tsgo.7.0.2'
-    '@storybook/vue3-vite>typescript': '6.0.3-bridge.19.tsgo.7.0.2'
+    '@storybook/vue3>typescript': '6.0.3-tsgo.7.1.2.bridge.1'
+    '@storybook/vue3-vite>typescript': '6.0.3-tsgo.7.1.2.bridge.1'
     'vite-plugin-vue-devtools>@vitejs/devtools': 0.9.2
     '@vite-pwa/assets-generator': 2.0.0
     cac: 7.0.0
