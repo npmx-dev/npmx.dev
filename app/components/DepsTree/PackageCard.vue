@@ -15,9 +15,11 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const bytesFormatter = useBytesFormatter()
 
-const { data: moduleReplacement } = useModuleReplacement(() =>
-  props.node.status === 'non-registry' ? '' : props.node.name,
-)
+const registryName = computed(() => (props.node.status === 'non-registry' ? '' : props.node.name))
+
+const { data: moduleReplacement } = useModuleReplacement(registryName)
+const { data: rawDescription, status: descriptionStatus } = usePackageDescription(registryName)
+const description = useMarkdown(() => ({ text: rawDescription.value ?? '', plain: true }))
 
 const severityLabels = useSeverityLabels()
 
@@ -85,6 +87,15 @@ const statusText = computed(() => {
         @click="emit('close')"
       />
     </header>
+
+    <p v-if="description" class="text-fg-muted line-clamp-2 break-words">
+      <span v-html="description" />
+    </p>
+    <SkeletonInline
+      v-else-if="registryName && (descriptionStatus === 'idle' || descriptionStatus === 'pending')"
+      class="h-5 w-3/4 shrink-0"
+      aria-hidden="true"
+    />
 
     <p v-if="statusText" class="text-fg-muted">{{ statusText }}</p>
 
