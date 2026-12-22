@@ -70,20 +70,20 @@ const verifiedCount = computed(
               <p class="font-medium">{{ $t('profile.linked_accounts.legend_info_title') }}</p>
               <ul class="mt-2 text-fg-muted space-y-1 list-none p-0">
                 <li>
-                  <strong>{{ $t('profile.linked_accounts.status.verified') }}</strong
-                  >: {{ $t('profile.linked_accounts.legend_verified') }}
+                  <strong>{{ $t('profile.linked_accounts.status.verified') }}</strong>:
+                  {{ $t('profile.linked_accounts.legend_verified') }}
                 </li>
                 <li>
-                  <strong>{{ $t('profile.linked_accounts.status.unverified') }}</strong
-                  >: {{ $t('profile.linked_accounts.legend_unverified') }}
+                  <strong>{{ $t('profile.linked_accounts.status.unverified') }}</strong>:
+                  {{ $t('profile.linked_accounts.legend_unverified') }}
                 </li>
                 <li>
-                  <strong>{{ $t('profile.linked_accounts.status.stale') }}</strong
-                  >: {{ $t('profile.linked_accounts.legend_stale') }}
+                  <strong>{{ $t('profile.linked_accounts.status.stale') }}</strong>:
+                  {{ $t('profile.linked_accounts.legend_stale') }}
                 </li>
                 <li>
-                  <strong>{{ $t('profile.linked_accounts.status.failed') }}</strong
-                  >: {{ $t('profile.linked_accounts.legend_failed') }}
+                  <strong>{{ $t('profile.linked_accounts.status.failed') }}</strong>:
+                  {{ $t('profile.linked_accounts.legend_failed') }}
                 </li>
               </ul>
             </div>
