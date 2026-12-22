@@ -10,18 +10,30 @@ import type { VulnerabilityTreeResult } from '#shared/types/dependency-analysis'
  * data only drives the vulnerability count and the vulnerability/deprecated trees, none of which
  * need to be in the server HTML.
  *
- * `useFetch` dedupes by key (the request URL), so all consumers share the same request/result.
+ * `useAsyncData` dedupes by the key, so all consumers share the same request/result.
  */
 export function useDependencyAnalysis(
   packageName: MaybeRefOrGetter<string>,
   version: MaybeRefOrGetter<string | null | undefined>,
 ) {
-  return useFetch<VulnerabilityTreeResult>(
-    () =>
-      `/api/registry/vulnerabilities/${encodePackageName(toValue(packageName))}/v/${toValue(version)}`,
+  const name = computed(() => toValue(packageName))
+  const resolvedVersion = computed(() => toValue(version))
+
+  return useAsyncData<VulnerabilityTreeResult | undefined>(
+    () => `dependency-analysis:${name.value ?? ''}:${resolvedVersion.value ?? ''}`,
+    async () => {
+      const pkg = name.value
+      const ver = resolvedVersion.value
+      if (!pkg || !ver) return undefined
+
+      return await $fetch<VulnerabilityTreeResult>(
+        `/api/registry/vulnerabilities/${encodePackageName(pkg)}/v/${ver}`,
+      )
+    },
     {
       server: false,
       lazy: true,
+      watch: [name, resolvedVersion],
       dedupe: 'defer',
     },
   )
