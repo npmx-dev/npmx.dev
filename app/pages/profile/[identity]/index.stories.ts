@@ -34,6 +34,7 @@ const meta = {
 
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: PROFILE_PATH },
   },
 
   decorators: [pageDecorator],

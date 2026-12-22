@@ -6,6 +6,7 @@ const meta = {
   component: Blog,
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/blog' },
   },
   decorators: [pageDecorator],
 } satisfies Meta<typeof Blog>

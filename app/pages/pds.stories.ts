@@ -12,6 +12,7 @@ const meta = {
 
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/pds' },
   },
 
   decorators: [pageDecorator],

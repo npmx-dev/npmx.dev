@@ -28,7 +28,7 @@ export default defineNuxtConfig({
   },
 
   colorMode: {
-    preference: 'system',
+    preference: isStorybook ? 'dark' : 'system',
     fallback: 'dark',
     dataValue: 'theme',
     storageKey: 'npmx-color-mode',
