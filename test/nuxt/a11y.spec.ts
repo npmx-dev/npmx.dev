@@ -3168,6 +3168,33 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('DepsTreePackageCard dependency path', () => {
+    it('should open the path popup without accessibility violations', async () => {
+      const [, parent] = buildDependencyTree('my-app', dependencyTreeDependencies, new Map())
+      const component = await mountSuspended(DepsTreePackageCard, {
+        // The popup's focus trap only finds links that are in the document
+        attachTo: document.body,
+        props: {
+          node: {
+            ...parent!,
+            id: 'nested',
+            name: 'local-dep',
+            status: 'non-registry',
+            parent: parent!,
+            depth: 2,
+          },
+        },
+      })
+      await component.find('button[aria-expanded]').trigger('click')
+      const items = component.findAll('li')
+      expect(items.map(item => item.text())).toEqual(['form-data', '└─local-dep'])
+      expect(items[1]!.find('a').exists()).toBe(false)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+      component.unmount()
+    })
+  })
+
   describe('ToolsHeader', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(ToolsHeader, { props: { title: 'deps tree' } })

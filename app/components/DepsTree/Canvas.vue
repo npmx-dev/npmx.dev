@@ -147,6 +147,7 @@ const cardAnchor = computed(() => {
 
 const { floatingStyles, placement } = useFloating(cardAnchor, cardRef, {
   placement: 'right',
+  transform: false,
   whileElementsMounted: autoUpdate,
   middleware: [
     offset(CARD_OFFSET),
@@ -203,7 +204,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
     ref="containerRef"
     class="relative overflow-hidden bg-bg"
     :class="{ 'border border-border rounded-lg': !isFullscreen }"
-    @keydown.esc="selectedNode && closeCard()"
+    @keydown.esc="!$event.defaultPrevented && selectedNode && closeCard()"
   >
     <canvas
       ref="canvasRef"
@@ -238,7 +239,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
     <div
       v-if="selectedNode"
       ref="cardRef"
-      class="z-2 w-80 max-w-[calc(100%-1rem)]"
+      class="z-2 w-md max-w-[calc(100%-1rem)]"
       :style="floatingStyles"
     >
       <DepsTreePackageCard

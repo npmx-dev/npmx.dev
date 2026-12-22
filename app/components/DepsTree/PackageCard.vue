@@ -27,8 +27,16 @@ const path = computed(() => {
   for (let node: DependencyTreeNode | null = props.node; node?.parent; node = node.parent) {
     segments.push(node)
   }
-  return segments.toReversed()
+  return segments.toReversed().map(({ name, version, status }) => ({
+    name,
+    version,
+    nonRegistry: status === 'non-registry',
+  }))
 })
+
+const label = computed(() =>
+  props.node.version ? `${props.node.name}@${props.node.version}` : props.node.name,
+)
 
 const statusText = computed(() => {
   switch (props.node.status) {
@@ -49,13 +57,26 @@ const statusText = computed(() => {
     class="bg-bg-subtle border rounded-2xl shadow-lg p-3 flex flex-col gap-3 text-sm"
     :class="node.vulnerabilities.length > 0 ? 'border-red-500' : 'border-border'"
   >
-    <header class="flex items-start justify-between gap-2">
-      <h2 class="font-mono font-medium min-w-0 break-words" dir="ltr">
-        <span v-if="node.status === 'non-registry'">{{ node.name }}</span>
-        <LinkBase v-else :to="packageRoute(node.name, node.version)">
-          {{ node.version ? `${node.name}@${node.version}` : node.name }}
-        </LinkBase>
-      </h2>
+    <header class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0" dir="ltr">
+        <DependencyPathPopup
+          v-if="path.length > 1"
+          class="shrink-0"
+          :path="path"
+          :flagged="node.vulnerabilities.length > 0 || !!node.deprecated"
+        />
+        <h2 class="font-mono text-sm font-medium truncate min-w-0" :title="label">
+          <span v-if="node.status === 'non-registry'">{{ label }}</span>
+          <NuxtLink
+            v-else
+            :to="packageRoute(node.name, node.version)"
+            prefetch-on="interaction"
+            class="hover:underline"
+          >
+            {{ label }}
+          </NuxtLink>
+        </h2>
+      </div>
       <ButtonBase
         size="md"
         class="shrink-0 -m-1"
@@ -64,29 +85,6 @@ const statusText = computed(() => {
         @click="emit('close')"
       />
     </header>
-
-    <nav v-if="path.length > 1" :aria-label="$t('deps_tree.card.path')">
-      <ol class="list-none m-0 p-0 flex flex-wrap items-center gap-x-1 font-mono text-xs" dir="ltr">
-        <li v-for="segment in path" :key="segment.id" class="flex items-center gap-1 min-w-0">
-          <span v-if="segment.status === 'non-registry'" class="text-fg-muted break-all">
-            {{ segment.name }}
-          </span>
-          <LinkBase
-            v-else
-            class="break-all"
-            :to="packageRoute(segment.name, segment.version)"
-            :aria-current="segment === node ? 'location' : undefined"
-          >
-            {{ segment.version ? `${segment.name}@${segment.version}` : segment.name }}
-          </LinkBase>
-          <span
-            v-if="segment !== node"
-            class="i-lucide:chevron-right shrink-0 text-fg-subtle"
-            aria-hidden="true"
-          />
-        </li>
-      </ol>
-    </nav>
 
     <p v-if="statusText" class="text-fg-muted">{{ statusText }}</p>
 

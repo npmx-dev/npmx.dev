@@ -846,9 +846,6 @@
             },
             "show_dependencies": {
               "type": "string"
-            },
-            "path": {
-              "type": "string"
             }
           },
           "additionalProperties": false
