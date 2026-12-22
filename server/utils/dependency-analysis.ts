@@ -99,7 +99,12 @@ function findMatchingVulnerability(
     const ghsaId = finding.ghsaId
     const byGhsaId = vulnerabilities.find(vuln => vuln.id === ghsaId)
     if (byGhsaId) return byGhsaId
-    const byGhsaAlias = vulnerabilities.find(vuln => vuln.aliases.includes(ghsaId))
+    // a GHSA-primary entry here is necessarily a different advisory (the
+    // exact one was checked above), so its claim on this GHSA is pollution;
+    // non-GHSA records (MAL-, PYSEC-, ...) aliasing it are the same advisory
+    const byGhsaAlias = vulnerabilities.find(
+      vuln => !vuln.id.startsWith('GHSA-') && vuln.aliases.includes(ghsaId),
+    )
     if (byGhsaAlias) return byGhsaAlias
   }
 
@@ -143,7 +148,11 @@ function mergeSocketFindings(
       byKey.set(key, entry)
     }
 
-    for (const finding of findings) {
+    // findings naming a GHSA go first: they link GHSA and CVE ids, so a
+    // CVE-only finding for the same advisory can then match instead of
+    // becoming a duplicate entry just because Socket listed it earlier
+    const ordered = [...findings].sort((a, b) => Number(!a.ghsaId) - Number(!b.ghsaId))
+    for (const finding of ordered) {
       const existing = findMatchingVulnerability(entry.vulnerabilities, finding)
       if (existing) {
         if (!existing.sources.includes('socket')) existing.sources.push('socket')
@@ -154,6 +163,14 @@ function mergeSocketFindings(
         }
         existing.fixedIn ??= finding.fixedIn
         existing.cveId ??= finding.cveId
+        // matching reads only id + aliases, so ids learned here must become
+        // aliases for later findings to match; a second GHSA is never added
+        // to a GHSA-primary entry, mirroring the guards in the matcher
+        for (const learned of [finding.ghsaId, finding.cveId]) {
+          if (!learned || learned === existing.id || existing.aliases.includes(learned)) continue
+          if (learned.startsWith('GHSA-') && existing.id.startsWith('GHSA-')) continue
+          existing.aliases.push(learned)
+        }
       } else {
         const aliases = [finding.ghsaId, finding.cveId].filter(
           (alias): alias is string => !!alias && alias !== finding.id,

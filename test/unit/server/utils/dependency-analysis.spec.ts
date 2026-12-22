@@ -1939,6 +1939,171 @@ describe('dependency-analysis', () => {
       expect(vulns.find(vuln => vuln.id === 'GHSA-aaaa-0001')!.sources).toEqual(['osv'])
     })
 
+    it('never GHSA-alias-merges a finding into an entry with a different GHSA id', async () => {
+      // A's aliases are polluted with B's GHSA, but OSV returned no entry for B
+      mockOsvApi(
+        [{ vulns: [{ id: 'GHSA-aaaa-0001', modified: '2024-01-01' }] }, { vulns: [] }],
+        new Map([
+          [
+            'root@1.0.0',
+            {
+              vulns: [
+                {
+                  id: 'GHSA-aaaa-0001',
+                  summary: 'Original advisory',
+                  aliases: ['CVE-2021-0001', 'GHSA-bbbb-0002'],
+                  database_specific: { severity: 'HIGH' },
+                },
+              ],
+            },
+          ],
+        ]),
+      )
+
+      mockSocketScan({
+        status: 'ok',
+        vulnerabilities: new Map([
+          [
+            'root@1.0.0',
+            [
+              {
+                id: 'GHSA-bbbb-0002',
+                ghsaId: 'GHSA-bbbb-0002',
+                summary: 'Fix-bypass advisory (socket)',
+                severity: 'critical' as const,
+                url: 'https://github.com/advisories/GHSA-bbbb-0002',
+              },
+            ],
+          ],
+        ]),
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+      const vulns = result.vulnerablePackages[0]!.vulnerabilities
+      expect(vulns).toHaveLength(2)
+      expect(vulns.find(vuln => vuln.id === 'GHSA-bbbb-0002')).toMatchObject({
+        summary: 'Fix-bypass advisory (socket)',
+        severity: 'critical',
+        sources: ['socket'],
+      })
+      expect(vulns.find(vuln => vuln.id === 'GHSA-aaaa-0001')!.sources).toEqual(['osv'])
+      expect(result.totalCounts).toEqual({ total: 2, critical: 1, high: 1, moderate: 0, low: 0 })
+    })
+
+    it('still GHSA-alias-merges into a non-GHSA record that aliases the GHSA', async () => {
+      mockOsvApi(
+        [{ vulns: [{ id: 'MAL-2024-1', modified: '2024-01-01' }] }, { vulns: [] }],
+        new Map([
+          [
+            'root@1.0.0',
+            {
+              vulns: [
+                {
+                  id: 'MAL-2024-1',
+                  summary: 'Malicious code',
+                  aliases: ['GHSA-xxxx-0001'],
+                  database_specific: { severity: 'CRITICAL' },
+                },
+              ],
+            },
+          ],
+        ]),
+      )
+
+      mockSocketScan({
+        status: 'ok',
+        vulnerabilities: new Map([
+          [
+            'root@1.0.0',
+            [
+              {
+                id: 'GHSA-xxxx-0001',
+                ghsaId: 'GHSA-xxxx-0001',
+                summary: 'Malicious code (socket)',
+                severity: 'critical' as const,
+                url: 'https://github.com/advisories/GHSA-xxxx-0001',
+              },
+            ],
+          ],
+        ]),
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+      const vulns = result.vulnerablePackages[0]!.vulnerabilities
+      expect(vulns).toHaveLength(1)
+      expect(vulns[0]).toMatchObject({ id: 'MAL-2024-1', sources: ['osv', 'socket'] })
+    })
+
+    describe('identifiers learned while merging', () => {
+      beforeEach(() => {
+        mockOsvApi(
+          [{ vulns: [{ id: 'GHSA-aaaa-0001', modified: '2024-01-01' }] }, { vulns: [] }],
+          new Map([
+            [
+              'root@1.0.0',
+              {
+                vulns: [
+                  {
+                    id: 'GHSA-aaaa-0001',
+                    summary: 'Advisory',
+                    aliases: [],
+                    database_specific: { severity: 'HIGH' },
+                  },
+                ],
+              },
+            ],
+          ]),
+        )
+      })
+
+      const ghsaAndCve = {
+        id: 'GHSA-aaaa-0001',
+        ghsaId: 'GHSA-aaaa-0001',
+        cveId: 'CVE-2024-0003',
+        summary: 'Advisory (socket)',
+        severity: 'high' as const,
+        url: 'https://github.com/advisories/GHSA-aaaa-0001',
+      }
+      const cveOnly = {
+        id: 'CVE-2024-0003',
+        cveId: 'CVE-2024-0003',
+        summary: 'Advisory (socket, CVE only)',
+        severity: 'high' as const,
+        url: 'https://nvd.nist.gov/vuln/detail/CVE-2024-0003',
+      }
+
+      it('lets a later CVE-only finding match an entry whose CVE was learned from Socket', async () => {
+        mockSocketScan({
+          status: 'ok',
+          vulnerabilities: new Map([['root@1.0.0', [ghsaAndCve, cveOnly]]]),
+        })
+
+        const result = await analyzeDependencyTree('root', '1.0.0')
+        const vulns = result.vulnerablePackages[0]!.vulnerabilities
+        expect(vulns).toHaveLength(1)
+        expect(vulns[0]).toMatchObject({
+          id: 'GHSA-aaaa-0001',
+          cveId: 'CVE-2024-0003',
+          aliases: ['CVE-2024-0003'],
+          sources: ['osv', 'socket'],
+        })
+        expect(result.totalCounts.total).toBe(1)
+      })
+
+      it('does not depend on Socket listing the GHSA-bearing finding first', async () => {
+        mockSocketScan({
+          status: 'ok',
+          vulnerabilities: new Map([['root@1.0.0', [cveOnly, ghsaAndCve]]]),
+        })
+
+        const result = await analyzeDependencyTree('root', '1.0.0')
+        const vulns = result.vulnerablePackages[0]!.vulnerabilities
+        expect(vulns).toHaveLength(1)
+        expect(vulns[0]!.id).toBe('GHSA-aaaa-0001')
+        expect(result.totalCounts.total).toBe(1)
+      })
+    })
+
     it('keeps the strongest reachability verdict when duplicate Socket findings merge', async () => {
       mockOsvApi([{ vulns: [] }, { vulns: [] }])
 

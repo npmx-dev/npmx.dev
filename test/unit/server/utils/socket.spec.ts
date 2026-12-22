@@ -113,6 +113,7 @@ describe('socket', () => {
     })
 
     it('keeps valid artifacts when a later ndjson line is malformed', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
       configureSocket()
       const { querySocketForTree } = await importSocket()
 
@@ -122,13 +123,49 @@ describe('socket', () => {
         version: '1.0.0',
         alerts: [{ key: 'a', type: 'cve', severity: 'high', props: { ghsaId: 'GHSA-x' } }],
       }
-      // a truncated/garbled trailing line must not discard the whole chunk
+      // a truncated/garbled trailing line must not discard the whole chunk,
+      // but the response is incomplete so the scan can't claim full coverage
       $fetchMock.mockResolvedValue(`${JSON.stringify(artifact)}\n{ "type": "npm", "name":`)
 
-      const scan = await querySocketForTree(PACKAGES)
+      const scan = await querySocketForTree([...PACKAGES, { name: 'lost-pkg', version: '1.0.0' }])
 
-      expect(scan.status).toBe('ok')
+      expect(scan.status).toBe('partial')
       expect(scan.vulnerabilities.has('vuln-pkg@1.0.0')).toBe(true)
+
+      // the purl whose artifact parsed is cached; the one that may have been
+      // lost in the malformed line is not cached as alert-free, so it is retried
+      $fetchMock.mockResolvedValue('[]')
+      await querySocketForTree([...PACKAGES, { name: 'lost-pkg', version: '1.0.0' }])
+      expect($fetchMock).toHaveBeenCalledTimes(2)
+      expect(fetchCall(1)[1].body.components).toEqual([{ purl: 'pkg:npm/lost-pkg@1.0.0' }])
+    })
+
+    it('reports failed and caches nothing when the response is entirely malformed', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      configureSocket()
+      const { querySocketForTree } = await importSocket()
+
+      $fetchMock.mockResolvedValue('{ "type": "npm", "name":')
+
+      const scan = await querySocketForTree(PACKAGES)
+      expect(scan.status).toBe('failed')
+
+      // nothing was confirmed, so no empty findings were cached for a day
+      $fetchMock.mockResolvedValue('[]')
+      const retry = await querySocketForTree(PACKAGES)
+      expect(retry.status).toBe('ok')
+      expect($fetchMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('reports failed for a truncated JSON array response', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      configureSocket()
+      const { querySocketForTree } = await importSocket()
+
+      $fetchMock.mockResolvedValue('[{ "type": "npm", "name":')
+
+      const scan = await querySocketForTree(PACKAGES)
+      expect(scan.status).toBe('failed')
     })
 
     it('normalizes vulnerability and supply-chain alerts from an ndjson response', async () => {

@@ -240,23 +240,30 @@ function isSupplyChainAlertType(type: string | undefined): type is SupplyChainAl
   return !!type && SUPPLY_CHAIN_ALERT_TYPES.has(type as SupplyChainAlertType)
 }
 
-/** Parse a batch purl response body: ndjson lines or a JSON array */
-function parseArtifacts(raw: unknown): SocketArtifact[] {
-  if (Array.isArray(raw)) return raw as SocketArtifact[]
-  if (raw && typeof raw === 'object') return [raw as SocketArtifact]
-  if (typeof raw !== 'string' || !raw.trim()) return []
+/**
+ * Parse a batch purl response body: ndjson lines or a JSON array. `complete`
+ * is false when any part of the body failed to parse, so the caller can tell
+ * a truncated response from a genuinely alert-free one.
+ */
+function parseArtifacts(raw: unknown): { artifacts: SocketArtifact[]; complete: boolean } {
+  if (Array.isArray(raw)) return { artifacts: raw as SocketArtifact[], complete: true }
+  if (raw && typeof raw === 'object') return { artifacts: [raw as SocketArtifact], complete: true }
+  if (typeof raw !== 'string' || !raw.trim()) return { artifacts: [], complete: true }
 
   const text = raw.trim()
   if (text.startsWith('[')) {
     try {
       const parsed = JSON.parse(text)
-      return Array.isArray(parsed) ? parsed : []
+      return Array.isArray(parsed)
+        ? { artifacts: parsed, complete: true }
+        : { artifacts: [], complete: false }
     } catch {
-      return []
+      return { artifacts: [], complete: false }
     }
   }
 
   const artifacts: SocketArtifact[] = []
+  let complete = true
   for (const line of text.split('\n')) {
     const trimmed = line.trim()
     if (!trimmed) continue
@@ -265,9 +272,10 @@ function parseArtifacts(raw: unknown): SocketArtifact[] {
     } catch {
       // skip a malformed/truncated ndjson line rather than discarding the
       // whole chunk's already-parsed artifacts (up to 1024 packages)
+      complete = false
     }
   }
-  return artifacts
+  return { artifacts, complete }
 }
 
 function isQuotaOrAuthError(error: unknown): boolean {
@@ -405,6 +413,7 @@ export async function querySocketForTree(packages: PackageRef[]): Promise<Socket
 
   const fetched = new Map<string, PurlFindings>()
   let succeededChunks = 0
+  let degradedChunks = 0
   let quotaExhausted = false
 
   const chunks: PackageRef[][] = []
@@ -432,22 +441,38 @@ export async function querySocketForTree(packages: PackageRef[]): Promise<Socket
         },
       )
 
-      // seed every requested purl so alert-free packages are cached too (and
-      // therefore skipped next time), then fill in whatever the response held
+      const { artifacts, complete } = parseArtifacts(raw)
+      // A missing artifact only means "alert-free" when the whole body parsed;
+      // after a malformed line it may just have been lost, so only purls whose
+      // artifact actually arrived are seeded (and therefore cached) then
+      const arrived = new Set(
+        artifacts.map(artifact => `${artifactPackageName(artifact)}@${artifact.version}`),
+      )
+      const confirmed = complete
+        ? chunk
+        : chunk.filter(pkg => arrived.has(`${pkg.name}@${pkg.version}`))
       const chunkFindings = new Map<string, PurlFindings>()
-      for (const pkg of chunk) {
+      for (const pkg of confirmed) {
         chunkFindings.set(`${pkg.name}@${pkg.version}`, {
           vulnerabilities: [],
           supplyChainAlerts: [],
         })
       }
-      collectFindings(parseArtifacts(raw), chunkFindings)
+      collectFindings(artifacts, chunkFindings)
       for (const [key, findings] of chunkFindings) {
         fetched.set(key, findings)
         applyFindings(scan, key, findings)
       }
 
-      succeededChunks++
+      if (complete) {
+        succeededChunks++
+      } else {
+        // oxlint-disable-next-line no-console -- log truncated Socket responses for debugging
+        console.warn(
+          `[socket] batch purl response was malformed; ${confirmed.length}/${chunk.length} packages confirmed`,
+        )
+        if (confirmed.length > 0) degradedChunks++
+      }
     } catch (error) {
       if (isQuotaOrAuthError(error)) {
         quotaExhausted = true
@@ -465,7 +490,7 @@ export async function querySocketForTree(packages: PackageRef[]): Promise<Socket
 
   if (succeededChunks === chunks.length) {
     scan.status = 'ok'
-  } else if (succeededChunks > 0 || hits.size > 0) {
+  } else if (succeededChunks > 0 || degradedChunks > 0 || hits.size > 0) {
     scan.status = 'partial'
   } else {
     scan.status = quotaExhausted ? 'unavailable' : 'failed'
