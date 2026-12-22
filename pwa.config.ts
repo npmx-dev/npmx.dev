@@ -1,6 +1,6 @@
-import type { SWType } from '@composable-vite-pwa/workbox-build/types'
-import type { VitePWAStrategy } from '@composable-vite-pwa/unplugin-pwa/node/types'
 import type { PwaModuleOptions } from '@composable-vite-pwa/nuxt'
+import type { VitePWAStrategy } from '@composable-vite-pwa/unplugin-pwa/node/types'
+import type { SWType } from '@composable-vite-pwa/workbox-build/types'
 import process from 'node:process'
 import { isCI } from 'std-env'
 

@@ -26,11 +26,11 @@
  *   pnpm generate:screenshots --url https://npmx.dev && pnpm build
  */
 
-import { chromium } from '@playwright/test'
 import { type ChildProcess, spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { chromium } from '@playwright/test'
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT_DIR = join(rootDir, 'public', 'screenshots')
