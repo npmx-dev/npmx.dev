@@ -219,6 +219,17 @@ export default defineConfig({
     singleQuote: true,
     arrowParens: 'avoid',
     quoteProps: 'consistent',
+    sortImports: {
+      newlinesBetween: false,
+      groups: [
+        'type-internal',
+        'type-external',
+        ['value-builtin', 'value-external'],
+        'value-internal',
+        ['value-parent', 'value-sibling', 'value-index'],
+        'unknown',
+      ],
+    },
   },
   staged: {
     'i18n/locales/*':
