@@ -1,4 +1,4 @@
-import { getCookie } from 'h3'
+import { getCookie } from 'nuxt/server'
 import { safeParse } from 'valibot'
 import { eventHandlerWithOAuthSession } from '#server/utils/atproto/oauth'
 import { clearSessionHintCookie, setSessionHintCookie } from '#server/utils/server-session'

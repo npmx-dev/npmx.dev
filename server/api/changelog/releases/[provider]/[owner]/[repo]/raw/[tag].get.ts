@@ -1,4 +1,8 @@
 import type { ProviderId, RepoRef } from '~~/shared/utils/git-providers'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
+import { $fetch } from 'ofetch'
 import * as v from 'valibot'
 import { validateHostWithValibot } from '~~/server/utils/changelog/validateHost'
 import { GithubReleaseCollectionSchama } from '~~/shared/schemas/changelog/release'
@@ -7,7 +11,7 @@ import { createForgeProvider, toForgeRepoRef } from '~~/shared/utils/forges'
 
 const TIMEOUT_MS = 15_000
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const provider = getRouterParam(event, 'provider') as ProviderId
     const repo = getRouterParam(event, 'repo')
@@ -27,7 +31,7 @@ export default defineCachedEventHandler(
     // nuxt does decode a tag except for `/`
     tag = decodeURIComponent(tag)
 
-    setHeader(event, 'content-type', 'text/markdown')
+    event.res.headers.set('content-type', 'text/markdown')
 
     try {
       // GitHub is read directly (with an ungh fallback) to stay clear of rate
@@ -46,6 +50,8 @@ export default defineCachedEventHandler(
     }
   },
   {
+    swr: true,
+    allowQuery: ['host'],
     getKey: event => {
       const provider = getRouterParam(event, 'provider')
       const repo = getRouterParam(event, 'repo')

@@ -1,6 +1,6 @@
 import type * as AtprotoLex from '@atproto/lex'
-import type { H3Event } from 'h3'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import type { H3Event } from 'nitro/h3'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const callMock = vi.hoisted(() => vi.fn())
 const getQueryMock = vi.hoisted(() => vi.fn())
@@ -12,15 +12,23 @@ vi.mock('@atproto/lex', async importOriginal => ({
   },
 }))
 
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
-// The route uses Nuxt's auto-imported h3 helpers, which unit tests do not get.
-vi.stubGlobal('getQuery', getQueryMock)
-vi.stubGlobal(
-  'createError',
-  vi.fn((options: unknown) => options),
-)
+vi.mock('nitro/cache', () => ({
+  defineCachedHandler: (fn: Function) => fn,
+}))
 
-const handler = (await import('#server/api/atproto/bluesky-author-profiles.get')).default
+vi.mock('nitro/h3', () => ({
+  getQuery: getQueryMock,
+}))
+
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  createError: vi.fn((options: unknown) => options),
+}))
+
+const handler = (await import('#server/api/atproto/bluesky-author-profiles.get'))
+  .default as unknown as (
+  event: H3Event,
+) => Promise<{ authors: Array<{ name: string; avatar: string | null }> }>
 const fakeEvent = {} as H3Event
 
 function authorsWithHandles(count: number) {
@@ -33,10 +41,6 @@ function authorsWithHandles(count: number) {
 function profilesFor(actors: string[]) {
   return { profiles: actors.map(handle => ({ handle, avatar: `https://cdn.test/${handle}` })) }
 }
-
-afterAll(() => {
-  vi.unstubAllGlobals()
-})
 
 describe('bluesky author profiles API', () => {
   beforeEach(() => {

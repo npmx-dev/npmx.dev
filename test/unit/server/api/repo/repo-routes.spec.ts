@@ -1,14 +1,22 @@
-import type { H3Event } from 'h3'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import type { H3Event } from 'nitro/h3'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const createForgeProviderMock = vi.hoisted(() => vi.fn())
 const getRouterParamMock = vi.hoisted(() => vi.fn())
 const getQueryMock = vi.hoisted(() => vi.fn())
 
-vi.mock('h3', () => ({
-  createError: vi.fn((options: unknown) => options),
+vi.mock('nitro/cache', () => ({
+  defineCachedHandler: (fn: Function) => fn,
+}))
+
+vi.mock('nitro/h3', () => ({
   getRouterParam: getRouterParamMock,
   getQuery: getQueryMock,
+}))
+
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  createError: vi.fn((options: unknown) => options),
 }))
 
 vi.mock('#shared/utils/forges', () => ({
@@ -16,24 +24,11 @@ vi.mock('#shared/utils/forges', () => ({
   toForgeRepoRef: (ref: unknown) => ref,
 }))
 
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
-// The routes use Nuxt's auto-imported h3 helpers, which unit tests do not get.
-vi.stubGlobal('getRouterParam', getRouterParamMock)
-vi.stubGlobal('getQuery', getQueryMock)
-vi.stubGlobal(
-  'createError',
-  vi.fn((options: unknown) => options),
-)
-
 const issuesHandler = (await import('#server/api/repo/[provider]/[owner]/[repo]/issues.get'))
   .default
 const { repoCacheKey } = await import('#server/utils/repo-route')
 
 const fakeEvent = {} as H3Event
-
-afterAll(() => {
-  vi.unstubAllGlobals()
-})
 
 function params({
   provider = 'gitlab',
@@ -65,8 +60,8 @@ describe('issues route', () => {
     params({ provider: 'not-a-forge' })
 
     await expect(issuesHandler(fakeEvent)).rejects.toEqual({
-      statusCode: 400,
-      statusMessage: 'Unknown git provider.',
+      status: 400,
+      statusText: 'Unknown git provider.',
     })
     expect(createForgeProviderMock).not.toHaveBeenCalled()
   })
@@ -75,8 +70,8 @@ describe('issues route', () => {
     getQueryMock.mockReturnValue({ host: 'evil.test' })
 
     await expect(issuesHandler(fakeEvent)).rejects.toEqual({
-      statusCode: 400,
-      statusMessage: 'Invalid repository host.',
+      status: 400,
+      statusText: 'Invalid repository host.',
     })
     expect(createForgeProviderMock).not.toHaveBeenCalled()
   })

@@ -1,28 +1,30 @@
-import type { H3Event } from 'h3'
+import type { HTTPEvent } from 'nitro/h3'
 import type { RepoRef } from '#shared/utils/git-providers'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { validateHostWithValibot } from '#server/utils/changelog/validateHost'
 import { isProviderId, providerNeedsHost } from '#shared/utils/git-providers'
 
 /** Reads and validates the provider, owner, repo and optional host of a repo route. */
-export function getRepoRef(event: H3Event): RepoRef {
+export function getRepoRef(event: HTTPEvent): RepoRef {
   const provider = getRouterParam(event, 'provider')
   if (!isProviderId(provider)) {
-    throw createError({ statusCode: 400, statusMessage: 'Unknown git provider.' })
+    throw createError({ status: 400, statusText: 'Unknown git provider.' })
   }
 
   const owner = getRouterParam(event, 'owner', { decode: true })
   const repo = getRouterParam(event, 'repo')
   if (!owner || !repo) {
     throw createError({
-      statusCode: 400,
-      statusMessage: 'Owner and repo are required parameters.',
+      status: 400,
+      statusText: 'Owner and repo are required parameters.',
     })
   }
 
   const parsed = v.safeParse(v.object({ host: validateHostWithValibot(provider) }), getQuery(event))
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid repository host.' })
+    throw createError({ status: 400, statusText: 'Invalid repository host.' })
   }
 
   const host = providerNeedsHost(provider) ? parsed.output.host || undefined : undefined
@@ -30,7 +32,7 @@ export function getRepoRef(event: H3Event): RepoRef {
 }
 
 /** Cache key for a repo route, including the provider and any self-hosted instance. */
-export function repoCacheKey(event: H3Event): string {
+export function repoCacheKey(event: HTTPEvent): string {
   const { provider, owner, repo, host } = getRepoRef(event)
   return `${provider}:${owner}/${repo}${host ? `@${host}` : ''}`
 }

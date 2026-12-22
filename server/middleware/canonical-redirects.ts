@@ -1,3 +1,5 @@
+import { defineHandler, getRouteRules, sendRedirect } from 'nuxt/server'
+
 /**
  * Redirect legacy/shorthand URLs to canonical paths.
  *
@@ -38,8 +40,9 @@ const pages = [
 
 const cacheControl = 's-maxage=3600, stale-while-revalidate=36000'
 
-export default defineEventHandler(async event => {
-  const [path = '/', query] = event.path.split('?')
+export default defineHandler(async event => {
+  const path = event.url.pathname || '/'
+  const query = event.url.search.slice(1)
 
   if (query) {
     const params = new URLSearchParams(query)
@@ -53,7 +56,7 @@ export default defineEventHandler(async event => {
         if (pkgPathMatch) {
           params.delete('activeTab')
           const remaining = params.toString()
-          setHeader(event, 'cache-control', cacheControl)
+          event.res.headers.set('cache-control', cacheControl)
           return sendRedirect(
             event,
             `/package/${pkgPathMatch[1]}/versions` + (remaining ? '?' + remaining : ''),
@@ -71,7 +74,7 @@ export default defineEventHandler(async event => {
           const [, packageName, version] = pkgVersionPathMatch
           params.delete('activeTab')
           const remaining = params.toString()
-          setHeader(event, 'cache-control', cacheControl)
+          event.res.headers.set('cache-control', cacheControl)
           return sendRedirect(
             event,
             `/package-code/${packageName}/v/${version}` + (remaining ? '?' + remaining : ''),
@@ -89,7 +92,7 @@ export default defineEventHandler(async event => {
           if (latestVersion) {
             params.delete('activeTab')
             const remaining = params.toString()
-            setHeader(event, 'cache-control', cacheControl)
+            event.res.headers.set('cache-control', cacheControl)
             return sendRedirect(
               event,
               `/package-code/${packageName}/v/${latestVersion}` +
@@ -104,7 +107,10 @@ export default defineEventHandler(async event => {
   }
 
   const routeRules = getRouteRules(event)
-  if (Object.keys(routeRules).length > 1) {
+  if (
+    Object.keys(routeRules).some(key => key !== 'headers' && key !== 'ssr') ||
+    routeRules.ssr === false
+  ) {
     return
   }
 
@@ -121,7 +127,7 @@ export default defineEventHandler(async event => {
   let pkgMatch = path.match(/^\/(?:(?<org>@[^/]+)\/)?(?<name>[^/@]+)$/)
   if (pkgMatch?.groups) {
     const args = [pkgMatch.groups.org, pkgMatch.groups.name].filter(Boolean).join('/')
-    setHeader(event, 'cache-control', cacheControl)
+    event.res.headers.set('cache-control', cacheControl)
     return sendRedirect(event, `/package/${args}` + (query ? '?' + query : ''), 301)
   }
 
@@ -133,7 +139,7 @@ export default defineEventHandler(async event => {
 
   if (pkgVersionMatch?.groups) {
     const args = [pkgVersionMatch.groups.org, pkgVersionMatch.groups.name].filter(Boolean).join('/')
-    setHeader(event, 'cache-control', cacheControl)
+    event.res.headers.set('cache-control', cacheControl)
     return sendRedirect(
       event,
       `/package/${args}/v/${pkgVersionMatch.groups.version}` + (query ? '?' + query : ''),
@@ -144,7 +150,7 @@ export default defineEventHandler(async event => {
   // /@org → /org/org
   const orgMatch = path.match(/^\/@(?<org>[^/]+)$/)
   if (orgMatch?.groups) {
-    setHeader(event, 'cache-control', cacheControl)
+    event.res.headers.set('cache-control', cacheControl)
     return sendRedirect(event, `/org/${orgMatch.groups.org}` + (query ? '?' + query : ''), 301)
   }
 })

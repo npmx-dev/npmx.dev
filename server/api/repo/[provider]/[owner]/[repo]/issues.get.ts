@@ -1,3 +1,5 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { createError } from 'nuxt/server'
 import { getRepoRef, repoCacheKey } from '#server/utils/repo-route'
 import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 import { createForgeProvider, toForgeRepoRef } from '#shared/utils/forges'
@@ -8,7 +10,7 @@ export interface RepoIssueCountResponse {
   issues: number | null
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async (event): Promise<RepoIssueCountResponse> => {
     const ref = getRepoRef(event)
     const provider = await createForgeProvider(ref)
@@ -41,6 +43,7 @@ export default defineCachedEventHandler(
     maxAge: CACHE_MAX_AGE_ONE_HOUR,
     swr: true,
     name: 'repo-issue-count',
+    allowQuery: ['host'],
     getKey: repoCacheKey,
   },
 )

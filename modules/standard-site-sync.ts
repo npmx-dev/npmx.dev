@@ -11,14 +11,14 @@ import {
   type AtIdentifierString,
 } from '@atproto/lex'
 import { PasswordSession } from '@atproto/lex-password-session'
-import { read } from 'gray-matter'
+import matter from 'gray-matter'
 import { defineNuxtModule, useNuxt, createResolver } from 'nuxt/kit'
 import { safeParse } from 'valibot'
-import { RawBlogPostSchema, type BlogPostFrontmatter } from '#shared/schemas/blog'
-import { generateBlogTID, npmxPublicationRkey } from '#shared/utils/atproto'
-import { NPMX_DEV_DID, NPMX_SITE } from '#shared/utils/constants'
-import * as com from '../shared/types/lexicons/com'
-import * as site from '../shared/types/lexicons/site'
+import { RawBlogPostSchema, type BlogPostFrontmatter } from '../shared/schemas/blog.ts'
+import * as com from '../shared/types/lexicons/com.ts'
+import * as site from '../shared/types/lexicons/site.ts'
+import { generateBlogTID, npmxPublicationRkey } from '../shared/utils/atproto.ts'
+import { NPMX_DEV_DID, NPMX_SITE } from '../shared/utils/constants.ts'
 
 const syncedDocuments = new Map<string, string>()
 
@@ -196,7 +196,7 @@ const syncFile = async (
   identifier: AtIdentifierString,
   pdsPublicClient: Client,
 ) => {
-  const { data: frontmatter } = read(filePath)
+  const { data: frontmatter } = matter.read(filePath)
 
   const normalizedFrontmatter = normalizeBlogFrontmatter(frontmatter)
   // formats dates to ISO string for records

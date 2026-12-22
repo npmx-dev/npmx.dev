@@ -1,6 +1,6 @@
 import process from 'node:process'
 import { isCI, isTest, provider } from 'std-env'
-import { currentLocales } from './config/i18n'
+import { currentLocales } from './config/i18n.ts'
 
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
 
@@ -328,11 +328,7 @@ export default defineNuxtConfig({
     // Implied by `staticRoutes`, but a root-level dynamic page means it can never apply.
     early404: false,
     entryImportMap: false,
-    payloadExtraction: 'client',
-    staticRoutes: true,
     typescriptPlugin: true,
-    viteEnvironmentApi: !isStorybook,
-    typedPages: true,
   },
 
   compatibilityDate: '2026-01-31',
@@ -340,28 +336,18 @@ export default defineNuxtConfig({
   nitro: {
     // Node 26 uses Undici 8. Resolve fetch-node's static imports before Nitro drops the aliases.
     alias: { undici_v6: undici, undici_v7: undici, undici_v8: undici },
-    externals: {
-      inline: [
-        '@atproto-labs/fetch-node',
-        'shiki',
-        '@shikijs/langs',
-        '@shikijs/themes',
-        '@shikijs/types',
-        '@shikijs/engine-javascript',
-        '@shikijs/core',
-      ],
-      external: ['@deno/doc'],
-    },
-    esbuild: {
-      options: {
-        target: 'es2024',
-        // HACK: Excluding node_modules is the default. Here, we exempt
-        // .cache/nuxt/.nuxt/blog/posts.ts from that so that #blog/posts can be
-        // imported, parsed and executed as TS in server/utils/feeds.ts by esbuild
-        exclude: /node_modules\/(?!\.cache\/nuxt\/\.nuxt\/blog\/posts\.ts)/,
-      },
-    },
-    rollupConfig: {
+    noExternals: [
+      '@atproto-labs/fetch-node',
+      'shiki',
+      '@shikijs/langs',
+      '@shikijs/themes',
+      '@shikijs/types',
+      '@shikijs/engine-javascript',
+      '@shikijs/core',
+    ],
+    traceDeps: ['@deno/doc'],
+    scanSuffixes: ['publication'],
+    rolldownConfig: {
       output: {
         paths: {
           '@deno/doc': '@jsr/deno__doc',
@@ -370,7 +356,7 @@ export default defineNuxtConfig({
     },
     // Storage configuration for local development
     // In production (Vercel), this is overridden by modules/cache.ts
-    storage: {
+    kv: {
       'fetch-cache': {
         driver: 'fsLite',
         base: './.cache/fetch',
@@ -386,7 +372,7 @@ export default defineNuxtConfig({
       },
     },
     replace: {
-      'import.meta.test': isTest,
+      'import.meta.test': JSON.stringify(isTest),
     },
   },
 

@@ -1,3 +1,6 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { hash } from 'ohash'
 import * as v from 'valibot'
 import { fetchNpmVersionDownloadsFromApi } from '#server/utils/npm-website-versions'
@@ -49,7 +52,7 @@ function normalizePackages(packages: string | string[] | undefined): string[] {
  * - filterThreshold: minimum percentage to include (default: 1)
  * - filterOldVersions: 'true' to include only versions published in last year (default: 'false')
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     // Supports: /downloads/lodash/versions, /downloads/@scope/name/versions
     const slugParam = getRouterParam(event, 'slug')
@@ -183,6 +186,7 @@ export default defineCachedEventHandler(
   {
     maxAge: CACHE_MAX_AGE_ONE_HOUR,
     swr: true,
+    allowQuery: ['mode', 'filterOldVersions', 'filterThreshold', 'packages'],
     getKey: event => {
       const slug = getRouterParam(event, 'slug') ?? ''
       const query = getQuery(event)
