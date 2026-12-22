@@ -66,7 +66,7 @@ overrides:
   nuxt-og-image: ^7.4.1
   sharp: 0.35.6
   vue: 3.5.48
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
+  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.0
   vue-router: 5.7.6
   oxc-parser: 0.163.0
   '@nuxtjs/i18n>@nuxt/kit': '5.0.0-alpha.0'
