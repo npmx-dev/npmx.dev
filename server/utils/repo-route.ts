@@ -1,8 +1,8 @@
 import type { H3Event } from 'h3'
 import type { RepoRef } from '#shared/utils/git-providers'
 import * as v from 'valibot'
-import { isProviderId, providerNeedsHost } from '#shared/utils/git-providers'
 import { validateHostWithValibot } from '#server/utils/changelog/validateHost'
+import { isProviderId, providerNeedsHost } from '#shared/utils/git-providers'
 
 /** Reads and validates the provider, owner, repo and optional host of a repo route. */
 export function getRepoRef(event: H3Event): RepoRef {

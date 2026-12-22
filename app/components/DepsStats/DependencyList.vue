@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { SEVERITY_TEXT_COLORS, getHighestSeverity } from '#shared/utils/severity'
 import type {
   DirectDeprecatedDependency,
   DirectVulnerableDependency,
 } from '#shared/types/dependency-analysis'
 import type { DependencyCategory, PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import { SEVERITY_TEXT_COLORS, getHighestSeverity } from '#shared/utils/severity'
 import { getOutdatedTooltip, getVersionClass } from '~/utils/npm/outdated-dependencies'
 import { packageRoute } from '~/utils/router'
 

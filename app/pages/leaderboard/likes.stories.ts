@@ -1,4 +1,3 @@
-import LikesLeaderboard from './likes.vue'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import { http, HttpResponse } from 'msw'
 import { pageDecorator } from '../../../.storybook/decorators'
@@ -6,6 +5,7 @@ import {
   likesLeaderboardHandler,
   likesLeaderboardEntries,
 } from '../../storybook/mocks/handlers/leaderboard-likes'
+import LikesLeaderboard from './likes.vue'
 
 const meta = {
   component: LikesLeaderboard,

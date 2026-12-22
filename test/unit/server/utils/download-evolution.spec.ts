@@ -1,12 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { EvolutionOptions } from '~/types/chart'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { fetchDownloadsEvolution } from '#server/utils/download-evolution'
 import {
   buildDailyEvolution,
   buildMonthlyEvolution,
   buildWeeklyEvolution,
   buildYearlyEvolution,
 } from '~/utils/chart-data-buckets'
-import { fetchDownloadsEvolution } from '#server/utils/download-evolution'
 
 vi.mock('~/utils/chart-data-buckets', () => ({
   buildDailyEvolution: vi.fn(),

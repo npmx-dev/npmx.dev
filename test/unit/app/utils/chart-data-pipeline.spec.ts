@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { applyDataPipeline } from '~/utils/chart-data-prediction'
 import { applyDataCorrection } from '~/utils/chart-data-correction'
+import { applyDataPipeline } from '~/utils/chart-data-prediction'
 
 const settings = { averageWindow: 2, smoothingTau: 3, predictionPoints: 0 }
 const context = {

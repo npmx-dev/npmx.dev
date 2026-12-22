@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { IconClass } from '~/types'
 import type { ReleaseData } from '~~/shared/types/changelog'
+import type { IconClass } from '~/types'
 import { slugify } from '~~/shared/utils/html'
 
 const { release, baseUrl, host } = defineProps<{

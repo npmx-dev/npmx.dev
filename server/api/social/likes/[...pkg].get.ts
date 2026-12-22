@@ -1,9 +1,9 @@
 import type { PublicPackageLikes } from '#shared/types/social'
 import { setResponseHeader } from 'h3'
 import * as v from 'valibot'
+import { getTopLikedRank } from '#server/utils/likes-leaderboard'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { packageSubjectRef } from '#shared/utils/constants'
-import { getTopLikedRank } from '#server/utils/likes-leaderboard'
 
 /**
  * GET /api/social/likes/:name

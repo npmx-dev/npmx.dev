@@ -1,18 +1,18 @@
 import type { H3Event } from 'h3'
-import * as v from 'valibot'
 import type { LikesLeaderboardEntry } from '#shared/types/social'
 import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
-import { getRepositoryStars } from '#shared/utils/repository-meta'
-import { getHomepageMetadata } from '#server/utils/npm-homepage'
+import * as v from 'valibot'
 import { fetchNpmPackage } from '#server/utils/npm'
-import { parseRepoUrl, type RepoRef } from '#shared/utils/git-providers'
-import { encodePackageName } from '#shared/utils/npm'
+import { getHomepageMetadata } from '#server/utils/npm-homepage'
 import {
   CACHE_MAX_AGE_FIVE_MINUTES,
   CACHE_MAX_AGE_ONE_HOUR,
   LIKES_LEADERBOARD_API_URL,
   NPM_API,
 } from '#shared/utils/constants'
+import { parseRepoUrl, type RepoRef } from '#shared/utils/git-providers'
+import { encodePackageName } from '#shared/utils/npm'
+import { getRepositoryStars } from '#shared/utils/repository-meta'
 
 const UpstreamLikesLeaderboardEntrySchema = v.object({
   subjectRef: v.string(),

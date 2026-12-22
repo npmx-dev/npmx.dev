@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vite-plus/test'
 import { createError } from 'h3'
 import { FetchError } from 'ofetch'
 import * as v from 'valibot'
+import { describe, expect, it } from 'vite-plus/test'
 import { handleApiError } from '#server/utils/error-handler'
 
 describe('handleApiError', () => {
