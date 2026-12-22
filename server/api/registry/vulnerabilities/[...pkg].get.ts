@@ -51,7 +51,7 @@ export default defineCachedHandler(
     swr: true,
     getKey: event => {
       const pkg = getRouterParam(event, 'pkg') ?? ''
-      return `vulnerabilities:v2:${pkg.replace(/\/+$/, '').trim()}`
+      return `vulnerabilities:v4:${pkg.replace(/\/+$/, '').trim()}`
     },
   },
 )

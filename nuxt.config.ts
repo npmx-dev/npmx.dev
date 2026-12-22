@@ -42,6 +42,13 @@ export default defineNuxtConfig({
     github: {
       orgToken: '',
     },
+    // Socket (socket.dev) security data source; set NUXT_SOCKET_API_KEY and
+    // NUXT_SOCKET_ORG_SLUG. Without both, the Socket source reports itself
+    // as unconfigured and makes no requests.
+    socket: {
+      apiKey: '',
+      orgSlug: '',
+    },
     oauthJwkOne: process.env.OAUTH_JWK_ONE || undefined,
     // Upstash Redis for distributed OAuth token refresh locking in production
     upstash: {
