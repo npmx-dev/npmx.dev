@@ -242,4 +242,21 @@ describe('CollectionsUtils.listUserCollections', () => {
       items: [expect.objectContaining({ rkey: RKEY_A, name: 'A', itemCount: 1, did: ALICE })],
     })
   })
+
+  it('skips past a page where every record was invalid', async () => {
+    const listed = {
+      uri: collectionSubjectRef(ALICE, RKEY_A),
+      rkey: RKEY_A,
+      cid: 'cid',
+      value: record('A', []) as never,
+    }
+    const { utils } = setup(
+      {},
+      {
+        listRecords: async (_doc, _limit, cursor) =>
+          cursor ? { records: [listed] } : { cursor: 'c2', records: [] },
+      },
+    )
+    expect((await utils.listUserCollections(ALICE, 20)).items).toHaveLength(1)
+  })
 })

@@ -37,6 +37,7 @@ const LIST_PAGE_SIZE = 25
 const listFetch = createSafeFetch({ ...PDS_FETCH_OPTIONS, responseMaxSize: 8 * 1024 * 1024 })
 // Up to 1000: bounds the request for an account with a huge number of collections
 const MAX_OWN_COLLECTION_PAGES = 1000 / LIST_PAGE_SIZE
+const MAX_EMPTY_PAGES = 3
 const RESOLVE_CONCURRENCY = 16
 // A collection can include up to 1,000 others on slow PDSes; past this, the rest show unavailable
 const RESOLVE_BUDGET_MS = 10_000
@@ -81,6 +82,18 @@ function toCollectionFields(
 }
 
 export type Paginated<T> = { cursor?: string; total?: number; items: T[] }
+
+// Filtering can empty a whole page; the UI reads an empty page as the end, stranding later ones
+async function skipEmptyPages<T>(
+  cursor: string | undefined,
+  fetchPage: (cursor?: string) => Promise<Paginated<T>>,
+): Promise<Paginated<T>> {
+  let page = await fetchPage(cursor)
+  for (let tries = 1; !page.items.length && page.cursor && tries < MAX_EMPTY_PAGES; tries++) {
+    page = await fetchPage(page.cursor)
+  }
+  return page
+}
 
 function toSummary(miniDoc: MiniDoc, rkey: string, stored: StoredRecord): CollectionSummary {
   return {
@@ -253,11 +266,13 @@ export class CollectionsUtils {
     cursor?: string,
   ): Promise<Paginated<CollectionSummary>> {
     const miniDoc = await this.deps.resolveIdentity(identifier)
-    const { cursor: nextCursor, records } = await this.deps.listRecords(miniDoc, limit, cursor)
-    return {
-      cursor: nextCursor,
-      items: records.map(record => toSummary(miniDoc, record.rkey, record)),
-    }
+    return await skipEmptyPages(cursor, async pageCursor => {
+      const { cursor: next, records } = await this.deps.listRecords(miniDoc, limit, pageCursor)
+      return {
+        cursor: next,
+        items: records.map(record => toSummary(miniDoc, record.rkey, record)),
+      }
+    })
   }
 
   /** Up to 1000 of a user's collections with their items, straight from their PDS. */
