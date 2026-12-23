@@ -1,7 +1,7 @@
 export default defineNuxtPlugin({
   enforce: 'post',
   env: { islands: false },
-  setup() {
+  setup(nuxtApp) {
     const { $i18n } = useNuxtApp()
     const { locale, locales, setLocale } = $i18n
     const { settings } = useSettings()
@@ -14,7 +14,11 @@ export default defineNuxtPlugin({
       //   Check if the value is not a current locale
       settingsLocale !== locale.value
     ) {
-      setLocale(settingsLocale)
+      // Wait for hydration to finish in the SSR locale (en-US) before switching,
+      // avoiding hydration mismatches when the locale chunk resolves early.
+      nuxtApp.hook('app:mounted', () => {
+        void setLocale(settingsLocale)
+      })
     }
   },
 })
