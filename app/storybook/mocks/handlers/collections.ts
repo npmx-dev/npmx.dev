@@ -1,4 +1,4 @@
-import type { NpmSearchResult, PackageMetaResponse } from '#shared/types'
+import type { NpmSearchResult } from '#shared/types'
 import type { CollectionSummary, CollectionView } from '#shared/types/social'
 import { http, HttpResponse } from 'msw'
 
@@ -14,7 +14,7 @@ export const mockCollectionSummary: CollectionSummary = {
   rkey: mockCollectionRkey,
   name: 'Arg parsers',
   description: 'CLI argument parsers worth knowing, from batteries-included to tiny.',
-  itemCount: 5,
+  itemCount: 4,
   createdAt: '2026-11-01T00:00:00.000Z',
 }
 
@@ -79,16 +79,26 @@ export const mockCollectionHandler = http.get(`/api/social/collections/:identifi
   HttpResponse.json(mockCollection),
 )
 
-/** Card metadata for collection pages: Algolia finds nothing, so the registry lookup serves it. */
-export const mockPackageCardHandlers = [
-  http.post('https://*.algolia.net/1/indexes/*/objects', () => HttpResponse.json({ results: [] })),
-  http.get('/api/registry/package-meta/:name', ({ params }) => {
-    const card = mockPackageCards.get(String(params.name))
-    if (!card) return new HttpResponse(null, { status: 404 })
-    return HttpResponse.json({
-      ...card.package,
-      links: { npm: `https://www.npmjs.com/package/${card.package.name}` },
-      weeklyDownloads: card.downloads?.weekly,
-    } satisfies PackageMetaResponse)
-  }),
-]
+/** Card metadata for collection pages, as Algolia returns it: null for a package it doesn't have. */
+export const mockPackageCardsHandler = http.post<never, { requests: { objectID: string }[] }>(
+  'https://*.algolia.net/1/indexes/*/objects',
+  async ({ request }) => {
+    const { requests } = await request.json()
+    const results = requests.map(({ objectID }) => {
+      const card = mockPackageCards.get(objectID)
+      if (!card) return null
+      const { name, version, description, license, date } = card.package
+      return {
+        objectID,
+        name,
+        version,
+        description,
+        license,
+        modified: Date.parse(date),
+        owners: null,
+        downloadsLast30Days: (card.downloads?.weekly ?? 0) * 4.3,
+      }
+    })
+    return HttpResponse.json({ results })
+  },
+)

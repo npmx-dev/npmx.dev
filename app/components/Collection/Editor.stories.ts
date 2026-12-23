@@ -29,7 +29,7 @@ export const Conflict: Story = {
   },
 }
 
-/** Adding a package by name and reordering it to the top. */
+/** Adding a package by name and moving it up. */
 export const AddAndReorder: Story = {
   args: Editing.args,
   play: async ({ canvas }) => {
@@ -37,6 +37,7 @@ export const AddAndReorder: Story = {
     // Only added items have this; text matching can hit a typeahead suggestion that then closes
     const moveUp = await canvas.findByRole('button', { name: /move zod up/i })
     await userEvent.click(moveUp)
-    await expect(canvas.getByRole('button', { name: /move zod down/i })).toBeVisible()
+    // Disabled on the last item, which it no longer is
+    await expect(canvas.getByRole('button', { name: /move zod down/i })).toBeEnabled()
   },
 }

@@ -4,7 +4,7 @@ import {
   mockCollectionHandle,
   mockCollectionHandler,
   mockCollectionRkey,
-  mockPackageCardHandlers,
+  mockPackageCardsHandler,
 } from '../../../storybook/mocks/handlers/collections'
 import { mockAuthSessionHandler } from '../../../storybook/mocks/handlers/profile'
 import { renderPageAt } from '../../../storybook/render-page'
@@ -17,7 +17,7 @@ const meta = {
     `/collections/${mockCollectionHandle}/${mockCollectionRkey}`,
   ),
   beforeEach({ msw }) {
-    msw.use(mockCollectionHandler, ...mockPackageCardHandlers, mockAuthSessionHandler())
+    msw.use(mockCollectionHandler, mockPackageCardsHandler, mockAuthSessionHandler())
   },
   parameters: { layout: 'fullscreen' },
   decorators: [pageDecorator],
