@@ -25,10 +25,12 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
-type NewItem = { subjectRef: string; note?: string }
+type NewItem = { subjectRef: string; note?: string; collection?: { name: string } }
+
+const collectionTitle = useCollectionTitle()
 
 function labelFor(item: CollectionItemView | NewItem) {
-  if ('collection' in item && item.collection) return item.collection.name
+  if ('collection' in item && item.collection) return collectionTitle(item.collection)
   const subject = parseSubjectRef(item.subjectRef)
   return subject?.kind === 'package' ? subject.packageName : item.subjectRef
 }
@@ -59,10 +61,10 @@ const packageNamesInCollection = computed(() =>
   }),
 )
 
-function pushItem(subjectRef: string) {
+function pushItem(newItem: NewItem) {
   if (isFull.value) return
-  const existing = items.value.find(item => item.subjectRef === subjectRef)
-  const item = existing ?? toItem({ subjectRef })
+  const existing = items.value.find(item => item.subjectRef === newItem.subjectRef)
+  const item = existing ?? toItem(newItem)
   if (!existing) items.value.push(item)
   newItemInput.value = ''
   addError.value = ''
@@ -77,7 +79,7 @@ function pushItem(subjectRef: string) {
 }
 
 function addPackage(packageName: string) {
-  pushItem(packageSubjectRef(packageName))
+  pushItem({ subjectRef: packageSubjectRef(packageName) })
 }
 
 // Free text only counts if it's an exact package match or a link, so typos don't become items.
@@ -93,12 +95,12 @@ async function addFromText(text: string, exactMatch: boolean) {
   }
   isResolving.value = true
   try {
-    const subjectRef = await resolveSubjectRefInput(text)
-    if (!subjectRef) {
+    const newItem = await resolveSubjectRefInput(text)
+    if (!newItem) {
       addError.value = $t('collections.editor.invalid_item')
       return
     }
-    pushItem(subjectRef)
+    pushItem(newItem)
   } finally {
     isResolving.value = false
   }

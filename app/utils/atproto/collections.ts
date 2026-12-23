@@ -87,37 +87,32 @@ export function fetchUserCollections(identifier: string, cursor?: string | null,
 }
 
 /**
- * Turns a URL pasted into the editor into a subjectRef: an npmx package or collection URL, or a
- * collection AT-URI. Collection page URLs may use a handle, so resolving those needs the API;
+ * Turns a URL pasted into the editor into something to add: an npmx package or collection URL, or
+ * a collection AT-URI. Collection page URLs may use a handle, so resolving those needs the API;
  * returns null when the input isn't one we can write.
  */
-export async function resolveSubjectRefInput(input: string): Promise<string | null> {
-  const subjectRef = await toSubjectRef(input.trim())
-  return subjectRef && parseSubjectRef(subjectRef) ? subjectRef : null
-}
-
-async function toSubjectRef(value: string): Promise<string | null> {
-  if (value.startsWith('at://')) return value
-
-  const collectionPage = /^https?:\/\/(?:[\w-]+\.)?npmx\.dev\/collections\/([^/]+)\/([^/?#]+)/.exec(
-    value,
-  )
-  if (collectionPage) {
-    const [, identifier, rkey] = collectionPage
-    try {
-      const { uri } = await $fetch<CollectionSummary>(collectionPath(identifier!, rkey!))
-      return uri
-    } catch {
-      return null
-    }
-  }
-
-  const packagePage = /^https?:\/\/(?:[\w-]+\.)?npmx\.dev\/package\/(.+?)\/?$/.exec(value)
-  if (!packagePage) return null
+export async function resolveSubjectRefInput(
+  input: string,
+): Promise<{ subjectRef: string; collection?: CollectionSummary } | null> {
+  if (input.startsWith('at://')) return parseSubjectRef(input) && { subjectRef: input }
   try {
-    return packageSubjectRef(decodeURIComponent(packagePage[1]!))
+    const { hostname, pathname } = new URL(input)
+    if (!/^(?:[\w-]+\.)?npmx\.dev$/.test(hostname)) return null
+
+    const [, identifier, rkey] = /^\/collections\/([^/]+)\/([^/]+)/.exec(pathname) ?? []
+    if (identifier && rkey) {
+      const collection = await $fetch<CollectionSummary>(
+        collectionPath(decodeURIComponent(identifier), rkey),
+      )
+      return { subjectRef: collection.uri, collection }
+    }
+
+    // Just the name: a version or tab after it doesn't matter, as collections don't pin versions
+    const [, name] = /^\/package\/((?:@[^/]+\/)?[^/]+)/.exec(pathname) ?? []
+    const subjectRef = name && packageSubjectRef(decodeURIComponent(name))
+    return subjectRef && parseSubjectRef(subjectRef) ? { subjectRef } : null
   } catch {
-    // Malformed percent-encoding
+    // Not a URL, malformed percent-encoding, or a collection that doesn't load
     return null
   }
 }
