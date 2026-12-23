@@ -3,7 +3,7 @@ import type { CollectionBodySchema } from '#shared/schemas/social'
 import type { CollectionSummary, CollectionWriteResult, OwnCollection } from '#shared/types/social'
 import { FetchError } from 'ofetch'
 import { parseSubjectRef } from '#shared/utils/collections'
-import { authRedirect, handleAuthError } from '~/utils/atproto/helpers'
+import { handleAuthError } from '~/utils/atproto/helpers'
 
 export type CollectionBody = InferInput<typeof CollectionBodySchema>
 export const collectionPath = (identifier: string, rkey: string) =>
@@ -26,20 +26,18 @@ async function request<T>(run: () => Promise<T>, userHandle: string | null | und
 }
 
 /**
- * Sessions from before collections existed lack the scope, and the re-auth redirect drops the
- * page's state. Checking before the editor opens means the user never loses a draft to it.
+ * False when the session has expired or predates the collections scope. Check before opening the
+ * editor: signing in again leaves the page, which would lose a draft.
  */
-export async function ensureCollectionWriteAccess(
-  userHandle: string | null | undefined,
-  redirectTo: string,
-) {
+export async function canWriteCollections() {
   try {
     await $fetch('/api/social/collections/write-access')
+    return true
   } catch (e) {
+    const needsAuth =
+      e instanceof FetchError && (e.statusCode === 401 || e.data?.message === ERROR_NEED_REAUTH)
     // Anything else surfaces on save
-    if (e instanceof FetchError && e.data?.message === ERROR_NEED_REAUTH && userHandle) {
-      await authRedirect(userHandle, { redirectTo })
-    }
+    return !needsAuth
   }
 }
 

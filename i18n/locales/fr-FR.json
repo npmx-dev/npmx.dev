@@ -398,6 +398,7 @@
     "load_failed": "Impossible de charger cette collection",
     "load_failed_message": "Le serveur qui la stocke n'a pas répondu. Réessayez dans un instant.",
     "sign_in_to_create": "Connectez votre compte Atmosphere pour créer une collection.",
+    "reconnect_to_create": "npmx a besoin de votre autorisation pour enregistrer des collections. Connectez à nouveau votre compte Atmosphere pour l'accorder.",
     "editor": {
       "public_notice": "Les collections sont enregistrées dans votre compte Atmosphere et sont publiques. Tout le monde peut les voir, sur npmx ou dans n'importe quelle autre application.",
       "name": "Nom",

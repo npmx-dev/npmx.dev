@@ -2,13 +2,14 @@
 import type { CollectionView } from '#shared/types/social'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
 import {
+  canWriteCollections,
   collectionPath,
   deleteCollection,
-  ensureCollectionWriteAccess,
   isConflict,
   updateCollection,
   type CollectionBody,
 } from '~/utils/atproto/collections'
+import { authRedirect } from '~/utils/atproto/helpers'
 
 const route = useRoute('collections-identifier-rkey')
 const identifier = computed(() => route.params.identifier)
@@ -78,7 +79,10 @@ const isEditing = shallowRef(false)
 // The version the editor opened with, which a refetch may have replaced by the time of saving
 let editingCid = ''
 async function startEditing() {
-  await ensureCollectionWriteAccess(user.value?.handle, route.fullPath)
+  if (user.value && !(await canWriteCollections())) {
+    await authRedirect(user.value.handle, { redirectTo: route.fullPath })
+    return
+  }
   if (!collection.value) return
   editingCid = collection.value.cid
   isEditing.value = true

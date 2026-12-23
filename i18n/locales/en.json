@@ -495,6 +495,7 @@
     "load_failed": "Couldn't load this collection",
     "load_failed_message": "The server that stores it didn't respond. Try again in a moment.",
     "sign_in_to_create": "Connect your Atmosphere account to create a collection.",
+    "reconnect_to_create": "npmx needs your permission to save collections. Connect your Atmosphere account again to allow it.",
     "editor": {
       "public_notice": "Collections are saved to your Atmosphere account and are public. Anyone can see them, in npmx or any other app.",
       "name": "Name",

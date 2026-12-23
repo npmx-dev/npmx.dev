@@ -2,12 +2,13 @@
 import type { CollectionView } from '#shared/types/social'
 import { accountIdentifier } from '#shared/utils/collections'
 import {
+  canWriteCollections,
   collectionPath,
   createCollection,
-  ensureCollectionWriteAccess,
   parseCollectionQuery,
   type CollectionBody,
 } from '~/utils/atproto/collections'
+import { authRedirect } from '~/utils/atproto/helpers'
 
 const route = useRoute('collections-new')
 const { user, pending: userPending } = useAtproto()
@@ -28,13 +29,20 @@ const {
       : Promise.resolve(null),
 )
 
+// Undefined while checking. Asks rather than redirects, since declining leads back here.
+const canWrite = shallowRef<boolean>()
 onMounted(() => {
   watch(
-    () => user.value?.handle,
-    handle => handle && ensureCollectionWriteAccess(handle, route.fullPath),
+    () => user.value?.did,
+    async did => {
+      if (did) canWrite.value = await canWriteCollections()
+    },
     { immediate: true },
   )
 })
+function reconnect() {
+  if (user.value) return authRedirect(user.value.handle, { redirectTo: route.fullPath })
+}
 
 const isSaving = shallowRef(false)
 const saveError = shallowRef('')
@@ -79,7 +87,14 @@ useSeoMeta({
     <h1 class="font-mono text-3xl sm:text-4xl font-medium">{{ $t('collections.new') }}</h1>
 
     <!-- A source that lands mid-edit would remount the editor and drop the user's input -->
-    <div v-if="userPending || (from && sourceStatus === 'pending')" class="flex flex-col gap-4">
+    <div
+      v-if="
+        userPending ||
+        (user?.handle && canWrite === undefined) ||
+        (from && sourceStatus === 'pending')
+      "
+      class="flex flex-col gap-4"
+    >
       <SkeletonBlock v-for="i in 3" :key="i" class="h-12 rounded-lg" />
     </div>
     <div
@@ -88,6 +103,15 @@ useSeoMeta({
     >
       <p>{{ $t('collections.sign_in_to_create') }}</p>
       <ButtonBase variant="primary" @click="authModal.open()">
+        {{ $t('auth.modal.connect') }}
+      </ButtonBase>
+    </div>
+    <div
+      v-else-if="!canWrite"
+      class="flex flex-col items-start gap-4 rounded-lg border border-border bg-bg-subtle p-6"
+    >
+      <p>{{ $t('collections.reconnect_to_create') }}</p>
+      <ButtonBase variant="primary" @click="reconnect">
         {{ $t('auth.modal.connect') }}
       </ButtonBase>
     </div>

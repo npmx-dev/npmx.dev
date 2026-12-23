@@ -1489,6 +1489,9 @@
         "sign_in_to_create": {
           "type": "string"
         },
+        "reconnect_to_create": {
+          "type": "string"
+        },
         "editor": {
           "type": "object",
           "properties": {
