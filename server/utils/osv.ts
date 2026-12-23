@@ -171,6 +171,7 @@ async function fetchOsvVulnPages(name: string, version: string): Promise<OsvVuln
       const response = await $fetch<OsvQueryResponse>(OSV_QUERY_API, {
         method: 'POST',
         signal: AbortSignal.timeout(OSV_FETCH_TIMEOUT_MS),
+        parseResponse: JSON.parse,
         body: {
           package: { name, ecosystem: 'npm' },
           version,
