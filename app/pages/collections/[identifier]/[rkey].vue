@@ -26,6 +26,8 @@ if (!collection.value || error.value) {
     statusCode: notFound ? 404 : 502,
     statusMessage: notFound ? $t('collections.not_found') : $t('collections.load_failed'),
     message: notFound ? $t('collections.not_found_message') : $t('collections.load_failed_message'),
+    // Otherwise navigating here from within the app shows a blank page
+    fatal: true,
   })
 }
 
