@@ -20,6 +20,7 @@ const SIZE_DECREASE_THRESHOLD = 0.2
 const DEP_DECREASE_THRESHOLD = 3
 
 function getComparisonVersion(pkg: SlimPackument, resolvedVersion: string): string | null {
+  if (pkg.requestedVersion && pkg.requestedVersion.version !== resolvedVersion) return null
   if (pkg.installSizeComparisonVersion !== undefined) {
     return pkg.installSizeComparisonVersion
   }

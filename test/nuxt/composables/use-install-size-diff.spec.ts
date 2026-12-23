@@ -226,6 +226,22 @@ describe('useInstallSizeDiff', () => {
       const { comparisonVersion } = useInstallSizeDiff('test', '1.2.0', slim, null)
       expect(comparisonVersion.value).toBe('1.1.0')
     })
+
+    it('ignores the stored baseline while the packument is for a different version', () => {
+      const pkg = createPackage('test', {
+        '1.0.0': '2026-01-01',
+        '1.1.0': '2026-01-02',
+        '1.2.0': '2026-01-03',
+      })
+      pkg.installSizeComparisonVersion = '1.0.0'
+      pkg.requestedVersion = {
+        name: 'test',
+        version: '1.2.0',
+      } as unknown as NonNullable<SlimPackument['requestedVersion']>
+
+      const { comparisonVersion } = useInstallSizeDiff('test', '1.3.0', pkg, null)
+      expect(comparisonVersion.value).toBeNull()
+    })
   })
 
   describe('diff', () => {
