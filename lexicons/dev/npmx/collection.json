@@ -45,7 +45,7 @@
           "type": "string",
           "format": "uri",
           "maxLength": 300,
-          "description": "Either a package, as https://npmx.dev/package/<name> with the name as published, not URL-encoded (the same identifier dev.npmx.feed.like uses), or the AT-URI of another dev.npmx.collection record to include it. Consumers expanding included collections should stop at 2 levels, detect cycles, and treat an unresolvable include as empty."
+          "description": "Either a package, as https://npmx.dev/package/<name> with the name as published, not URL-encoded (the same identifier dev.npmx.feed.like uses), or the AT-URI of another dev.npmx.collection record to include it, with its author's DID rather than handle. Consumers expanding included collections should stop at 2 levels, detect cycles, and treat an unresolvable include as empty."
         },
         "note": {
           "type": "string",

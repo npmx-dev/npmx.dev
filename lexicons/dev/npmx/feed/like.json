@@ -15,7 +15,7 @@
             "ref": "com.atproto.repo.strongRef"
           },
           "subjectRef": {
-            "description": "What is liked: the npmx URL of a package (https://npmx.dev/package/<name>), or the AT-URI of a dev.npmx.collection record. Collections are mutable, so like them via this field and never via the CID-pinned subject.",
+            "description": "What is liked: the npmx URL of a package (https://npmx.dev/package/<name>), or the AT-URI of a dev.npmx.collection record, with its author's DID rather than handle. Collections are mutable, so like them via this field and never via the CID-pinned subject.",
             "type": "string",
             "format": "uri"
           }

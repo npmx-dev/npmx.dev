@@ -13,7 +13,7 @@
           "subject": {
             "type": "string",
             "format": "at-uri",
-            "description": "What is followed. Currently the AT-URI of a dev.npmx.collection record; consumers should ignore subjects they don't recognize."
+            "description": "What is followed. Currently the AT-URI of a dev.npmx.collection record, with its author's DID rather than handle; consumers should ignore subjects they don't recognize."
           },
           "createdAt": {
             "type": "string",
