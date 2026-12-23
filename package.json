@@ -61,6 +61,7 @@
     "@iconify-json/svg-spinners": "1.2.4",
     "@iconify-json/vscode-icons": "1.2.109",
     "@intlify/shared": "11.5.2",
+    "@keytrace/claims": "1.4.0",
     "@lunariajs/core": "0.3.0",
     "@napi-rs/canvas": "1.2.1",
     "@nuxt/a11y": "1.0.0-alpha.1",
