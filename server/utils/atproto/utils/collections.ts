@@ -33,7 +33,8 @@ const PDS_TIMEOUT_MS = 5_000
 const recordFetch = createSafeFetch({ ...PDS_FETCH_OPTIONS, responseMaxSize: 4 * 1024 * 1024 })
 // Sized so a page of large but realistic collections fits
 const LIST_PAGE_SIZE = 25
-const listFetch = createSafeFetch({ ...PDS_FETCH_OPTIONS, responseMaxSize: 32 * 1024 * 1024 })
+// Parsing takes many times this much memory, and anyone can point us at a PDS that fills it
+const listFetch = createSafeFetch({ ...PDS_FETCH_OPTIONS, responseMaxSize: 8 * 1024 * 1024 })
 // Up to 1000: bounds the request for an account with a huge number of collections
 const MAX_OWN_COLLECTION_PAGES = 1000 / LIST_PAGE_SIZE
 const RESOLVE_CONCURRENCY = 16
