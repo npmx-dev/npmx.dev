@@ -171,6 +171,7 @@ async function fetchOsvVulnPages(name: string, version: string): Promise<OsvVuln
       const response = await $fetch<OsvQueryResponse>(OSV_QUERY_API, {
         method: 'POST',
         signal: AbortSignal.timeout(OSV_FETCH_TIMEOUT_MS),
+        parseResponse: JSON.parse,
         body: {
           package: { name, ecosystem: 'npm' },
           version,
@@ -283,7 +284,14 @@ export async function fetchOsvVulnerabilityCount(
   const { vulns, complete } = await fetchOsvVulnPages(name, version)
   // a partial count would be shown (and cached) as the real one
   if (!complete) return null
-  return vulns.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, name, version)).length
+  try {
+    return vulns.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, name, version)).length
+  } catch (error) {
+    // e.g. a malformed advisory triggering a failed filtering lookup
+    // oxlint-disable-next-line no-console -- log filtering failures for debugging
+    console.warn(`[dep-analysis] could not filter OSV findings for ${name}@${version}:`, error)
+    return null
+  }
 }
 
 function getVulnerabilityUrl(vuln: OsvVulnerability): string {

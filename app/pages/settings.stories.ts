@@ -15,6 +15,7 @@ const meta = {
   },
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/settings' },
   },
   decorators: [pageDecorator],
 } satisfies Meta<typeof Settings>

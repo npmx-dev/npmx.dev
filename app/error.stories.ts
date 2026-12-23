@@ -7,6 +7,7 @@ const meta = {
   component: Error,
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/404' },
   },
 } satisfies Meta<typeof Error>
 

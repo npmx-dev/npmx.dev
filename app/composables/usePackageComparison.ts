@@ -132,7 +132,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
             // `requestedVersion`.
             const pkg = await $fetch<SlimPackument>(
               `/api/registry/packument/${encodePackageName(name)}`,
-              { params: requestedVersion ? { version: requestedVersion } : undefined },
+              { query: requestedVersion ? { version: requestedVersion } : undefined },
             )
             const versionData = pkg.requestedVersion
             const resolvedVersion = versionData?.version

@@ -12,6 +12,7 @@ const meta = {
 
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/about' },
   },
 
   decorators: [pageDecorator],

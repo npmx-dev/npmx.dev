@@ -1,7 +1,7 @@
 import type { PackumentLicense } from '#shared/types/npm-registry'
 import { getLatestVersion } from 'fast-npm-meta'
 import validatePackageName from 'validate-npm-package-name'
-import { isValid } from 'verkit'
+import { compare, isPrerelease, isStable, isValid, tryParse } from 'verkit'
 
 /**
  * Encode package name for URL usage.
@@ -51,6 +51,54 @@ export function getInvalidPackageNameError(name: string): string | null {
  */
 export function isExactVersion(version: string): boolean {
   return isValid(version)
+}
+
+/**
+ * Find the version whose install size should be used as a baseline for
+ * `resolvedVersion`. Stable versions compare to the previous stable version in
+ * semver order; prereleases compare to the previous prerelease of the same
+ * version, falling back to the previous stable version.
+ */
+export function getInstallSizeComparisonVersion(
+  versionKeys: Iterable<string>,
+  resolvedVersion: string,
+): string | null {
+  const versions = [...versionKeys].filter(v => tryParse(v))
+
+  if (isPrerelease(resolvedVersion)) {
+    const current = tryParse(resolvedVersion)
+    if (!current) return null
+
+    const previousPrerelease = versions
+      .filter(v => {
+        const parsed = tryParse(v)
+        return (
+          isPrerelease(v) &&
+          compare(v, resolvedVersion) < 0 &&
+          parsed?.major === current.major &&
+          parsed.minor === current.minor &&
+          parsed.patch === current.patch
+        )
+      })
+      .sort(compare)
+      .at(-1)
+    if (previousPrerelease) return previousPrerelease
+
+    return (
+      versions
+        .filter(v => isStable(v) && compare(v, resolvedVersion) < 0)
+        .sort(compare)
+        .at(-1) ?? null
+    )
+  }
+
+  const stableVersions = versions.filter(v => isStable(v)).sort(compare)
+  const currentIdx = stableVersions.indexOf(resolvedVersion)
+  // Don't compare the second version against the first as the first
+  // has no baseline so a large size difference is expected
+  if (currentIdx <= 1) return null
+
+  return stableVersions[currentIdx - 1]!
 }
 
 /** Parsed result of an npm dependency version value */

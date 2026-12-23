@@ -185,6 +185,25 @@ describe('fetchOsvVulnerabilityCount', () => {
     await expect(fetchOsvVulnerabilityCount('test-pkg', '1.0.0')).resolves.toBeNull()
   })
 
+  it('returns null when filtering findings fails', async () => {
+    const malformed = {
+      id: 'GHSA-malformed',
+      modified: '2026-01-01',
+      affected: [{ ranges: [] }],
+    } as unknown as OsvVulnerability
+    $fetchMock.mockResolvedValue({ vulns: [malformed] })
+
+    await expect(fetchOsvVulnerabilityCount('test-pkg', '1.0.0')).resolves.toBeNull()
+  })
+
+  it('excludes findings outside the last known affected range', async () => {
+    $fetchMock.mockResolvedValue({
+      vulns: [finding('GHSA-1'), vuln(openRange('3.0.0', '< 4.0.0'))],
+    })
+
+    await expect(fetchOsvVulnerabilityCount('nuxt', '4.6.3')).resolves.toBe(1)
+  })
+
   it('returns null (not 0) when the query fails', async () => {
     $fetchMock.mockRejectedValue(new Error('OSV API error'))
 

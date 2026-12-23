@@ -56,7 +56,7 @@ export default defineNuxtModule({
       // Local CLI connector (npmx CLI communicates via localhost)
       'http://127.0.0.1:*',
       // Devtools runtime (Vue Devtools, Nuxt Devtools, etc) — only in dev mode with devtools enabled
-      ...(isDevtoolsRuntime ? ['ws://localhost:*'] : []),
+      ...(isDevtoolsRuntime ? ['ws://localhost:*', 'https://api.iconify.design'] : []),
     ].join(' ')
 
     const frameSrc = [
