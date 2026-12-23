@@ -3141,6 +3141,31 @@ describe('component accessibility audits', () => {
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
+
+    it('should have no accessibility violations with the OSV source disabled', async () => {
+      const { settings } = useSettings()
+      settings.value.securitySources.osv = false
+      try {
+        const component = await mountSuspended(DepsStatsDependencyList, {
+          props: {
+            dependencies: [
+              {
+                name: 'vue',
+                range: '^3.5.0',
+                packageName: 'vue',
+                category: 'dependencies',
+                nonRegistry: false,
+              },
+            ],
+            selectedName: null,
+          },
+        })
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        settings.value.securitySources = { osv: true }
+      }
+    })
   })
 
   describe('DepsStatsDependencyStats', () => {
