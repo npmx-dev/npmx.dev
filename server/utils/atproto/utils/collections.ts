@@ -177,6 +177,11 @@ export class CollectionsUtils {
     return await this.deps.fetchRecord(miniDoc, rkey)
   }
 
+  /** Makes the next read go back to the PDS. */
+  async clearStoredRecord(did: string, rkey: string) {
+    await this.deps.cache.delete(CACHE_RECORD_KEY(did, rkey))
+  }
+
   /** Call after writing a record so the next read sees it. */
   async setStoredRecord(did: string, rkey: string, stored: Omit<StoredRecord, 'uri'> | null) {
     // Built here, not taken from the PDS's write response, for the same reason as on read

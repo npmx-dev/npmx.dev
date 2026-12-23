@@ -101,16 +101,22 @@ async function editCollection(
   rkey: string,
   build: (existing: RawRecord) => CollectionRecordValue,
 ) {
-  const existing = await new CollectionsUtils().fetchRawRecord(owner, rkey)
+  const utils = new CollectionsUtils()
+  const existing = await utils.fetchRawRecord(owner, rkey)
   if (!existing) throw createError({ status: 404, message: 'Collection not found' })
-  const value = build(existing)
   try {
+    const value = build(existing)
     const result = await client.put(dev.npmx.collection, value, {
       rkey,
       swapRecord: existing.cid,
     })
     return await afterWrite(owner.did, rkey, result.cid, value)
   } catch (error) {
+    // Reloading has to get the latest version: our cached copy may be what made this edit stale,
+    // or the PDS may have saved it and then failed to answer
+    await utils
+      .clearStoredRecord(owner.did, rkey)
+      .catch(cacheError => console.error('[collections] Clearing the cache failed', cacheError))
     throw isInvalidSwapError(error) ? conflict() : error
   }
 }

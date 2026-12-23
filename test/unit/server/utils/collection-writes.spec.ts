@@ -25,6 +25,7 @@ vi.mock('#server/utils/atproto/oauth', () => ({ throwOnMissingOAuthScope }))
 const utils = vi.hoisted(() => ({
   fetchRawRecord: vi.fn(),
   setStoredRecord: vi.fn(async () => {}),
+  clearStoredRecord: vi.fn(async () => {}),
 }))
 vi.mock('#server/utils/atproto/utils/identity', () => ({
   IdentityUtils: class {
@@ -95,6 +96,8 @@ describe('updateCollection', () => {
       writes.updateCollection(sessionFor(OWNER), REF, { ...body, cid: 'cid-0' }),
     ).rejects.toMatchObject({ statusCode: 409 })
     expect(client.put).not.toHaveBeenCalled()
+    // Otherwise reloading serves the same stale version until the cache expires
+    expect(utils.clearStoredRecord).toHaveBeenCalledWith(OWNER, RKEY)
   })
 
   it('returns 409 without retrying when the PDS rejects the swap', async () => {
@@ -103,6 +106,7 @@ describe('updateCollection', () => {
       statusCode: 409,
     })
     expect(client.put).toHaveBeenCalledTimes(1)
+    expect(utils.clearStoredRecord).toHaveBeenCalledWith(OWNER, RKEY)
   })
 
   it('writes with swapRecord, keeps createdAt and unknown fields, and caches the write', async () => {

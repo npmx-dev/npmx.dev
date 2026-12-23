@@ -170,6 +170,21 @@ describe('CollectionsUtils.getCollection', () => {
     }
   })
 
+  it('keeps a write cached while an older read was still in flight', async () => {
+    let finishFetch!: (value: Awaited<ReturnType<Deps['fetchRecord']>>) => void
+    const { utils } = setup(
+      {},
+      { fetchRecord: () => new Promise(resolve => (finishFetch = resolve)) },
+    )
+    const reading = utils.getCollection(ALICE, RKEY_A)
+    await vi.waitFor(() => expect(finishFetch).toBeDefined())
+    await utils.setStoredRecord(ALICE, RKEY_A, { cid: 'new', value: record('New', []) as never })
+    finishFetch({ uri: '', cid: 'old', value: record('Old', []) })
+
+    expect((await reading)?.name).toBe('New')
+    expect((await utils.getCollection(ALICE, RKEY_A))?.name).toBe('New')
+  })
+
   it('caches records, including misses', async () => {
     const { utils, fetchRecord } = setup({ [key(ALICE, RKEY_A)]: record('A', []) })
     await utils.getCollection(ALICE, RKEY_A)
