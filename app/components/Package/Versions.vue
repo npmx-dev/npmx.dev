@@ -78,15 +78,18 @@ const hasDistTags = computed(() => Object.keys(props.distTags).length > 0)
 // Cached full version list (local to component instance)
 const allVersions = shallowRef<PackageVersionInfo[] | null>(null)
 const hasLoadedAll = computed(() => allVersions.value !== null)
+const hasLoadError = shallowRef(false)
 let allVersionsPromise: Promise<PackageVersionInfo[]> | null = null
 
 async function loadAllVersions(): Promise<PackageVersionInfo[]> {
   allVersionsPromise ??= fetchAllPackageVersions(props.packageName).catch(error => {
     allVersionsPromise = null
+    hasLoadError.value = true
     throw error
   })
   const versions = await allVersionsPromise
   allVersions.value = versions
+  hasLoadError.value = false
   return versions
 }
 
@@ -346,6 +349,10 @@ async function toggleExpanded(id: string) {
   expandedIds.value.add(id)
 }
 
+const isListIncomplete = computed(
+  () => hasLoadError.value && (isFilterActive.value || expandedIds.value.size > 0),
+)
+
 const versionCountsByRowId = computed(() => {
   const { lines = [], taggedChannelVersionCounts = {} } = props.releaseLines ?? {}
   return new Map<string, number>([
@@ -471,6 +478,15 @@ function sectionContainsCurrent(id: SectionId): boolean {
           {{ $t('package.versions.filter_invalid') }}
         </p>
       </div>
+
+      <p
+        v-if="isListIncomplete"
+        class="px-1 py-2 text-xs text-fg-muted"
+        role="alert"
+        data-testid="versions-load-error"
+      >
+        {{ $t('package.versions.load_error') }}
+      </p>
 
       <!-- No matches message -->
       <div

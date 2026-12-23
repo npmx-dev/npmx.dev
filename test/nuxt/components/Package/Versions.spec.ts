@@ -1653,6 +1653,42 @@ describe('PackageVersions', () => {
 
       consoleSpy.mockRestore()
     })
+
+    it('says that the list may be incomplete until a retry succeeds', async () => {
+      mockFetchAllPackageVersions
+        .mockRejectedValueOnce(new Error('Network error'))
+        .mockResolvedValueOnce([
+          versionInfo('1.1.0', '2024-02-01T00:00:00.000Z'),
+          versionInfo('1.0.0', '2024-01-01T00:00:00.000Z'),
+        ])
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: { '1.1.0': createVersion('1.1.0') },
+          distTags: { latest: '1.1.0' },
+          time: { '1.1.0': '2024-02-01T00:00:00.000Z' },
+          releaseLines: summary([['1', '1.1.0']]),
+        },
+      })
+      const loadError = () => component.find('[data-testid="versions-load-error"]')
+      const toggle = () => component.find('[data-testid="tag-expand-button"]').trigger('click')
+
+      expect(loadError().exists()).toBe(false)
+
+      await toggle()
+      await vi.waitFor(() => expect(loadError().attributes('role')).toBe('alert'))
+
+      await toggle()
+      expect(loadError().exists()).toBe(false)
+
+      await toggle()
+      await vi.waitFor(() => expect(component.text()).toContain('1.0.0'))
+      expect(loadError().exists()).toBe(false)
+
+      consoleSpy.mockRestore()
+    })
   })
 
   describe('caching behavior', () => {

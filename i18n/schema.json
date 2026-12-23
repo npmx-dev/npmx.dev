@@ -2098,6 +2098,9 @@
             "no_matches": {
               "type": "string"
             },
+            "load_error": {
+              "type": "string"
+            },
             "copy_alt": {
               "type": "object",
               "properties": {
