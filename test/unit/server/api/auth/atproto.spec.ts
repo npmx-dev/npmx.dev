@@ -1,6 +1,6 @@
 import type * as AtprotoLex from '@atproto/lex'
-import type { H3Event } from 'h3'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import type { RequestEvent } from 'nuxt/server'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const getCookieMock = vi.hoisted(() => vi.fn())
 const getQueryMock = vi.hoisted(() => vi.fn())
@@ -11,7 +11,11 @@ const useServerSessionMock = vi.hoisted(() => vi.fn())
 const setSessionHintCookieMock = vi.hoisted(() => vi.fn())
 const xrpcSafeMock = vi.hoisted(() => vi.fn())
 
-vi.mock('h3', () => ({
+vi.mock('nuxt/server', () => ({
+  defineHandler: (fn: Function) => fn,
+  useRuntimeConfig: () => ({
+    sessionPassword: 'test-session-password-32-chars-long',
+  }),
   createError: vi.fn((options: { status?: number; statusCode?: number; message?: string }) =>
     Object.assign(new Error(options.message ?? 'error'), options),
   ),
@@ -60,16 +64,7 @@ vi.mock('@atproto/oauth-client-node', () => ({
   },
 }))
 
-vi.stubGlobal('defineEventHandler', (fn: Function) => fn)
-vi.stubGlobal('useRuntimeConfig', () => ({
-  sessionPassword: 'test-session-password-32-chars-long',
-}))
-
 const handler = (await import('#server/api/auth/atproto.get')).default
-
-afterAll(() => {
-  vi.unstubAllGlobals()
-})
 
 describe('atproto OAuth handler', () => {
   beforeEach(() => {
@@ -79,13 +74,13 @@ describe('atproto OAuth handler', () => {
   it('does not create a server session or set the hint cookie when initiating login', async () => {
     getQueryMock.mockReturnValue({ handle: 'alice.bsky.social', returnTo: '/package/vue' })
     const event = {
-      path: '/api/auth/atproto?handle=alice.bsky.social',
+      url: new URL('https://npmx.dev/api/auth/atproto?handle=alice.bsky.social'),
       context: {
         oauthClient: {
           authorize: vi.fn(async () => new URL('https://bsky.social/oauth/authorize')),
         },
       },
-    } as unknown as H3Event
+    } as unknown as RequestEvent
 
     await expect(handler(event)).resolves.toBe('https://bsky.social/oauth/authorize')
     expect(useServerSessionMock).not.toHaveBeenCalled()
@@ -112,7 +107,7 @@ describe('atproto OAuth handler', () => {
       })
 
     const event = {
-      path: '/api/auth/atproto?code=abc',
+      url: new URL('https://npmx.dev/api/auth/atproto?code=abc'),
       context: {
         oauthClient: {
           callback: vi.fn(async () => ({
@@ -121,7 +116,7 @@ describe('atproto OAuth handler', () => {
           })),
         },
       },
-    } as unknown as H3Event
+    } as unknown as RequestEvent
 
     await expect(handler(event)).resolves.toBe('/package/vue')
     expect(update).toHaveBeenCalledTimes(1)
@@ -134,7 +129,7 @@ describe('atproto OAuth handler', () => {
     getCookieMock.mockReturnValue(undefined)
 
     const event = {
-      path: '/api/auth/atproto?code=abc',
+      url: new URL('https://npmx.dev/api/auth/atproto?code=abc'),
       context: {
         oauthClient: {
           callback: vi.fn(async () => ({
@@ -143,7 +138,7 @@ describe('atproto OAuth handler', () => {
           })),
         },
       },
-    } as unknown as H3Event
+    } as unknown as RequestEvent
 
     await expect(handler(event)).rejects.toThrow(/Missing authentication state/)
     expect(signOut).toHaveBeenCalledTimes(1)

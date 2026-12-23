@@ -1,8 +1,8 @@
-import { defineNuxtModule, useNuxt, addServerTemplate } from 'nuxt/kit'
-import process from 'node:process'
-import { join } from 'node:path'
-import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import process from 'node:process'
+import { defineNuxtModule, useNuxt, addServerTemplate } from 'nuxt/kit'
 import { getEnv } from '../config/env.ts'
 
 export default defineNuxtModule({

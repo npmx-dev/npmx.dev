@@ -1,6 +1,6 @@
+import { mount } from '@vue/test-utils'
 import { describe, it, expect, beforeEach } from 'vite-plus/test'
 import { defineComponent, onMounted } from 'vue'
-import { mount } from '@vue/test-utils'
 import { usePreferencesProvider } from '~/composables/usePreferencesProvider'
 
 const STORAGE_KEY = 'npmx-list-prefs'

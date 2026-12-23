@@ -1,16 +1,16 @@
 <script setup lang="ts">
+import type { VueUiXyDatasetItem } from 'vue-data-ui/vue-ui-xy'
+import type { ChartTimeGranularity } from '~/types/chart'
+import { getPalette, lightenColor } from 'vue-data-ui/utils'
+import { VueUiPatternSeed } from 'vue-data-ui/vue-ui-pattern-seed'
 import {
   VueUiSparkline,
   type VueUiSparklineConfig,
   type VueUiSparklineDatasetItem,
 } from 'vue-data-ui/vue-ui-sparkline'
-import { VueUiPatternSeed } from 'vue-data-ui/vue-ui-pattern-seed'
-import { useColors } from '~/composables/useColors'
-import type { VueUiXyDatasetItem } from 'vue-data-ui/vue-ui-xy'
-import { getPalette, lightenColor } from 'vue-data-ui/utils'
-import { CHART_PATTERN_CONFIG } from '~/utils/charts'
 import { isMissingDownloadValue } from '#shared/utils/trends-chart'
-import type { ChartTimeGranularity } from '~/types/chart'
+import { useColors } from '~/composables/useColors'
+import { CHART_PATTERN_CONFIG } from '~/utils/charts'
 
 import('vue-data-ui/style.css')
 

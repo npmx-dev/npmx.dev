@@ -1,6 +1,6 @@
 import * as v from 'valibot'
-import { PackageNameSchema } from './package'
 import { DIRECT_DEPS_HEALTH_MAX } from '#shared/utils/constants'
+import { PackageNameSchema } from './package'
 
 export const DirectDepsHealthBodySchema = v.object({
   dependencies: v.pipe(

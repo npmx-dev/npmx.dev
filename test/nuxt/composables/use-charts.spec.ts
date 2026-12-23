@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { WeeklyDataPoint } from '~/types/chart'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { clearClientCaches } from '~/composables/useCharts'
 import { addDays, parseIsoDate } from '~/utils/date'
 

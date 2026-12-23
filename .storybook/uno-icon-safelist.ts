@@ -1,6 +1,6 @@
 import { icons as lucideIcons } from '@iconify-json/lucide'
 import { icons as svgSpinners } from '@iconify-json/svg-spinners'
-import customIcons from '../assets/media/custom-icons.json'
+import customIcons from '../assets/media/custom-icons.json' with { type: 'json' }
 
 // NOTE: these have been left commented to prevent startup crashes due to the number of classes loaded
 // import { icons as simpleIcons } from '@iconify-json/simple-icons'

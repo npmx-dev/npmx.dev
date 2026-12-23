@@ -1,3 +1,5 @@
+import { createError } from 'nuxt/server'
+
 const MAX_SKILL_FILE_SIZE = 500 * 1024
 
 /**

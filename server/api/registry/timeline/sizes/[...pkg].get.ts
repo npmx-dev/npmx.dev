@@ -1,4 +1,7 @@
 import { getVersions } from 'fast-npm-meta'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { compare } from 'verkit'
 import {
   parseTimelineSort,
@@ -44,7 +47,7 @@ export interface TimelineSizeResponse {
  * - /api/registry/timeline/sizes/packageName?offset=0&limit=25
  * - /api/registry/timeline/sizes/@scope/packageName?offset=0&limit=25
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const pkgParam = getRouterParam(event, 'pkg')
     if (!pkgParam) {
@@ -121,6 +124,7 @@ export default defineCachedEventHandler(
   {
     maxAge: CACHE_MAX_AGE_FIVE_MINUTES,
     swr: true,
+    allowQuery: ['offset', 'limit', 'sort', 'stable-only', 'frozen-history'],
     getKey: event => {
       const query = getQuery(event)
       const offset = Math.max(0, Number(query.offset) || 0)

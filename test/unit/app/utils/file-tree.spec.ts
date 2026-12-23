@@ -1,3 +1,4 @@
+import type { PackageFileTree, PackageFileTreeWireNode } from '#shared/types/npm-registry'
 import { describe, expect, it } from 'vite-plus/test'
 import {
   attachDirectoryChildren,
@@ -7,7 +8,6 @@ import {
   mergeFileTrees,
   resolveMissingDirectoryFetch,
 } from '~/utils/file-tree'
-import type { PackageFileTree, PackageFileTreeWireNode } from '#shared/types/npm-registry'
 
 describe('hydrateFileTree', () => {
   it('reconstructs paths from tree position and preserves unloaded directory state', () => {

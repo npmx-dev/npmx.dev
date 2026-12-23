@@ -1,4 +1,4 @@
-import { expect, test } from './test-utils'
+import { expect, test } from './test-utils.ts'
 
 test.describe('Search "I\'m Feeling Lucky" Redirect', () => {
   test('direct URL access with "!" should redirect to package', async ({ page, goto }) => {

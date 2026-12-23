@@ -1,4 +1,6 @@
 import type { JsrPackageMeta, JsrPackageInfo } from '#shared/types/jsr'
+import { defineCachedFunction } from 'nitro/cache'
+import { $fetch } from 'ofetch'
 
 const JSR_REGISTRY = 'https://jsr.io'
 

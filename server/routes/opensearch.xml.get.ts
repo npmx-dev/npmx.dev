@@ -1,8 +1,10 @@
-export default defineEventHandler(event => {
+import { defineHandler, getRequestURL } from 'nuxt/server'
+
+export default defineHandler(event => {
   const url = getRequestURL(event)
   const origin = url.origin
 
-  setHeader(event, 'Content-Type', 'application/opensearchdescription+xml')
+  event.res.headers.set('Content-Type', 'application/opensearchdescription+xml')
 
   return `
 <?xml version="1.0" encoding="UTF-8"?>

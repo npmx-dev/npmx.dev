@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
-import Profile from './index.vue'
 import { expect, userEvent } from 'storybook/test'
 import { pageDecorator } from '../../../../.storybook/decorators'
 import {
@@ -13,6 +12,7 @@ import {
   mockUpdateProfileHandler,
 } from '../../../storybook/mocks/handlers/profile'
 import { renderPageAt } from '../../../storybook/render-page'
+import Profile from './index.vue'
 
 const PROFILE_PATH = `/profile/${mockProfileHandle}`
 
@@ -34,6 +34,7 @@ const meta = {
 
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: PROFILE_PATH },
   },
 
   decorators: [pageDecorator],

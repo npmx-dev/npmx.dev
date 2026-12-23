@@ -1,26 +1,35 @@
-import type { OAuthSession } from '@atproto/oauth-client-node'
-import { OAuthCallbackError } from '@atproto/oauth-client-node'
-import { createError, getQuery, sendRedirect, setCookie, getCookie, deleteCookie } from 'h3'
-import type { H3Event } from 'h3'
-import { SLINGSHOT_HOST } from '#shared/utils/constants'
-import { setSessionHintCookie, useServerSession } from '#server/utils/server-session'
-import { handleApiError } from '#server/utils/error-handler'
 import type { DidString } from '@atproto/lex'
+import type { OAuthSession } from '@atproto/oauth-client-node'
+import type { RequestEvent } from 'nuxt/server'
 import { Client, isAtUriString, isTypedBlobRef } from '@atproto/lex'
-import * as app from '#shared/types/lexicons/app'
-import * as blue from '#shared/types/lexicons/blue'
 import { isAtIdentifierString } from '@atproto/lex'
-import { scope } from '#server/utils/atproto/oauth'
-import { pdsFetch } from '#server/utils/atproto/pds-fetch'
-import { UNSET_NUXT_SESSION_PASSWORD } from '#shared/utils/constants'
+import { OAuthCallbackError } from '@atproto/oauth-client-node'
+import {
+  createError,
+  defineHandler,
+  deleteCookie,
+  getCookie,
+  getQuery,
+  sendRedirect,
+  setCookie,
+  useRuntimeConfig,
+} from 'nuxt/server'
 // @ts-expect-error virtual file from oauth module
 import { clientUri } from '#oauth/config'
+import { scope } from '#server/utils/atproto/oauth'
+import { pdsFetch } from '#server/utils/atproto/pds-fetch'
+import { handleApiError } from '#server/utils/error-handler'
+import { setSessionHintCookie, useServerSession } from '#server/utils/server-session'
+import * as app from '#shared/types/lexicons/app'
+import * as blue from '#shared/types/lexicons/blue'
+import { SLINGSHOT_HOST } from '#shared/utils/constants'
+import { UNSET_NUXT_SESSION_PASSWORD } from '#shared/utils/constants'
 
 const OAUTH_REQUEST_COOKIE_PREFIX = 'atproto_oauth_req'
 const slingshotClient = new Client({ service: `https://${SLINGSHOT_HOST}` })
 
-export default defineEventHandler(async event => {
-  const config = useRuntimeConfig(event)
+export default defineHandler(async event => {
+  const config = useRuntimeConfig()
   if (!config.sessionPassword) {
     throw createError({
       status: 500,
@@ -56,7 +65,7 @@ export default defineEventHandler(async event => {
     }
 
     try {
-      const redirectUrl = await event.context.oauthClient.authorize(query.handle, {
+      const redirectUrl = await event.context.oauthClient!.authorize(query.handle, {
         scope,
         prompt: query.create ? 'create' : undefined,
         // TODO: I do not believe this is working as expected on
@@ -80,7 +89,7 @@ export default defineEventHandler(async event => {
     // Handle callback
     try {
       const params = new URLSearchParams(query as Record<string, string>)
-      const result = await event.context.oauthClient.callback(params)
+      const result = await event.context.oauthClient!.callback(params)
       try {
         const state = decodeOAuthState(event, result.state)
         const profile = await getMiniProfile(result.session)
@@ -142,7 +151,7 @@ type OAuthStateData = {
  * @param state The original OAuth state to encode
  * @returns A JSON string encapsulating the original state and the generated SID
  */
-function encodeOAuthState(event: H3Event, data: OAuthStateData): string {
+function encodeOAuthState(event: RequestEvent, data: OAuthStateData): string {
   const id = generateRandomHexString()
   // This uses an ephemeral cookie instead of useSession() to avoid polluting
   // the session with ephemeral OAuth-specific data. The cookie is set with a
@@ -163,7 +172,7 @@ function encodeOAuthState(event: H3Event, data: OAuthStateData): string {
     // secure only if NOT in dev mode
     secure: !import.meta.dev,
     sameSite: 'lax',
-    path: event.path.split('?', 1)[0],
+    path: event.url.pathname,
   })
 
   return JSON.stringify({ data, id })
@@ -184,7 +193,7 @@ function generateRandomHexString(byteLength: number = 16): string {
  * @returns The original OAuth state if the id is valid
  * @throws An error if the id is missing or invalid, indicating a potential issue with cookies or expired state
  */
-function decodeOAuthState(event: H3Event, state: string | null): OAuthStateData {
+function decodeOAuthState(event: RequestEvent, state: string | null): OAuthStateData {
   if (!state) {
     // May happen during transition period (if a user initiated auth flow before
     // the release with the new state handling, then tries to complete it after
@@ -208,7 +217,7 @@ function decodeOAuthState(event: H3Event, state: string | null): OAuthStateData 
       httpOnly: true,
       secure: !import.meta.dev,
       sameSite: 'lax',
-      path: event.path.split('?', 1)[0],
+      path: event.url.pathname,
     })
   } else {
     throw createError({

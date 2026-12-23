@@ -23,7 +23,7 @@
     "@nuxtjs/mdc": "0.23.7",
     "better-sqlite3": "13.2.0",
     "docus": "5.15.1",
-    "nuxt": "4.7.0",
+    "nuxt": "5.0.0-alpha.0",
     "tailwindcss": "4.3.5"
   }
 }

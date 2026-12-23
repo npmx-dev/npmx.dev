@@ -1,12 +1,20 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import type { H3Event } from 'h3'
+import type { H3Event } from 'nitro/h3'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const createForgeProviderMock = vi.hoisted(() => vi.fn())
 const getRouterParamMock = vi.hoisted(() => vi.fn())
 
-vi.mock('h3', () => ({
-  createError: vi.fn((options: unknown) => options),
+vi.mock('nitro/cache', () => ({
+  defineCachedHandler: (fn: Function) => fn,
+}))
+
+vi.mock('nitro/h3', () => ({
   getRouterParam: getRouterParamMock,
+}))
+
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  createError: vi.fn((options: unknown) => options),
 }))
 
 vi.mock('#shared/utils/forges', () => ({
@@ -14,20 +22,8 @@ vi.mock('#shared/utils/forges', () => ({
   toForgeRepoRef: (ref: unknown) => ref,
 }))
 
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
-// The route uses Nuxt's auto-imported h3 helpers, which unit tests do not get.
-vi.stubGlobal('getRouterParam', getRouterParamMock)
-vi.stubGlobal(
-  'createError',
-  vi.fn((options: unknown) => options),
-)
-
 const handler = (await import('#server/api/atproto/tangled-stats/[owner]/[...repo].get')).default
 const fakeEvent = {} as H3Event
-
-afterAll(() => {
-  vi.unstubAllGlobals()
-})
 
 describe('tangled stats API', () => {
   beforeEach(() => {

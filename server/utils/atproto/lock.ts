@@ -1,7 +1,8 @@
-import { setTimeout } from 'node:timers/promises'
 import type { RuntimeLock } from '@atproto/oauth-client-node'
+import { setTimeout } from 'node:timers/promises'
 import { requestLocalLock } from '@atproto/oauth-client-node'
 import { Redis } from '@upstash/redis'
+import { useRuntimeConfig } from 'nuxt/server'
 
 type Awaitable<T> = T | PromiseLike<T>
 

@@ -26,7 +26,7 @@ describe('addCrawlerFunction', () => {
   beforeEach(() => {
     dir = mkdtempSync(resolve(tmpdir(), 'isr-fallback-'))
     mkdirSync(resolve(dir, 'functions/package'), { recursive: true })
-    mkdirSync(resolve(dir, 'functions/__fallback.func'))
+    mkdirSync(resolve(dir, 'functions/__server.func'))
     writeFileSync(
       resolve(dir, 'functions/package/[...]-isr.prerender-config.json'),
       JSON.stringify(prerenderConfig),
@@ -48,7 +48,7 @@ describe('addCrawlerFunction', () => {
     expect(readJSON('functions/package/[...]-isr-crawler.prerender-config.json')).toEqual(expected)
     expect(readJSON('functions/package/[...]-isr.prerender-config.json')).toEqual(prerenderConfig)
     expect(realpathSync(resolve(dir, 'functions/package/[...]-isr-crawler.func'))).toBe(
-      realpathSync(resolve(dir, 'functions/__fallback.func')),
+      realpathSync(resolve(dir, 'functions/__server.func')),
     )
   })
 
