@@ -288,10 +288,7 @@ export async function fetchOsvVulnerabilityCount(
   } catch (error) {
     // e.g. a malformed advisory triggering a failed filtering lookup
     // oxlint-disable-next-line no-console -- log filtering failures for debugging
-    console.warn(
-      `[dep-analysis] could not filter OSV findings for ${name}@${version}:`,
-      error,
-    )
+    console.warn(`[dep-analysis] could not filter OSV findings for ${name}@${version}:`, error)
     return null
   }
 }
