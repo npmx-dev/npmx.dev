@@ -14,12 +14,14 @@ import { isExactVersion } from '#shared/utils/npm'
 definePageMeta({
   name: 'timeline',
   path: '/package-timeline/:org?/:packageName/v/:version',
+  alias: ['/package-timeline/:org?/:packageName'],
   preserveScrollOnQuery: true,
 })
 
 const { t } = useI18n()
 
 const route = useRoute('timeline')
+const router = useRouter()
 
 const packageName = computed(() =>
   route.params.org ? `${route.params.org}/${route.params.packageName}` : route.params.packageName,
@@ -27,7 +29,7 @@ const packageName = computed(() =>
 const version = computed(() => route.params.version)
 
 usePageCacheControl(
-  isExactVersion(version.value) ? CACHE_CONTROL_PAGE_HOUR : CACHE_CONTROL_PAGE_TAG,
+  version.value && isExactVersion(version.value) ? CACHE_CONTROL_PAGE_HOUR : CACHE_CONTROL_PAGE_TAG,
 )
 
 const { data: pkg } = usePackage(packageName, version)
@@ -40,6 +42,23 @@ const latestVersion = computed(() => {
   if (!latestTag) return null
   return pkg.value.versions[latestTag] ?? null
 })
+
+if (import.meta.client) {
+  watch(
+    [version, () => pkg.value?.['dist-tags']?.latest, packageName],
+    ([currentVersion, latest, name]) => {
+      if (!currentVersion && latest && name) {
+        router.replace({
+          name: 'timeline',
+          params: { ...route.params, version: latest },
+          query: route.query,
+          hash: route.hash,
+        })
+      }
+    },
+    { immediate: true },
+  )
+}
 
 const commandPalettePackageContext = computed(() => {
   const packageData = pkg.value
