@@ -1,4 +1,5 @@
 import { compare, isPrerelease, isStable } from 'verkit'
+import { findPriorSameLinePrerelease } from '#shared/utils/packument'
 
 export interface InstallSizeDiff {
   direction: 'increase' | 'decrease'
@@ -25,7 +26,13 @@ function getComparisonVersion(pkg: SlimPackument, resolvedVersion: string): stri
     .sort(compare)
 
   if (isPrerelease(resolvedVersion)) {
-    // Find the highest stable version before this prerelease in semver order
+    const priorSameLinePrerelease = findPriorSameLinePrerelease(
+      Object.keys(pkg.time),
+      resolvedVersion,
+    )
+    if (priorSameLinePrerelease) return priorSameLinePrerelease
+
+    // Fall back to the highest stable version before this prerelease in semver order
     return stableVersions.findLast(v => compare(v, resolvedVersion) < 0) ?? null
   }
 
