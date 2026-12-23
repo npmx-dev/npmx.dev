@@ -157,6 +157,19 @@ describe('groupReleaseLines', () => {
     })
   })
 
+  it('exceeds eight lines only for latest or a single leftover line', () => {
+    const versions = Array.from({ length: 12 }, (_, index) => `${12 - index}.0.0`)
+    const deepLatest = groupReleaseLines(entries(versions), { latest: '3.0.0' }, NOW)
+    const leftover = groupReleaseLines(
+      entries(versions.slice(3), { recent: versions }),
+      { latest: '9.0.0' },
+      NOW,
+    )
+
+    expect(summarize(deepLatest)).toEqual({ visible: versions.slice(0, 10), older: ['2', '1'] })
+    expect(summarize(leftover)).toEqual({ visible: versions.slice(3), older: [] })
+  })
+
   it('counts a release within a year as maintenance', () => {
     const versions = ['7.0.0', '6.0.0', '5.0.0', '4.0.0', '3.0.0', '2.0.0', '1.0.0']
     const result = groupReleaseLines(

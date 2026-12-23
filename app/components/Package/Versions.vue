@@ -102,7 +102,7 @@ function toVersionDisplay(version: string): VersionDisplay {
     time: props.time[version] ?? info?.time,
     tags: versionToTags.value.get(version),
     trustStatus: slim?.trustStatus ?? info?.trustStatus,
-    deprecated: slim?.deprecated ?? info?.deprecated,
+    deprecated: slim ? slim.deprecated : info?.deprecated,
   }
 }
 
@@ -116,11 +116,13 @@ const knownEntries = computed(() => {
   }))
 })
 
-// The loaded list can lag behind the registry, so versions known from the packument are kept
+// The loaded list can lag behind the registry, so versions known from the packument win
 const versionEntries = computed(() => {
   if (!allVersions.value) return knownEntries.value
-  const loaded = new Set(allVersions.value.map(info => info.version))
-  return [...allVersions.value, ...knownEntries.value.filter(entry => !loaded.has(entry.version))]
+  const { versions } = props
+  const loaded = allVersions.value.filter(info => !versions[info.version])
+  const loadedVersions = new Set(loaded.map(info => info.version))
+  return [...loaded, ...knownEntries.value.filter(entry => !loadedVersions.has(entry.version))]
 })
 
 const anchorVersion = computed(() => getAnchorVersion(versionEntries.value, props.distTags))
@@ -219,14 +221,19 @@ function isUpcomingHead(version: VersionDisplay): boolean {
 }
 
 // Tagged channels that are ahead of `latest`, like an active `next` or `canary`
-const upcomingChannelRows = computed(() =>
-  prereleaseChannelRows.value
-    .flatMap(row => {
-      const head = row.versions.find(isUpcomingHead)
-      return head ? [{ ...row, head }] : []
-    })
-    .slice(0, MAX_UPCOMING_CHANNELS),
-)
+const upcomingChannelRows = computed(() => {
+  const rows = prereleaseChannelRows.value.flatMap(row => {
+    const head = row.versions.find(isUpcomingHead)
+    return head ? [{ ...row, head }] : []
+  })
+  const visibleRows = rows.slice(0, MAX_UPCOMING_CHANNELS)
+
+  // `latest` can be a prerelease itself, which must not end up in the collapsed section
+  const latestRow = rows.find(row => row.versions.some(v => v.version === props.distTags.latest))
+  if (latestRow && !visibleRows.includes(latestRow)) visibleRows.splice(-1, 1, latestRow)
+
+  return visibleRows
+})
 
 const otherChannelRows = computed(() => {
   const upcomingIds = new Set(upcomingChannelRows.value.map(row => row.id))

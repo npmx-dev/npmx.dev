@@ -712,6 +712,30 @@ describe('PackageVersions', () => {
       })
     })
 
+    it('does not restore a withdrawn deprecation from the loaded list', async () => {
+      mockFetchAllPackageVersions.mockResolvedValue([
+        { ...versionInfo('1.0.1', '2024-02-01T00:00:00.000Z'), deprecated: 'Broken build' },
+        versionInfo('1.0.0', '2024-01-01T00:00:00.000Z'),
+      ])
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: { '1.0.1': createVersion('1.0.1') },
+          distTags: { latest: '1.0.1' },
+          time: { '1.0.1': '2024-02-01T00:00:00.000Z' },
+          releaseLines: summary([['1', '1.0.1']]),
+        },
+      })
+
+      await component.find('[data-testid="tag-expand-button"]').trigger('click')
+
+      await vi.waitFor(() => {
+        const links = component.findAll('a').filter(isVersionLink)
+        expect(links.map(link => link.text())).toEqual(['1.0.1', '1.0.0'])
+        expect(links[0]?.attributes('title')).toBe('1.0.1')
+      })
+    })
+
     it('shows one row per major with its newest version', async () => {
       const component = await mountSuspended(PackageVersions, {
         props: {
@@ -1042,6 +1066,40 @@ describe('PackageVersions', () => {
       const rows = component.findAll('[data-testid="version-group-row"]')
       expect(rows.at(-1)?.text()).toContain('3.0.0-beta.1')
       expect(rows.at(-1)?.text()).not.toContain('3.0.0-beta.2')
+    })
+
+    it('keeps the channel of latest visible in packages with only prereleases', async () => {
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: {
+            '2.0.0-canary.1': createVersion('2.0.0-canary.1'),
+            '2.0.0-beta.1': createVersion('2.0.0-beta.1'),
+            '2.0.0-alpha.1': createVersion('2.0.0-alpha.1'),
+            '1.0.0-beta.1': createVersion('1.0.0-beta.1'),
+          },
+          distTags: {
+            latest: '1.0.0-beta.1',
+            next: '2.0.0-beta.1',
+            alpha: '2.0.0-alpha.1',
+            canary: '2.0.0-canary.1',
+          },
+          time: {
+            '2.0.0-canary.1': '2024-04-01T00:00:00.000Z',
+            '2.0.0-beta.1': '2024-03-01T00:00:00.000Z',
+            '2.0.0-alpha.1': '2024-02-01T00:00:00.000Z',
+            '1.0.0-beta.1': '2024-01-01T00:00:00.000Z',
+          },
+          releaseLines: summary([], [], 4),
+        },
+      })
+
+      const versions = component
+        .findAll('a')
+        .filter(isVersionLink)
+        .map(link => link.text())
+      expect(versions).toEqual(['2.0.0-canary.1', '2.0.0-beta.1', '1.0.0-beta.1'])
+      expect(component.find('[data-testid="prereleases-section-button"]').exists()).toBe(true)
     })
 
     it('does not show the prereleases section for packages without prereleases', async () => {

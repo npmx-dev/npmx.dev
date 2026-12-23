@@ -28,6 +28,8 @@ export const SNAPSHOT_CHANNEL_KEY = '0.0.0'
  * line, then to the oldest maintained line (a stable dist-tag points into it or it had a release
  * within a year), with at least {@link MIN_VISIBLE_LINES} lines and scanning at most
  * {@link MAX_VISIBLE_LINES}. Deprecated lines only count when the whole package is deprecated.
+ * The range only exceeds {@link MAX_VISIBLE_LINES} to reach `latest` or to include a single
+ * leftover line.
  */
 export function groupReleaseLines(
   entries: ReleaseLineEntry[],
