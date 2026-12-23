@@ -111,13 +111,14 @@ describe('transformPackument', () => {
     expect(transformed.releaseLines).toEqual({
       computedAt: expect.any(Number),
       lines: [
-        { head: '3.0.5', isDeprecated: false, key: '3' },
-        { head: '2.1.0', isDeprecated: false, key: '2' },
-        { head: '1.1.0', isDeprecated: false, key: '1' },
+        { head: '3.0.5', isDeprecated: false, key: '3', versionCount: 6 },
+        { head: '2.1.0', isDeprecated: false, key: '2', versionCount: 2 },
+        { head: '1.1.0', isDeprecated: false, key: '1', versionCount: 2 },
       ],
       olderKeys: [],
       prereleaseChannelCount: 0,
       splitsZeroMinors: false,
+      taggedChannelVersionCounts: {},
     })
     expect(transformed.versions['2.1.0']).toBeDefined()
     expect(transformed.versions['1.1.0']).toBeDefined()

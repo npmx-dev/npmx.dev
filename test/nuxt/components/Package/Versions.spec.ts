@@ -69,10 +69,11 @@ function summary(
 ): ReleaseLinesSummary {
   return {
     computedAt: Date.now(),
-    lines: lines.map(([key, head]) => ({ head, isDeprecated: false, key })),
+    lines: lines.map(([key, head]) => ({ head, isDeprecated: false, key, versionCount: 2 })),
     olderKeys,
     prereleaseChannelCount,
     splitsZeroMinors: lines[0]?.[0].startsWith('0.') ?? false,
+    taggedChannelVersionCounts: {},
   }
 }
 
@@ -572,6 +573,41 @@ describe('PackageVersions', () => {
       await vi.waitFor(() => {
         expect(mockFetchAllPackageVersions).toHaveBeenCalledWith('test-package')
       })
+    })
+
+    it('does not show expand buttons for groups with a single version', async () => {
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          packageName: 'test-package',
+          versions: {
+            '3.0.0-beta.1': createVersion('3.0.0-beta.1'),
+            '2.0.0': createVersion('2.0.0'),
+            '1.1.2': createVersion('1.1.2'),
+          },
+          distTags: { latest: '2.0.0', next: '3.0.0-beta.1' },
+          time: {
+            '3.0.0-beta.1': '2024-03-01T00:00:00.000Z',
+            '2.0.0': '2024-02-01T00:00:00.000Z',
+            '1.1.2': '2024-01-01T00:00:00.000Z',
+          },
+          releaseLines: {
+            computedAt: Date.now(),
+            lines: [
+              { head: '2.0.0', isDeprecated: false, key: '2', versionCount: 1 },
+              { head: '1.1.2', isDeprecated: false, key: '1', versionCount: 2 },
+            ],
+            olderKeys: [],
+            prereleaseChannelCount: 1,
+            splitsZeroMinors: false,
+            taggedChannelVersionCounts: { '3:beta': 1 },
+          },
+        },
+      })
+
+      const labels = component
+        .findAll('[data-testid="tag-expand-button"]')
+        .map(button => button.attributes('aria-label'))
+      expect(labels).toEqual(['Expand 1.x'])
     })
 
     it('collapses when clicking expanded row', async () => {

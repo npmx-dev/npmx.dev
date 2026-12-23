@@ -249,6 +249,7 @@ describe('groupReleaseLines', () => {
       lines: [],
       prereleaseChannelCount: 1,
       splitsZeroMinors: false,
+      taggedChannelVersionCounts: { '1:beta': 1 },
       visibleCount: 0,
     })
   })
@@ -264,14 +265,15 @@ describe('summarizeReleaseLines', () => {
     expect(summary).toEqual({
       computedAt: NOW,
       lines: [
-        { head: '7.0.0', isDeprecated: false, key: '7' },
-        { head: '6.0.0', isDeprecated: false, key: '6' },
-        { head: '5.0.0', isDeprecated: false, key: '5' },
-        { head: '4.0.0', isDeprecated: false, key: '4' },
+        { head: '7.0.0', isDeprecated: false, key: '7', versionCount: 1 },
+        { head: '6.0.0', isDeprecated: false, key: '6', versionCount: 1 },
+        { head: '5.0.0', isDeprecated: false, key: '5', versionCount: 1 },
+        { head: '4.0.0', isDeprecated: false, key: '4', versionCount: 1 },
       ],
       olderKeys: ['3', '2', '1'],
       prereleaseChannelCount: 0,
       splitsZeroMinors: false,
+      taggedChannelVersionCounts: {},
     })
   })
 
@@ -289,6 +291,19 @@ describe('summarizeReleaseLines', () => {
     )
 
     expect(summary.prereleaseChannelCount).toBe(3)
+  })
+
+  it('counts the versions of tagged prerelease channels', () => {
+    const versions = ['2.0.0', '3.0.0-alpha.1', '3.0.0-beta.1', '3.0.0-beta.2', '3.0.0-rc.0']
+    const summary = summarizeReleaseLines(
+      groupReleaseLines(
+        entries(versions),
+        { latest: '2.0.0', beta: '3.0.0-beta.2', next: '3.0.0-rc.0' },
+        NOW,
+      ),
+    )
+
+    expect(summary.taggedChannelVersionCounts).toEqual({ '3:beta': 2, '3:rc': 1 })
   })
 })
 

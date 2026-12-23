@@ -36,15 +36,23 @@ export function groupReleaseLines(
 ): ReleaseLines {
   const stableEntries = entries.filter(entry => isStableVersion(entry.version))
   const anchor = getAnchorVersion(stableEntries, distTags)
-  const prereleaseChannelCount = new Set(
-    entries.map(entry => getPrereleaseChannelKey(entry.version)).filter(key => key !== null),
-  ).size
+  const channelVersionCounts = new Map<string, number>()
+  for (const { version } of entries) {
+    const key = getPrereleaseChannelKey(version)
+    if (key) channelVersionCounts.set(key, (channelVersionCounts.get(key) ?? 0) + 1)
+  }
+  const prereleaseChannelCount = channelVersionCounts.size
+  const taggedChannelKeys = new Set(Object.values(distTags).map(getPrereleaseChannelKey))
+  const taggedChannelVersionCounts = Object.fromEntries(
+    [...channelVersionCounts].filter(([key]) => taggedChannelKeys.has(key)),
+  )
   if (!anchor) {
     return {
       computedAt: now,
       lines: [],
       prereleaseChannelCount,
       splitsZeroMinors: false,
+      taggedChannelVersionCounts,
       visibleCount: 0,
     }
   }
@@ -113,27 +121,35 @@ export function groupReleaseLines(
     lines: lines.map(({ isMaintained: _isMaintained, ...line }) => line),
     prereleaseChannelCount,
     splitsZeroMinors,
+    taggedChannelVersionCounts,
     visibleCount,
   }
 }
 
 /**
  * Trims release lines down to what a package page needs before all versions are loaded:
- * the visible lines without their version lists, and the keys of the older ones.
+ * the visible lines with a version count instead of their version lists, and the keys of the older ones.
  */
 export function summarizeReleaseLines({
   computedAt,
   lines,
   prereleaseChannelCount,
   splitsZeroMinors,
+  taggedChannelVersionCounts,
   visibleCount,
 }: ReleaseLines): ReleaseLinesSummary {
   return {
     computedAt,
-    lines: lines.slice(0, visibleCount).map(({ versions: _versions, ...line }) => line),
+    lines: lines.slice(0, visibleCount).map(({ head, isDeprecated, key, versions }) => ({
+      head,
+      isDeprecated,
+      key,
+      versionCount: versions.length,
+    })),
     olderKeys: lines.slice(visibleCount).map(line => line.key),
     prereleaseChannelCount,
     splitsZeroMinors,
+    taggedChannelVersionCounts,
   }
 }
 
@@ -240,6 +256,8 @@ export interface ReleaseLines {
   prereleaseChannelCount: number
   /** Whether `0.x` minors are lines of their own, as the package has not reached `1.0.0` */
   splitsZeroMinors: boolean
+  /** Number of versions by channel key, for channels a dist-tag points into */
+  taggedChannelVersionCounts: Record<string, number>
   /** Number of leading lines to show before the rest collapse */
   visibleCount: number
 }
@@ -248,11 +266,13 @@ export interface ReleaseLinesSummary {
   /** Time the lines were computed at, which decides what counts as maintained */
   computedAt: number
   /** Visible release lines, newest first */
-  lines: Omit<ReleaseLine, 'versions'>[]
+  lines: (Omit<ReleaseLine, 'versions'> & { versionCount: number })[]
   /** Keys of the lines that collapse into "Older versions", newest first */
   olderKeys: string[]
   /** Number of prerelease channels the package has published */
   prereleaseChannelCount: number
   /** Whether `0.x` minors are lines of their own */
   splitsZeroMinors: boolean
+  /** Number of versions by channel key, for channels a dist-tag points into */
+  taggedChannelVersionCounts: Record<string, number>
 }

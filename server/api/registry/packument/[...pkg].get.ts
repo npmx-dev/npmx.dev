@@ -55,7 +55,7 @@ export default defineCachedEventHandler(
     swr: true,
     getKey: event => {
       const version = getQuery(event).version
-      return `packument:v2:${getRouterParam(event, 'pkg') ?? ''}:${typeof version === 'string' ? version : ''}`
+      return `packument:v3:${getRouterParam(event, 'pkg') ?? ''}:${typeof version === 'string' ? version : ''}`
     },
   },
 )

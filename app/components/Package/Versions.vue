@@ -339,8 +339,19 @@ async function toggleExpanded(id: string) {
   expandedIds.value.add(id)
 }
 
+const versionCountsByRowId = computed(() => {
+  const { lines = [], taggedChannelVersionCounts = {} } = props.releaseLines ?? {}
+  return new Map<string, number>([
+    ...lines.map(line => [`line:${line.key}`, line.versionCount] as const),
+    ...Object.entries(taggedChannelVersionCounts).map(
+      ([key, count]) => [`channel:${key}`, count] as const,
+    ),
+  ])
+})
+
 function canExpandRow(row: VersionGroupRow): boolean {
-  return !hasLoadedAll.value || row.versions.length > 1
+  if (row.versions.length > 1) return true
+  return !hasLoadedAll.value && versionCountsByRowId.value.get(row.id) !== 1
 }
 
 function isRowExpanded(row: VersionGroupRow): boolean {
@@ -546,7 +557,7 @@ function sectionContainsCurrent(id: SectionId): boolean {
                   aria-hidden="true"
                 />
               </button>
-              <span v-else class="w-5 shrink-0" />
+              <span v-else class="w-5 -me-1 shrink-0" />
 
               <!-- Version info -->
               <div class="flex-1 py-1.5 min-w-0 flex gap-2 justify-between items-center">
