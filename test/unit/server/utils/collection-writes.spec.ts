@@ -144,6 +144,24 @@ describe('buildCollectionRecord', () => {
     ).toEqual({ name: 'x', items: [{ subjectRef: ZOD }], createdAt: expect.any(String) })
   })
 
+  it('keeps unknown fields on items that stay, wherever they move', () => {
+    const VALIBOT = packageSubjectRef('valibot')
+    const record = writes.buildCollectionRecord(
+      { name: 'x', items: [{ subjectRef: VALIBOT }, { subjectRef: ZOD, note: 'new' }] },
+      {
+        items: [
+          { subjectRef: ZOD, note: 'old', version: '4' },
+          { subjectRef: VALIBOT, note: 'dropped' },
+          { subjectRef: packageSubjectRef('gone'), version: '1' },
+        ],
+      },
+    )
+    expect(record.items).toEqual([
+      { subjectRef: VALIBOT },
+      { subjectRef: ZOD, note: 'new', version: '4' },
+    ])
+  })
+
   it('replaces an invalid existing createdAt', () => {
     const record = writes.buildCollectionRecord({ name: 'x', items: [] }, { createdAt: 'nope' })
     expect(record.createdAt).not.toBe('nope')

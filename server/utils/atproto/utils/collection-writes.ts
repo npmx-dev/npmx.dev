@@ -45,9 +45,20 @@ async function requireOwnCollection({ identifier }: CollectionRef, did: string) 
 const conflict = () =>
   createError({ status: 409, message: 'Collection changed since it was loaded' })
 
+/** What to carry over from existing items, by subjectRef. A list each, since refs can repeat. */
+function groupExistingItems(items: unknown) {
+  const byRef = new Map<unknown, Record<string, unknown>[]>()
+  for (const item of Array.isArray(items) ? items : []) {
+    if (!item || typeof item !== 'object') continue
+    const { note: _, ...preserved } = item as Record<string, unknown>
+    byRef.set(item.subjectRef, [...(byRef.get(item.subjectRef) ?? []), preserved])
+  }
+  return byRef
+}
+
 /**
- * Builds the record to write. When editing, fields we don't know about are kept so we don't
- * strip another client's extensions; items are replaced wholesale.
+ * Builds the record to write. When editing, fields we don't know about are kept, on the record and
+ * on its items, so we don't strip another client's extensions.
  */
 export function buildCollectionRecord(body: CollectionBody, existing?: unknown) {
   const base =
@@ -60,11 +71,14 @@ export function buildCollectionRecord(body: CollectionBody, existing?: unknown) 
       ? base.createdAt
       : toDatetimeString(new Date())
 
+  const existingItems = groupExistingItems(base.items)
+
   return {
     ...preserved,
     name: body.name,
     ...(body.description ? { description: body.description } : {}),
     items: body.items.map(item => ({
+      ...existingItems.get(item.subjectRef)?.shift(),
       subjectRef: item.subjectRef as UriString,
       ...(item.note ? { note: item.note } : {}),
     })),
