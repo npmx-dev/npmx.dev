@@ -179,7 +179,8 @@ const olderLineRows = computed(() => {
   const loaded = loadedReleaseLines.value
   if (loaded) return loaded.lines.slice(loaded.visibleCount).map(lineToRow)
   return releaseLinesSummary.value.olderKeys.flatMap(key => {
-    const head = knownVersionsByLineKey.value.get(key)?.[0]
+    const versions = knownVersionsByLineKey.value.get(key)
+    const head = versions?.find(version => !props.versions[version]?.deprecated) ?? versions?.[0]
     return head ? [lineToRow({ head, key })] : []
   })
 })

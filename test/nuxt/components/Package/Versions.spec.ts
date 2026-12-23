@@ -842,6 +842,29 @@ describe('PackageVersions', () => {
       })
     })
 
+    it('prefers a version that is not deprecated when loading fails', async () => {
+      vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+      mockFetchAllPackageVersions.mockRejectedValue(new Error('Network error'))
+
+      const component = await mountSuspended(PackageVersions, {
+        props: {
+          ...olderProps,
+          versions: {
+            ...olderProps.versions,
+            '1.2.0': createVersion('1.2.0', { deprecated: 'Broken build' }),
+            '1.1.0': createVersion('1.1.0'),
+          },
+        },
+      })
+      await component.find('[data-testid="older-section-button"]').trigger('click')
+
+      await vi.waitFor(() => {
+        const section = component.find('[data-testid="older-section"]')
+        expect(section.exists()).toBe(true)
+        expect(section.findAll('a').find(isVersionLink)?.text()).toBe('1.1.0')
+      })
+    })
+
     it('shows a loading spinner while fetching', async () => {
       const { promise, resolve } = Promise.withResolvers<unknown[]>()
       mockFetchAllPackageVersions.mockReturnValue(promise)
