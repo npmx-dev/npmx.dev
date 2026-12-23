@@ -1,19 +1,10 @@
-import type { PwaModuleOptions } from '@composable-vite-pwa/nuxt'
-import type { VitePWAStrategy } from '@composable-vite-pwa/unplugin-pwa/node/types'
-import type { SWType } from '@composable-vite-pwa/workbox-build/types'
 import process from 'node:process'
+import { definePwaConfig } from '@vite-pwa/nuxt/config'
 import { isCI } from 'std-env'
 
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
 
-function defineConfig<
-  UserStrategy extends VitePWAStrategy = 'generate-sw',
-  T extends SWType = 'classic',
->(options: PwaModuleOptions<UserStrategy, T>) {
-  return options
-}
-
-export default defineConfig({
+export default definePwaConfig({
   disable: isStorybook,
   swType: 'classic-and-module',
   strategies: 'build-sw',

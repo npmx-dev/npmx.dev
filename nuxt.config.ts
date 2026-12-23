@@ -14,7 +14,7 @@ export default defineNuxtConfig({
     '@nuxt/scripts',
     '@nuxt/a11y',
     '@nuxt/test-utils',
-    '@composable-vite-pwa/nuxt',
+    '@vite-pwa/nuxt',
     '@vueuse/nuxt',
     '@nuxtjs/i18n',
     '@nuxtjs/color-mode',

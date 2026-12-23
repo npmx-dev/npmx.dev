@@ -267,21 +267,6 @@ importers:
       '@atproto/oauth-client-node':
         specifier: 0.6.1
         version: 0.6.1
-      '@composable-vite-pwa/nuxt':
-        specifier: file:pwa-deps/composable-vite-pwa-nuxt-1.1.1.tgz
-        version: file:pwa-deps/composable-vite-pwa-nuxt-1.1.1.tgz(@nuxt/kit@5.0.0-alpha.0)(@vite-pwa/assets-generator@2.0.0)(magicast@0.5.5)(rolldown@1.5.1)
-      '@composable-vite-pwa/unplugin-pwa':
-        specifier: file:pwa-deps/composable-vite-pwa-unplugin-pwa-0.0.0.tgz
-        version: file:pwa-deps/composable-vite-pwa-unplugin-pwa-0.0.0.tgz(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(esbuild@0.28.2)(magicast@0.5.5)(rolldown@1.5.1)(rollup@4.68.9)(webpack@5.113.0)
-      '@composable-vite-pwa/workbox-build':
-        specifier: file:pwa-deps/composable-vite-pwa-workbox-build-0.0.0.tgz
-        version: file:pwa-deps/composable-vite-pwa-workbox-build-0.0.0.tgz(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
-      '@composable-vite-pwa/workbox-swkit':
-        specifier: file:pwa-deps/composable-vite-pwa-workbox-swkit-0.0.0.tgz
-        version: file:pwa-deps/composable-vite-pwa-workbox-swkit-0.0.0.tgz
-      '@composable-vite-pwa/workbox-window':
-        specifier: file:pwa-deps/composable-vite-pwa-workbox-window-0.0.0.tgz
-        version: file:pwa-deps/composable-vite-pwa-workbox-window-0.0.0.tgz
       '@deno/doc':
         specifier: jsr:^0.189.1
         version: '@jsr/deno__doc@0.189.1(patch_hash=24f326e123c822a07976329a5afe91a8713e82d53134b5586625b72431c87832)'
@@ -351,6 +336,15 @@ importers:
       '@unocss/preset-wind4':
         specifier: 66.14.0
         version: 66.14.0
+      '@unplugin-pwa/core':
+        specifier: ^0.0.13
+        version: 0.0.13(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@unplugin-pwa/inspector':
+        specifier: ^0.0.13
+        version: 0.0.13
+      '@unplugin-pwa/vite':
+        specifier: ^0.0.13
+        version: 0.0.13(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
       '@upstash/redis':
         specifier: 1.41.1
         version: 1.41.1
@@ -360,6 +354,21 @@ importers:
       '@vite-pwa/assets-generator':
         specifier: 2.0.0
         version: 2.0.0(@types/node@26.6.12)
+      '@vite-pwa/nuxt':
+        specifier: ^2.0.5
+        version: 2.0.5(@nuxt/schema@4.7.0)(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(unplugin@3.7.0)(webpack@5.113.0)
+      '@vite-pwa/nuxt-vite':
+        specifier: ^2.0.5
+        version: 2.0.5(@nuxt/schema@4.7.0)(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(unplugin@3.7.0)(webpack@5.113.0)
+      '@vite-pwa/workbox-build':
+        specifier: ^8.0.15
+        version: 8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/workbox-swkit':
+        specifier: ^8.0.15
+        version: 8.0.15
+      '@vite-pwa/workbox-window':
+        specifier: ^8.0.15
+        version: 8.0.15
       '@vueuse/core':
         specifier: 15.1.0
         version: 15.1.0(vue@3.5.48)
@@ -1005,71 +1014,6 @@ packages:
         optional: true
       shiki:
         optional: true
-
-  '@composable-vite-pwa/nuxt@file:pwa-deps/composable-vite-pwa-nuxt-1.1.1.tgz':
-    resolution: {integrity: sha512-Nx/Xn1P1qP5ywzChzUkAtXLgDmKZBMxBsnt9VSDn06UIT30VIFcV1wfnudQSrUNPRSJ2CCePth6HfZW+sFsjLA==, tarball: file:pwa-deps/composable-vite-pwa-nuxt-1.1.1.tgz}
-    version: 1.1.1
-    peerDependencies:
-      '@nuxt/kit': ^3.9.0 || ^4.0.0 || ^5.0.0-0
-      '@vite-pwa/assets-generator': ^1.0.0 || ^2.0.0
-      magicast: ^0.5.0
-      rolldown: ^1.0.0-0
-    peerDependenciesMeta:
-      '@vite-pwa/assets-generator':
-        optional: true
-      magicast:
-        optional: true
-      rolldown:
-        optional: true
-
-  '@composable-vite-pwa/unplugin-pwa@file:pwa-deps/composable-vite-pwa-unplugin-pwa-0.0.0.tgz':
-    resolution: {integrity: sha512-zfq8dBOSy2M8JS+C6/eLajdK8c86chvQy9af27YQvFxkYwcXk54nxGmoNY23WjIrNqKykV3cWiE3iJ70Qk3IZQ==, tarball: file:pwa-deps/composable-vite-pwa-unplugin-pwa-0.0.0.tgz}
-    version: 0.0.0
-    engines: {node: '>=22.14.0'}
-    peerDependencies:
-      '@vite-pwa/assets-generator': ^1.0.0 || ^2.0.0
-      magicast: ^0.5.0
-      rolldown: ^1.0.0-0
-      vite: ^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-    peerDependenciesMeta:
-      '@vite-pwa/assets-generator':
-        optional: true
-      magicast:
-        optional: true
-      rolldown:
-        optional: true
-      vite:
-        optional: true
-
-  '@composable-vite-pwa/workbox-build@file:pwa-deps/composable-vite-pwa-workbox-build-0.0.0.tgz':
-    resolution: {integrity: sha512-08vaTm+aIL5Q7jjy3FL2Nrb7jJEy1YxLnr6E1c7xZiEQrD3gH42SxK660UsVf2qt8ceZFkDydcSLFrN/ahMAWg==, tarball: file:pwa-deps/composable-vite-pwa-workbox-build-0.0.0.tgz}
-    version: 0.0.0
-    engines: {node: '>=22.14.0'}
-    peerDependencies:
-      '@rspack/core': ^1.0.0 || ^2.0.0
-      magicast: ^0.5.0
-      rolldown: ^1.0.0-0
-      vite: ^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-      webpack: ^5.91.0
-    peerDependenciesMeta:
-      '@rspack/core':
-        optional: true
-      magicast:
-        optional: true
-      rolldown:
-        optional: true
-      vite:
-        optional: true
-      webpack:
-        optional: true
-
-  '@composable-vite-pwa/workbox-swkit@file:pwa-deps/composable-vite-pwa-workbox-swkit-0.0.0.tgz':
-    resolution: {integrity: sha512-MEOY8ojY5xBArQZnsuJsqiTl4sSbdo5rfqyXG+gxGTThcmwzc+r64kPjXyaB7DDCyHuy8rNRswo/YAKCNtjPMA==, tarball: file:pwa-deps/composable-vite-pwa-workbox-swkit-0.0.0.tgz}
-    version: 0.0.0
-
-  '@composable-vite-pwa/workbox-window@file:pwa-deps/composable-vite-pwa-workbox-window-0.0.0.tgz':
-    resolution: {integrity: sha512-oCw/pTgDeFPht6WIzVG/9tYHEJspnIydvP6g3xEyOmSEVNGCC1norNstJ9f5K1dKOy8acNEJT3fNlISNwi4WGw==, tarball: file:pwa-deps/composable-vite-pwa-workbox-window-0.0.0.tgz}
-    version: 0.0.0
 
   '@devframes/agentic@1.4.0':
     resolution: {integrity: sha512-SSjopXcQ4kXc1uKntx1kG4bHCMCc5FUnkdovm6/3ukDLFe6eI8MQhw9ZB3/+h/fyUs69t0rMxfQ/G4LJO9NY8Q==}
@@ -4555,6 +4499,80 @@ packages:
     peerDependencies:
       webpack: ^5
 
+  '@unplugin-pwa/core@0.0.10':
+    resolution: {integrity: sha512-+bqxosog5ipFHoOV6MDlFxRaBEGruOHsNWkd5d+q9GK136drkftn/N5/Xey1SVey+YfLn/EU3ejjBf30nb0yjA==}
+    engines: {node: '>=22.14.0'}
+    peerDependencies:
+      '@vite-pwa/assets-generator': ^1.0.0 || ^2.0.0
+      rolldown: ^1.0.0-0
+      vite: ^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      '@vite-pwa/assets-generator':
+        optional: true
+      rolldown:
+        optional: true
+      vite:
+        optional: true
+
+  '@unplugin-pwa/core@0.0.13':
+    resolution: {integrity: sha512-dkWs9xopob/26pSJtwVkb6FbJSlO93VRaqAdKL4IVsGYTD7vv6iGn+JFzZA63oVy3vWkx7UrULFaNl42TrHEGA==}
+    engines: {node: '>=22.14.0'}
+    peerDependencies:
+      '@vite-pwa/assets-generator': ^1.0.0 || ^2.0.0
+      rolldown: ^1.0.0-0
+      vite: ^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      '@vite-pwa/assets-generator':
+        optional: true
+      rolldown:
+        optional: true
+      vite:
+        optional: true
+
+  '@unplugin-pwa/inspector@0.0.10':
+    resolution: {integrity: sha512-XV+QfjBc2U5AnVZPIS+X8ZpvAS3OgMhtWnmGYix+7wv+uwme0ERAefK8HQy+4vNZzgd5Zz4f0C3uKpW0Pyi2hA==}
+    engines: {node: '>=22.14.0'}
+
+  '@unplugin-pwa/inspector@0.0.13':
+    resolution: {integrity: sha512-Z/AcvBoj4hjnYp42yRaTxP+YNOFw7bTxMxokfSr65FbG6DH2yimCGL3MQ789hFl4k1m0kFBOHP1UOcx4Rr3tpA==}
+    engines: {node: '>=22.14.0'}
+
+  '@unplugin-pwa/vite@0.0.10':
+    resolution: {integrity: sha512-PNWJp7q82z55hOsmCatLXzHZmewwm+qJgDVgRe2nRwvwUukGLSjwYROhL8ZyBj8CeOcQDZoQDw9aZjdoHu12ZA==}
+    engines: {node: '>=22.14.0'}
+    peerDependencies:
+      '@vite-pwa/assets-generator': ^1.0.0 || ^2.0.0
+      magicast: ^0.5.0
+      rolldown: ^1.0.0-0
+      vite: ^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      '@vite-pwa/assets-generator':
+        optional: true
+      magicast:
+        optional: true
+      rolldown:
+        optional: true
+      vite:
+        optional: true
+
+  '@unplugin-pwa/vite@0.0.13':
+    resolution: {integrity: sha512-aaHisGlHSri44NGB5/vlk+7mkP5vbtQnv/pRYBK7p2REZlNp4ST34/a0Ohyeeh4A8qhyiQEJPihD+wohXQ1Naw==}
+    engines: {node: '>=22.14.0'}
+    peerDependencies:
+      '@vite-pwa/assets-generator': ^1.0.0 || ^2.0.0
+      magicast: ^0.5.0
+      rolldown: ^1.0.0-0
+      vite: ^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      '@vite-pwa/assets-generator':
+        optional: true
+      magicast:
+        optional: true
+      rolldown:
+        optional: true
+      vite:
+        optional: true
+
   '@upstash/redis@1.41.1':
     resolution: {integrity: sha512-HT5ixMRbylOM058GETYbh1DKV0Q5qL5bRf7YpOzpp3VR2YZNoYqsWznPvFWNFQEBTPcGANWoCDvA1+M2f6ub4w==}
 
@@ -4592,6 +4610,64 @@ packages:
     resolution: {integrity: sha512-GBjHBLBzOP1GDJTc7MjeDdeJTi+PS9eFjw3HYjNHXnEbkS7vRS/YFwl8VW5/4vWF0Fo35Mji1yXAABvSVzu0Ew==}
     engines: {node: '>=20.19.0'}
     hasBin: true
+
+  '@vite-pwa/nuxt-core@2.0.5':
+    resolution: {integrity: sha512-spWdmqaJnHz63r5oTlDgDF/og74SJC0rqMHjySuJSvDq15sUTESuREICAFe1Z7QD25pnFHQMDU24GKLqozwNmQ==}
+
+  '@vite-pwa/nuxt-vite@2.0.5':
+    resolution: {integrity: sha512-uvNs1+266MEdHcf4SI+MsRzpHhpDL+v5HWaStJ0ed6A7e4zXWGKJNkXHNTqBaR694VseQE0GmyJH6dXLfiFPkA==}
+    peerDependencies:
+      '@vite-pwa/assets-generator': ^1.0.0 || ^2.0.0
+      magicast: ^0.5.0
+      rolldown: ^1.0.0-0
+    peerDependenciesMeta:
+      '@vite-pwa/assets-generator':
+        optional: true
+      magicast:
+        optional: true
+      rolldown:
+        optional: true
+
+  '@vite-pwa/nuxt@2.0.5':
+    resolution: {integrity: sha512-3hmzJvolRWKJvJE3bROYSgIQHkZd5lmpszXLmq9scwNfpMuOG9cbnGAhaU8vgMsRLDw8xxb5LBmbmG9Sju7krw==}
+    peerDependencies:
+      '@vite-pwa/assets-generator': ^1.0.0 || ^2.0.0
+      magicast: ^0.5.0
+      rolldown: ^1.0.0-0
+    peerDependenciesMeta:
+      '@vite-pwa/assets-generator':
+        optional: true
+      magicast:
+        optional: true
+      rolldown:
+        optional: true
+
+  '@vite-pwa/workbox-build@8.0.15':
+    resolution: {integrity: sha512-4CjOeJ8RjHokAAss20ilrjDXlA3mFgKEXY1YEp2jCWJ81ebakZx8fpwY0TUHwe4GCHTHdeobyB8ACseLL6RtDA==}
+    engines: {node: '>=22.14.0'}
+    peerDependencies:
+      '@rspack/core': ^1.0.0 || ^2.0.0
+      magicast: ^0.5.0
+      rolldown: ^1.0.0-0
+      vite: ^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+      webpack: ^5.91.0
+    peerDependenciesMeta:
+      '@rspack/core':
+        optional: true
+      magicast:
+        optional: true
+      rolldown:
+        optional: true
+      vite:
+        optional: true
+      webpack:
+        optional: true
+
+  '@vite-pwa/workbox-swkit@8.0.15':
+    resolution: {integrity: sha512-AunMF5+ye+tMiqTqektZcSHPcV0MXw7VeY/xXOiQ54fNxSWg17USW4BY8aj16Xxlz24QBIHl759xxLhkY1K/aA==}
+
+  '@vite-pwa/workbox-window@8.0.15':
+    resolution: {integrity: sha512-iA3z/yl3Jp1EXKmeLEg/KjyTdm6ZQZEM7YTI72lQv4ImuDlz7cGUu06Kafm7Un3/Pggci+RMrVwGZxoq9jkm4g==}
 
   '@vitejs/devtools-kit@0.8.3':
     resolution: {integrity: sha512-CDmcjJg3vPnXCka0s7KC9EYRD3/pFu011Bi1tGv0YRPAXHnjyfabukumZFVUcIs+U/ei9O5EpqDvxr6Jatybzg==}
@@ -8843,10 +8919,6 @@ packages:
       reka-ui: ^2.0.0
       vue: 3.5.48
 
-  verkit@0.3.2:
-    resolution: {integrity: sha512-zj/ob3UsvJGN0whEAKFp53REA5X66hvffVqoCtVQAakJKnKlH+/PcOfMoFwIG/o4rElqLv/ycAFlx8ZlXUorCg==}
-    engines: {node: '>=18.12.0'}
-
   verkit@0.4.1:
     resolution: {integrity: sha512-mMVzj0TXExtVdlDEq+Mzp0eyOuyznNpFobNM3uAqe3HVm/Ps2c+u17BligMkZjZCA6EiXpoon8iRTer3iu40SQ==}
     engines: {node: '>=18.12.0'}
@@ -9825,64 +9897,6 @@ snapshots:
       shiki: 4.7.0
     transitivePeerDependencies:
       - rangi
-
-  '@composable-vite-pwa/nuxt@file:pwa-deps/composable-vite-pwa-nuxt-1.1.1.tgz(@nuxt/kit@5.0.0-alpha.0)(@vite-pwa/assets-generator@2.0.0)(magicast@0.5.5)(rolldown@1.5.1)':
-    dependencies:
-      '@nuxt/kit': 5.0.0-alpha.0(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(unplugin@3.7.0)
-      picocolors: 1.1.1
-      verkit: 0.3.2
-    optionalDependencies:
-      '@vite-pwa/assets-generator': 2.0.0(@types/node@26.6.12)
-      magicast: 0.5.5
-      rolldown: 1.5.1
-
-  '@composable-vite-pwa/unplugin-pwa@file:pwa-deps/composable-vite-pwa-unplugin-pwa-0.0.0.tgz(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(esbuild@0.28.2)(magicast@0.5.5)(rolldown@1.5.1)(rollup@4.68.9)(webpack@5.113.0)':
-    dependencies:
-      '@types/trusted-types': 2.0.7
-      hookable: 6.1.2
-      picocolors: 1.1.1
-      unplugin: 3.7.0(@voidzero-dev/vite-plus-core@8.4.4001)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.68.9)(webpack@5.113.0)
-      unplugin-utils: 0.3.2
-    optionalDependencies:
-      '@vite-pwa/assets-generator': 2.0.0(@types/node@26.6.12)
-      magicast: 0.5.5
-      rolldown: 1.5.1
-      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(@volar/typescript@2.4.30)(@vue/language-core@3.3.14)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(vue-tsc@3.4.4)(yaml@2.9.1)'
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rsbuild/core'
-      - '@rspack/core'
-      - bun-types-no-globals
-      - esbuild
-      - rollup
-      - unloader
-      - webpack
-
-  '@composable-vite-pwa/workbox-build@file:pwa-deps/composable-vite-pwa-workbox-build-0.0.0.tgz(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)':
-    dependencies:
-      '@jridgewell/remapping': 2.3.5
-      magic-string: 0.30.21
-      picocolors: 1.1.1
-      proper-tags: 2.0.2
-      serialize-javascript: 7.1.4
-      tinyglobby: 0.2.17
-      valibot: 1.6.0(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)
-      verkit: 0.3.2
-    optionalDependencies:
-      magicast: 0.5.5
-      rolldown: 1.5.1
-      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(@volar/typescript@2.4.30)(@vue/language-core@3.3.14)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(vue-tsc@3.4.4)(yaml@2.9.1)'
-      webpack: 5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)
-    transitivePeerDependencies:
-      - typescript
-
-  '@composable-vite-pwa/workbox-swkit@file:pwa-deps/composable-vite-pwa-workbox-swkit-0.0.0.tgz':
-    dependencies:
-      idb: 8.0.4
-
-  '@composable-vite-pwa/workbox-window@file:pwa-deps/composable-vite-pwa-workbox-window-0.0.0.tgz':
-    dependencies:
-      '@types/trusted-types': 2.0.7
 
   '@devframes/agentic@1.4.0(crossws@0.4.17)(devframe@1.4.0)(ocache@0.3.3)':
     dependencies:
@@ -13804,6 +13818,78 @@ snapshots:
       - unloader
       - vite
 
+  '@unplugin-pwa/core@0.0.10(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)':
+    dependencies:
+      '@vite-pwa/workbox-build': 8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/workbox-window': 8.0.15
+      hookable: 6.1.2
+    optionalDependencies:
+      '@vite-pwa/assets-generator': 2.0.0(@types/node@26.6.12)
+      rolldown: 1.5.1
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(@volar/typescript@2.4.30)(@vue/language-core@3.3.14)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(vue-tsc@3.4.4)(yaml@2.9.1)'
+    transitivePeerDependencies:
+      - '@rspack/core'
+      - magicast
+      - typescript
+      - webpack
+
+  '@unplugin-pwa/core@0.0.13(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)':
+    dependencies:
+      '@types/trusted-types': 2.0.7
+      '@vite-pwa/workbox-build': 8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/workbox-window': 8.0.15
+      hookable: 6.1.2
+    optionalDependencies:
+      '@vite-pwa/assets-generator': 2.0.0(@types/node@26.6.12)
+      rolldown: 1.5.1
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(@volar/typescript@2.4.30)(@vue/language-core@3.3.14)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(vue-tsc@3.4.4)(yaml@2.9.1)'
+    transitivePeerDependencies:
+      - '@rspack/core'
+      - magicast
+      - typescript
+      - webpack
+
+  '@unplugin-pwa/inspector@0.0.10': {}
+
+  '@unplugin-pwa/inspector@0.0.13': {}
+
+  '@unplugin-pwa/vite@0.0.10(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.2
+      '@unplugin-pwa/core': 0.0.10(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@unplugin-pwa/inspector': 0.0.10
+      '@vite-pwa/workbox-build': 8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/workbox-swkit': 8.0.15
+      '@vite-pwa/workbox-window': 8.0.15
+    optionalDependencies:
+      '@vite-pwa/assets-generator': 2.0.0(@types/node@26.6.12)
+      magicast: 0.5.5
+      rolldown: 1.5.1
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(@volar/typescript@2.4.30)(@vue/language-core@3.3.14)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(vue-tsc@3.4.4)(yaml@2.9.1)'
+    transitivePeerDependencies:
+      - '@rspack/core'
+      - typescript
+      - webpack
+
+  '@unplugin-pwa/vite@0.0.13(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.2
+      '@unplugin-pwa/core': 0.0.13(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@unplugin-pwa/inspector': 0.0.13
+      '@vite-pwa/workbox-build': 8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/workbox-swkit': 8.0.15
+      '@vite-pwa/workbox-window': 8.0.15
+      sirv: 3.0.2
+    optionalDependencies:
+      '@vite-pwa/assets-generator': 2.0.0(@types/node@26.6.12)
+      magicast: 0.5.5
+      rolldown: 1.5.1
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(@volar/typescript@2.4.30)(@vue/language-core@3.3.14)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(vue-tsc@3.4.4)(yaml@2.9.1)'
+    transitivePeerDependencies:
+      - '@rspack/core'
+      - typescript
+      - webpack
+
   '@upstash/redis@1.41.1':
     dependencies:
       uncrypto: 0.1.3
@@ -13827,6 +13913,102 @@ snapshots:
       unconfig: 7.5.0
     transitivePeerDependencies:
       - '@types/node'
+
+  '@vite-pwa/nuxt-core@2.0.5(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)':
+    dependencies:
+      '@unplugin-pwa/core': 0.0.10(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/workbox-build': 8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+    transitivePeerDependencies:
+      - '@rspack/core'
+      - '@vite-pwa/assets-generator'
+      - magicast
+      - rolldown
+      - typescript
+      - vite
+      - webpack
+
+  '@vite-pwa/nuxt-vite@2.0.5(@nuxt/schema@4.7.0)(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(unplugin@3.7.0)(webpack@5.113.0)':
+    dependencies:
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(unplugin@3.7.0)
+      '@rolldown/pluginutils': 1.1.2
+      '@unplugin-pwa/core': 0.0.10(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@unplugin-pwa/vite': 0.0.10(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/nuxt-core': 2.0.5(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/workbox-build': 8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      verkit: 0.5.0
+    optionalDependencies:
+      '@vite-pwa/assets-generator': 2.0.0(@types/node@26.6.12)
+      magicast: 0.5.5
+      rolldown: 1.5.1
+    transitivePeerDependencies:
+      - '@nuxt/schema'
+      - '@rspack/core'
+      - confbox
+      - dotenv
+      - giget
+      - jiti
+      - magic-string
+      - mlly
+      - oxc-parser
+      - typescript
+      - unplugin
+      - vite
+      - webpack
+
+  '@vite-pwa/nuxt@2.0.5(@nuxt/schema@4.7.0)(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(unplugin@3.7.0)(webpack@5.113.0)':
+    dependencies:
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(unplugin@3.7.0)
+      '@unplugin-pwa/core': 0.0.10(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/nuxt-core': 2.0.5(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      '@vite-pwa/nuxt-vite': 2.0.5(@nuxt/schema@4.7.0)(@vite-pwa/assets-generator@2.0.0)(@voidzero-dev/vite-plus-core@8.4.4001)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(unplugin@3.7.0)(webpack@5.113.0)
+      '@vite-pwa/workbox-build': 8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)
+      defu: 6.1.7
+      verkit: 0.5.0
+    optionalDependencies:
+      '@vite-pwa/assets-generator': 2.0.0(@types/node@26.6.12)
+      magicast: 0.5.5
+      rolldown: 1.5.1
+    transitivePeerDependencies:
+      - '@nuxt/schema'
+      - '@rspack/core'
+      - confbox
+      - dotenv
+      - giget
+      - jiti
+      - magic-string
+      - mlly
+      - oxc-parser
+      - typescript
+      - unplugin
+      - vite
+      - webpack
+
+  '@vite-pwa/workbox-build@8.0.15(@voidzero-dev/vite-plus-core@8.4.4001)(magicast@0.5.5)(rolldown@1.5.1)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(webpack@5.113.0)':
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      '@vite-pwa/workbox-swkit': 8.0.15
+      '@vite-pwa/workbox-window': 8.0.15
+      magic-string: 1.4.5
+      proper-tags: 2.0.2
+      serialize-javascript: 7.1.4
+      tinyglobby: 0.2.17
+      valibot: 1.6.0(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)
+      verkit: 0.5.0
+    optionalDependencies:
+      magicast: 0.5.5
+      rolldown: 1.5.1
+      vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(@volar/typescript@2.4.30)(@vue/language-core@3.3.14)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)(vue-tsc@3.4.4)(yaml@2.9.1)'
+      webpack: 5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6)
+    transitivePeerDependencies:
+      - typescript
+
+  '@vite-pwa/workbox-swkit@8.0.15':
+    dependencies:
+      idb: 8.0.4
+
+  '@vite-pwa/workbox-window@8.0.15':
+    dependencies:
+      '@types/trusted-types': 2.0.7
 
   '@vitejs/devtools-kit@0.8.3(@devframes/agentic@1.4.0)(@voidzero-dev/vite-plus-core@8.4.4001)(cac@7.1.1)(crossws@0.4.17)(ocache@0.3.3)(srvx@1.0.11)':
     dependencies:
@@ -19102,8 +19284,6 @@ snapshots:
       vue: 3.5.48(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)
     transitivePeerDependencies:
       - '@vue/composition-api'
-
-  verkit@0.3.2: {}
 
   verkit@0.4.1: {}
 

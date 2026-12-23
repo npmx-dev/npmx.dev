@@ -5,11 +5,11 @@ import {
   cleanupOutdatedCaches,
   // createHandlerBoundToURL,
   // precacheAndRoute,
-} from '@composable-vite-pwa/workbox-swkit/precaching'
-// import { NavigationRoute, registerRoute } from '@composable-vite-pwa/workbox-swkit/routing'
-// import { NetworkFirst, StaleWhileRevalidate } from '@composable-vite-pwa/workbox-swkit/strategies'
-// import { CacheableResponsePlugin } from '@composable-vite-pwa/workbox-swkit/cacheable-response'
-// import { ExpirationPlugin } from '@composable-vite-pwa/workbox-swkit/expiration'
+} from '@vite-pwa/workbox-swkit/precaching'
+// import { NavigationRoute, registerRoute } from '@vite-pwa/workbox-swkit/routing'
+// import { NetworkFirst, StaleWhileRevalidate } from '@vite-pwa/workbox-swkit/strategies'
+// import { CacheableResponsePlugin } from '@vite-pwa/workbox-swkit/cacheable-response'
+// import { ExpirationPlugin } from '@vite-pwa/workbox-swkit/expiration'
 
 declare const self: ServiceWorkerGlobalScope
 
