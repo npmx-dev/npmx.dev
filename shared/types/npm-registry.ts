@@ -11,8 +11,8 @@ import type {
   PackumentVersion as PackumentVersionWithoutAttestations,
   Contact,
 } from '@npm/types'
-import type { ReadmeResponse } from './readme'
 import type { TrustLevelName, TrustStatus } from 'packumeta'
+import type { ReadmeResponse } from './readme'
 
 // Re-export official npm types for packument/manifest
 

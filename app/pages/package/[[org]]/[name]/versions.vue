@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { WindowVirtualizer } from 'virtua/vue'
 import { getVersions } from 'fast-npm-meta'
 import { compare, normalizeRange } from 'verkit'
+import { WindowVirtualizer } from 'virtua/vue'
+import { fetchAllPackageVersions } from '~/utils/npm/api'
 import {
   buildVersionToTagsMap,
   buildTaggedVersionRows,
@@ -11,7 +12,6 @@ import {
   getVersionGroupKey,
   getVersionGroupLabel,
 } from '~/utils/versions'
-import { fetchAllPackageVersions } from '~/utils/npm/api'
 
 definePageMeta({
   name: 'package-versions',

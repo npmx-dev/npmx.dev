@@ -7,6 +7,7 @@
  */
 
 import type { DenoDocNode, JsDocTag } from '#shared/types/deno-doc'
+import type { MergedSymbol, ProcessedEntry, SymbolLookup } from './types'
 import { highlightCodeBlock } from '../shiki'
 import {
   formatClassGetterSignature,
@@ -19,7 +20,6 @@ import {
 } from './format'
 import { groupMergedByKind } from './processing'
 import { createMemberId, createSymbolId, escapeHtml, parseJsDocLinks, renderMarkdown } from './text'
-import type { MergedSymbol, ProcessedEntry, SymbolLookup } from './types'
 
 // =============================================================================
 // Configuration

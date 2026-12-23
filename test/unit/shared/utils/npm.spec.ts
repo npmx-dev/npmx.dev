@@ -1,6 +1,6 @@
+import type { PackumentLicense } from '#shared/types/npm-registry'
 import { describe, expect, it } from 'vite-plus/test'
 import { isExactVersion, normalizeLicense, parseDependencyVersion } from '#shared/utils/npm'
-import type { PackumentLicense } from '#shared/types/npm-registry'
 
 describe('normalizeLicense', () => {
   it('returns string licenses unchanged', () => {

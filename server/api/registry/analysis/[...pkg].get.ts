@@ -1,26 +1,29 @@
-import * as v from 'valibot'
-import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import type {
   PackageAnalysis,
   ExtendedPackageJson,
   CreatePackageInfo,
 } from '#shared/utils/package-analysis'
-import { analyzePackage, getCreatePackageName } from '#shared/utils/package-analysis'
-import {
-  getDevDependencySuggestion,
-  type DevDependencySuggestion,
-} from '#shared/utils/dev-dependency'
+import { getLatestVersionBatch } from 'fast-npm-meta'
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { $fetch } from 'ofetch'
+import * as v from 'valibot'
+import { fetchPackageWithTypesAndFiles } from '#server/utils/file-tree'
+import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import {
   NPM_REGISTRY,
   CACHE_MAX_AGE_ONE_DAY,
   ERROR_PACKAGE_ANALYSIS_FAILED,
 } from '#shared/utils/constants'
+import {
+  getDevDependencySuggestion,
+  type DevDependencySuggestion,
+} from '#shared/utils/dev-dependency'
 import { parseRepositoryInfo } from '#shared/utils/git-providers'
 import { encodePackageName } from '#shared/utils/npm'
-import { fetchPackageWithTypesAndFiles } from '#server/utils/file-tree'
-import { getLatestVersionBatch } from 'fast-npm-meta'
+import { analyzePackage, getCreatePackageName } from '#shared/utils/package-analysis'
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     // Parse package name and optional version from path
     // e.g., "vue" or "vue/v/3.4.0" or "@nuxt/kit" or "@nuxt/kit/v/1.0.0"

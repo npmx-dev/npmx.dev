@@ -7,12 +7,12 @@ vi.mock('nuxt/kit', () => ({
   defineNuxtModule: <T>(module: T) => module,
 }))
 
+import { UNFURL_USER_AGENT_PATTERN } from '#shared/utils/unfurl'
 import {
   addSpaShellRoutes,
   CLIENT_ONLY_ROUTES,
   routeToVercelSrc,
 } from '../../../modules/spa-shells'
-import { UNFURL_USER_AGENT_PATTERN } from '#shared/utils/unfurl'
 
 const isClientOnly = (path: string) =>
   CLIENT_ONLY_ROUTES.some(route => new RegExp(routeToVercelSrc(route)).test(path))
@@ -83,7 +83,7 @@ describe('addSpaShellRoutes', () => {
           { src: '^/code(?:/(.*))?$', headers: { 'X-Robots-Tag': 'noindex' }, continue: true },
           { handle: 'filesystem' },
           isrRoute,
-          { src: '/(.*)', dest: '/__fallback' },
+          { src: '/(.*)', dest: '/__server' },
         ],
       }),
     )
@@ -100,9 +100,9 @@ describe('addSpaShellRoutes', () => {
     const unfurl = [{ type: 'header', key: 'user-agent', value: UNFURL_USER_AGENT_PATTERN }]
     expect(routes.slice(1, 6)).toEqual([
       { handle: 'filesystem' },
-      { src: '^/code(?:/.*)?$', dest: '/__fallback', has: unfurl },
+      { src: '^/code(?:/.*)?$', dest: '/__server', has: unfurl },
       { src: '^/code(?:/.*)?$', dest: '/_spa.html' },
-      { src: '^/a/[^/]+/v(?:/.*)?$', dest: '/__fallback', has: unfurl },
+      { src: '^/a/[^/]+/v(?:/.*)?$', dest: '/__server', has: unfurl },
       { src: '^/a/[^/]+/v(?:/.*)?$', dest: '/_spa.html' },
     ])
     expect(routes[6]).toEqual(isrRoute)
@@ -145,7 +145,7 @@ describe('addSpaShellRoutes', () => {
       Object.fromEntries(userAgents.map(userAgent => [userAgent, select(userAgent)]))
 
     expect(destinations(unfurlers)).toEqual(
-      Object.fromEntries(unfurlers.map(userAgent => [userAgent, '/__fallback'])),
+      Object.fromEntries(unfurlers.map(userAgent => [userAgent, '/__server'])),
     )
     expect(destinations(others)).toEqual(
       Object.fromEntries(others.map(userAgent => [userAgent, '/_spa.html'])),
@@ -165,7 +165,7 @@ describe('addSpaShellRoutes', () => {
       JSON.stringify({ routes: [{ handle: 'filesystem' }] }),
     )
     expect(() => addSpaShellRoutes(dir, '/_spa.html', ['/code/**'])).toThrow(
-      /could not find the route to \/__fallback/,
+      /could not find the route to \/__server/,
     )
   })
 })

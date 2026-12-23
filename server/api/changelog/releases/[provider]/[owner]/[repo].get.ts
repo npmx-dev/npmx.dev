@@ -1,26 +1,30 @@
-import type { ProviderId, RepoRef } from '~~/shared/utils/git-providers'
 import type { ReleaseData } from '~~/shared/types/changelog'
-import * as v from 'valibot'
+import type { ProviderId, RepoRef } from '~~/shared/utils/git-providers'
 import { ForgeApiError } from 'forges'
-import { FetchError } from 'ofetch'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
+import { $fetch, FetchError } from 'ofetch'
+import * as v from 'valibot'
+import { changelogRenderer } from '~~/server/utils/changelog/markdown'
+import { createRepoInfo } from '~~/server/utils/changelog/mdRepoInfo'
+import { validateHostWithValibot } from '~~/server/utils/changelog/validateHost'
+import { getOwnerParam } from '~~/server/utils/repo-route'
+import { GithubReleaseCollectionSchama } from '~~/shared/schemas/changelog/release'
 import {
   ERROR_CHANGELOG_RELEASES_FAILED,
   ERROR_THROW_INCOMPLETE_PARAM,
 } from '~~/shared/utils/constants'
-import { GithubReleaseCollectionSchama } from '~~/shared/schemas/changelog/release'
 import { createForgeProvider, toForgeRepoRef } from '~~/shared/utils/forges'
-import { changelogRenderer } from '~~/server/utils/changelog/markdown'
-import { createRepoInfo } from '~~/server/utils/changelog/mdRepoInfo'
-import { validateHostWithValibot } from '~~/server/utils/changelog/validateHost'
 
 const TIMEOUT_MS = 15_000
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const provider = getRouterParam(event, 'provider') as ProviderId
     const repo = getRouterParam(event, 'repo')
     // A GitLab subgroup owner arrives encoded as one segment (`group%2Fsub`).
-    const owner = getRouterParam(event, 'owner', { decode: true })
+    const owner = getOwnerParam(event)
 
     if (!repo || !provider || !owner) {
       throw createError({
@@ -50,6 +54,7 @@ export default defineCachedEventHandler(
   {
     maxAge: CACHE_MAX_AGE_ONE_HOUR * 2, // 2 hours
     swr: true,
+    allowQuery: ['host'],
     getKey: event => {
       const provider = getRouterParam(event, 'provider')
       const repo = getRouterParam(event, 'repo')

@@ -9,12 +9,12 @@
  */
 
 import type { DenoDocResult, DocsGenerationResult } from '#shared/types/deno-doc'
+import type { ProcessedEntry } from './types'
 import { getDocNodes } from './client'
-import { buildSymbolLookup, flattenNamespaces, mergeOverloads } from './processing'
 import { renderEntriesMarkdown } from './markdown'
+import { buildSymbolLookup, flattenNamespaces, mergeOverloads } from './processing'
 import { renderEntries, renderEntriesToc } from './render'
 import { computeEntryPrefixes } from './text'
-import type { ProcessedEntry } from './types'
 
 /**
  * Generate API documentation for an npm package.
