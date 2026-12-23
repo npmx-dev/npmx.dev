@@ -120,8 +120,10 @@ lists remain usable if indexing stops.
    from one account carry no extra weight. Save the cursor after applying updates.
 
 An outage longer than Jetstream's replay window can leave the directory incomplete
-or stale. Resume from available history. A future reconciliation job could enumerate
-repositories and reread their records to repair gaps.
+or stale. Resume from available history. The first run has the same gap: collections
+created before the replay window stay out of the directory until they're edited. A
+future reconciliation job could enumerate repositories and reread their records to
+repair gaps.
 
 At five-minute intervals, the job runs about 8,640 times in 30 days. With 2 GB
 allocated, that amounts to 48 GB-hours at 10 seconds per run or 864 GB-hours if
