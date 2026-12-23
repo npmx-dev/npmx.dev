@@ -99,6 +99,8 @@ packageExtensions:
 patchedDependencies:
   '@jsr/deno__doc@0.189.1': patches/@jsr__deno__doc@0.189.1.patch
   knip@6.57.0: patches/knip@6.57.0.patch
+  '@nuxtjs/color-mode@4.2.0': patches/@nuxtjs__color-mode@4.2.0.patch
+  nuxt-site-config@5.2.0: patches/nuxt-site-config@5.2.0.patch
 
 savePrefix: ''
 
