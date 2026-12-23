@@ -90,7 +90,6 @@ export function useColors(
 /**
  * Resolve a map of CSS colors (variables, `color-mix()`, any color syntax) against an element,
  * for consumers like canvas that cannot resolve them themselves.
- * Returns `null` until the element is available.
  */
 export function useResolvedColors<T extends Record<string, string>>(
   element: ShallowRef<HTMLElement | null, HTMLElement | null>,

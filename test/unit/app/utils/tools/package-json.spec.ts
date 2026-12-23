@@ -4,9 +4,9 @@ import {
   parsePackageJsonDependencies,
   parsePackageJsonText,
   resolveNpmAlias,
-} from '~/utils/parse-package-json-deps'
+} from '~/utils/tools/package-json'
 
-describe('parse-package-json-deps', () => {
+describe('package-json', () => {
   describe('isNonRegistryRange', () => {
     it('detects local and remote protocols', () => {
       expect(isNonRegistryRange('file:../local')).toBe(true)
@@ -37,7 +37,6 @@ describe('parse-package-json-deps', () => {
     it('parses dependency groups in order', () => {
       const result = parsePackageJsonDependencies({
         name: 'demo',
-        version: '1.0.0',
         dependencies: { vue: '^3.5.0', react: '^19.0.0' },
         devDependencies: { vitest: '^3.0.0' },
         peerDependencies: { typescript: '>=5' },

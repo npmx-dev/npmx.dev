@@ -3,7 +3,6 @@ import { getVersionsBatch } from 'fast-npm-meta'
 
 const BATCH_SIZE = 50
 
-/** Fetch the versions and dist-tags of many packages, keyed by name. Unknown packages are omitted. */
 export async function fetchPackageVersions(
   names: Iterable<string>,
 ): Promise<Map<string, PackageVersionsInfo>> {

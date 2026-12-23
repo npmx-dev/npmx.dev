@@ -1,4 +1,4 @@
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { effectScope, shallowRef, type EffectScope } from 'vue'
 import { useDependencyTrees } from '~/composables/npm/useDependencyTrees'

@@ -60,7 +60,7 @@ function clearSelection() {
         :id="inputId"
         ref="inputRef"
         type="file"
-        accept=".json,application/json"
+        accept=".json,.yaml,.lock,.lockb,application/json"
         class="sr-only"
         @change="onFileChange"
       />

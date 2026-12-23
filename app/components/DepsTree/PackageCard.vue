@@ -8,7 +8,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
-  /** Go to the node that shows the dependencies of this repeated package */
   expand: []
 }>()
 
@@ -19,11 +18,10 @@ const registryName = computed(() => (props.node.status === 'non-registry' ? '' :
 
 const { data: moduleReplacement } = useModuleReplacement(registryName)
 const { data: rawDescription, status: descriptionStatus } = usePackageDescription(registryName)
-const description = useMarkdown(() => ({ text: rawDescription.value ?? '', plain: true }))
+const description = useMarkdown(() => ({ text: rawDescription.value || '', plain: true }))
 
 const severityLabels = useSeverityLabels()
 
-/** Packages from the top-level dependency down to this one */
 const path = computed(() => {
   const segments: DependencyTreeNode[] = []
   for (let node: DependencyTreeNode | null = props.node; node?.parent; node = node.parent) {

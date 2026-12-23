@@ -221,21 +221,21 @@
     "meta_description": "Browse npmx tools for exploring packages and project dependencies",
     "deps_stats": {
       "name": "deps stats",
-      "description": "Upload a package.json and inspect stats for each dependency"
+      "description": "Upload a package.json or lockfile and inspect stats for each dependency"
     },
     "deps_tree": {
       "name": "deps tree",
-      "description": "Upload a package.json and see its full dependency tree with vulnerable packages highlighted"
+      "description": "Upload a package.json or lockfile and see its full dependency tree with vulnerable packages highlighted"
     }
   },
   "deps_stats": {
     "title": "deps stats",
     "meta_title": "Deps stats - npmx",
-    "meta_description": "Upload a package.json and explore stats for each dependency",
+    "meta_description": "Upload a package.json or lockfile and explore stats for each dependency",
     "upload": {
-      "section": "Package.json",
-      "label": "Upload package.json",
-      "hint": "Drop a package.json here, or choose a file. The file itself is never uploaded — only dependency names are sent to npm, dependency names and version ranges are sent to npmx, and GitHub repository owner and name are sent to UNGH to look up stats",
+      "section": "Project file",
+      "label": "Upload package.json or lockfile",
+      "hint": "Drop a package.json or lockfile to explore its dependencies. The file never leaves your browser",
       "clear": "Clear",
       "invalid_package_json": "Invalid package.json"
     },
@@ -244,7 +244,7 @@
       "count": "No deps | 1 dep | {count} deps",
       "filter_label": "Filter dependencies",
       "filter_placeholder": "Filter dependencies...",
-      "empty": "No dependencies found in this package.json",
+      "empty": "No dependencies found in this file",
       "no_matches": "No dependencies match your filter",
       "non_registry": "Not an npm registry package"
     },
@@ -261,7 +261,7 @@
   "deps_tree": {
     "title": "deps tree",
     "meta_title": "Deps tree - npmx",
-    "meta_description": "Upload a package.json and explore its full dependency tree with vulnerable packages highlighted",
+    "meta_description": "Upload a package.json or lockfile and explore its full dependency tree with vulnerable packages highlighted",
     "summary": {
       "analyzing": "Analyzed {done} of {total} dependencies...",
       "packages": "{count} package | {count} packages",

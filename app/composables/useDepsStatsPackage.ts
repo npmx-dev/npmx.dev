@@ -1,5 +1,6 @@
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
-import { parsePackageJsonText } from '~/utils/parse-package-json-deps'
+import type { LockfilePackage } from '~/utils/tools/lockfile'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
+import { parseProjectFile } from '~/utils/tools/project-file'
 
 export function useDepsStatsPackage() {
   const { t } = useI18n()
@@ -8,6 +9,7 @@ export function useDepsStatsPackage() {
   const packageName = useState<string | null>('deps-stats:package-name', () => null)
   const parseError = useState<string | null>('deps-stats:parse-error', () => null)
   const dependencies = useState<PackageJsonDependency[]>('deps-stats:dependencies', () => [])
+  const packages = useState<LockfilePackage[]>('deps-stats:packages', () => shallowRef([]))
 
   const defaultDependency = computed(() => dependencies.value.find(dep => !dep.nonRegistry))
   const hasParsedFile = computed(() => fileName.value !== null && !parseError.value)
@@ -16,16 +18,18 @@ export function useDepsStatsPackage() {
     fileName.value = null
     packageName.value = null
     dependencies.value = []
+    packages.value = []
     parseError.value = null
   }
 
   function parse(file: File, text: string): PackageJsonDependency | null {
     try {
-      const parsed = parsePackageJsonText(text)
+      const parsed = parseProjectFile(text)
       fileName.value = file.name
       parseError.value = null
-      packageName.value = parsed.name ?? null
+      packageName.value = parsed.name || null
       dependencies.value = parsed.dependencies
+      packages.value = parsed.packages
       return defaultDependency.value ?? null
     } catch (error) {
       clear()
@@ -41,6 +45,7 @@ export function useDepsStatsPackage() {
     packageName,
     parseError,
     dependencies,
+    packages,
     hasParsedFile,
     parse,
     clear,

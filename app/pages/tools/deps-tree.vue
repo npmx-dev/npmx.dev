@@ -7,7 +7,7 @@ definePageMeta({
 
 const { t } = useI18n()
 
-const { fileName, packageName, parseError, dependencies, hasParsedFile, parse, clear } =
+const { fileName, packageName, parseError, dependencies, packages, hasParsedFile, parse, clear } =
   useDepsStatsPackage()
 
 /** A package may be declared in several sections (e.g. dev and peer) but is installed once */
@@ -17,35 +17,30 @@ const uniqueDependencies = computed(() =>
   ),
 )
 
-// Start over with a fresh canvas when another file replaces the current one
 const uploadCount = shallowRef(0)
 watch(dependencies, () => uploadCount.value++)
 
-const trees = useDependencyTrees(uniqueDependencies)
+const { trees, progress } = useProjectTrees(uniqueDependencies, packages)
 
 const nodes = computed(() =>
-  buildDependencyTree(packageName.value ?? 'package.json', uniqueDependencies.value, trees.value),
+  buildDependencyTree(
+    packageName.value || fileName.value || 'package.json',
+    uniqueDependencies.value,
+    trees.value,
+  ),
 )
 
 const summary = computed(() => {
-  const packages = new Set<string>()
+  const installed = new Set<string>()
   const vulnerable = new Set<string>()
   for (const node of nodes.value) {
     if (!node.parent || !node.version) continue
     const key = `${node.name}@${node.version}`
-    packages.add(key)
+    installed.add(key)
     if (node.vulnerabilities.length > 0) vulnerable.add(key)
   }
 
-  const results = [...trees.value.values()]
-  return {
-    total: uniqueDependencies.value.filter(dep => !dep.nonRegistry).length,
-    analyzed: results.length,
-    packages: packages.size,
-    vulnerable: vulnerable.size,
-    failed: results.filter(tree => tree === null).length,
-    unchecked: results.reduce((sum, tree) => sum + (tree?.failedQueries ?? 0), 0),
-  }
+  return { ...progress.value, packages: installed.size, vulnerable: vulnerable.size }
 })
 const isAnalyzing = computed(() => summary.value.analyzed < summary.value.total)
 

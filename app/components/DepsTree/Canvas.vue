@@ -12,13 +12,11 @@ import {
 } from '~/utils/dependency-tree-canvas'
 
 const props = defineProps<{
-  /** Positioned nodes from `buildDependencyTree`, starting with the root */
   nodes: DependencyTreeNode[]
 }>()
 
 const CARD_OFFSET = 32
 const ZOOM_STEP = 1.5
-/** Space kept around a package when the keyboard moves it into view */
 const REVEAL_MARGIN = 48
 
 const containerRef = useTemplateRef<HTMLElement>('containerRef')
@@ -36,7 +34,7 @@ const { pixelRatio } = useDevicePixelRatio()
 const { colors } = useResolvedColors(containerRef, TREE_COLORS, { watchHtmlAttributes: true })
 
 const vulnerableOnly = shallowRef(false)
-const hasVulnerabilities = computed(() => props.nodes[0]?.hasVulnerablePath ?? false)
+const hasVulnerabilities = computed(() => props.nodes[0]?.hasVulnerablePath || false)
 const visibleNodes = computed(() =>
   vulnerableOnly.value && hasVulnerabilities.value
     ? pickVulnerableBranches(props.nodes[0]!)
@@ -46,14 +44,14 @@ const visibleNodes = computed(() =>
 const selectedId = shallowRef<string | null>(null)
 const hoveredId = shallowRef<string | null>(null)
 const selectedNode = computed(
-  () => visibleNodes.value.find(node => node.parent && node.id === selectedId.value) ?? null,
+  () => visibleNodes.value.find(node => node.parent && node.id === selectedId.value) || null,
 )
 
 const { viewport, hasMoved, isDragging, toCanvasPoint, panBy, zoomAt } = useCanvasViewport(
   canvasRef,
   {
     onTap: point => {
-      selectedId.value = findNodeAt(visibleNodes.value, point, viewport.value)?.id ?? null
+      selectedId.value = findNodeAt(visibleNodes.value, point, viewport.value)?.id || null
     },
   },
 )
@@ -70,7 +68,7 @@ function zoomBy(factor: number) {
 function onPointerMove(event: PointerEvent) {
   hoveredId.value = isDragging.value
     ? null
-    : (findNodeAt(visibleNodes.value, toCanvasPoint(event), viewport.value)?.id ?? null)
+    : findNodeAt(visibleNodes.value, toCanvasPoint(event), viewport.value)?.id || null
 }
 
 // Keep the whole tree in view while it loads. Once the user takes over, only keep the same spot
@@ -83,7 +81,6 @@ watch([visibleNodes, width, height], ([, newWidth, newHeight], [, oldWidth, oldH
   }
 })
 
-/** The package an arrow key leads to: across depths with left/right, within a depth with up/down */
 function getNodeInDirection(key: string): DependencyTreeNode | undefined {
   const current = selectedNode.value
   if (!current) return visibleNodes.value[0]?.children[0]
@@ -101,7 +98,6 @@ function reveal(node: DependencyTreeNode) {
   if (targetX !== screen.x || targetY !== screen.y) panBy(targetX - screen.x, targetY - screen.y)
 }
 
-// Packages move when branches are hidden or shown, so the previous position is meaningless
 watch(vulnerableOnly, () => {
   fit()
   if (selectedNode.value) reveal(selectedNode.value)
@@ -128,7 +124,6 @@ function closeCard() {
   canvasRef.value?.focus({ preventScroll: true })
 }
 
-/** Virtual element covering the selected package on the canvas */
 const cardAnchor = computed(() => {
   const node = selectedNode.value
   const canvas = canvasRef.value

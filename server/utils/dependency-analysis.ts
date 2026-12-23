@@ -5,6 +5,7 @@ import type {
   DependencyTreeResult,
   DeprecatedPackageInfo,
   DirectDependencyHealthResult,
+  PackagesHealthResult,
 } from '#shared/types/dependency-analysis'
 import { defineCachedFunction } from 'nitro/cache'
 import { mapWithConcurrency } from '#shared/utils/async'
@@ -122,7 +123,7 @@ export const analyzeDependencyTree = defineCachedFunction(
         name: pkg.name,
         version: pkg.version,
         size: pkg.size,
-        dependencies: pkg.dependencies ?? [],
+        dependencies: pkg.dependencies || [],
       })),
       sourceStatus: { osv: osvStatus },
     }
@@ -147,6 +148,52 @@ export const analyzeDependencyTree = defineCachedFunction(
 )
 
 const DIRECT_DEPS_RESOLVE_CONCURRENCY = 20
+
+export async function analyzePackages(
+  packages: { name: string; version: string }[],
+): Promise<PackagesHealthResult> {
+  const queries = packages.map(({ name, version }): PackageQueryInfo => ({
+    name,
+    version,
+    depth: 'transitive',
+    path: [],
+  }))
+
+  const [manifests, { vulnerableIndices, failedPackages }] = await Promise.all([
+    mapWithConcurrency(
+      packages,
+      async ({ name, version }) => {
+        try {
+          return (await fetchNpmPackageAbbreviated(name)).versions[version] || null
+        } catch {
+          return null
+        }
+      },
+      DIRECT_DEPS_RESOLVE_CONCURRENCY,
+    ),
+    queryOsvBatch(queries),
+  ])
+
+  const details = await mapWithConcurrency(
+    vulnerableIndices,
+    index => queryOsvDetails(queries[index]!),
+    OSV_DETAIL_CONCURRENCY,
+  )
+  const vulnerabilities = new Map(
+    details.map(({ info }, i) => [vulnerableIndices[i], info?.vulnerabilities]),
+  )
+
+  return {
+    packages: packages.map(({ name, version }, index) => ({
+      name,
+      version,
+      size: manifests[index]?.dist?.unpackedSize || 0,
+      deprecated: manifests[index]?.deprecated || null,
+      vulnerabilities: vulnerabilities.get(index) || [],
+    })),
+    failedQueries: failedPackages + details.filter(({ complete }) => !complete).length,
+  }
+}
 
 export async function analyzeDirectDependencyHealth(
   dependencies: Record<string, string>,

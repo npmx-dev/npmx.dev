@@ -1,3 +1,6 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { CACHE_MAX_AGE_FIVE_MINUTES, ERROR_DEPENDENCY_TREE_FAILED } from '#shared/utils/constants'
@@ -7,9 +10,9 @@ import { CACHE_MAX_AGE_FIVE_MINUTES, ERROR_DEPENDENCY_TREE_FAILED } from '#share
  *
  * Every package in the dependency tree, with its vulnerable and deprecated packages.
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
-    const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
+    const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') || []
     const { rawPackageName, rawVersion } = parsePackageParams(pkgParamSegments)
 
     try {
@@ -37,7 +40,7 @@ export default defineCachedEventHandler(
     maxAge: CACHE_MAX_AGE_FIVE_MINUTES,
     swr: true,
     getKey: event => {
-      const pkg = getRouterParam(event, 'pkg') ?? ''
+      const pkg = getRouterParam(event, 'pkg') || ''
       return `dependency-tree:v2:${pkg.replace(/\/+$/, '').trim()}`
     },
   },

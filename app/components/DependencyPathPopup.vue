@@ -6,13 +6,11 @@ import { UseFocusTrap } from '@vueuse/integrations/useFocusTrap/component'
 interface PathItem {
   name: string
   version?: string | null
-  /** The package is not on the registry, so there is no page to link to */
   nonRegistry?: boolean
 }
 
 const props = withDefaults(
   defineProps<{
-    /** Dependency path down to the package, as "name@version" strings or parsed items */
     path: readonly (string | PathItem)[]
     /** Mark the last package as problematic (e.g. vulnerable or deprecated) */
     flagged?: boolean

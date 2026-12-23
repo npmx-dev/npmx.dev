@@ -186,7 +186,7 @@ vi.mock('~/composables/useCanGoBack', () => {
 
 import type { VueUiStackbarSvgSlotProps } from 'vue-data-ui/vue-ui-stackbar'
 import type { VueUiXyDatasetItem, VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
 // Import components from #components where possible
 // For server/client variants, we need to import directly to test the specific variant
 import {
@@ -3095,7 +3095,7 @@ describe('component accessibility audits', () => {
 
     it('should have no accessibility violations with a selected file', async () => {
       const component = await mountSuspended(DepsStatsPackageJsonUpload, {
-        props: { fileName: 'package.json' },
+        props: { fileName: 'yarn.lock' },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])

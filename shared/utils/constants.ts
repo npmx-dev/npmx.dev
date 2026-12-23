@@ -14,7 +14,7 @@ export const CACHE_CONTROL_PAGE_HOUR = 'public, s-maxage=3600, stale-while-reval
 /** A dist-tag (`latest`, `next`) resolves to a different version at any time, so it cannot be cached for long. */
 export const CACHE_CONTROL_PAGE_TAG = 'public, s-maxage=300, stale-while-revalidate=86400'
 
-/** Max packages per direct-deps-health API request (client batches to this size) */
+/** Max packages per health API request (client batches to this size) */
 export const DIRECT_DEPS_HEALTH_MAX = 50
 
 // API Strings

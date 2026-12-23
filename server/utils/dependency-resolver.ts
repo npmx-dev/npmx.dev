@@ -428,7 +428,7 @@ export async function resolveDependencyTree(
   if (options.trackDepth) {
     for (const [key, pkg] of resolved) {
       const dependencies = new Set<string>()
-      for (const reqKey of requestsByPackage.get(key) ?? []) {
+      for (const reqKey of requestsByPackage.get(key) || []) {
         const dependency = resolvedRequests.get(reqKey)
         if (dependency) dependencies.add(dependency)
       }

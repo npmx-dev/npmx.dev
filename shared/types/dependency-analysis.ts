@@ -205,9 +205,6 @@ export interface VulnerabilityTreeResult {
   totalCounts: VulnerabilityCounts
 }
 
-/**
- * A resolved package in the dependency tree, listed once however many dependents it has
- */
 interface DependencyTreePackage {
   name: string
   version: string
@@ -248,4 +245,19 @@ export interface DirectDeprecatedDependency {
 export interface DirectDependencyHealthResult {
   vulnerable: Record<string, DirectVulnerableDependency>
   deprecated: Record<string, DirectDeprecatedDependency>
+}
+
+export interface PackageHealth {
+  name: string
+  version: string
+  /** Unpacked size in bytes (0 when the registry does not report it) */
+  size: number
+  deprecated: string | null
+  vulnerabilities: VulnerabilitySummary[]
+}
+
+export interface PackagesHealthResult {
+  packages: PackageHealth[]
+  /** Number of packages that could not be checked (OSV query failed, invalid name or version) */
+  failedQueries: number
 }

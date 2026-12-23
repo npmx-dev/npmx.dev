@@ -2,20 +2,17 @@ import type { CanvasPoint, CanvasViewport } from '~/utils/dependency-tree-canvas
 
 const MIN_SCALE = 0.02
 const MAX_SCALE = 3
-/** Pointer travel, in pixels, before a press counts as a drag instead of a tap */
 const DRAG_THRESHOLD = 4
 
 interface CanvasViewportOptions {
   onTap: (point: CanvasPoint) => void
 }
 
-/** Pan (drag) and zoom (wheel, pinch) for a canvas, reporting presses that were not drags as taps. */
 export function useCanvasViewport(
   canvas: Readonly<Ref<HTMLCanvasElement | null>>,
   { onTap }: CanvasViewportOptions,
 ) {
   const viewport = shallowRef<CanvasViewport>({ x: 0, y: 0, scale: 1 })
-  /** True once the user has moved the canvas, so automatic fitting should stop */
   const hasMoved = shallowRef(false)
   const isDragging = shallowRef(false)
 
@@ -45,7 +42,6 @@ export function useCanvasViewport(
     hasMoved.value = true
   }
 
-  /** Center and spread of the pressed pointers: one finger pans, two fingers also zoom */
   function getGesture() {
     const [first, second] = pointers.values()
     if (!first) return null

@@ -143,7 +143,6 @@ describe('useColors', () => {
 function createStubbedElement() {
   const element = { style: { color: 'own' } } as unknown as HTMLElement
   vi.stubGlobal('window', {})
-  // Stands in for the browser resolving the color set on the element
   vi.stubGlobal('getComputedStyle', (target: HTMLElement) => ({
     color: `resolved(${target.style.color})`,
   }))

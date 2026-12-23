@@ -1,5 +1,5 @@
 import type { DependencyTreeResult } from '#shared/types/dependency-analysis'
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
 import { findMaxSatisfying } from 'verkit'
 import { mapWithConcurrency } from '#shared/utils/async'
 import { encodePackageName, parseDependencyVersion } from '#shared/utils/npm'
@@ -7,7 +7,6 @@ import { fetchPackageVersions } from '~/utils/npm/package-versions'
 
 const TREE_FETCH_CONCURRENCY = 6
 
-/** Resolve declared ranges (or dist-tags) to exact versions, keyed by dependency name. */
 async function resolveVersions(dependencies: PackageJsonDependency[]) {
   const versionsByPackage = await fetchPackageVersions(dependencies.map(dep => dep.packageName))
 
@@ -17,16 +16,13 @@ async function resolveVersions(dependencies: PackageJsonDependency[]) {
     const { range } = parseDependencyVersion(dep.range)
     if (!data || !range) continue
 
-    const version = data.distTags[range] ?? findMaxSatisfying(data.versions, range)
+    const version = data.distTags[range] || findMaxSatisfying(data.versions, range)
     if (version) resolved.set(dep.name, version)
   }
   return resolved
 }
 
-/**
- * Progressively fetch the analyzed dependency tree of each registry dependency.
- * Trees are keyed by dependency name; `null` marks a dependency that could not be analyzed.
- */
+/** Trees by dependency name; `null` when a dependency could not be analyzed */
 export function useDependencyTrees(dependencies: MaybeRefOrGetter<PackageJsonDependency[]>) {
   const trees = shallowRef<ReadonlyMap<string, DependencyTreeResult | null>>(new Map())
 

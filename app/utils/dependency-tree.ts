@@ -1,9 +1,24 @@
-import type { DependencyTreeResult, VulnerabilitySummary } from '#shared/types/dependency-analysis'
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import type { VulnerabilitySummary } from '#shared/types/dependency-analysis'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
 
-/** Layout distances, in unscaled canvas pixels */
 export const TREE_COLUMN_WIDTH = 340
 export const TREE_ROW_HEIGHT = 24
+
+interface ResolvedPackage {
+  id?: string
+  name: string
+  version: string | null
+  size: number
+  nonRegistry?: boolean
+  dependencies: string[]
+}
+
+export interface ResolvedTree {
+  /** Starts with the direct dependency itself */
+  packages: ResolvedPackage[]
+  vulnerablePackages: { name: string; version: string; vulnerabilities: VulnerabilitySummary[] }[]
+  deprecatedPackages: { name: string; version: string; message: string }[]
+}
 
 export interface DependencyTreeNode {
   id: string
@@ -49,10 +64,6 @@ function createNode(
   return node
 }
 
-/**
- * Mark a package, its repeats and everything that leads to any of them.
- * Marked nodes are skipped, so dependency cycles end.
- */
 function markVulnerablePaths(
   node: DependencyTreeNode,
   repeats: ReadonlyMap<DependencyTreeNode, DependencyTreeNode[]>,
@@ -62,22 +73,18 @@ function markVulnerablePaths(
     if (current.hasVulnerablePath) continue
     current.hasVulnerablePath = true
     if (current.parent) queue.push(current.parent)
-    queue.push(...(repeats.get(current) ?? []))
+    queue.push(...(repeats.get(current) || []))
   }
 }
 
-function addResolvedTree(
-  root: DependencyTreeNode,
-  dep: PackageJsonDependency,
-  tree: DependencyTreeResult,
-) {
+function addResolvedTree(root: DependencyTreeNode, dep: PackageJsonDependency, tree: ResolvedTree) {
   const vulnerabilities = new Map(
     tree.vulnerablePackages.map(pkg => [`${pkg.name}@${pkg.version}`, pkg.vulnerabilities]),
   )
   const deprecations = new Map(
     tree.deprecatedPackages.map(pkg => [`${pkg.name}@${pkg.version}`, pkg.message]),
   )
-  const packages = new Map(tree.packages.map(pkg => [`${pkg.name}@${pkg.version}`, pkg]))
+  const packages = new Map(tree.packages.map(pkg => [pkg.id || `${pkg.name}@${pkg.version}`, pkg]))
   const expanded = new Map<string, DependencyTreeNode>()
   const repeats = new Map<DependencyTreeNode, DependencyTreeNode[]>()
 
@@ -89,6 +96,7 @@ function addResolvedTree(
     const original = expanded.get(key)
     if (!pkg || original === parent) continue
     const isDirect = parent === root
+    const release = `${pkg.name}@${pkg.version}`
 
     const node = createNode({
       id: isDirect ? dep.name : `${original ? parent.id : dep.name}>${key}`,
@@ -96,8 +104,9 @@ function addResolvedTree(
       version: pkg.version,
       range: isDirect ? dep.range : null,
       size: pkg.size,
-      deprecated: deprecations.get(key) ?? null,
-      vulnerabilities: vulnerabilities.get(key) ?? [],
+      status: pkg.nonRegistry ? 'non-registry' : 'resolved',
+      deprecated: deprecations.get(release) || null,
+      vulnerabilities: vulnerabilities.get(release) || [],
       parent,
     })
 
@@ -115,14 +124,11 @@ function addResolvedTree(
     if (node.vulnerabilities.length > 0) markVulnerablePaths(node, repeats)
     node.children.sort((a, b) => a.name.localeCompare(b.name))
     if (node.children.length === 0) continue
-    for (const repeat of repeats.get(node) ?? []) repeat.expandedId = node.id
+    for (const repeat of repeats.get(node) || []) repeat.expandedId = node.id
   }
 }
 
-/**
- * Give every leaf its own row and center dependents on their dependencies.
- * Returns the nodes depth-first, so nodes of equal depth are ordered top to bottom.
- */
+/** Returns the nodes depth-first, so nodes of equal depth are ordered top to bottom */
 function layoutTree(root: DependencyTreeNode): DependencyTreeNode[] {
   const nodes: DependencyTreeNode[] = []
   let nextRow = 0
@@ -140,14 +146,10 @@ function layoutTree(root: DependencyTreeNode): DependencyTreeNode[] {
   return nodes
 }
 
-/**
- * Build the positioned tree of a package.json. The first node is the root.
- * Dependencies missing from `trees` are still pending; a `null` tree could not be analyzed.
- */
 export function buildDependencyTree(
   rootName: string,
   dependencies: PackageJsonDependency[],
-  trees: ReadonlyMap<string, DependencyTreeResult | null>,
+  trees: ReadonlyMap<string, ResolvedTree | null>,
 ): DependencyTreeNode[] {
   const root = createNode({ id: '', name: rootName })
 
@@ -170,7 +172,6 @@ export function buildDependencyTree(
   return layoutTree(root)
 }
 
-/** Copy a tree without the branches that have no vulnerable packages, closing the gaps they leave */
 export function pickVulnerableBranches(root: DependencyTreeNode): DependencyTreeNode[] {
   function copy(node: DependencyTreeNode, parent: DependencyTreeNode | null): DependencyTreeNode {
     const result = createNode({ ...node, parent, children: [] })
@@ -181,7 +182,6 @@ export function pickVulnerableBranches(root: DependencyTreeNode): DependencyTree
   }
 
   const nodes = layoutTree(copy(root, null))
-  // Repeats have nothing to link to once all dependencies of the expanded node are left out
   const expandedIds = new Set(nodes.filter(node => node.children.length > 0).map(node => node.id))
   for (const node of nodes) {
     if (node.expandedId !== null && !expandedIds.has(node.expandedId)) node.expandedId = null

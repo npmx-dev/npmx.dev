@@ -366,6 +366,9 @@ importers:
       algoliasearch:
         specifier: 5.68.0
         version: 5.68.0
+      confbox:
+        specifier: 0.3.2
+        version: 0.3.2
       defu:
         specifier: 6.1.7
         version: 6.1.7

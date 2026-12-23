@@ -6,7 +6,6 @@ export interface CanvasPoint {
   y: number
 }
 
-/** Maps tree coordinates to the screen: `screen = tree * scale + offset` */
 export interface CanvasViewport extends CanvasPoint {
   scale: number
 }
@@ -16,7 +15,6 @@ interface CanvasSize {
   height: number
 }
 
-/** CSS colors the tree is drawn with, for `useResolvedColors` */
 export const TREE_COLORS = {
   fg: 'var(--fg)',
   fgMuted: 'var(--fg-muted)',
@@ -37,7 +35,6 @@ interface DrawOptions extends CanvasSize {
   fontFamily: string
   selectedId: string | null
   hoveredId: string | null
-  /** Length of the line from the selected package to its card, in screen pixels */
   connectorLength: number
 }
 
@@ -60,18 +57,15 @@ const REPEAT_ICON_VIEWBOX = 24
 /** Label characters the icon takes the place of, including the gap before it */
 const REPEAT_ICON_LENGTH = 2
 
-/** Smallest scale used to fit a tree; larger trees start centered on the root instead */
 const MIN_FIT_SCALE = 0.25
 const FIT_PADDING = 32
 const HIT_RADIUS = 10
-/** Opacity of the branches leading to a highlighted package; their labels stay opaque */
 const PATH_ALPHA = 0.6
 
 function truncate(text: string, maxLength = MAX_NAME_LENGTH): string {
   return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text
 }
 
-/** Label geometry in tree coordinates */
 export function getLabel(node: DependencyTreeNode) {
   const name = truncate(node.name)
   const iconLength = node.expandedId === null ? 0 : REPEAT_ICON_LENGTH
@@ -81,12 +75,10 @@ export function getLabel(node: DependencyTreeNode) {
   const versionX = x + name.length * FONT_SIZE * GLYPH_RATIO
   const width = (name.length + version.length) * FONT_SIZE * GLYPH_RATIO
   const contentEnd = x + width + iconLength * FONT_SIZE * GLYPH_RATIO
-  // The icon is as large as the text and ends where its reserved space does
   const iconX = iconLength > 0 ? contentEnd - FONT_SIZE : null
   return { name, version, x, versionX, iconX, width, end: contentEnd + 6 }
 }
 
-/** Right edge of what is always drawn for a node; its outgoing edges start here. */
 function getNodeEnd(node: DependencyTreeNode): number {
   return node.parent ? getLabel(node).end : node.x
 }
@@ -120,7 +112,6 @@ export function fitTree(
   }
 }
 
-/** Find the package under a screen point; the root is not a package and never matches. */
 export function findNodeAt(
   nodes: DependencyTreeNode[],
   point: CanvasPoint,
@@ -212,7 +203,7 @@ function drawRepeatIcon(
   color: string,
 ) {
   // Path2D only exists in the browser, so it can't be created when this module is loaded
-  repeatIcon ??= new Path2D(REPEAT_ICON_PATH)
+  repeatIcon ||= new Path2D(REPEAT_ICON_PATH)
   ctx.save()
   ctx.translate(x, centerY - size / 2)
   ctx.scale(size / REPEAT_ICON_VIEWBOX, size / REPEAT_ICON_VIEWBOX)
@@ -225,7 +216,6 @@ function drawRepeatIcon(
 }
 
 interface DrawState extends DrawOptions {
-  /** Highlighted packages and their ancestors */
   pathIds: Set<string>
 }
 
@@ -261,11 +251,10 @@ function drawLabel(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, opti
   const { colors } = options
   const label = getLabel(node)
   const isActive = isHighlighted(node, options)
-  // Highlighted packages and their ancestors; opaque, as translucent text loses too much contrast
+  // Labels stay opaque, as translucent text loses too much contrast
   const isOnPath = options.pathIds.has(node.id)
   const isVulnerable = node.vulnerabilities.length > 0
 
-  // Each package on the path is red when anything below it is vulnerable
   let highlightColor: string
   if (node.hasVulnerablePath) {
     highlightColor = isActive ? colors.labelErrorActive : colors.labelError
@@ -282,7 +271,6 @@ function drawLabel(ctx: CanvasRenderingContext2D, node: DependencyTreeNode, opti
   }
 }
 
-/** Draw what some labels have besides text: repeat icon, deprecation strikethrough, connector */
 function drawLabelExtras(
   ctx: CanvasRenderingContext2D,
   node: DependencyTreeNode,
@@ -335,7 +323,6 @@ export function drawDependencyTree(
     )
   }
 
-  // Branches leading to the highlighted packages go over the others
   const pathIds = getPathIds(nodes, options)
   if (pathIds.size > 0) {
     ctx.lineWidth = 1.5 / scale

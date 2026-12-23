@@ -2,7 +2,7 @@ import type {
   DependencyTreeResult,
   PackageVulnerabilityInfo,
 } from '#shared/types/dependency-analysis'
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
 import { describe, expect, it } from 'vite-plus/test'
 import {
   TREE_COLUMN_WIDTH,
@@ -26,7 +26,6 @@ function dependency(
   }
 }
 
-/** Build a tree from `[name, parent]` edges; every package is at version 1.0.0. */
 function tree(
   edges: Array<[string, string | null]>,
   vulnerable: string[] = [],
@@ -226,7 +225,7 @@ describe('packages with several dependents', () => {
 
     const picked = pickVulnerableBranches(nodes[0]!)
     expect(picked).toHaveLength(nodes.length - 1)
-    const expandedIds = picked.flatMap(node => node.expandedId ?? [])
+    const expandedIds = picked.flatMap(node => node.expandedId || [])
     expect(expandedIds).toHaveLength(2)
     expect(picked.map(node => node.id)).toEqual(expect.arrayContaining(expandedIds))
   })
