@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 interface FetchOptions {
   baseURL?: string
-  params?: Record<string, unknown>
+  query?: Record<string, unknown>
 }
 
 interface PackumentFixture {
@@ -78,6 +78,50 @@ async function usePackageComparisonInComponent(packageNames: string[]) {
   }
 }
 
+function stubVulnerabilities(name: string, vulnerabilities: () => Promise<unknown>) {
+  vi.stubGlobal(
+    '$fetch',
+    vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
+      const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
+      if (fullUrl.startsWith('/api/registry/packument/')) {
+        return Promise.resolve(
+          trimmedPackument(
+            {
+              'name': name,
+              'dist-tags': { latest: '1.0.0' },
+              'versions': {
+                '1.0.0': { dependencies: { dep: '^1.0.0' }, dist: { unpackedSize: 1000 } },
+              },
+            },
+            options?.query?.version,
+          ),
+        )
+      }
+      if (fullUrl.startsWith('/api/registry/vulnerabilities/')) {
+        return vulnerabilities()
+      }
+      return Promise.resolve(null)
+    }),
+  )
+}
+
+function vulnerabilityResult(
+  name: string,
+  totalPackages: number,
+  failedQueries: number,
+  totalCounts = { total: 0, critical: 0, high: 0, moderate: 0, low: 0 },
+) {
+  return {
+    package: name,
+    version: '1.0.0',
+    vulnerablePackages: [],
+    deprecatedPackages: [],
+    totalPackages,
+    failedQueries,
+    totalCounts,
+  }
+}
+
 describe('usePackageComparison', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -104,7 +148,7 @@ describe('usePackageComparison', () => {
         vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
           if (fullUrl.startsWith('/api/registry/packument/')) {
-            return Promise.resolve(trimmedPackument(registryData, options?.params?.version))
+            return Promise.resolve(trimmedPackument(registryData, options?.query?.version))
           }
           return Promise.resolve(null)
         }),
@@ -149,7 +193,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 10000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -189,7 +233,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 5000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -226,7 +270,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 5000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -263,7 +307,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 1000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -308,7 +352,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 1000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -349,7 +393,7 @@ describe('usePackageComparison', () => {
                   '1.0.0': { dist: { unpackedSize: 1000 } },
                 },
               },
-              options?.params?.version,
+              options?.query?.version,
             ),
           )
         }
@@ -400,7 +444,7 @@ describe('usePackageComparison', () => {
                   '1.0.0': { dist: { unpackedSize: 1000 } },
                 },
               },
-              options?.params?.version,
+              options?.query?.version,
             ),
           )
         }
@@ -447,7 +491,7 @@ describe('usePackageComparison', () => {
                     '2.0.0': { dist: { unpackedSize: 20000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -510,7 +554,7 @@ describe('usePackageComparison', () => {
                     '2.0.0': { dist: { unpackedSize: 20000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -564,7 +608,7 @@ describe('usePackageComparison', () => {
                     '2.0.0-beta.1': { dist: { unpackedSize: 20000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -601,7 +645,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 10000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -618,6 +662,87 @@ describe('usePackageComparison', () => {
       expect(packagesData.value[0]).toBeNull()
       // No install size request for a package that could not be resolved
       expect(requestedUrls.some(url => url.includes('/api/registry/install-size/'))).toBe(false)
+    })
+  })
+
+  describe('vulnerabilities facet', () => {
+    it('treats a failed vulnerabilities fetch as unknown', async () => {
+      stubVulnerabilities('vulns-fetch-failed', () => Promise.reject(new Error('boom')))
+
+      const { packagesData, status, getFacetValues } = await usePackageComparisonInComponent([
+        'vulns-fetch-failed',
+      ])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      // a dropped package would also have no vulnerabilities, so pin that it's still there
+      expect(packagesData.value[0]?.package.name).toBe('vulns-fetch-failed')
+      expect(packagesData.value[0]?.vulnerabilities).toBeUndefined()
+      expect(getFacetValues('vulnerabilities')[0]).toBeNull()
+    })
+
+    it('treats a scan where every query failed as unknown', async () => {
+      stubVulnerabilities('vulns-all-failed', () =>
+        Promise.resolve(vulnerabilityResult('vulns-all-failed', 3, 3)),
+      )
+
+      const { packagesData, status, getFacetValues } = await usePackageComparisonInComponent([
+        'vulns-all-failed',
+      ])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      expect(packagesData.value[0]?.package.name).toBe('vulns-all-failed')
+      expect(packagesData.value[0]?.vulnerabilities).toBeUndefined()
+      expect(getFacetValues('vulnerabilities')[0]).toBeNull()
+    })
+
+    it('maps the counts of a partially failed scan', async () => {
+      stubVulnerabilities('vulns-partial', () =>
+        Promise.resolve(
+          vulnerabilityResult('vulns-partial', 3, 1, {
+            total: 3,
+            critical: 1,
+            high: 2,
+            moderate: 0,
+            low: 0,
+          }),
+        ),
+      )
+
+      const { packagesData, status, getFacetValues } = await usePackageComparisonInComponent([
+        'vulns-partial',
+      ])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      expect(packagesData.value[0]?.vulnerabilities).toEqual({
+        count: 3,
+        severity: { critical: 1, high: 2, moderate: 0, low: 0 },
+      })
+      expect(getFacetValues('vulnerabilities')[0]).toMatchObject({ raw: 3, status: 'bad' })
+    })
+
+    it('maps a clean scan to zero vulnerabilities', async () => {
+      stubVulnerabilities('vulns-clean', () =>
+        Promise.resolve(vulnerabilityResult('vulns-clean', 3, 0)),
+      )
+
+      const { packagesData, status, getFacetValues } = await usePackageComparisonInComponent([
+        'vulns-clean',
+      ])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      expect(packagesData.value[0]?.vulnerabilities).toEqual({
+        count: 0,
+        severity: { critical: 0, high: 0, moderate: 0, low: 0 },
+      })
+      expect(getFacetValues('vulnerabilities')[0]).toMatchObject({ raw: 0, status: 'good' })
     })
   })
 
@@ -642,7 +767,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 1000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }

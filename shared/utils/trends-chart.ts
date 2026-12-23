@@ -2,10 +2,6 @@
 
 import type { TextAlign, Theme as VueDataUiTheme } from 'vue-data-ui'
 import type { VueUiXyConfig, VueUiXyDatasetItem } from 'vue-data-ui/vue-ui-xy'
-import { OKLCH_NEUTRAL_FALLBACK, lightenOklch } from '~/utils/colors'
-import { getFrameworkColor, isListedFramework } from '~/utils/frameworks'
-import { applyEllipsis } from '~/utils/charts'
-import { applyDataPipeline, DEFAULT_PREDICTION_POINTS } from '~/utils/chart-data-prediction'
 import type {
   ChartTimeGranularity,
   DailyDataPoint,
@@ -14,6 +10,10 @@ import type {
   WeeklyDataPoint,
   YearlyDataPoint,
 } from '~/types/chart'
+import { applyDataPipeline, DEFAULT_PREDICTION_POINTS } from '~/utils/chart-data-prediction'
+import { applyEllipsis } from '~/utils/charts'
+import { OKLCH_NEUTRAL_FALLBACK, lightenOklch } from '~/utils/colors'
+import { getFrameworkColor, isListedFramework } from '~/utils/frameworks'
 
 type TrendMetricId = 'downloads' | 'likes' | 'contributors'
 

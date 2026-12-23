@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useElementSize } from '@vueuse/core'
+import { useTooltipPosition } from 'vue-data-ui/composables'
+import { adaptColorToBackground } from 'vue-data-ui/utils'
 import {
   VueUiHeatmap,
   type VueUiHeatmapCell,
@@ -8,14 +11,11 @@ import {
   type VueUiHeatmapRow,
   type VueUiHeatmapSvgSlotProps,
 } from 'vue-data-ui/vue-ui-heatmap'
-import { useTooltipPosition } from 'vue-data-ui/composables'
-import { adaptColorToBackground } from 'vue-data-ui/utils'
-import { addDays, parseIsoDate, toIsoDate } from '~/utils/date'
-import { applyBlocklistCorrection } from '~/utils/download-anomalies'
-import { downloadFileLink } from '~/utils/download'
 import { useCopyChartPng } from '~/composables/useCopyChartPng'
-import { useElementSize } from '@vueuse/core'
 import { sanitise, copyAltTextFromDownloadsHeatmap, CHART_ANNOTATOR_SLOTS } from '~/utils/charts'
+import { addDays, parseIsoDate, toIsoDate } from '~/utils/date'
+import { downloadFileLink } from '~/utils/download'
+import { applyBlocklistCorrection } from '~/utils/download-anomalies'
 
 type DailyDataPoint = {
   day: string

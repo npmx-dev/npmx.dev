@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
+import { computed } from 'vue'
 
 const props = defineProps<{
   svg: VueUiXySvgSlotProps['svg']

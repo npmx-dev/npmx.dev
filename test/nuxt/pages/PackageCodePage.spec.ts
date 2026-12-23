@@ -1,7 +1,10 @@
-import { nextTick, type Component } from 'vue'
-import { createError, getQuery } from 'h3'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended, mockNuxtImport, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { nextTick, type Component } from 'vue'
+
+function getQuery(event: { url: URL }): Record<string, string> {
+  return Object.fromEntries(event.url.searchParams)
+}
 
 const fetchFileContent = vi.fn()
 

@@ -1,8 +1,7 @@
+import type { PackumentLicense } from '#shared/types/npm-registry'
 import { getLatestVersion } from 'fast-npm-meta'
-import { createError } from 'h3'
 import validatePackageName from 'validate-npm-package-name'
 import { isValid } from 'verkit'
-import type { PackumentLicense } from '#shared/types/npm-registry'
 
 /**
  * Encode package name for URL usage.
@@ -33,19 +32,16 @@ export async function fetchLatestVersion(name: string): Promise<string | null> {
 }
 
 /**
- * Validate an npm package name and throw an HTTP error if invalid.
+ * Validate an npm package name and return an error message if invalid, or `null` if valid.
  * Uses validate-npm-package-name to check against npm naming rules.
  */
-export function assertValidPackageName(name: string): void {
+export function getInvalidPackageNameError(name: string): string | null {
   const result = validatePackageName(name)
   if (!result.validForNewPackages && !result.validForOldPackages) {
     const errors = [...(result.errors ?? []), ...(result.warnings ?? [])]
-    throw createError({
-      // TODO: throwing 404 rather than 400 as it's cacheable
-      statusCode: 404,
-      message: `Invalid package name: ${errors[0] ?? 'unknown error'}`,
-    })
+    return `Invalid package name: ${errors[0] ?? 'unknown error'}`
   }
+  return null
 }
 
 /**

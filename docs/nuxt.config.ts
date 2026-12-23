@@ -1,5 +1,6 @@
 export default defineNuxtConfig({
   extends: ['docus'],
+  nitroLegacy: true,
   css: ['~/assets/css/main.css'],
   llms: {
     domain: 'https://docs.npmx.dev',

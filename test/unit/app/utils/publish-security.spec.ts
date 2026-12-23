@@ -62,7 +62,7 @@ describe('detectSecurityDowngradeForVersion', () => {
       downgradedTrustedPublisher: false,
       trustedVersion: '1.0.0',
       trustedPublishedAt: '2026-01-01T00:00:00.000Z',
-      trustedTrustLevel: 'trustedPublisher',
+      trustedTrustLevel: 'trustedPublisherWithProvenance',
     })
   })
 
@@ -86,11 +86,11 @@ describe('detectSecurityDowngradeForVersion', () => {
     expect(result).toEqual({
       downgradedVersion: '1.0.1',
       downgradedPublishedAt: '2026-01-02T00:00:00.000Z',
-      downgradedTrustLevel: 'none',
+      downgradedTrustLevel: 'trustedPublisher',
       downgradedTrustedPublisher: true,
       trustedVersion: '1.0.0',
       trustedPublishedAt: '2026-01-01T00:00:00.000Z',
-      trustedTrustLevel: 'trustedPublisher',
+      trustedTrustLevel: 'trustedPublisherWithProvenance',
     })
   })
 

@@ -1,8 +1,10 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { SkillNameSchema } from '#shared/schemas/skills'
-
 import {
   CACHE_MAX_AGE_ONE_HOUR,
   CACHE_MAX_AGE_ONE_YEAR,
@@ -23,7 +25,7 @@ const CACHE_VERSION = 1
  * - /skills/vue/v/3.4.0/my-skill/refs/guide.md  → supporting file (raw)
  * - /skills/@scope/pkg/v/1.0.0                  → scoped package
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const pkgParam = getRouterParam(event, 'pkg')
     if (!pkgParam) {
@@ -47,7 +49,10 @@ export default defineCachedEventHandler(
 
       // Set cache headers: 1 year for versioned, 1 hour for latest
       if (isVersioned) {
-        setHeader(event, 'Cache-Control', `public, max-age=${CACHE_MAX_AGE_ONE_YEAR}, immutable`)
+        event.res.headers.set(
+          'Cache-Control',
+          `public, max-age=${CACHE_MAX_AGE_ONE_YEAR}, immutable`,
+        )
       }
 
       if (rest.length === 0) {
@@ -105,7 +110,7 @@ async function handleSkillContent(
 }
 
 async function handleSkillFile(
-  event: H3Event,
+  event: RequestEvent,
   packageName: string,
   version: string,
   skillName: string,
@@ -138,7 +143,7 @@ async function handleSkillFile(
       sh: 'text/x-shellscript',
       py: 'text/x-python',
     }
-    setHeader(event, 'Content-Type', contentTypes[ext] || 'text/plain')
+    event.res.headers.set('Content-Type', contentTypes[ext] || 'text/plain')
 
     return content
   } catch (error) {

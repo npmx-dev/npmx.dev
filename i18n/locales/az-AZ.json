@@ -619,14 +619,8 @@
     },
     "security_downgrade": {
       "title": "Etibar azalması",
-      "description_to_none_provenance": "Bu versiya {provenance} olmadan dərc edilib.",
-      "description_to_none_trustedPublisher": "Bu versiya {trustedPublishing} olmadan dərc edilib.",
-      "description_to_provenance_trustedPublisher": "Bu versiya {provenance} istifadə edir, lakin {trustedPublishing} yox.",
-      "description_to_trustedPublisher_without_provenance": "Bu versiya {trustedPublishing} üsulu ilə, lakin {provenance} olmadan dərc edilib.",
       "fallback_install_provenance": "Quraşdırma əmrləri {version} versiyasına sabitlənib — mənşəsi olan son versiya.",
-      "fallback_install_trustedPublisher": "Quraşdırma əmrləri {version} versiyasına sabitlənib — etibarlı nəşrçi olan son versiya.",
-      "provenance_link_text": "mənşə",
-      "trusted_publishing_link_text": "etibarlı nəşr"
+      "fallback_install_trustedPublisher": "Quraşdırma əmrləri {version} versiyasına sabitlənib — etibarlı nəşrçi olan son versiya."
     },
     "keywords_title": "Açar sözlər",
     "compatibility": "Uyğunluq",
@@ -693,8 +687,6 @@
       "load_more": "Daha çox yüklə",
       "load_error": "Zaman xətti yüklənə bilmədi. Bir az sonra yenidən cəhd edin.",
       "no_stable_versions": "Göstəriləcək stabil versiya yoxdur. Ön buraxılışları daxil etmək üçün “yalnız stabil” seçimini söndürün.",
-      "size_increase": "Quraşdırma həcmi {percent}% artıb ({size})",
-      "size_decrease": "Quraşdırma həcmi {percent}% azalıb ({size})",
       "dep_increase": "{count} asılılıq əlavə edilib | {count} asılılıq əlavə edilib",
       "dep_decrease": "{count} asılılıq silinib | {count} asılılıq silinib",
       "license_change": "Lisenziya dəyişib: {from} → {to}",
