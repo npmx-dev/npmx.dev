@@ -6,6 +6,7 @@ const meta = {
   component: Sponsors,
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/sponsors' },
   },
   decorators: [pageDecorator],
 } satisfies Meta<typeof Sponsors>

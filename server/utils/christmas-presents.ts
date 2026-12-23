@@ -4,6 +4,7 @@ import type {
   MerryChristmasPresent,
 } from '#shared/schemas/christmas'
 import { randomBytes } from 'node:crypto'
+import { $fetch } from 'ofetch'
 import * as v from 'valibot'
 import {
   MerryChristmasGiftPageSchema,

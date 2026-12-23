@@ -35,6 +35,9 @@ const config: KnipConfig = {
         '@composable-vite-pwa/workbox-window',
         '@vueuse/shared',
         '@nuxt/devtools',
+        'lru-cache',
+        // Imported by nuxt-og-image's virtual Nitro modules from the project root.
+        'mocked-exports',
       ],
       ignoreUnresolved: ['#oauth/config'],
       ignoreFiles: ['app/components/UserCombobox.vue'],

@@ -1,4 +1,5 @@
 import type { FetchLike } from 'forges'
+import type { $fetch } from 'ofetch'
 import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
 import type { ProviderId, RepoRef } from '#shared/utils/git-providers'
 import { createForgeProvider, forgeWeb, toForgeRepoRef } from '#shared/utils/forges'

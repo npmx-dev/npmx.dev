@@ -1,4 +1,5 @@
 import type { EvolutionOptions } from '~/types/chart'
+import { $fetch } from 'ofetch'
 import { mapWithConcurrency } from '#shared/utils/async'
 import {
   buildDailyEvolution,

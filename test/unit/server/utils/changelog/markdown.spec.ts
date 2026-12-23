@@ -538,7 +538,7 @@ describe('Turn plaintext #isssue/#pr, !pr, @account & commmit into links', () =>
 
       const result = renderer(markdown)
       expect(result.html).toBe(
-        '<p><a href="https://github.com/test-owner/test-repo/issues/2869" rel="nofollow noreferrer noopener" target="_blank">#2869</a> hello</p>\n<p>  <a href="https://github.com/test-owner/test-repo/issues/2717" rel="nofollow noreferrer noopener" target="_blank">#2717</a> world</p>\n',
+        '<p><a href="https://github.com/test-owner/test-repo/issues/2869" rel="nofollow noreferrer noopener" target="_blank">#2869</a> hello</p>\n<p><a href="https://github.com/test-owner/test-repo/issues/2717" rel="nofollow noreferrer noopener" target="_blank">#2717</a> world</p>\n',
       )
     })
 

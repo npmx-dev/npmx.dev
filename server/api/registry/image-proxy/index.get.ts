@@ -1,5 +1,4 @@
-import { Readable } from 'node:stream'
-import { createError, getQuery, setResponseHeaders, sendStream } from 'h3'
+import { createError, defineHandler, getQuery, isNuxtError, useRuntimeConfig } from 'nuxt/server'
 import {
   isAllowedImageUrl,
   resolveAndValidateHost,
@@ -35,7 +34,7 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
  *
  * Resolves: https://github.com/npmx-dev/npmx.dev/issues/1138
  */
-export default defineEventHandler(async event => {
+export default defineHandler(async event => {
   const query = getQuery(event)
   const rawUrl = query.url
   const url = (Array.isArray(rawUrl) ? rawUrl[0] : rawUrl) as string | undefined
@@ -189,53 +188,38 @@ export default defineEventHandler(async event => {
       })
     }
 
-    // Do not forward upstream Content-Length since we may truncate the stream
-    // at MAX_SIZE, which would cause a mismatch with the declared length.
-    setResponseHeaders(event, {
-      'Content-Type': contentType,
-      'Cache-Control': `public, max-age=${CACHE_MAX_AGE_ONE_DAY}, s-maxage=${CACHE_MAX_AGE_ONE_DAY}`,
-      // Security headers - prevent content sniffing and restrict usage
-      'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
-    })
-
     // Stream the response with a size limit to prevent memory exhaustion.
-    // Uses pipe-based backpressure so the upstream pauses when the consumer is slow.
     let bytesRead = 0
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const upstream = Readable.fromWeb(response.body as any)
-    const limited = new Readable({
-      read() {
-        // Resume the upstream when the consumer is ready for more data
-        upstream.resume()
+    const limiter = new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        bytesRead += chunk.byteLength
+        if (bytesRead > MAX_SIZE) {
+          controller.error(new Error('Image too large'))
+          return
+        }
+        controller.enqueue(chunk)
       },
     })
 
-    upstream.on('data', (chunk: Buffer) => {
-      bytesRead += chunk.length
-      if (bytesRead > MAX_SIZE) {
-        upstream.destroy()
-        limited.destroy(new Error('Image too large'))
-      } else {
-        // Respect backpressure: if push() returns false, pause the upstream
-        // until the consumer calls read() again
-        if (!limited.push(chunk)) {
-          upstream.pause()
-        }
-      }
+    // Do not forward upstream Content-Length since we may truncate the stream
+    // at MAX_SIZE, which would cause a mismatch with the declared length.
+    return new Response(response.body.pipeThrough(limiter), {
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': `public, max-age=${CACHE_MAX_AGE_ONE_DAY}, s-maxage=${CACHE_MAX_AGE_ONE_DAY}`,
+        // Security headers - prevent content sniffing and restrict usage
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
+      },
     })
-    upstream.on('end', () => limited.push(null))
-    upstream.on('error', (err: Error) => limited.destroy(err))
-
-    return sendStream(event, limited)
   } catch (error: unknown) {
-    // Re-throw H3 errors
-    if (error && typeof error === 'object' && 'statusCode' in error) {
+    // Re-throw H3/Nuxt errors
+    if (isNuxtError(error)) {
       throw error
     }
 
     throw createError({
-      statusCode: 502,
+      status: 502,
       message: 'Failed to proxy image.',
     })
   }

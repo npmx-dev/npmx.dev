@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from './test-utils'
+import { expect, test } from './test-utils.ts'
 
 /**
  * The package page skeleton has to reserve the same header space as the real

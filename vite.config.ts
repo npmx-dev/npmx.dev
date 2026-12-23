@@ -12,7 +12,7 @@ const rootDir = import.meta.dirname
  */
 function liveDollarFetch() {
   const CLIENT_BINDING_RE =
-    /export const \$fetch = \/\*#__PURE__\*\/ \(\(\) => globalThis\.\$fetch \|\|= _\$fetch\.create\(\{ baseURL: baseURL\(\) \}\)\)\(\)/
+    /export const \$fetch = (?:import\.meta\.test \? globalThis\.\$fetch \|\| _\$fetch\.create\(\{\}(?:, \{ fetch \})?\) : \/\*#__PURE__\*\/ _\$fetch\.create\(\{\}(?:, \{ fetch \})?\)|\/\*#__PURE__\*\/ \(\(\) => globalThis\.\$fetch \|\|= _\$fetch\.create\(\{ baseURL: baseURL\(\) \}\)\)\(\))/
   const SERVER_BINDING_RE = /export const \$fetch = globalThis\.\$fetch/
   const RESOLVE_GLOBAL = `new Proxy(function () {}, {
   apply: (_target, _thisArg, args) => globalThis.$fetch(...args),
@@ -27,7 +27,7 @@ function liveDollarFetch() {
         return code.replace(
           CLIENT_BINDING_RE,
           `export const $fetch = /*#__PURE__*/ (() => {
-  globalThis.$fetch ||= _$fetch.create({ baseURL: baseURL() })
+  globalThis.$fetch ||= _$fetch.create({})
   return ${RESOLVE_GLOBAL}
 })()`,
         )
@@ -52,7 +52,8 @@ export default defineConfig({
         command: 'node scripts/check-vite-plus-pins.ts',
       },
       'generate:lexicons': {
-        command: 'lex build --lexicons lexicons --out shared/types/lexicons --clear',
+        command:
+          'lex build --lexicons lexicons --out shared/types/lexicons --import-ext .ts --clear',
       },
       'generate:sprite': {
         command: 'node scripts/generate-file-tree-sprite.ts',
@@ -285,7 +286,6 @@ export default defineConfig({
                   },
                   experimental: {
                     payloadExtraction: false,
-                    viteEnvironmentApi: false,
                   },
                   pwa: {
                     pwaAssets: { disabled: true },

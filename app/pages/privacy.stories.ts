@@ -6,6 +6,7 @@ const meta = {
   component: Privacy,
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/privacy' },
   },
   decorators: [pageDecorator],
 } satisfies Meta<typeof Privacy>

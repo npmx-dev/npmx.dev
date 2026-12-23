@@ -369,12 +369,10 @@ export function renderToRawHtml({
   // While marky-markdown handles these gracefully, marked fails to recognize
   // the end of a code block if the closing fences are followed by unexpected whitespaces.
   const normalizedContent = markdownBody.replace(/^( {0,3}(?:`{3,}|~{3,}))\s*$/gm, '$1')
-  return (
-    frontmatterHtml +
-    ((markedInstance ?? marked).parse(normalizedContent, {
-      renderer,
-    }) as string)
-  )
+  const html = markedInstance
+    ? markedInstance.parse(normalizedContent, { renderer, async: false })
+    : marked.parse(normalizedContent, { renderer, async: false })
+  return frontmatterHtml + html
 }
 
 /// sanatizer
