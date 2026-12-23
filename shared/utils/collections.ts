@@ -1,7 +1,16 @@
+import { isHandleString } from '@atproto/lex'
 import * as v from 'valibot'
 import { PackageNameSchema } from '../schemas/package'
 import * as dev from '../types/lexicons/dev'
 import { NPMX_SITE } from './constants'
+
+/**
+ * What to use for an account in a URL: its handle if it can be looked up again, else its DID.
+ * Slingshot reports a handle that doesn't check out as `handle.invalid`.
+ */
+export function accountIdentifier({ did, handle }: { did: string; handle?: string }) {
+  return handle && isHandleString(handle) && handle !== 'handle.invalid' ? handle : did
+}
 
 export type CollectionSubject =
   | { kind: 'package'; packageName: string }

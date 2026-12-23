@@ -3,7 +3,7 @@ import * as v from 'valibot'
 import { describe, expect, it } from 'vite-plus/test'
 import { CollectionBodySchema } from '#shared/schemas/social'
 import * as dev from '#shared/types/lexicons/dev'
-import { parseSubjectRef } from '#shared/utils/collections'
+import { accountIdentifier, parseSubjectRef } from '#shared/utils/collections'
 import {
   collectionSubjectRef,
   MAX_COLLECTION_ITEMS,
@@ -13,6 +13,15 @@ import {
 const DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
 const RKEY = '3m5k5baifas2t'
 const COLLECTION_URI = collectionSubjectRef(DID, RKEY)
+
+describe('accountIdentifier', () => {
+  it('falls back to the DID when the handle cannot be looked up', () => {
+    expect(accountIdentifier({ did: DID, handle: 'npmx.dev' })).toBe('npmx.dev')
+    expect(accountIdentifier({ did: DID, handle: 'handle.invalid' })).toBe(DID)
+    expect(accountIdentifier({ did: DID, handle: 'Not available' })).toBe(DID)
+    expect(accountIdentifier({ did: DID })).toBe(DID)
+  })
+})
 
 describe('parseSubjectRef', () => {
   it('parses unscoped and scoped package refs', () => {

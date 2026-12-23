@@ -16,7 +16,7 @@ import { getCacheAdapter } from '#server/utils/cache/adapter'
 import * as com from '#shared/types/lexicons/com'
 import * as dev from '#shared/types/lexicons/dev'
 import { mapWithConcurrency } from '#shared/utils/async'
-import { parseSubjectRef } from '#shared/utils/collections'
+import { accountIdentifier, parseSubjectRef } from '#shared/utils/collections'
 import { CACHE_MAX_AGE_ONE_MINUTE, collectionSubjectRef } from '#shared/utils/constants'
 
 const HEADERS = { 'User-Agent': 'npmx' }
@@ -98,7 +98,7 @@ async function skipEmptyPages<T>(
 function toSummary(miniDoc: MiniDoc, rkey: string, stored: StoredRecord): CollectionSummary {
   return {
     ...toCollectionFields(miniDoc.did, rkey, stored.cid, stored.value),
-    handle: miniDoc.handle,
+    handle: accountIdentifier(miniDoc),
   }
 }
 

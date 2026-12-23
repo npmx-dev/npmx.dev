@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CollectionView } from '#shared/types/social'
+import { accountIdentifier } from '#shared/utils/collections'
 import {
   collectionPath,
   createCollection,
@@ -52,7 +53,10 @@ async function save(body: CollectionBody) {
   }
   await navigateTo({
     name: 'collections-identifier-rkey',
-    params: { identifier: user.value?.handle ?? created.did, rkey: created.rkey },
+    params: {
+      identifier: accountIdentifier({ did: created.did, handle: user.value?.handle }),
+      rkey: created.rkey,
+    },
   })
 }
 
