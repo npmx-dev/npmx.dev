@@ -359,15 +359,15 @@ import {
 // Server variant components must be imported directly to test the server-side render
 // The #components import automatically provides the client variant
 import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
+import AccountItem from '~/components/AccountItem.vue'
 import CommandPaletteComponent from '~/components/CommandPalette.client.vue'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
 import HeaderAccountMenuServer from '~/components/Header/AccountMenu.server.vue'
+import LinkedAccounts from '~/components/LinkedAccounts.vue'
 import DailyDownloadsHeatmap from '~/components/Package/DailyDownloadsHeatmap.vue'
 import PackageLikeCard from '~/components/Package/LikeCard.vue'
 import Likes from '~/components/Package/Likes.vue'
-import AccountItem from '~/components/AccountItem.vue'
-import LinkedAccounts from '~/components/LinkedAccounts.vue'
 import SizeDecrease from '~/components/Package/SizeDecrease.vue'
 import SizeIncrease from '~/components/Package/SizeIncrease.vue'
 import PackageTimelineChart from '~/components/Package/TimelineChart.vue'

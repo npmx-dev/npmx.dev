@@ -1,5 +1,5 @@
-import { getClaimsForHandle, type ClaimVerificationResult } from '@keytrace/claims'
 import type { KeytraceReverifyRequest, KeytraceReverifyResponse } from '#shared/types/keytrace'
+import { getClaimsForHandle, type ClaimVerificationResult } from '@keytrace/claims'
 import {
   getOptionalClaimField,
   mapPlatformToClaimType,

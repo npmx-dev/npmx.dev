@@ -1,11 +1,11 @@
-import { getClaimsForHandle, type ClaimVerificationResult } from '@keytrace/claims'
 import type { KeytraceProofMethod, KeytraceResponse } from '#shared/types/keytrace'
+import { getClaimsForHandle, type ClaimVerificationResult } from '@keytrace/claims'
+import { toProxiedImageUrl } from '#server/utils/image-proxy'
 import {
   getOptionalClaimField,
   mapKeytraceVerificationStatus,
   mapClaimTypeToPlatform,
 } from '#server/utils/keytrace'
-import { toProxiedImageUrl } from '#server/utils/image-proxy'
 import { getSafeHttpUrl } from '#shared/utils/url'
 
 function domainToDisplayName(domain: string): string {
