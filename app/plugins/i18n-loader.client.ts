@@ -16,7 +16,7 @@ export default defineNuxtPlugin({
     ) {
       // Wait for hydration to finish in the SSR locale (en-US) before switching,
       // avoiding hydration mismatches when the locale chunk resolves early.
-      nuxtApp.hook('app:mounted', () => {
+      nuxtApp.hooks.hookOnce('app:suspense:resolve', () => {
         void setLocale(settingsLocale)
       })
     }

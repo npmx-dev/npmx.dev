@@ -15,9 +15,14 @@ const mockNuxtApp = {
     locales: { value: [{ code: 'en-US' }, { code: 'nb-NO' }, { code: 'ar-EG' }] },
     setLocale: mockSetLocale,
   },
-  hook: vi.fn((name: string, fn: () => void) => {
-    hooks.set(name, fn)
-  }),
+  hooks: {
+    hookOnce: vi.fn((name: string, fn: () => void) => {
+      hooks.set(name, () => {
+        hooks.delete(name)
+        fn()
+      })
+    }),
+  },
 }
 
 vi.stubGlobal('defineNuxtPlugin', <T>(plugin: T) => plugin)
@@ -35,19 +40,23 @@ describe('i18n-loader.client plugin', () => {
     mockSelectedLocale = null
     mockCurrentLocale = 'en-US'
     mockSetLocale.mockClear()
-    mockNuxtApp.hook.mockClear()
+    mockNuxtApp.hooks.hookOnce.mockClear()
     hooks.clear()
   })
 
-  it('defers setLocale until app:mounted so hydration completes in the SSR locale', () => {
+  it('defers setLocale until app:suspense:resolve so hydration completes in the SSR locale', () => {
     mockSelectedLocale = 'nb-NO'
 
     plugin.setup(mockNuxtApp)
 
     expect(mockSetLocale).not.toHaveBeenCalled()
-    expect(mockNuxtApp.hook).toHaveBeenCalledWith('app:mounted', expect.any(Function))
+    expect(mockNuxtApp.hooks.hookOnce).toHaveBeenCalledWith(
+      'app:suspense:resolve',
+      expect.any(Function),
+    )
 
-    hooks.get('app:mounted')?.()
+    hooks.get('app:suspense:resolve')?.()
+    hooks.get('app:suspense:resolve')?.()
     expect(mockSetLocale).toHaveBeenCalledTimes(1)
     expect(mockSetLocale).toHaveBeenCalledWith('nb-NO')
   })
@@ -57,17 +66,17 @@ describe('i18n-loader.client plugin', () => {
 
     plugin.setup(mockNuxtApp)
 
-    expect(mockNuxtApp.hook).not.toHaveBeenCalled()
+    expect(mockNuxtApp.hooks.hookOnce).not.toHaveBeenCalled()
     expect(mockSetLocale).not.toHaveBeenCalled()
   })
 
   it('does not register a hook when the saved locale is unsupported or empty', () => {
     mockSelectedLocale = 'xx-YY'
     plugin.setup(mockNuxtApp)
-    expect(mockNuxtApp.hook).not.toHaveBeenCalled()
+    expect(mockNuxtApp.hooks.hookOnce).not.toHaveBeenCalled()
 
     mockSelectedLocale = null
     plugin.setup(mockNuxtApp)
-    expect(mockNuxtApp.hook).not.toHaveBeenCalled()
+    expect(mockNuxtApp.hooks.hookOnce).not.toHaveBeenCalled()
   })
 })
