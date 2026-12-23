@@ -78,6 +78,36 @@ function createPackument(
 }
 
 describe('transformPackument', () => {
+  it('includes the install size comparison version timestamp even when it is not recent', () => {
+    const packument = createPackument(
+      {
+        '8.6.19': createVersion('8.6.19'),
+        '9.1.22': createVersion('9.1.22'),
+        '9.1.23': createVersion('9.1.23'),
+        '10.6.10': createVersion('10.6.10'),
+        '10.6.11': createVersion('10.6.11'),
+        '11.0.0-alpha.5': createVersion('11.0.0-alpha.5'),
+        '11.0.0-alpha.6': createVersion('11.0.0-alpha.6'),
+      },
+      {
+        'created': '2026-01-01T00:00:00.000Z',
+        'modified': '2026-01-07T00:00:00.000Z',
+        '8.6.19': '2026-01-01T00:00:00.000Z',
+        '10.6.10': '2026-01-02T00:00:00.000Z',
+        '10.6.11': '2026-01-03T00:00:00.000Z',
+        '11.0.0-alpha.5': '2026-01-04T00:00:00.000Z',
+        '9.1.22': '2026-01-05T00:00:00.000Z',
+        '11.0.0-alpha.6': '2026-01-06T00:00:00.000Z',
+        '9.1.23': '2026-01-07T00:00:00.000Z',
+      },
+      '10.6.11',
+    )
+
+    const transformed = transformPackument(packument, '10.6.11')
+
+    expect(transformed.time['10.6.10']).toBe('2026-01-02T00:00:00.000Z')
+  })
+
   it('detects versions released through staged publishing', () => {
     const packument = createPackument(
       { '1.0.0': createStagedPublishVersion('1.0.0') },

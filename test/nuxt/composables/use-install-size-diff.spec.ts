@@ -1,3 +1,4 @@
+import { transformPackument } from '#shared/utils/packument'
 import { compare, isStable } from 'verkit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
@@ -128,6 +129,69 @@ describe('useInstallSizeDiff', () => {
 
       const { comparisonVersion } = useInstallSizeDiff('test', '2.0.0-beta.1', pkg, null)
       expect(comparisonVersion.value).toBeNull()
+    })
+
+    it('compares a prerelease against the previous prerelease of the same version', () => {
+      const pkg = createPackage('test', {
+        '9.1.22': '2026-01-01',
+        '10.6.11': '2026-01-02',
+        '11.0.0-alpha.5': '2026-01-03',
+        '11.0.0-alpha.6': '2026-01-04',
+      })
+
+      const { comparisonVersion } = useInstallSizeDiff('test', '11.0.0-alpha.6', pkg, null)
+      expect(comparisonVersion.value).toBe('11.0.0-alpha.5')
+    })
+
+    it('compares a patch release within its line, not against a recent backport of an older major', () => {
+      const pkg = createPackage('test', {
+        '8.6.19': '2026-01-01',
+        '9.1.22': '2026-01-02',
+        '10.6.10': '2026-01-03',
+        '10.6.11': '2026-01-04',
+      })
+
+      const { comparisonVersion } = useInstallSizeDiff('test', '10.6.11', pkg, null)
+      expect(comparisonVersion.value).toBe('10.6.10')
+    })
+
+    it('finds the comparison version through the slim packument transform', () => {
+      const time = {
+        'created': '2026-01-01T00:00:00.000Z',
+        'modified': '2026-01-07T00:00:00.000Z',
+        '8.6.19': '2026-01-01T00:00:00.000Z',
+        '10.6.10': '2026-01-02T00:00:00.000Z',
+        '10.6.11': '2026-01-03T00:00:00.000Z',
+        '11.0.0-alpha.5': '2026-01-04T00:00:00.000Z',
+        '9.1.22': '2026-01-05T00:00:00.000Z',
+        '11.0.0-alpha.6': '2026-01-06T00:00:00.000Z',
+        '9.1.23': '2026-01-07T00:00:00.000Z',
+      }
+      const versions = Object.fromEntries(
+        Object.keys(time)
+          .filter(version => version !== 'created' && version !== 'modified')
+          .map(version => [
+            version,
+            {
+              name: 'test',
+              version,
+              dist: { tarball: '' },
+            },
+          ]),
+      )
+      const slim = transformPackument(
+        {
+          _id: 'test',
+          name: 'test',
+          'dist-tags': { latest: '10.6.11' },
+          time,
+          versions,
+        } as Parameters<typeof transformPackument>[0],
+        '10.6.11',
+      )
+
+      const { comparisonVersion } = useInstallSizeDiff('test', '10.6.11', slim, null)
+      expect(comparisonVersion.value).toBe('10.6.10')
     })
   })
 
@@ -508,7 +572,7 @@ describe('useInstallSizeDiff', () => {
           )
         if (url.includes('/v/2.0.0-beta.2'))
           return Promise.resolve(
-            createInstallSize('my-pkg', { version: '2.0.0-beta.2', totalSize: 14000 }),
+            createInstallSize('my-pkg', { version: '2.0.0-beta.2', totalSize: 17000 }),
           )
         return Promise.resolve(createInstallSize('my-pkg', { version: '1.1.0', totalSize: 10000 }))
       })
@@ -517,11 +581,11 @@ describe('useInstallSizeDiff', () => {
       const { diff } = useInstallSizeDiff('my-pkg', version, pkg, null)
       await vi.waitFor(() => expect(diff.value?.currentSize).toBe(13000))
 
-      // Both prereleases compare against 1.1.0, so only the current version changes.
+      // beta.1 compares against 1.1.0, while beta.2 compares against beta.1.
       version.value = '2.0.0-beta.2'
 
-      await vi.waitFor(() => expect(diff.value?.currentSize).toBe(14000))
-      expect(diff.value?.comparisonVersion).toBe('1.1.0')
+      await vi.waitFor(() => expect(diff.value?.currentSize).toBe(17000))
+      expect(diff.value?.comparisonVersion).toBe('2.0.0-beta.1')
     })
 
     it('does not fetch when there is no comparison version', () => {
