@@ -57,6 +57,20 @@ describe('CollectionEditor', () => {
     expect(component.find('[role="alert"]').text()).toContain('64')
   })
 
+  it('says a package typed again is already in the collection', async () => {
+    const zod = packageSubjectRef('zod')
+    const component = await mountSuspended(CollectionEditor, {
+      props: {
+        initial: { name: 'x', items: [{ kind: 'package', subjectRef: zod, packageName: 'zod' }] },
+      },
+    })
+    component.findComponent(PackageTypeahead).vm.$emit('submit', 'zod', false)
+    await flushPromises()
+
+    expect(component.find('[role="alert"]').exists()).toBe(false)
+    expect(component.findAll('ol > li')).toHaveLength(1)
+  })
+
   it('waits for a pasted link before saving, and keeps what was typed meanwhile', async () => {
     const link = 'https://npmx.dev/collections/alice.test/3m5k5baifas2a'
     const uri = 'at://did:plc:alice/dev.npmx.collection/3m5k5baifas2a'

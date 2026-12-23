@@ -85,7 +85,8 @@ function addPackage(packageName: string) {
 // Free text only counts if it's an exact package match or a link, so typos don't become items.
 async function addFromText(text: string, exactMatch: boolean) {
   addError.value = ''
-  if (exactMatch) {
+  // The list leaves out what's already here, so the typeahead can't match it
+  if (exactMatch || packageNamesInCollection.value.includes(text)) {
     addPackage(text)
     return
   }
