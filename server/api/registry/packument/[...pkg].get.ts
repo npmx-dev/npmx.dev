@@ -1,5 +1,8 @@
-import { transformPackument } from '#shared/utils/packument'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { CACHE_MAX_AGE_FIVE_MINUTES, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
+import { transformPackument } from '#shared/utils/packument'
 
 /**
  * Returns an already-trimmed ("slim") packument for a package page render.
@@ -20,7 +23,7 @@ import { CACHE_MAX_AGE_FIVE_MINUTES, ERROR_NPM_FETCH_FAILED } from '#shared/util
  * - /api/registry/packument/packageName?version=1.2.3
  * - /api/registry/packument/@scope/packageName?version=next
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const pkgParam = getRouterParam(event, 'pkg')
     if (!pkgParam) {
@@ -53,6 +56,7 @@ export default defineCachedEventHandler(
   {
     maxAge: CACHE_MAX_AGE_FIVE_MINUTES,
     swr: true,
+    allowQuery: ['version'],
     getKey: event => {
       const version = getQuery(event).version
       return `packument:v3:${getRouterParam(event, 'pkg') ?? ''}:${typeof version === 'string' ? version : ''}`

@@ -1,14 +1,14 @@
-import { getTrustStatus } from 'packumeta'
-import { extractInstallScriptsInfo } from '#shared/utils/install-scripts'
-import { normalizeLicense } from '#shared/utils/npm'
-import { groupReleaseLines, summarizeReleaseLines } from '#shared/utils/release-lines'
-import { detectSecurityDowngradeForVersion } from '~/utils/publish-security'
 import type {
   Packument,
   SlimPackument,
   SlimPackumentVersion,
   SlimVersion,
 } from '#shared/types/npm-registry'
+import { getTrustStatus } from 'packumeta'
+import { extractInstallScriptsInfo } from '#shared/utils/install-scripts'
+import { normalizeLicense } from '#shared/utils/npm'
+import { groupReleaseLines, summarizeReleaseLines } from '#shared/utils/release-lines'
+import { detectSecurityDowngradeForVersion } from '~/utils/publish-security'
 
 /** Number of recent versions to include in initial payload */
 const RECENT_VERSIONS_COUNT = 5

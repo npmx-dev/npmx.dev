@@ -1,6 +1,6 @@
+import type { DiffHunk, DiffSkipBlock } from '#shared/types/compare'
 import { describe, expect, it } from 'vite-plus/test'
 import { createDiff, parseDiffOptionsQuery, truncateDiffHunks } from '#shared/utils/diff'
-import type { DiffHunk, DiffSkipBlock } from '#shared/types/compare'
 
 function createHunk(lineCount: number): DiffHunk {
   return {

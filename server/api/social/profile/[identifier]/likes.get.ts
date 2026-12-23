@@ -1,7 +1,8 @@
-import { getQuery, getRouterParam } from 'h3'
+import { createError, defineHandler, getQuery, getRouterParam } from 'nuxt/server'
 import { IdentityUtils } from '#server/utils/atproto/utils/identity'
+import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
 
-export default defineEventHandler(async event => {
+export default defineHandler(async event => {
   const identifier = getRouterParam(event, 'identifier')
   if (!identifier) {
     throw createError({

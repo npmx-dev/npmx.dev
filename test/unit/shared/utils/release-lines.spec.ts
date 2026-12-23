@@ -1,3 +1,4 @@
+import type { ReleaseLineEntry } from '#shared/utils/release-lines'
 import { describe, expect, it } from 'vite-plus/test'
 import {
   getAnchorVersion,
@@ -8,7 +9,6 @@ import {
   groupReleaseLines,
   summarizeReleaseLines,
 } from '#shared/utils/release-lines'
-import type { ReleaseLineEntry } from '#shared/utils/release-lines'
 
 const NOW = Date.parse('2026-12-01T00:00:00.000Z')
 const RECENT = '2026-10-01T00:00:00.000Z'

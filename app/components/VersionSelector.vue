@@ -2,13 +2,13 @@
 import { onClickOutside } from '@vueuse/core'
 import { compare } from 'verkit'
 import { getPrereleaseChannel } from '#shared/utils/release-lines'
+import { fetchAllPackageVersions } from '~/utils/npm/api'
 import {
   buildVersionToTagsMap,
   getVersionGroupKey,
   getVersionGroupLabel,
   isSameVersionGroup,
 } from '~/utils/versions'
-import { fetchAllPackageVersions } from '~/utils/npm/api'
 
 const props = withDefaults(
   defineProps<{

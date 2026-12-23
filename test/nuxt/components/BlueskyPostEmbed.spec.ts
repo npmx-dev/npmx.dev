@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import BlueskyPostEmbed from '~/components/global/BlueskyPostEmbed.vue'
 
 const uri = 'at://did:plc:2gkh62xvzokhlf6li4ol3b3d/app.bsky.feed.post/3md3cmrg56k2r'

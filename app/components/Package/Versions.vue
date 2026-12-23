@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { compare, normalizeRange } from 'verkit'
-import type { RouteLocationRaw } from 'vue-router'
 import type { TrustStatus } from 'packumeta'
+import type { RouteLocationRaw } from 'vue-router'
+import type { ReleaseLine, ReleaseLinesSummary } from '#shared/utils/release-lines'
+import { compare, normalizeRange } from 'verkit'
 import {
   getAnchorVersion,
   getPrereleaseChannelKey,
@@ -10,7 +11,6 @@ import {
   groupReleaseLines,
   summarizeReleaseLines,
 } from '#shared/utils/release-lines'
-import type { ReleaseLine, ReleaseLinesSummary } from '#shared/utils/release-lines'
 import { fetchAllPackageVersions } from '~/utils/npm/api'
 
 const props = defineProps<{

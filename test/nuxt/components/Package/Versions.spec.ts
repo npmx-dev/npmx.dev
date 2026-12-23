@@ -1,7 +1,7 @@
-import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { DOMWrapper } from '@vue/test-utils'
 import type { ReleaseLinesSummary } from '#shared/utils/release-lines'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 import PackageVersions from '~/components/Package/Versions.vue'
 import { packageVersionsRoute } from '~/utils/router'
 

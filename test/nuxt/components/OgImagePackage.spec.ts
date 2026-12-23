@@ -56,13 +56,15 @@ describe('OgImagePackage', () => {
     mockFetchPackageDownloadEvolution.mockResolvedValue(downloads > 0 ? [{ value: downloads }] : [])
 
     // Mock $fetch for likes endpoint
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    vi.spyOn(globalThis, '$fetch').mockImplementation(((url: string) => {
+    vi.spyOn(
+      globalThis as unknown as { $fetch: (url: string) => Promise<unknown> },
+      '$fetch',
+    ).mockImplementation((url: string) => {
       if (typeof url === 'string' && url.includes('/api/social/likes/')) {
         return Promise.resolve({ totalLikes: 0, topLikedRank: null })
       }
       return Promise.resolve(null)
-    }) as any)
+    })
 
     mockUseResolvedVersion.mockReturnValue({
       data: ref('1.0.0'),
@@ -193,12 +195,14 @@ describe('OgImagePackage', () => {
 
   it('bounds the function-tree docs fetch with a timeout and degrades when it rejects', async () => {
     setupMocks({ packageName: 'test-package' })
-    const fetchSpy = vi.spyOn(globalThis, '$fetch').mockImplementation(((url: string) => {
-      if (typeof url === 'string' && url.includes('/api/registry/docs/')) {
-        return Promise.reject(new Error('timeout'))
-      }
-      return Promise.resolve({ totalLikes: 0, userHasLiked: false })
-    }) as never)
+    const fetchSpy = vi
+      .spyOn(globalThis as unknown as { $fetch: (url: string) => Promise<unknown> }, '$fetch')
+      .mockImplementation((url: string) => {
+        if (typeof url === 'string' && url.includes('/api/registry/docs/')) {
+          return Promise.reject(new Error('timeout'))
+        }
+        return Promise.resolve({ totalLikes: 0, userHasLiked: false })
+      })
 
     const component = await mountSuspended(OgImagePackage, {
       props: { ...baseProps, variant: 'function-tree' },
