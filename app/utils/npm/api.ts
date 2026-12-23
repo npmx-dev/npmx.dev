@@ -43,7 +43,7 @@ const allVersionsCache = new Map<string, Promise<PackageVersionInfo[]>>()
 /**
  * Fetch all versions of a package using fast-npm-meta API.
  * Returns version info sorted by version (newest first).
- * Results are cached to avoid duplicate requests.
+ * Results are cached to avoid duplicate requests, failed requests can be retried.
  *
  * Note: This is a standalone async function for use in event handlers.
  * For composable usage, use useAllPackageVersions instead.
@@ -69,7 +69,10 @@ export async function fetchAllPackageVersions(packageName: string): Promise<Pack
         deprecated: meta.deprecated,
       }))
       .sort((a, b) => compare(b.version, a.version))
-  })()
+  })().catch(error => {
+    allVersionsCache.delete(packageName)
+    throw error
+  })
 
   allVersionsCache.set(packageName, promise)
   return promise
