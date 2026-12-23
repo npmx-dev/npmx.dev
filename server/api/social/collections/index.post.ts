@@ -1,7 +1,6 @@
-import { readBody } from 'nuxt/server'
-import * as v from 'valibot'
 import { eventHandlerWithOAuthSession } from '#server/utils/atproto/oauth'
 import { createCollection } from '#server/utils/atproto/utils/collection-writes'
+import { readValidBody } from '#server/utils/atproto/utils/request'
 import { CollectionBodySchema } from '#shared/schemas/social'
 
 /**
@@ -10,5 +9,5 @@ import { CollectionBodySchema } from '#shared/schemas/social'
  * Creates a collection in the logged-in user's repo.
  */
 export default eventHandlerWithOAuthSession(async (event, session) =>
-  createCollection(session, v.parse(CollectionBodySchema, await readBody(event))),
+  createCollection(session, await readValidBody(event, CollectionBodySchema)),
 )

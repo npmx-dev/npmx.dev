@@ -1,8 +1,6 @@
-import { readBody } from 'nuxt/server'
-import * as v from 'valibot'
 import { eventHandlerWithOAuthSession } from '#server/utils/atproto/oauth'
 import { updateCollection } from '#server/utils/atproto/utils/collection-writes'
-import { getCollectionRouteParams } from '#server/utils/atproto/utils/request'
+import { getCollectionRouteParams, readValidBody } from '#server/utils/atproto/utils/request'
 import { CollectionUpdateBodySchema } from '#shared/schemas/social'
 
 /**
@@ -14,6 +12,6 @@ export default eventHandlerWithOAuthSession(async (event, session) =>
   updateCollection(
     session,
     getCollectionRouteParams(event),
-    v.parse(CollectionUpdateBodySchema, await readBody(event)),
+    await readValidBody(event, CollectionUpdateBodySchema),
   ),
 )

@@ -1,6 +1,7 @@
 import type { RequestEvent } from 'nuxt/server'
 import { isTidString } from '@atproto/lex'
-import { createError, getQuery, getRouterParam } from 'nuxt/server'
+import { createError, getQuery, getRouterParam, readBody } from 'nuxt/server'
+import * as v from 'valibot'
 
 export function getPaginationQuery(event: RequestEvent, defaultLimit = 20, maxLimit = 100) {
   const query = getQuery(event)
@@ -10,6 +11,13 @@ export function getPaginationQuery(event: RequestEvent, defaultLimit = 20, maxLi
     ? defaultLimit
     : Math.min(Math.max(Math.trunc(parsedLimit), 1), maxLimit)
   return { cursor, limit }
+}
+
+/** Reads and validates the body, answering 400 when it's invalid. */
+export async function readValidBody<T extends v.GenericSchema>(event: RequestEvent, schema: T) {
+  const result = v.safeParse(schema, await readBody(event))
+  if (!result.success) throw createError({ status: 400, message: result.issues[0].message })
+  return result.output
 }
 
 export function getCollectionRouteParams(event: RequestEvent) {
