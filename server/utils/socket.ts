@@ -21,9 +21,11 @@ const SOCKET_PURL_BATCH_LIMIT = 1024
 const SOCKET_PURL_CACHE_PREFIX = 'socket-purl:v1:'
 const SOCKET_PURL_CACHE_TTL_MS = CACHE_MAX_AGE_ONE_DAY * 1000
 
-// a stalled Socket connection would otherwise block the vulnerabilities
-// request until the platform limit fires; degrade to the failed path instead
-const SOCKET_FETCH_TIMEOUT_MS = 10_000
+// A deadline for the whole Socket scan (every chunk), because OSV findings are
+// held back until Socket settles; past it, Socket degrades to partial/failed.
+// Passed as an abort signal rather than ofetch's `timeout` option, which is
+// cleared once response headers arrive and so would not cover a stalled body.
+const SOCKET_SCAN_TIMEOUT_MS = 10_000
 
 /**
  * How long to stop calling the Socket API after a quota/authorization
@@ -421,13 +423,21 @@ export async function querySocketForTree(packages: PackageRef[]): Promise<Socket
     chunks.push(misses.slice(i, i + SOCKET_PURL_BATCH_LIMIT))
   }
 
-  for (const chunk of chunks) {
+  const deadline = AbortSignal.timeout(SOCKET_SCAN_TIMEOUT_MS)
+  for (const [index, chunk] of chunks.entries()) {
+    if (deadline.aborted) {
+      // oxlint-disable-next-line no-console -- log Socket scan timeouts for debugging
+      console.warn(
+        `[socket] scan deadline reached; ${chunks.length - index}/${chunks.length} chunks not queried`,
+      )
+      break
+    }
     try {
       const raw = await $fetch(
         `https://api.socket.dev/v0/orgs/${encodeURIComponent(config.orgSlug)}/purl?alerts=true`,
         {
           method: 'POST',
-          timeout: SOCKET_FETCH_TIMEOUT_MS,
+          signal: deadline,
           headers: {
             authorization: `Bearer ${config.apiKey}`,
             accept: 'application/x-ndjson',

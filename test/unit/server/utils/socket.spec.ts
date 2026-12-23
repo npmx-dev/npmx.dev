@@ -1,9 +1,9 @@
-import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vite-plus/test'
 
 /** The subset of the batch-purl request options the tests assert against */
 interface SocketRequest {
   method: string
-  timeout?: number
+  signal?: AbortSignal
   headers: { authorization: string; accept: string }
   body: { components: Array<{ purl: string }> }
   responseType: string
@@ -82,6 +82,11 @@ describe('socket', () => {
     state.failCacheRead = false
     state.failCacheWrite = false
     state.runtimeConfig = { socket: { apiKey: '', orgSlug: '' }, public: {} }
+  })
+
+  // a failed assertion must not leak a mocked AbortSignal.timeout into later tests
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   describe('toNpmPurl', () => {
@@ -376,6 +381,83 @@ describe('socket', () => {
       const scan = await querySocketForTree(manyPackages)
       expect(scan.status).toBe('partial')
       expect(scan.vulnerabilities.has('pkg-0@1.0.0')).toBe(true)
+    })
+
+    it('bounds the scan, response bodies included, with an abort signal', async () => {
+      configureSocket()
+      const { querySocketForTree } = await importSocket()
+
+      $fetchMock.mockResolvedValue('[]')
+      await querySocketForTree(PACKAGES)
+
+      expect(fetchCall(0)[1].signal).toBeInstanceOf(AbortSignal)
+      expect(fetchCall(0)[1]).not.toHaveProperty('timeout')
+    })
+
+    it('stops querying further chunks once the scan deadline passes', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      configureSocket()
+      const { querySocketForTree } = await importSocket()
+
+      // Node's AbortSignal.timeout runs on internal timers that fake timers
+      // can't drive, so the deadline is fired by hand instead
+      const deadline = new AbortController()
+      vi.spyOn(AbortSignal, 'timeout').mockReturnValue(deadline.signal)
+
+      // a stalled request that only settles when the deadline aborts it
+      $fetchMock.mockImplementation(
+        (_url, options) =>
+          new Promise<string>((_resolve, reject) => {
+            options.signal?.addEventListener('abort', () => reject(options.signal?.reason))
+          }),
+      )
+      const manyPackages = Array.from({ length: 1500 }, (_, i) => ({
+        name: `pkg-${i}`,
+        version: '1.0.0',
+      }))
+
+      const pending = querySocketForTree(manyPackages)
+      await vi.waitFor(() => expect($fetchMock).toHaveBeenCalledTimes(1))
+      deadline.abort(new DOMException('deadline', 'TimeoutError'))
+      const scan = await pending
+
+      expect(scan.status).toBe('failed')
+      expect($fetchMock).toHaveBeenCalledTimes(1)
+
+      // a deadline is not a quota rejection, so the circuit breaker stays closed
+      // the follow-up scan needs a live deadline, not the aborted one
+      vi.mocked(AbortSignal.timeout).mockRestore()
+      $fetchMock.mockResolvedValue('[]')
+      await querySocketForTree(PACKAGES)
+      expect($fetchMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps and caches chunks that finished before the scan deadline', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      configureSocket()
+      const { querySocketForTree } = await importSocket()
+
+      const deadline = new AbortController()
+      vi.spyOn(AbortSignal, 'timeout').mockReturnValue(deadline.signal)
+
+      $fetchMock.mockImplementation(async () => {
+        // the deadline passes while the first chunk is completing
+        deadline.abort(new DOMException('deadline', 'TimeoutError'))
+        return '[]'
+      })
+      const manyPackages = Array.from({ length: 1500 }, (_, i) => ({
+        name: `pkg-${i}`,
+        version: '1.0.0',
+      }))
+
+      const scan = await querySocketForTree(manyPackages)
+
+      expect(scan.status).toBe('partial')
+      expect($fetchMock).toHaveBeenCalledTimes(1)
+      const cachedKeys = [...cacheStore.keys()]
+      expect(cachedKeys).toHaveLength(1024)
+      expect(cachedKeys.some(key => key.includes('pkg-0'))).toBe(true)
+      expect(cachedKeys.some(key => key.includes('pkg-1499'))).toBe(false)
     })
 
     it('trips the circuit breaker on quota errors', async () => {
