@@ -137,6 +137,41 @@ describe('updateCollection', () => {
   })
 })
 
+describe('createCollection', () => {
+  it('creates the record and caches it under the key the PDS chose', async () => {
+    client.create.mockResolvedValue({ uri: URI, cid: 'cid-1' })
+    const body = { name: 'Parsers', items: [{ subjectRef: ZOD }] }
+    expect(await writes.createCollection(sessionFor(OWNER), body)).toEqual({
+      uri: URI,
+      cid: 'cid-1',
+      did: OWNER,
+      rkey: RKEY,
+    })
+    expect(utils.setStoredRecord).toHaveBeenCalledWith(OWNER, RKEY, {
+      cid: 'cid-1',
+      value: expect.objectContaining(body),
+    })
+  })
+})
+
+describe('deleteCollection', () => {
+  it("rejects deleting someone else's collection", async () => {
+    await expect(writes.deleteCollection(sessionFor(VIEWER), REF)).rejects.toMatchObject({
+      statusCode: 403,
+    })
+    expect(client.delete).not.toHaveBeenCalled()
+  })
+
+  it('caches the deletion, and succeeds even if that fails', async () => {
+    utils.setStoredRecord.mockRejectedValueOnce(new Error('cache down'))
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(await writes.deleteCollection(sessionFor(OWNER), REF)).toEqual({ uri: URI })
+    expect(client.delete).toHaveBeenCalledWith(expect.anything(), { rkey: RKEY })
+    expect(utils.setStoredRecord).toHaveBeenCalledWith(OWNER, RKEY, null)
+    logged.mockRestore()
+  })
+})
+
 describe('buildCollectionRecord', () => {
   it('stamps createdAt for new records and omits empty optional fields', () => {
     expect(
