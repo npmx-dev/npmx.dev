@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CollectionItemView, CollectionView } from '#shared/types/social'
 import * as v from 'valibot'
-import { CollectionBodySchema } from '#shared/schemas/social'
+import { CollectionBodySchema, CollectionSubjectRefSchema } from '#shared/schemas/social'
 import { parseSubjectRef } from '#shared/utils/collections'
 import {
   MAX_COLLECTION_DESCRIPTION_LENGTH,
@@ -34,6 +34,8 @@ function labelFor(item: CollectionItemView | NewItem) {
   const subject = parseSubjectRef(item.subjectRef)
   return subject?.kind === 'package' ? subject.packageName : item.subjectRef
 }
+
+const isRecognized = (item: NewItem) => v.is(CollectionSubjectRefSchema, item.subjectRef)
 
 let nextKey = 0
 const toItem = (item: CollectionItemView | NewItem) => ({
@@ -116,6 +118,7 @@ const { polite } = useAnnouncer()
 const listRef = useTemplateRef('list')
 const typeahead = useTemplateRef('typeahead')
 const nameInput = useTemplateRef('nameInput')
+const form = useTemplateRef('form')
 const itemControl = (key: number, action: string) =>
   listRef.value?.querySelector<HTMLElement>(
     `[data-item-key="${key}"] [data-action="${action}"]:not(:disabled)`,
@@ -160,29 +163,45 @@ const body = computed<CollectionBody>(() => ({
 }))
 // Records from other apps can hold things we won't write back, so say what to fix rather than
 // leaving Save mysteriously disabled.
-const invalidReason = computed(() => {
-  if (v.is(CollectionBodySchema, body.value)) return ''
-  if (!name.value.trim()) return $t('collections.editor.name_required')
-  if (items.value.some(item => !parseSubjectRef(item.subjectRef))) {
-    return $t('collections.editor.unrecognized_items')
+const invalid = computed<{ reason: string; field?: string } | null>(() => {
+  const result = v.safeParse(CollectionBodySchema, body.value)
+  if (result.success) return null
+  if (!name.value.trim()) return { reason: $t('collections.editor.name_required'), field: 'name' }
+  if (items.value.some(item => !isRecognized(item))) {
+    return { reason: $t('collections.editor.unrecognized_items') }
   }
   const excess = items.value.length - MAX_COLLECTION_ITEMS
   if (excess > 0) {
-    return $t(
+    const reason = $t(
       'collections.editor.too_many_items',
       { count: $n(excess), max: $n(MAX_COLLECTION_ITEMS) },
       excess,
     )
+    return { reason }
   }
-  return $t('collections.editor.too_long', {
-    name: $n(MAX_COLLECTION_NAME_LENGTH),
-    description: $n(MAX_COLLECTION_DESCRIPTION_LENGTH),
-    note: $n(MAX_COLLECTION_NOTE_LENGTH),
-  })
+  // Only lengths are left
+  const [field, index] = result.issues[0].path?.map(({ key }) => key) ?? []
+  if (field === 'name') {
+    const max = $n(MAX_COLLECTION_NAME_LENGTH)
+    return { reason: $t('collections.editor.name_too_long', { max }), field }
+  }
+  if (field === 'description') {
+    const max = $n(MAX_COLLECTION_DESCRIPTION_LENGTH)
+    return { reason: $t('collections.editor.description_too_long', { max }), field }
+  }
+  const item = items.value[Number(index)]!
+  const max = $n(MAX_COLLECTION_NOTE_LENGTH)
+  return {
+    reason: $t('collections.editor.note_too_long', { name: item.label, max }),
+    field: `note-${item.key}`,
+  }
 })
 // Only after a save attempt, so a blank new form doesn't open with an error
 const showInvalidReason = shallowRef(false)
-const isNameInvalid = computed(() => showInvalidReason.value && !name.value.trim())
+const invalidAttrs = (field: string) =>
+  showInvalidReason.value && invalid.value?.field === field
+    ? { 'aria-invalid': true, 'aria-describedby': invalidReasonId }
+    : {}
 
 async function submit() {
   if (props.pending) return
@@ -190,10 +209,12 @@ async function submit() {
     await pendingLink.value
     if (addError.value) return
   }
-  if (invalidReason.value) {
+  if (invalid.value) {
     // An alert that's already showing isn't read out again
-    if (showInvalidReason.value) polite(invalidReason.value)
+    if (showInvalidReason.value) polite(invalid.value.reason)
     showInvalidReason.value = true
+    await nextTick()
+    form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
     return
   }
   emit('submit', body.value)
@@ -220,6 +241,7 @@ defineExpose({ focus: () => nameInput.value?.focus() })
 <template>
   <!-- novalidate: the browser's bubble would pre-empt our alert, which says what to fix -->
   <form
+    ref="form"
     class="flex flex-col gap-6"
     novalidate
     :inert="pending || undefined"
@@ -237,14 +259,13 @@ defineExpose({ focus: () => nameInput.value?.focus() })
         v-model="name"
         required
         :no-correct="false"
-        :aria-invalid="isNameInvalid || undefined"
-        :aria-describedby="isNameInvalid ? invalidReasonId : undefined"
+        v-bind="invalidAttrs('name')"
       />
     </label>
 
     <label class="flex flex-col gap-2 text-sm">
       {{ $t('collections.editor.description') }}
-      <InputBase v-model="description" :no-correct="false" />
+      <InputBase v-model="description" :no-correct="false" v-bind="invalidAttrs('description')" />
     </label>
 
     <fieldset class="flex flex-col gap-3 border-0 p-0 m-0">
@@ -273,7 +294,7 @@ defineExpose({ focus: () => nameInput.value?.focus() })
               {{ item.label }}
             </span>
             <span
-              v-if="!parseSubjectRef(item.subjectRef)"
+              v-if="!isRecognized(item)"
               class="font-mono text-xs text-red-700 dark:text-red-400 shrink-0"
             >
               {{ $t('collections.editor.unrecognized') }}
@@ -305,6 +326,7 @@ defineExpose({ focus: () => nameInput.value?.focus() })
             :no-correct="false"
             :placeholder="$t('collections.editor.note_placeholder')"
             :aria-label="$t('collections.editor.note_for', { name: item.label })"
+            v-bind="invalidAttrs(`note-${item.key}`)"
           />
         </li>
       </ol>
@@ -345,8 +367,8 @@ defineExpose({ focus: () => nameInput.value?.focus() })
       </div>
     </fieldset>
 
-    <Alert v-if="showInvalidReason && invalidReason" :id="invalidReasonId" variant="error">
-      {{ invalidReason }}
+    <Alert v-if="showInvalidReason && invalid" :id="invalidReasonId" variant="error">
+      {{ invalid.reason }}
     </Alert>
     <Alert v-if="errorMessage" variant="error">{{ errorMessage }}</Alert>
 

@@ -524,7 +524,9 @@
       "name_required": "Give the collection a name.",
       "unrecognized_items": "Remove the items marked “Not recognized”. npmx can only save packages and collections.",
       "too_many_items": "Remove {count} item. A collection holds up to {max}. | Remove {count} items. A collection holds up to {max}.",
-      "too_long": "Shorten the text. The name can be up to {name} characters, the description {description} and each note {note}."
+      "name_too_long": "Shorten the name. The limit is {max} characters, though some emoji count for more.",
+      "description_too_long": "Shorten the description. The limit is {max} characters, though some emoji count for more.",
+      "note_too_long": "Shorten the note for {name}. The limit is {max} characters, though some emoji count for more."
     },
     "your_data": {
       "summary": "It's your data",

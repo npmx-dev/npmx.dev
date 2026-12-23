@@ -57,6 +57,23 @@ describe('CollectionEditor', () => {
     expect(component.find('[role="alert"]').text()).toContain('64')
   })
 
+  it('points to the note that is too long', async () => {
+    const item = (packageName: string, note: string) =>
+      ({ kind: 'package', subjectRef: packageSubjectRef(packageName), packageName, note }) as const
+    const component = await mountSuspended(CollectionEditor, {
+      props: { initial: { name: 'x', items: [item('zod', 'ok'), item('vue', 'a'.repeat(141))] } },
+      attachTo: document.body,
+    })
+    await component.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(component.find('[role="alert"]').text()).toContain('Shorten the note for vue')
+    const invalid = component.findAll('[aria-invalid="true"]')
+    expect(invalid.map(input => input.attributes('aria-label'))).toEqual(['Note for vue'])
+    expect(document.activeElement).toBe(invalid[0]!.element)
+    component.unmount()
+  })
+
   it('says a package typed again is already in the collection', async () => {
     const zod = packageSubjectRef('zod')
     const component = await mountSuspended(CollectionEditor, {

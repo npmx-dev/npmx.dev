@@ -427,7 +427,9 @@
       "name_required": "Donnez un nom à la collection.",
       "unrecognized_items": "Retirez les éléments marqués « Non reconnu ». npmx ne peut enregistrer que des paquets et des collections.",
       "too_many_items": "Retirez {count} élément. Une collection en contient au maximum {max}. | Retirez {count} éléments. Une collection en contient au maximum {max}.",
-      "too_long": "Raccourcissez le texte. Le nom peut compter jusqu'à {name} caractères, la description {description} et chaque note {note}."
+      "name_too_long": "Raccourcissez le nom. La limite est de {max} caractères, mais certains émojis comptent davantage.",
+      "description_too_long": "Raccourcissez la description. La limite est de {max} caractères, mais certains émojis comptent davantage.",
+      "note_too_long": "Raccourcissez la note pour {name}. La limite est de {max} caractères, mais certains émojis comptent davantage."
     },
     "your_data": {
       "summary": "Ce sont vos données",

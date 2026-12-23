@@ -1576,7 +1576,13 @@
             "too_many_items": {
               "type": "string"
             },
-            "too_long": {
+            "name_too_long": {
+              "type": "string"
+            },
+            "description_too_long": {
+              "type": "string"
+            },
+            "note_too_long": {
               "type": "string"
             }
           },

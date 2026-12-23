@@ -16,12 +16,13 @@ export const PackageLikeBodySchema = v.object({
 })
 
 // Limits mirror lexicons/dev/npmx/collection.json
+export const CollectionSubjectRefSchema = v.pipe(
+  v.string(),
+  v.maxBytes(300),
+  v.check(subjectRef => parseSubjectRef(subjectRef) !== null, 'Invalid package or collection'),
+)
 const CollectionItemSchema = v.object({
-  subjectRef: v.pipe(
-    v.string(),
-    v.maxBytes(300),
-    v.check(subjectRef => parseSubjectRef(subjectRef) !== null, 'Invalid package or collection'),
-  ),
+  subjectRef: CollectionSubjectRefSchema,
   note: v.optional(v.pipe(v.string(), v.maxBytes(560), v.maxGraphemes(MAX_COLLECTION_NOTE_LENGTH))),
 })
 
