@@ -53,16 +53,7 @@ export default defineHandler(async event => {
 
     // Validate returnTo is a safe relative path (prevent open redirect)
     // Only set cookie on initial auth request, not the callback
-    let redirectPath = '/'
-    try {
-      const clientOrigin = new URL(clientUri).origin
-      const returnToUrl = new URL(query.returnTo?.toString() || '/', clientUri)
-      if (returnToUrl.origin === clientOrigin) {
-        redirectPath = returnToUrl.pathname + returnToUrl.search + returnToUrl.hash
-      }
-    } catch {
-      // Invalid URL, fall back to root
-    }
+    const redirectPath = getSafeRedirectPath(query.returnTo?.toString())
 
     try {
       const redirectUrl = await event.context.oauthClient!.authorize(query.handle, {
@@ -134,6 +125,20 @@ export default defineHandler(async event => {
 
 type OAuthStateData = {
   redirectPath: string
+}
+
+function getSafeRedirectPath(returnTo: string | undefined): string {
+  try {
+    const clientOrigin = new URL(clientUri).origin
+    const returnToUrl = new URL(returnTo || '/', clientUri)
+    // Reject protocol-relative paths (e.g. `//evil.com` from `/.//evil.com`) that pass the origin check.
+    if (returnToUrl.origin === clientOrigin && !returnToUrl.pathname.startsWith('//')) {
+      return returnToUrl.pathname + returnToUrl.search + returnToUrl.hash
+    }
+  } catch {
+    // Invalid URL, fall back to root
+  }
+  return '/'
 }
 
 /**
@@ -226,7 +231,10 @@ function decodeOAuthState(event: RequestEvent, state: string | null): OAuthState
     })
   }
 
-  return decoded.data
+  return {
+    ...decoded.data,
+    redirectPath: getSafeRedirectPath(decoded.data.redirectPath),
+  }
 }
 
 /**
