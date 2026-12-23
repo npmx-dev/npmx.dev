@@ -12,6 +12,7 @@ import type {
   Contact,
 } from '@npm/types'
 import type { TrustLevelName, TrustStatus } from 'packumeta'
+import type { ReleaseLinesSummary } from '../utils/release-lines'
 import type { ReadmeResponse } from './readme'
 
 // Re-export official npm types for packument/manifest
@@ -127,6 +128,8 @@ export interface SlimPackument {
   'requestedVersion': SlimPackumentVersion | null
   /** Only includes dist-tag versions (with installScripts info added per version) */
   'versions': Record<string, SlimVersion>
+  /** Stable release lines for the versions sidebar, computed from the full version history */
+  'releaseLines'?: ReleaseLinesSummary
   /**
    * Publish security downgrade for the requested version, or `null`.
    * Computed server-side so the payload only carries the small result, not the full version history.

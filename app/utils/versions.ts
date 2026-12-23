@@ -1,4 +1,5 @@
 import { compare, normalizeRange, satisfies, tryParse } from 'verkit'
+import { getPrereleaseChannelKey, SNAPSHOT_CHANNEL_KEY } from '#shared/utils/release-lines'
 
 /**
  * Utilities for handling npm package versions and dist-tags
@@ -29,18 +30,6 @@ export function parseStableVersion(version: string): Omit<ParsedVersion, 'prerel
     minor: parsedVersion.minor,
     patch: parsedVersion.patch,
   }
-}
-
-/**
- * Extract the prerelease channel from a version string
- * @param version - The version string (e.g., "1.0.0-beta.1")
- * @returns The channel name (e.g., "beta") or empty string for stable versions
- */
-export function getPrereleaseChannel(version: string): string {
-  const tag = tryParse(version)?.prerelease?.[0]
-  if (!tag) return ''
-  const match = String(tag).match(/^([a-z]+)/i)
-  return match ? match[1]!.toLowerCase() : ''
 }
 
 /**
@@ -172,18 +161,6 @@ export function buildTaggedVersionRows(distTags: Record<string, string>): Tagged
 }
 
 /**
- * Filter tags to exclude those already shown in a parent context
- * Useful when showing nested versions that shouldn't repeat parent tags
- * @param tags - Tags to filter
- * @param excludeTags - Tags to exclude
- * @returns Filtered array of tags
- */
-export function filterExcludedTags(tags: string[], excludeTags: string[]): string[] {
-  const excludeSet = new Set(excludeTags)
-  return tags.filter(tag => !excludeSet.has(tag))
-}
-
-/**
  * Get a grouping key for a version that handles 0.x versions specially.
  *
  * Per semver spec, versions below 1.0.0 can have breaking changes in minor bumps,
@@ -225,6 +202,76 @@ export function getVersionGroupLabel(groupKey: string): string {
  */
 export function isSameVersionGroup(versionA: string, versionB: string): boolean {
   return getVersionGroupKey(versionA) === getVersionGroupKey(versionB)
+}
+
+/** Prerelease versions that share a version group and channel, like the `8.x` betas */
+export interface PrereleaseChannel {
+  /** Most recently published tagged version, or the most recent one without tags */
+  head: string
+  /** Channel key (e.g. `8:beta`, or `0.0.0` for snapshot builds) */
+  key: string
+  /** Display label (e.g. `8.x beta`) */
+  label: string
+  /** Versions of the channel, most recently published first */
+  versions: string[]
+}
+
+/**
+ * Group prerelease versions into channels by version group and prerelease identifier.
+ * Versions are ordered by publish date, since builds like `19.3.0-canary-<sha>` don't sort by semver.
+ * @param entries - Versions with their publish time; stable versions are ignored
+ * @param distTags - Object mapping tag names to version strings
+ * @returns Channels sorted by their head version, descending
+ */
+export function groupPrereleaseChannels(
+  entries: Iterable<{ time?: string; version: string }>,
+  distTags: Record<string, string>,
+): PrereleaseChannel[] {
+  const byKey = new Map<string, { time?: string; version: string }[]>()
+  for (const entry of entries) {
+    const key = getPrereleaseChannelKey(entry.version)
+    if (!key) continue
+    const channelEntries = byKey.get(key)
+    if (channelEntries) channelEntries.push(entry)
+    else byKey.set(key, [entry])
+  }
+
+  const taggedVersions = new Set(Object.values(distTags))
+  return Array.from(byKey.entries(), ([key, channelEntries]) => {
+    channelEntries.sort(
+      (a, b) => (b.time ?? '').localeCompare(a.time ?? '') || compare(b.version, a.version),
+    )
+    const versions = channelEntries.map(entry => entry.version)
+    const [groupKey = '', channel = ''] = key.split(':')
+    return {
+      head: versions.find(version => taggedVersions.has(version)) ?? versions[0]!,
+      key,
+      label:
+        key === SNAPSHOT_CHANNEL_KEY ? key : `${getVersionGroupLabel(groupKey)} ${channel}`.trim(),
+      versions,
+    }
+  }).sort((a, b) => compare(b.head, a.head))
+}
+
+/**
+ * Check whether a prerelease is ahead of the stable release: newer by version or by publish date.
+ * Canary builds of the current minor (`19.3.0-canary-…` after `19.3.1`) are only newer by date.
+ * @param version - The prerelease version
+ * @param anchor - The stable version the package is on, usually `latest`
+ * @param time - Publish times by version
+ */
+export function isUpcomingPrerelease(
+  version: string,
+  anchor: string | null,
+  time: Record<string, string>,
+): boolean {
+  if (!anchor) return true
+  if (compare(version, anchor) > 0) return true
+  const publishedAt = time[version]
+  const anchorPublishedAt = time[anchor]
+  return (
+    !!publishedAt && !!anchorPublishedAt && Date.parse(publishedAt) > Date.parse(anchorPublishedAt)
+  )
 }
 
 /**

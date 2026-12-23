@@ -4,45 +4,14 @@ import {
   buildVersionToTagsMap,
   compareTagRows,
   compareVersionGroupKeys,
-  filterExcludedTags,
   filterVersions,
-  getPrereleaseChannel,
   getVersionGroupKey,
   getVersionGroupLabel,
+  groupPrereleaseChannels,
   isSameVersionGroup,
+  isUpcomingPrerelease,
   parseStableVersion,
 } from '~/utils/versions'
-
-describe('getPrereleaseChannel', () => {
-  it('returns empty string for stable versions', () => {
-    expect(getPrereleaseChannel('1.0.0')).toBe('')
-  })
-
-  it('extracts beta channel', () => {
-    expect(getPrereleaseChannel('1.0.0-beta.1')).toBe('beta')
-  })
-
-  it('extracts alpha channel', () => {
-    expect(getPrereleaseChannel('1.0.0-alpha.1')).toBe('alpha')
-  })
-
-  it('extracts rc channel', () => {
-    expect(getPrereleaseChannel('4.0.0-rc.0')).toBe('rc')
-  })
-
-  it('extracts canary channel (Next.js style)', () => {
-    expect(getPrereleaseChannel('15.3.0-canary.1')).toBe('canary')
-  })
-
-  it('handles versions with just channel name (TypeScript style)', () => {
-    expect(getPrereleaseChannel('5.8.0-beta')).toBe('beta')
-  })
-
-  it('handles versions with numerical prerelease channel name', () => {
-    expect(getPrereleaseChannel('3.0.0-0')).toBe('')
-    expect(getPrereleaseChannel('3.0.0-1')).toBe('')
-  })
-})
 
 describe('buildVersionToTagsMap', () => {
   it('builds map from simple dist-tags', () => {
@@ -218,28 +187,6 @@ describe('buildTaggedVersionRows', () => {
       '1.4.5',
     ])
     expect(rows[0]!.tags).toEqual(['latest'])
-  })
-})
-
-describe('filterExcludedTags', () => {
-  it('filters out excluded tags', () => {
-    expect(filterExcludedTags(['latest', 'beta', 'rc'], ['latest'])).toEqual(['beta', 'rc'])
-  })
-
-  it('filters multiple excluded tags', () => {
-    expect(filterExcludedTags(['latest', 'next', 'beta'], ['latest', 'next'])).toEqual(['beta'])
-  })
-
-  it('returns all tags if none excluded', () => {
-    expect(filterExcludedTags(['latest', 'beta'], [])).toEqual(['latest', 'beta'])
-  })
-
-  it('returns empty if all excluded', () => {
-    expect(filterExcludedTags(['latest'], ['latest'])).toEqual([])
-  })
-
-  it('handles non-matching exclusions', () => {
-    expect(filterExcludedTags(['beta', 'rc'], ['latest'])).toEqual(['beta', 'rc'])
   })
 })
 
@@ -560,5 +507,80 @@ describe('parseStableVersion', () => {
 
   it('returns null for versions with invalid build metadata characters', () => {
     expect(parseStableVersion('1.2.3+build/1')).toBeNull()
+  })
+})
+
+describe('groupPrereleaseChannels', () => {
+  it('groups prereleases by channel, newest channel first', () => {
+    const channels = groupPrereleaseChannels(
+      [
+        { version: '8.0.0', time: '2024-03-01T00:00:00.000Z' },
+        { version: '8.0.0-beta.1', time: '2024-01-01T00:00:00.000Z' },
+        { version: '8.0.0-beta.2', time: '2024-02-01T00:00:00.000Z' },
+        { version: '9.0.0-alpha.0', time: '2024-04-01T00:00:00.000Z' },
+        { version: '0.0.0-insiders.abc', time: '2024-05-01T00:00:00.000Z' },
+        { version: '0.0.0-vt-root-anim-20230801', time: '2023-08-01T00:00:00.000Z' },
+      ],
+      {},
+    )
+
+    expect(channels).toEqual([
+      { head: '9.0.0-alpha.0', key: '9:alpha', label: '9.x alpha', versions: ['9.0.0-alpha.0'] },
+      {
+        head: '8.0.0-beta.2',
+        key: '8:beta',
+        label: '8.x beta',
+        versions: ['8.0.0-beta.2', '8.0.0-beta.1'],
+      },
+      {
+        head: '0.0.0-insiders.abc',
+        key: '0.0.0',
+        label: '0.0.0',
+        versions: ['0.0.0-insiders.abc', '0.0.0-vt-root-anim-20230801'],
+      },
+    ])
+  })
+
+  it('orders builds by publish date and uses the tagged one as head', () => {
+    const [channel] = groupPrereleaseChannels(
+      [
+        { version: '19.3.0-canary-ff8f88fc-20260915', time: '2026-09-15T00:00:00.000Z' },
+        { version: '19.3.0-canary-ad68f00c-20261219', time: '2026-12-19T00:00:00.000Z' },
+        { version: '19.3.0-canary-0b1c2d3e-20261220', time: '2026-12-20T00:00:00.000Z' },
+      ],
+      { canary: '19.3.0-canary-ad68f00c-20261219' },
+    )
+
+    expect(channel?.head).toBe('19.3.0-canary-ad68f00c-20261219')
+    expect(channel?.versions).toEqual([
+      '19.3.0-canary-0b1c2d3e-20261220',
+      '19.3.0-canary-ad68f00c-20261219',
+      '19.3.0-canary-ff8f88fc-20260915',
+    ])
+  })
+})
+
+describe('isUpcomingPrerelease', () => {
+  const time = {
+    '8.4.4': '2026-12-10T00:00:00.000Z',
+    '8.5.0-beta.0': '2026-12-01T00:00:00.000Z',
+    '6.0.0-alpha.24': '2024-09-01T00:00:00.000Z',
+    '8.4.0-canary.1': '2026-12-15T00:00:00.000Z',
+  }
+
+  it('is true for prereleases newer than the anchor', () => {
+    expect(isUpcomingPrerelease('8.5.0-beta.0', '8.4.4', time)).toBe(true)
+  })
+
+  it('is true for prereleases published after the anchor', () => {
+    expect(isUpcomingPrerelease('8.4.0-canary.1', '8.4.4', time)).toBe(true)
+  })
+
+  it('is false for stale prereleases', () => {
+    expect(isUpcomingPrerelease('6.0.0-alpha.24', '8.4.4', time)).toBe(false)
+  })
+
+  it('is true without an anchor', () => {
+    expect(isUpcomingPrerelease('1.0.0-beta.0', null, {})).toBe(true)
   })
 })
