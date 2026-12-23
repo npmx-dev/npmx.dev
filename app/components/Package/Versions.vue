@@ -480,7 +480,7 @@ function sectionContainsCurrent(id: SectionId): boolean {
         <div v-if="block.kind === 'section'" class="p-1">
           <button
             type="button"
-            class="group/version-row flex items-center gap-2 text-start rounded-sm w-full"
+            class="cursor-pointer group/version-row flex items-center gap-2 text-start rounded-sm w-full"
             :class="sectionContainsCurrent(block.id) ? 'bg-bg-subtle' : ''"
             :aria-expanded="expandedIds.has(block.id)"
             :data-testid="`${block.id}-section-button`"
@@ -534,7 +534,7 @@ function sectionContainsCurrent(id: SectionId): boolean {
               <button
                 v-if="canExpandRow(row)"
                 type="button"
-                class="size-5 -me-1 flex items-center justify-center text-fg-subtle hover:text-fg transition-colors rounded-sm relative z-10"
+                class="cursor-pointer size-5 -me-1 flex items-center justify-center text-fg-subtle hover:text-fg transition-colors rounded-sm relative z-10"
                 :aria-expanded="isRowExpanded(row)"
                 :aria-label="
                   isRowExpanded(row)
