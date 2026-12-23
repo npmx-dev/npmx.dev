@@ -32,7 +32,12 @@ const config: KnipConfig = {
       },
       ignoreDependencies: [
         'puppeteer',
+        '@unplugin-pwa/core',
+        '@unplugin-pwa/inspector',
+        '@unplugin-pwa/vite',
+        '@vite-pwa/nuxt-vite',
         '@vite-pwa/workbox-window',
+        '@vite-pwa/workbox-build',
         '@vueuse/shared',
         '@nuxt/devtools',
         'lru-cache',
