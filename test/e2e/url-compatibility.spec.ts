@@ -75,7 +75,7 @@ test.describe('npmjs.com URL Compatibility', () => {
       test(`${path} redirects to latest version`, async ({ page, goto }) => {
         await goto(path, { waitUntil: 'networkidle' })
 
-        await expect(page).toHaveURL(new RegExp(`${path}/v/\\d+\\.\\d+\\.\\d+`))
+        await expect(page).toHaveURL(new RegExp(`${path}/v/3\\.5\\.27$`))
       })
     }
   })
