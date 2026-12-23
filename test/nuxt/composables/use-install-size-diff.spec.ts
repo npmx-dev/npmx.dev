@@ -186,7 +186,7 @@ describe('useInstallSizeDiff', () => {
           'dist-tags': { latest: '10.6.11' },
           time,
           versions,
-        } as Parameters<typeof transformPackument>[0],
+        } as unknown as Parameters<typeof transformPackument>[0],
         '10.6.11',
       )
 
