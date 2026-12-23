@@ -41,22 +41,22 @@ ignoreWorkspaceRootCheck: true
 strictPeerDependencies: true
 
 minimumReleaseAgeExclude:
-  - 'nuxt@5.0.0-alpha.0'
-  - '@nuxt/kit@5.0.0-alpha.0'
-  - '@nuxt/nitro-compat@5.0.0-alpha.0'
-  - '@nuxt/nitro-server@5.0.0-alpha.0'
-  - '@nuxt/schema@5.0.0-alpha.0'
-  - '@nuxt/vite-builder@5.0.0-alpha.0'
-  - '@nuxt/vite-server@5.0.0-alpha.0'
+  - 'nuxt@5.0.0-alpha.1'
+  - '@nuxt/kit@5.0.0-alpha.1'
+  - '@nuxt/nitro-compat@5.0.0-alpha.1'
+  - '@nuxt/nitro-server@5.0.0-alpha.1'
+  - '@nuxt/schema@5.0.0-alpha.1'
+  - '@nuxt/vite-builder@5.0.0-alpha.1'
+  - '@nuxt/vite-server@5.0.0-alpha.1'
   - '@nuxt/devtools@4.4.0'
   - '@nuxt/test-utils@4.5.0'
-  - 'nitro@3.0.261221-rc'
+  - 'nitro@3.0.26122300'
   - vue@3.5.48
   - fontaine@1.1.0
   - fontless@1.4.0
   - '@nuxt/devtools-assets@4.4.0'
   - '@nuxt/devtools-kit@4.4.0'
-  - env-runner@0.3.13
+  - env-runner@0.3.15
   - lru-cache@11.6.6
   - '@typescript-native-bridge/darwin-arm64@6.0.3-tsgo.7.1.2.bridge.1'
   - '@typescript-native-bridge/darwin-x64@6.0.3-tsgo.7.1.2.bridge.1'
@@ -73,6 +73,7 @@ minimumReleaseAgeExclude:
   - '@storybook/builder-vite@11.1.0'
   - '@storybook/vue3-vite@11.1.0'
   - '@storybook/vue3@11.1.0'
+  - magic-string@1.5.3
 
 minimumReleaseAgeExcludePrune: true
 
@@ -84,8 +85,8 @@ overrides:
   typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
   vue-router: 5.7.6
   oxc-parser: 0.163.0
-  '@nuxtjs/i18n>@nuxt/kit': '5.0.0-alpha.0'
-  '@storybook-vue/nuxt>@nuxt/vite-builder': '5.0.0-alpha.0'
+  '@nuxtjs/i18n>@nuxt/kit': '5.0.0-alpha.1'
+  '@storybook-vue/nuxt>@nuxt/vite-builder': '5.0.0-alpha.1'
   'docus>@takumi-rs/core': 2.23.2
   vite@*: catalog:vite-plus
   vitest@*: catalog:vite-plus
@@ -108,7 +109,7 @@ peerDependencyRules:
   allowedVersions:
     vite: '*'
     vitest: '*'
-    nuxt: '5.0.0-alpha.0'
+    nuxt: '5.0.0-alpha.1'
     'storybook>vite-plus': '1.11.1'
     '@storybook/vue3>typescript': '6.0.3-tsgo.7.1.2.bridge.1'
     '@storybook/vue3-vite>typescript': '6.0.3-tsgo.7.1.2.bridge.1'

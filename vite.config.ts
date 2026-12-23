@@ -257,6 +257,9 @@ export default defineConfig({
           name: 'unit',
           include: ['test/unit/**/*.{test,spec}.ts'],
           environment: 'node',
+          // Nuxt loads local modules and server files natively while resolving this config,
+          // so unit tests must go through Vite to keep their module mocks effective.
+          server: { deps: { inline: true } },
         },
       },
       () =>
