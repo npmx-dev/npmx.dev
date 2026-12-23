@@ -106,6 +106,7 @@ describe('transformPackument', () => {
     const transformed = transformPackument(packument, '10.6.11')
 
     expect(transformed.time['10.6.10']).toBe('2026-01-02T00:00:00.000Z')
+    expect(transformed.installSizeComparisonVersion).toBe('10.6.10')
   })
 
   it('detects versions released through staged publishing', () => {

@@ -102,15 +102,16 @@ export function transformPackument(
   }
 
   // The size warning compares against the previous version in the package's
-  // full history, so make sure its publish time is present in the slim payload.
-  const comparisonVersion = requestedVersion
+  // full history, so pass the selection explicitly and make sure its publish
+  // time is present in the slim payload.
+  const installSizeComparisonVersion = requestedVersion
     ? getInstallSizeComparisonVersion(
         Object.keys(pkg.versions).filter(v => pkg.time[v]),
         requestedVersion,
       )
     : null
-  if (comparisonVersion && pkg.time[comparisonVersion]) {
-    filteredTime[comparisonVersion] = pkg.time[comparisonVersion]
+  if (installSizeComparisonVersion && pkg.time[installSizeComparisonVersion]) {
+    filteredTime[installSizeComparisonVersion] = pkg.time[installSizeComparisonVersion]
   }
 
   // Normalize license field
@@ -144,5 +145,6 @@ export function transformPackument(
     'requestedVersion': versionData,
     'versions': filteredVersions,
     'publishSecurityDowngrade': publishSecurityDowngrade,
+    'installSizeComparisonVersion': installSizeComparisonVersion,
   }
 }

@@ -132,6 +132,12 @@ export interface SlimPackument {
    * Computed server-side so the payload only carries the small result, not the full version history.
    */
   'publishSecurityDowngrade'?: PublishSecurityDowngrade | null
+  /**
+   * Version the install size warning compares against for the requested version,
+   * or `null` when there is no baseline. Computed server-side from the full
+   * version history so the selected baseline is preserved in the slim payload.
+   */
+  'installSizeComparisonVersion'?: string | null
 }
 
 /**
