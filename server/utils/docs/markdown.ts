@@ -8,6 +8,7 @@
  */
 
 import type { DenoDocNode, JsDocTag } from '#shared/types/deno-doc'
+import type { MergedSymbol, ProcessedEntry } from './types'
 import {
   formatClassGetterSignature,
   formatClassMethodSignature,
@@ -19,7 +20,6 @@ import {
 } from './format'
 import { groupMergedByKind } from './processing'
 import { KIND_DISPLAY_ORDER, KIND_TITLES, MAX_OVERLOAD_SIGNATURES } from './render'
-import type { MergedSymbol, ProcessedEntry } from './types'
 
 /**
  * Wrap code in a fenced code block.

@@ -1,8 +1,8 @@
+import type { ProcessedEntry } from '#server/utils/docs/types'
+import type { DenoDocNode } from '#shared/types/deno-doc'
 import { describe, expect, it } from 'vite-plus/test'
 import { convertJsDocLinks, renderEntriesMarkdown } from '#server/utils/docs/markdown'
 import { buildSymbolLookup, mergeOverloads } from '#server/utils/docs/processing'
-import type { DenoDocNode } from '#shared/types/deno-doc'
-import type { ProcessedEntry } from '#server/utils/docs/types'
 
 const voidType = { repr: 'void', kind: 'keyword', keyword: 'void' }
 const stringType = { repr: 'string', kind: 'keyword', keyword: 'string' }
