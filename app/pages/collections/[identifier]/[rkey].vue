@@ -240,7 +240,9 @@ defineOgImage(
           {{ $t('collections.by', { handle: collection.handle }) }}
         </LinkBase>
       </p>
-      <p v-if="collection.description" class="text-fg-muted">{{ collection.description }}</p>
+      <p v-if="collection.description" class="text-fg-muted break-words">
+        {{ collection.description }}
+      </p>
 
       <div class="flex flex-wrap items-center gap-3">
         <LinkBase variant="button-secondary" classicon="i-lucide:copy" :to="duplicateRoute">

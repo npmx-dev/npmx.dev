@@ -66,6 +66,7 @@ function cardResult(packageName: string) {
           <LinkBase
             :to="packageRoute(item.packageName)"
             class="font-mono font-medium truncate min-w-0"
+            dir="ltr"
           >
             {{ item.packageName }}
           </LinkBase>
@@ -75,7 +76,7 @@ function cardResult(packageName: string) {
 
       <div
         v-else-if="item.kind === 'collection'"
-        class="flex flex-col gap-1 rounded-lg border border-dashed border-border p-4"
+        class="flex flex-col gap-1 rounded-lg border border-dashed border-border p-4 break-words"
       >
         <div v-if="item.collection" class="flex flex-col gap-1">
           <p class="font-mono text-xs uppercase tracking-wide text-fg-subtle">
@@ -87,9 +88,9 @@ function cardResult(packageName: string) {
                 name: 'collections-identifier-rkey',
                 params: { identifier: item.collection.handle, rkey: item.collection.rkey },
               }"
-              class="font-mono font-medium"
+              class="font-mono font-medium max-w-full"
             >
-              {{ collectionTitle(item.collection) }}
+              <span class="min-w-0">{{ collectionTitle(item.collection) }}</span>
             </LinkBase>
           </h2>
           <p class="font-mono text-sm text-fg-muted">
