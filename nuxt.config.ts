@@ -1,5 +1,6 @@
 import process from 'node:process'
 import { isCI, isTest, provider } from 'std-env'
+import { cspDirectives } from './config/csp.ts'
 import { currentLocales } from './config/i18n.ts'
 
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
@@ -57,6 +58,8 @@ export default defineNuxtConfig({
       },
     },
   },
+
+  csp: { directives: cspDirectives },
 
   devtools: { enabled: true },
 

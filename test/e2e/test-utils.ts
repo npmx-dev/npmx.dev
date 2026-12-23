@@ -83,8 +83,7 @@ function isHydrationMismatch(message: ConsoleMessage): boolean {
  */
 function isCspViolation(message: ConsoleMessage): boolean {
   if (message.type() !== 'error') return false
-  const text = message.text()
-  return text.includes('Content-Security-Policy') || text.includes('content security policy')
+  return /content[ -]security[ -]policy/i.test(message.text())
 }
 
 /**
