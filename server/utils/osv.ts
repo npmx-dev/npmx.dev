@@ -283,7 +283,17 @@ export async function fetchOsvVulnerabilityCount(
   const { vulns, complete } = await fetchOsvVulnPages(name, version)
   // a partial count would be shown (and cached) as the real one
   if (!complete) return null
-  return vulns.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, name, version)).length
+  try {
+    return vulns.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, name, version)).length
+  } catch (error) {
+    // e.g. a malformed advisory triggering a failed filtering lookup
+    // oxlint-disable-next-line no-console -- log filtering failures for debugging
+    console.warn(
+      `[dep-analysis] could not filter OSV findings for ${name}@${version}:`,
+      error,
+    )
+    return null
+  }
 }
 
 function getVulnerabilityUrl(vuln: OsvVulnerability): string {
