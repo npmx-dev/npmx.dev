@@ -48,7 +48,7 @@ const items = ref((props.initial?.items ?? []).map(toItem))
 
 const newItemInput = shallowRef('')
 const addError = shallowRef('')
-const isResolving = shallowRef(false)
+const pendingLink = shallowRef<Promise<void> | null>(null)
 const isFull = computed(() => items.value.length >= MAX_COLLECTION_ITEMS)
 const addHintId = useId()
 const addErrorId = useId()
@@ -89,21 +89,26 @@ async function addFromText(text: string, exactMatch: boolean) {
     addPackage(text)
     return
   }
-  if (isResolving.value || !/^(?:at|https?):\/\//.test(text)) {
+  if (!/^(?:at|https?):\/\//.test(text)) {
     addError.value = $t('collections.editor.invalid_item')
     return
   }
-  isResolving.value = true
-  try {
-    const newItem = await resolveSubjectRefInput(text)
-    if (!newItem) {
-      addError.value = $t('collections.editor.invalid_item')
-      return
-    }
-    pushItem(newItem)
-  } finally {
-    isResolving.value = false
+  if (pendingLink.value) return
+  pendingLink.value = addLink(text)
+  await pendingLink.value
+  pendingLink.value = null
+}
+
+async function addLink(text: string) {
+  const newItem = await resolveSubjectRefInput(text)
+  if (!newItem) {
+    addError.value = $t('collections.editor.invalid_item')
+    return
   }
+  const typed = newItemInput.value
+  pushItem(newItem)
+  // Adding clears the input, but it may hold something else by now
+  if (typed.trim() !== text) newItemInput.value = typed
 }
 
 const { polite } = useAnnouncer()
@@ -178,8 +183,12 @@ const invalidReason = computed(() => {
 const showInvalidReason = shallowRef(false)
 const isNameInvalid = computed(() => showInvalidReason.value && !name.value.trim())
 
-function submit() {
+async function submit() {
   if (props.pending) return
+  if (pendingLink.value) {
+    await pendingLink.value
+    if (addError.value) return
+  }
   if (invalidReason.value) {
     // An alert that's already showing isn't read out again
     if (showInvalidReason.value) polite(invalidReason.value)
@@ -189,12 +198,32 @@ function submit() {
   emit('submit', body.value)
 }
 
+// The form is inert while saving, since edits made then wouldn't be saved. That drops focus, so
+// give it back if the save failed and we're still here.
+const submitButton = useTemplateRef('submitButton')
+watch(
+  () => props.pending,
+  async pending => {
+    if (pending) {
+      polite($t('collections.editor.saving'))
+      return
+    }
+    await nextTick()
+    submitButton.value?.focus()
+  },
+)
+
 defineExpose({ focus: () => nameInput.value?.focus() })
 </script>
 
 <template>
   <!-- novalidate: the browser's bubble would pre-empt our alert, which says what to fix -->
-  <form class="flex flex-col gap-6" novalidate @submit.prevent="submit">
+  <form
+    class="flex flex-col gap-6"
+    novalidate
+    :inert="pending || undefined"
+    @submit.prevent="submit"
+  >
     <p class="flex items-start gap-2 rounded-lg border border-border bg-bg-subtle p-4 text-sm">
       <span class="i-lucide:globe mt-0.5 size-4 shrink-0" aria-hidden="true" />
       {{ $t('collections.editor.public_notice') }}
@@ -294,8 +323,8 @@ defineExpose({ focus: () => nameInput.value?.focus() })
             @submit="addFromText"
           />
           <ButtonBase
-            :aria-disabled="isResolving || undefined"
-            :class="{ 'opacity-40 cursor-not-allowed': isResolving }"
+            :aria-disabled="!!pendingLink || undefined"
+            :class="{ 'opacity-40 cursor-not-allowed': pendingLink }"
             @click="typeahead?.submit()"
           >
             {{ $t('collections.editor.add') }}
@@ -321,12 +350,11 @@ defineExpose({ focus: () => nameInput.value?.focus() })
     <Alert v-if="errorMessage" variant="error">{{ errorMessage }}</Alert>
 
     <div class="flex gap-3">
-      <!-- aria-disabled, not disabled: disabling the focused button would drop focus to <body> -->
       <ButtonBase
+        ref="submitButton"
         type="submit"
         variant="primary"
-        :aria-disabled="pending || undefined"
-        :class="{ 'opacity-40 cursor-not-allowed': pending }"
+        :class="{ 'opacity-40': pending }"
       >
         {{ pending ? $t('collections.editor.saving') : $t('common.save') }}
       </ButtonBase>

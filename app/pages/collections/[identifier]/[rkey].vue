@@ -73,8 +73,12 @@ const editor = useTemplateRef('editor')
 const editButton = useTemplateRef('editButton')
 // Edit, Cancel and Save each unmount the control that has focus, so move it somewhere useful
 const isEditing = shallowRef(false)
+// The version the editor opened with, which a refetch may have replaced by the time of saving
+let editingCid = ''
 async function startEditing() {
   await ensureCollectionWriteAccess(user.value?.handle, route.fullPath)
+  if (!collection.value) return
+  editingCid = collection.value.cid
   isEditing.value = true
   await nextTick()
   editor.value?.focus()
@@ -84,20 +88,29 @@ async function stopEditing() {
   await nextTick()
   editButton.value?.focus()
 }
+async function cancelEditing() {
+  const failed = !!saveError.value
+  saveError.value = ''
+  await stopEditing()
+  // It may have failed because someone changed the collection
+  if (failed) await refresh()
+}
 const isSaving = shallowRef(false)
 const saveError = shallowRef('')
 
 async function save(body: CollectionBody) {
-  if (!collection.value) return
+  if (!collection.value || isSaving.value) return
   isSaving.value = true
   saveError.value = ''
   try {
     await updateCollection(
       collection.value.did,
       collection.value.rkey,
-      { ...body, cid: collection.value.cid },
+      { ...body, cid: editingCid },
       user.value?.handle,
     )
+    // Before closing, so that editing again starts from what was just saved
+    await refresh()
   } catch (e) {
     saveError.value = isConflict(e)
       ? $t('collections.editor.conflict')
@@ -108,7 +121,6 @@ async function save(body: CollectionBody) {
   }
   await stopEditing()
   polite($t('collections.editor.saved'))
-  await refresh()
 }
 
 const deleteModal = useTemplateRef('deleteModal')
@@ -246,7 +258,7 @@ defineOgImage(
       :pending="isSaving"
       :error-message="saveError"
       @submit="save"
-      @cancel="stopEditing"
+      @cancel="cancelEditing"
     />
     <template v-else>
       <template v-if="collection.items.length > 0">

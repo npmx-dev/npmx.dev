@@ -40,6 +40,7 @@ const isSaving = shallowRef(false)
 const saveError = shallowRef('')
 
 async function save(body: CollectionBody) {
+  if (isSaving.value) return
   isSaving.value = true
   saveError.value = ''
   let created
@@ -47,10 +48,10 @@ async function save(body: CollectionBody) {
     created = await createCollection(body, user.value?.handle)
   } catch {
     saveError.value = $t('collections.editor.save_error')
-    return
-  } finally {
     isSaving.value = false
+    return
   }
+  // Still saving as far as the form goes: it stays up until the new page has loaded
   await navigateTo({
     name: 'collections-identifier-rkey',
     params: {

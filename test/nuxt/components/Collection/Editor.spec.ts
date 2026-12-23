@@ -1,9 +1,12 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { packageSubjectRef } from '#shared/utils/constants'
 import CollectionEditor from '~/components/Collection/Editor.vue'
+import PackageTypeahead from '~/components/Package/Typeahead.vue'
 
-vi.stubGlobal('$fetch', vi.fn().mockResolvedValue({ objects: [], total: 0, time: '' }))
+const $fetch = vi.fn().mockResolvedValue({ objects: [], total: 0, time: '' })
+vi.stubGlobal('$fetch', $fetch)
 
 describe('CollectionEditor', () => {
   it('says why a collection from another app cannot be saved yet', async () => {
@@ -52,5 +55,45 @@ describe('CollectionEditor', () => {
     await component.find('form').trigger('submit')
     expect(component.emitted('submit')).toHaveLength(1)
     expect(component.find('[role="alert"]').text()).toContain('64')
+  })
+
+  it('waits for a pasted link before saving, and keeps what was typed meanwhile', async () => {
+    const link = 'https://npmx.dev/collections/alice.test/3m5k5baifas2a'
+    const uri = 'at://did:plc:alice/dev.npmx.collection/3m5k5baifas2a'
+    const component = await mountSuspended(CollectionEditor, {
+      props: { initial: { name: 'x', items: [] } },
+    })
+    let resolveLink!: (value: unknown) => void
+    $fetch.mockImplementation(async (url: string) =>
+      url.startsWith('/api/social/collections/')
+        ? new Promise(resolve => (resolveLink = resolve))
+        : { objects: [], total: 0, time: '' },
+    )
+
+    const typeahead = component.findComponent(PackageTypeahead)
+    typeahead.vm.$emit('update:query', link)
+    typeahead.vm.$emit('submit', link, false)
+    await flushPromises()
+    typeahead.vm.$emit('update:query', 'reac')
+    await component.find('form').trigger('submit')
+    expect(component.emitted('submit')).toBeUndefined()
+
+    resolveLink({ uri, name: 'Parsers' })
+    await flushPromises()
+    expect(component.emitted('submit')?.[0]?.[0]).toMatchObject({ items: [{ subjectRef: uri }] })
+    expect(component.find('ol').text()).toContain('Parsers')
+    expect(typeahead.props('query')).toBe('reac')
+  })
+
+  it('freezes while saving, then gives focus back if that fails', async () => {
+    const component = await mountSuspended(CollectionEditor, { attachTo: document.body })
+    await component.setProps({ pending: true })
+    expect(component.find('form').attributes('inert')).toBeDefined()
+
+    await component.setProps({ pending: false })
+    await flushPromises()
+    expect(component.find('form').attributes('inert')).toBeUndefined()
+    expect(document.activeElement).toBe(component.find('button[type="submit"]').element)
+    component.unmount()
   })
 })
