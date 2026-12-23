@@ -1,6 +1,6 @@
-import { transformPackument } from '#shared/utils/packument'
 import { compare, isStable } from 'verkit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { transformPackument } from '#shared/utils/packument'
 
 function createPackage(
   name: string,
@@ -181,8 +181,8 @@ describe('useInstallSizeDiff', () => {
       )
       const slim = transformPackument(
         {
-          _id: 'test',
-          name: 'test',
+          '_id': 'test',
+          'name': 'test',
           'dist-tags': { latest: '10.6.11' },
           time,
           versions,
