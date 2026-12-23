@@ -1,8 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { OsvAffected, OsvVulnerability } from '#shared/types/dependency-analysis'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
-const $fetchMock = vi.fn()
-vi.stubGlobal('$fetch', $fetchMock)
+const { $fetchMock } = vi.hoisted(() => ({ $fetchMock: vi.fn() }))
+vi.mock('ofetch', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  $fetch: $fetchMock,
+}))
 
 const { fetchOsvVulnerabilityCount, isExcludedByLastKnownAffectedRange, queryOsvDetails } =
   await import('#server/utils/osv')

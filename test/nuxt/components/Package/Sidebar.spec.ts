@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { VueWrapper } from '@vue/test-utils'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import Sidebar from '~/components/Package/Sidebar.vue'
 
 const VIEWPORT_HEIGHT = window.innerHeight

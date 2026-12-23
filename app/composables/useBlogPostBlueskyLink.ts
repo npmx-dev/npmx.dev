@@ -1,5 +1,5 @@
-import { Constellation } from '#shared/utils/constellation'
 import { NPMX_SITE, NPMX_DID } from '#shared/utils/constants'
+import { Constellation } from '#shared/utils/constellation'
 
 const BLOG_BACKLINK_TTL_IN_SECONDS = 60 * 5
 

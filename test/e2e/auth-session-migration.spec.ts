@@ -1,4 +1,4 @@
-import { expect, test } from './test-utils'
+import { expect, test } from './test-utils.ts'
 
 test.describe('Auth session hint migration', () => {
   test('fresh anonymous visitors skip /api/auth/session across reloads', async ({ page, goto }) => {

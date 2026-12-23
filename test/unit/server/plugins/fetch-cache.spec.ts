@@ -1,9 +1,12 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
-const { fetchMock } = vi.hoisted(() => ({ fetchMock: vi.fn() }))
+const { fetchMock, kvRef } = vi.hoisted(() => ({
+  fetchMock: vi.fn(),
+  kvRef: { current: null as unknown },
+}))
 vi.mock('ofetch', () => ({ $fetch: fetchMock }))
-
-vi.stubGlobal('defineNitroPlugin', (setup: Function) => setup)
+vi.mock('nitro', () => ({ definePlugin: (setup: Function) => setup }))
+vi.mock('nitro/kv', () => ({ useKV: () => kvRef.current }))
 
 const plugin = (await import('#server/plugins/fetch-cache')).default
 
@@ -24,7 +27,7 @@ function bootstrap() {
       store.set(key, value)
     }),
   }
-  vi.stubGlobal('useStorage', () => storage)
+  kvRef.current = storage
 
   let requestHook: ((event: unknown) => void) | undefined
   plugin({
@@ -43,10 +46,6 @@ function bootstrap() {
 
   return { storage, cachedFetch }
 }
-
-afterAll(() => {
-  vi.unstubAllGlobals()
-})
 
 describe('fetch-cache plugin', () => {
   beforeEach(() => {

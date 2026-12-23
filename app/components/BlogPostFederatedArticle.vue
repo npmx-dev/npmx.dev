@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { FederatedArticleInput } from '#shared/types/blog-post'
 import type { ResolvedAuthor } from '#shared/schemas/blog'
+import type { FederatedArticleInput } from '#shared/types/blog-post'
 
 defineProps<{
   article: Omit<FederatedArticleInput, 'authorHandle'> & {

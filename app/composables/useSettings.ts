@@ -1,5 +1,5 @@
-import type { RemovableRef } from '@vueuse/core'
 import type { LocaleObject } from '@nuxtjs/i18n'
+import type { RemovableRef } from '@vueuse/core'
 import { useLocalStorage, useMounted } from '@vueuse/core'
 import { isEqual } from 'ohash'
 import { ACCENT_COLORS, type AccentColorId } from '#shared/utils/constants'

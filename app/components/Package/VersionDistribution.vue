@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { useColors } from '~/composables/useColors'
-import { OKLCH_NEUTRAL_FALLBACK } from '~/utils/colors'
-import { drawSmallNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
+import VueUiHorizontalBar, {
+  type VueUiHorizontalBarConfig,
+  type VueUiHorizontalBarDatasetItem,
+} from 'vue-data-ui/vue-ui-horizontal-bar'
 import TooltipApp from '~/components/Tooltip/App.vue'
+import { drawSmallNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
+import { useColors } from '~/composables/useColors'
+import { useCopyChartPng } from '~/composables/useCopyChartPng'
 import {
   CHART_ANNOTATOR_SLOTS,
   copyAltTextForVersionsBarChart,
   sanitise,
   applyEllipsis,
 } from '~/utils/charts'
+import { OKLCH_NEUTRAL_FALLBACK } from '~/utils/colors'
 import { downloadFileLink } from '~/utils/download'
-import { useCopyChartPng } from '~/composables/useCopyChartPng'
-import VueUiHorizontalBar, {
-  type VueUiHorizontalBarConfig,
-  type VueUiHorizontalBarDatasetItem,
-} from 'vue-data-ui/vue-ui-horizontal-bar'
 
 import('vue-data-ui/style.css')
 

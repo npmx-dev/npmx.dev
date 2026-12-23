@@ -1,7 +1,9 @@
+import type { AtprotoProfile } from '#shared/types/atproto'
 import { Client, type AtIdentifierString } from '@atproto/lex'
+import { defineCachedHandler } from 'nitro/cache'
+import { createError } from 'nuxt/server'
 import * as app from '#shared/types/lexicons/app'
 import { BLUESKY_API, ERROR_PDS_FETCH_FAILED } from '#shared/utils/constants'
-import type { AtprotoProfile } from '#shared/types/atproto'
 
 const NPMX_PDS_HOST = 'https://npmx.social'
 const LIST_REPOS_LIMIT = 1000
@@ -44,7 +46,7 @@ async function fetchAllDids(): Promise<string[]> {
   return dids
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async (): Promise<AtprotoProfile[]> => {
     const dids = await fetchAllDids()
 
@@ -80,6 +82,7 @@ export default defineCachedEventHandler(
   },
   {
     maxAge: 3600,
+    swr: true,
     name: 'pds-users',
     getKey: () => 'pds-users',
   },

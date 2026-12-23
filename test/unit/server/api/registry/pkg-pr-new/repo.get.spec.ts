@@ -1,22 +1,25 @@
-import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
-import { createError, type H3Event } from 'h3'
+import type { H3Event } from 'nitro/h3'
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 
-const fetchRawMock = vi.fn()
-
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
-vi.stubGlobal('createError', createError)
-vi.stubGlobal('$fetch', { raw: fetchRawMock })
+const { fetchRawMock } = vi.hoisted(() => ({ fetchRawMock: vi.fn() }))
 
 let routerParams: Record<string, string> = {}
-vi.stubGlobal('getRouterParam', (_event: H3Event, name: string) => routerParams[name])
 
-const handler = (await import('#server/api/registry/pkg-pr-new/[owner]/[repo].get')).default
+vi.mock('nitro/cache', () => ({
+  defineCachedHandler: (fn: Function) => fn,
+}))
+vi.mock('nitro/h3', () => ({
+  getRouterParam: (_event: H3Event, name: string) => routerParams[name],
+}))
+vi.mock('ofetch', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  $fetch: Object.assign(vi.fn(), { raw: fetchRawMock }),
+}))
+
+const handler = (await import('#server/api/registry/pkg-pr-new/[owner]/[repo].get'))
+  .default as unknown as (event: H3Event) => Promise<{ hasReleases: boolean; url: string }>
 
 const fakeEvent = {} as H3Event
-
-afterAll(() => {
-  vi.unstubAllGlobals()
-})
 
 describe('pkg-pr-new availability API', () => {
   beforeEach(() => {
@@ -26,7 +29,7 @@ describe('pkg-pr-new availability API', () => {
 
   it('throws 400 when owner/repo are missing', async () => {
     routerParams = { owner: 'vitejs' }
-    await expect(handler(fakeEvent)).rejects.toMatchObject({ statusCode: 400 })
+    await expect(handler(fakeEvent)).rejects.toMatchObject({ status: 400 })
   })
 
   it.each([
@@ -36,7 +39,7 @@ describe('pkg-pr-new availability API', () => {
     { owner: 'vitejs', repo: 'vite/../x' },
   ])('throws 400 for invalid owner/repo $owner/$repo', async params => {
     routerParams = params
-    await expect(handler(fakeEvent)).rejects.toMatchObject({ statusCode: 400 })
+    await expect(handler(fakeEvent)).rejects.toMatchObject({ status: 400 })
     expect(fetchRawMock).not.toHaveBeenCalled()
   })
 

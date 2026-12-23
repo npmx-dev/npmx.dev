@@ -1,6 +1,6 @@
+import type { PublishSecurityDowngrade } from '#shared/types/npm-registry'
 import { getTrustLevel, getTrustLevelName, type TrustLevelName } from 'packumeta'
 import { compare, getMajor } from 'verkit'
-import type { PublishSecurityDowngrade } from '#shared/types/npm-registry'
 
 export type { PublishSecurityDowngrade }
 

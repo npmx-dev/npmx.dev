@@ -1,5 +1,5 @@
-import type { TocItem } from '#shared/types/readme'
 import type { Ref } from 'vue'
+import type { TocItem } from '#shared/types/readme'
 
 /**
  * Composable for tracking the currently visible heading in a TOC.

@@ -1,6 +1,6 @@
-import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { PackageVersionInfo } from '#shared/types/npm-registry'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 import VersionSelector from '~/components/VersionSelector.vue'
 
 // Mock the fetchAllPackageVersions function
