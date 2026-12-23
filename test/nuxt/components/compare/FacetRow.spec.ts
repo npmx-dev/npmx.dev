@@ -71,6 +71,18 @@ describe('FacetRow', () => {
       expect(component.text()).toContain('2K')
     })
 
+    it('makes values with tooltips keyboard focusable', async () => {
+      const component = await mountSuspended(FacetRow, {
+        props: {
+          ...baseProps,
+          values: [{ raw: 1000, display: '1K', status: 'neutral', tooltip: 'Download count' }],
+        },
+      })
+      const trigger = component.find('span[tabindex="0"]')
+      expect(trigger.exists()).toBe(true)
+      expect(trigger.text()).toContain('1K')
+    })
+
     it('renders loading state for facet loading', async () => {
       const component = await mountSuspended(FacetRow, {
         props: {

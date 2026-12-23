@@ -121,7 +121,8 @@ function getShortName(header: string): string {
           <template v-else>
             <TooltipApp v-if="value.tooltip" :text="value.tooltip" position="top">
               <span
-                class="font-mono text-sm tabular-nums cursor-help"
+                tabindex="0"
+                class="font-mono text-sm tabular-nums cursor-help focus-visible:outline-2 focus-visible:outline-accent/70"
                 :class="getStatusClass(value.status)"
               >
                 <!-- Date values use DateTime component for i18n and user settings -->

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { NO_DEPENDENCY_ID } from '#shared/utils/compare'
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
 
 interface FetchOptions {
@@ -666,6 +667,16 @@ describe('usePackageComparison', () => {
       const value = getFacetValues('deprecated')[0]
       expect(value?.status).toBe('bad')
       expect(value?.tooltip).toBe('This version is marked as deprecated')
+    })
+
+    it('does not set a deprecation tooltip on the no dependency column', async () => {
+      const { status, getFacetValues } = await usePackageComparisonInComponent([NO_DEPENDENCY_ID])
+      await vi.waitFor(() => {
+        expect(status.value).toBe('success')
+      })
+
+      const value = getFacetValues('deprecated')[0]
+      expect(value?.tooltip).toBeUndefined()
     })
   })
 

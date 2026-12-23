@@ -598,9 +598,11 @@ function computeFacetValue(
           ? t('compare.facets.values.deprecated')
           : t('compare.facets.values.not_deprecated'),
         status: isDeprecated ? 'bad' : 'good',
-        tooltip: isDeprecated
-          ? t('compare.facets.status.deprecated.bad')
-          : t('compare.facets.status.deprecated.good'),
+        tooltip: isNoDependency
+          ? undefined
+          : isDeprecated
+            ? t('compare.facets.status.deprecated.bad')
+            : t('compare.facets.status.deprecated.good'),
       }
     }
     case 'totalDependencies': {

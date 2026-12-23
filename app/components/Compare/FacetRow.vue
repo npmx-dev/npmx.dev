@@ -128,7 +128,8 @@ function isCellLoading(index: number): boolean {
       <template v-else>
         <TooltipApp v-if="value.tooltip" :text="value.tooltip" position="top">
           <span
-            class="relative font-mono text-sm text-center tabular-nums cursor-help"
+            tabindex="0"
+            class="relative font-mono text-sm text-center tabular-nums cursor-help focus-visible:outline-2 focus-visible:outline-accent/70"
             :class="getStatusClass(value.status, showBar && getBarWidth(value) > 0)"
             :data-status="value.status"
           >
