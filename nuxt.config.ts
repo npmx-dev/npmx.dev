@@ -2,6 +2,7 @@ import process from 'node:process'
 import { isCI, isTest, provider } from 'std-env'
 import { cspDirectives } from './config/csp.ts'
 import { currentLocales } from './config/i18n.ts'
+import { FRAME_ANCESTORS_CSP } from './shared/utils/constants.ts'
 
 const isStorybook = process.env.STORYBOOK === 'true' || process.env.VITEST_STORYBOOK === 'true'
 
@@ -575,7 +576,11 @@ function getISRConfig(expirationSeconds: number, options: ISRConfigOptions = {})
         expiration: expirationSeconds,
         fallback:
           options.fallback === 'html' ? 'spa.prerender-fallback.html' : 'payload-fallback.json',
-        initialHeaders: options.fallback === 'json' ? { 'content-type': 'application/json' } : {},
+        // only sent with the fallback, not with the rendered response that replaces it
+        initialHeaders:
+          options.fallback === 'json'
+            ? { 'content-type': 'application/json' }
+            : { 'content-security-policy': FRAME_ANCESTORS_CSP },
         ...extraISR,
       } as { expiration: number },
     }

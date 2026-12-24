@@ -18,6 +18,7 @@ describe('addCrawlerFunction', () => {
   const prerenderConfig = {
     expiration: 300,
     fallback: 'spa.prerender-fallback.html',
+    initialHeaders: { 'content-security-policy': "frame-ancestors 'none'" },
     allowQuery: ['activeTab', '__isr_route'],
   }
 
@@ -44,7 +45,7 @@ describe('addCrawlerFunction', () => {
   it('adds a package page function without a fallback', () => {
     addCrawlerFunction(dir)
 
-    const { fallback: _, ...expected } = prerenderConfig
+    const { fallback: _, initialHeaders: __, ...expected } = prerenderConfig
     expect(readJSON('functions/package/[...]-isr-crawler.prerender-config.json')).toEqual(expected)
     expect(readJSON('functions/package/[...]-isr.prerender-config.json')).toEqual(prerenderConfig)
     expect(realpathSync(resolve(dir, 'functions/package/[...]-isr-crawler.func'))).toBe(

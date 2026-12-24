@@ -48,7 +48,11 @@ export default defineNuxtModule({
 
 export function addCrawlerFunction(outputDir: string) {
   const functionsDir = resolve(outputDir, 'functions')
-  const { fallback: _, ...prerenderConfig } = JSON.parse(
+  const {
+    fallback: _,
+    initialHeaders: __,
+    ...prerenderConfig
+  } = JSON.parse(
     readFileSync(resolve(functionsDir, `${PACKAGE_FUNCTION}.prerender-config.json`), 'utf-8'),
   )
   writeFileSync(

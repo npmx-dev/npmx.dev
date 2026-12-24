@@ -49,4 +49,13 @@ test.describe('content security policy', () => {
     expect(matches('/search')).toBe(false)
     expect(matches('/blog/does-not-exist')).toBe(false)
   })
+
+  test('the fallback of package pages cannot be framed', () => {
+    const config = JSON.parse(
+      readFileSync(join(outputDir, 'functions/package/[...]-isr.prerender-config.json'), 'utf-8'),
+    )
+    expect(config.initialHeaders).toEqual({
+      'content-security-policy': "frame-ancestors 'none'",
+    })
+  })
 })

@@ -55,10 +55,15 @@ export default defineNuxtModule({
       const {
         'connect-src': connectSrc,
         'frame-src': frameSrc,
+        'script-src': scriptSrc,
         'style-src': styleSrc,
       } = nuxt.options.csp.directives
       if (Array.isArray(connectSrc)) connectSrc.push('https://api.iconify.design')
       if (Array.isArray(frameSrc)) frameSrc.push("'self'")
+      // The inline script DevTools uses to measure page load, which has no nonce.
+      if (Array.isArray(scriptSrc)) {
+        scriptSrc.push("'sha256-ywX1jMWBvLA4vnpd6j5yBtD3YAo2d1bvP29VM4VZ4so='")
+      }
       // DevTools adds <style> elements that have no nonce.
       if (Array.isArray(styleSrc)) styleSrc.push("'unsafe-inline'")
     }

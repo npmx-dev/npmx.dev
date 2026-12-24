@@ -98,12 +98,13 @@ describe('addSpaShellRoutes', () => {
 
     const { routes } = readConfig()
     const unfurl = [{ type: 'header', key: 'user-agent', value: UNFURL_USER_AGENT_PATTERN }]
+    const headers = { 'Content-Security-Policy': "frame-ancestors 'none'" }
     expect(routes.slice(1, 6)).toEqual([
       { handle: 'filesystem' },
       { src: '^/code(?:/.*)?$', dest: '/__server', has: unfurl },
-      { src: '^/code(?:/.*)?$', dest: '/_spa.html' },
+      { src: '^/code(?:/.*)?$', dest: '/_spa.html', headers },
       { src: '^/a/[^/]+/v(?:/.*)?$', dest: '/__server', has: unfurl },
-      { src: '^/a/[^/]+/v(?:/.*)?$', dest: '/_spa.html' },
+      { src: '^/a/[^/]+/v(?:/.*)?$', dest: '/_spa.html', headers },
     ])
     expect(routes[6]).toEqual(isrRoute)
   })

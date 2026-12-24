@@ -70,7 +70,7 @@ describe('security headers module', () => {
       'connect-src': ["'self'", 'https://api.iconify.design'],
       'frame-src': ['https://bsky.app', "'self'"],
       'style-src': ["'self'", "'unsafe-inline'"],
-      'script-src': ["'self'"],
+      'script-src': ["'self'", expect.stringMatching(/^'sha256-.+'$/)],
     })
     expect(nuxt.options.routeRules['/**']?.headers).toEqual({
       'Permissions-Policy': 'camera=()',
@@ -99,6 +99,7 @@ describe('security headers module', () => {
 
     expect(nuxt.options.csp.directives['connect-src']).toEqual(["'self'"])
     expect(nuxt.options.csp.directives['frame-src']).toEqual(['https://bsky.app'])
+    expect(nuxt.options.csp.directives['script-src']).toEqual(["'self'"])
     expect(nuxt.options.csp.directives['style-src']).toEqual(["'self'"])
     expect(nuxt.options.routeRules['/__nuxt_devtools__/**']).toBeUndefined()
   })
