@@ -98,6 +98,7 @@ packageExtensions:
 
 patchedDependencies:
   '@jsr/deno__doc@0.189.1': patches/@jsr__deno__doc@0.189.1.patch
+  knip@6.57.0: patches/knip@6.57.0.patch
 
 savePrefix: ''
 

@@ -241,6 +241,7 @@ packageExtensionsChecksum: sha256-MLpDvxkp40Q0pRGkcNzUeHJyjDQFfGfxm/iGkXRnXJg=
 
 patchedDependencies:
   '@jsr/deno__doc@0.189.1': 24f326e123c822a07976329a5afe91a8713e82d53134b5586625b72431c87832
+  knip@6.57.0: 77b8e4fa2edd79e36d51f945a24b580c6fce9e57a9454b1066cd7076dcf94a4b
 
 importers:
 
@@ -540,7 +541,7 @@ importers:
         version: 0.3.1
       knip:
         specifier: 6.57.0
-        version: 6.57.0(@clack/prompts@1.9.0)
+        version: 6.57.0(patch_hash=77b8e4fa2edd79e36d51f945a24b580c6fce9e57a9454b1066cd7076dcf94a4b)(@clack/prompts@1.9.0)
       markdown-it-anchor:
         specifier: 10.1.0
         version: 10.1.0(@types/markdown-it@14.2.0)(markdown-it@14.3.3)
@@ -18170,7 +18171,7 @@ snapshots:
 
   klona@2.0.6: {}
 
-  knip@6.57.0(@clack/prompts@1.9.0):
+  knip@6.57.0(patch_hash=77b8e4fa2edd79e36d51f945a24b580c6fce9e57a9454b1066cd7076dcf94a4b)(@clack/prompts@1.9.0):
     dependencies:
       formatly: 0.12.3(@clack/prompts@1.9.0)
       get-tsconfig: 4.14.7
