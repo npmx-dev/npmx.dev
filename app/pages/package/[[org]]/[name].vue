@@ -873,6 +873,10 @@ const showSkeleton = shallowRef(false)
               </template>
             </ClientOnly>
 
+            <ClientOnly>
+              <PackageTrustedPublishing :package-name="pkg.name" />
+            </ClientOnly>
+
             <!-- Agent Skills -->
             <ClientOnly>
               <PackageSkillsCard

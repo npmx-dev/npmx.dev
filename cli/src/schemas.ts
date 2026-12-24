@@ -109,6 +109,10 @@ export const OperationTypeSchema = v.picklist([
   'owner:add',
   'owner:rm',
   'package:init',
+  'trust:github',
+  'trust:gitlab',
+  'trust:circleci',
+  'trust:revoke',
 ])
 
 /**
@@ -244,6 +248,140 @@ export const PackageInitParamsSchema = v.object({
   author: v.optional(UsernameSchema),
 })
 
+const TRUST_FLAG_RE = /^(true|false)$/
+const GITHUB_REPOSITORY_RE = /^[\w.-]+\/[\w.-]+$/
+const GITHUB_FILE_RE = /^[\w.-]+\.ya?ml$/
+const GITLAB_PROJECT_RE = /^[\w.-]+(?:\/[\w.-]+)+$/
+const GITLAB_FILE_RE = /^[\w./-]+\.ya?ml$/
+const ENVIRONMENT_RE = /^[\w.-]{1,100}$/
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const VCS_ORIGIN_RE = /^[\w.-]+(?:\/[\w.-]+){2,}$/
+const TRUST_ID_RE = /^(?!_)\w[\w.:-]{0,127}$/
+
+const TrustFlagSchema = v.pipe(v.string(), v.regex(TRUST_FLAG_RE, 'Must be "true" or "false"'))
+
+export const TrustedPublisherIdSchema = v.pipe(
+  v.string(),
+  v.nonEmpty('Trusted publisher ID is required'),
+  v.maxLength(128, 'Trusted publisher ID is too long'),
+  v.regex(TRUST_ID_RE, 'Invalid trusted publisher ID format'),
+)
+
+const EnvironmentNameSchema = v.pipe(
+  v.string(),
+  v.regex(ENVIRONMENT_RE, 'Invalid environment name'),
+)
+
+const GithubRepositorySchema = v.pipe(
+  v.string(),
+  v.nonEmpty('Repository is required'),
+  v.maxLength(200, 'Repository is too long'),
+  v.regex(GITHUB_REPOSITORY_RE, 'Repository must be owner/repo'),
+)
+
+const GithubFileSchema = v.pipe(
+  v.string(),
+  v.nonEmpty('Workflow file is required'),
+  v.maxLength(200, 'Workflow file is too long'),
+  v.regex(GITHUB_FILE_RE, 'Workflow file must be a .yml or .yaml filename'),
+)
+
+const GitlabProjectSchema = v.pipe(
+  v.string(),
+  v.nonEmpty('Project is required'),
+  v.maxLength(300, 'Project is too long'),
+  v.regex(GITLAB_PROJECT_RE, 'Project must be group/project'),
+)
+
+const GitlabFileSchema = v.pipe(
+  v.string(),
+  v.nonEmpty('CI config file is required'),
+  v.maxLength(300, 'CI config file is too long'),
+  v.regex(GITLAB_FILE_RE, 'CI config file must be a safe path ending in .yml or .yaml'),
+  v.check(input => {
+    if (input.startsWith('/') || input.includes('//')) return false
+    return input.split('/').every(segment => segment !== '' && segment !== '.' && segment !== '..')
+  }, 'CI config file path must be relative with no empty or dot segments'),
+)
+
+const UuidSchema = v.pipe(
+  v.string(),
+  v.nonEmpty('ID is required'),
+  v.regex(UUID_RE, 'Must be a valid UUID'),
+)
+
+const ContextIdsSchema = v.pipe(
+  v.string(),
+  v.nonEmpty('Context IDs are required'),
+  v.check(input => {
+    const ids = input.split(/[\s,]+/).filter(Boolean)
+    return ids.length > 0 && ids.every(id => UUID_RE.test(id))
+  }, 'Context IDs must be a comma-separated list of UUIDs'),
+)
+
+const VcsOriginSchema = v.pipe(
+  v.string(),
+  v.nonEmpty('VCS origin is required'),
+  v.maxLength(200, 'VCS origin is too long'),
+  v.regex(VCS_ORIGIN_RE, 'VCS origin must be provider/owner/repo'),
+)
+
+export const TrustGithubParamsSchema = v.pipe(
+  v.object({
+    pkg: PackageNameSchema,
+    repository: GithubRepositorySchema,
+    file: GithubFileSchema,
+    environment: v.optional(EnvironmentNameSchema),
+    allowPublish: TrustFlagSchema,
+    allowStagePublish: TrustFlagSchema,
+  }),
+  v.check(
+    input => input.allowPublish === 'true' || input.allowStagePublish === 'true',
+    'At least one permission must be enabled',
+  ),
+)
+
+export const TrustGitlabParamsSchema = v.pipe(
+  v.object({
+    pkg: PackageNameSchema,
+    project: GitlabProjectSchema,
+    file: GitlabFileSchema,
+    environment: v.optional(EnvironmentNameSchema),
+    allowPublish: TrustFlagSchema,
+    allowStagePublish: TrustFlagSchema,
+  }),
+  v.check(
+    input => input.allowPublish === 'true' || input.allowStagePublish === 'true',
+    'At least one permission must be enabled',
+  ),
+)
+
+export const TrustCircleciParamsSchema = v.pipe(
+  v.object({
+    pkg: PackageNameSchema,
+    orgId: UuidSchema,
+    projectId: UuidSchema,
+    pipelineDefinitionId: UuidSchema,
+    vcsOrigin: VcsOriginSchema,
+    contextIds: v.optional(ContextIdsSchema),
+    allowPublish: TrustFlagSchema,
+    allowStagePublish: TrustFlagSchema,
+  }),
+  v.check(
+    input => input.allowPublish === 'true' || input.allowStagePublish === 'true',
+    'At least one permission must be enabled',
+  ),
+)
+
+export const TrustRevokeParamsSchema = v.object({
+  pkg: PackageNameSchema,
+  id: TrustedPublisherIdSchema,
+})
+
+export function parseContextIds(value: string): string[] {
+  return value.split(/[\s,]+/).filter(Boolean)
+}
+
 // ============================================================================
 // Helper Functions
 // ============================================================================
@@ -292,6 +430,18 @@ export function validateOperationParams(
       break
     case 'package:init':
       v.parse(PackageInitParamsSchema, params)
+      break
+    case 'trust:github':
+      v.parse(TrustGithubParamsSchema, params)
+      break
+    case 'trust:gitlab':
+      v.parse(TrustGitlabParamsSchema, params)
+      break
+    case 'trust:circleci':
+      v.parse(TrustCircleciParamsSchema, params)
+      break
+    case 'trust:revoke':
+      v.parse(TrustRevokeParamsSchema, params)
       break
   }
 }

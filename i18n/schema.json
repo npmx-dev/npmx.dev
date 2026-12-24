@@ -2899,6 +2899,144 @@
           },
           "additionalProperties": false
         },
+        "trusted_publishing": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "refresh": {
+              "type": "string"
+            },
+            "list_label": {
+              "type": "string"
+            },
+            "auth_required": {
+              "type": "string"
+            },
+            "authenticate_button": {
+              "type": "string"
+            },
+            "authenticating": {
+              "type": "string"
+            },
+            "no_publishers": {
+              "type": "string"
+            },
+            "revoke": {
+              "type": "string"
+            },
+            "providers": {
+              "type": "object",
+              "properties": {
+                "github": {
+                  "type": "string"
+                },
+                "gitlab": {
+                  "type": "string"
+                },
+                "circleci": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "permissions": {
+              "type": "object",
+              "properties": {
+                "publish": {
+                  "type": "string"
+                },
+                "stage_publish": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "add_publisher": {
+              "type": "string"
+            },
+            "cancel_add": {
+              "type": "string"
+            },
+            "provider_label": {
+              "type": "string"
+            },
+            "repository_label": {
+              "type": "string"
+            },
+            "repository_placeholder": {
+              "type": "string"
+            },
+            "workflow_file_label": {
+              "type": "string"
+            },
+            "workflow_file_placeholder": {
+              "type": "string"
+            },
+            "project_label": {
+              "type": "string"
+            },
+            "project_placeholder": {
+              "type": "string"
+            },
+            "ci_file_label": {
+              "type": "string"
+            },
+            "ci_file_placeholder": {
+              "type": "string"
+            },
+            "environment_label": {
+              "type": "string"
+            },
+            "environment_placeholder": {
+              "type": "string"
+            },
+            "org_id_label": {
+              "type": "string"
+            },
+            "project_id_label": {
+              "type": "string"
+            },
+            "pipeline_definition_id_label": {
+              "type": "string"
+            },
+            "vcs_origin_label": {
+              "type": "string"
+            },
+            "vcs_origin_placeholder": {
+              "type": "string"
+            },
+            "context_ids_label": {
+              "type": "string"
+            },
+            "context_ids_placeholder": {
+              "type": "string"
+            },
+            "permissions_label": {
+              "type": "string"
+            },
+            "allow_publish": {
+              "type": "string"
+            },
+            "allow_stage_publish": {
+              "type": "string"
+            },
+            "no_permissions_error": {
+              "type": "string"
+            },
+            "submit": {
+              "type": "string"
+            },
+            "submitting": {
+              "type": "string"
+            },
+            "submit_error": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "list": {
           "type": "object",
           "properties": {

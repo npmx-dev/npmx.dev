@@ -9,6 +9,7 @@ import type {
   OperationResult,
   OrgRole,
   AccessPermission,
+  TrustedPublisher,
 } from './types.ts'
 
 export interface MockConnectorConfig {
@@ -39,6 +40,8 @@ export interface MockConnectorStateData {
   userOrgs: string[]
   operations: PendingOperation[]
   operationIdCounter: number
+  trust: Record<string, TrustedPublisher[]>
+  trustIdCounter: number
 }
 
 export interface NewOperationInput {
@@ -77,6 +80,8 @@ export function createMockConnectorState(config: MockConnectorConfig): MockConne
     userOrgs: [],
     operations: [],
     operationIdCounter: 0,
+    trust: {},
+    trustIdCounter: 0,
   }
 }
 
@@ -161,6 +166,14 @@ export class MockConnectorStateManager {
 
   getPackageCollaborators(pkg: string): Record<string, AccessPermission> | null {
     return this.state.packages[pkg]?.collaborators ?? null
+  }
+
+  setTrustData(pkg: string, configs: TrustedPublisher[]): void {
+    this.state.trust[pkg] = configs
+  }
+
+  getTrustConfigs(pkg: string): TrustedPublisher[] | null {
+    return this.state.trust[pkg] ?? null
   }
 
   // -- User data --
@@ -489,7 +502,83 @@ export class MockConnectorStateManager {
         }
         break
       }
+      case 'trust:github': {
+        const pkg = params['pkg']
+        const repository = params['repository']
+        const file = params['file']
+        if (pkg && repository && file) {
+          const environment = params['environment']
+          const permissions = this.trustPermissions(params)
+          const config: TrustedPublisher = {
+            id: `mock-trust-${++this.state.trustIdCounter}`,
+            permissions,
+            type: 'github',
+            repository,
+            file,
+            ...(environment ? { environment } : {}),
+          }
+          this.state.trust[pkg] = [...(this.state.trust[pkg] ?? []), config]
+        }
+        break
+      }
+      case 'trust:gitlab': {
+        const pkg = params['pkg']
+        const project = params['project']
+        const file = params['file']
+        if (pkg && project && file) {
+          const environment = params['environment']
+          const permissions = this.trustPermissions(params)
+          const config: TrustedPublisher = {
+            id: `mock-trust-${++this.state.trustIdCounter}`,
+            permissions,
+            type: 'gitlab',
+            project,
+            file,
+            ...(environment ? { environment } : {}),
+          }
+          this.state.trust[pkg] = [...(this.state.trust[pkg] ?? []), config]
+        }
+        break
+      }
+      case 'trust:circleci': {
+        const pkg = params['pkg']
+        const orgId = params['orgId']
+        const projectId = params['projectId']
+        const pipelineDefinitionId = params['pipelineDefinitionId']
+        const vcsOrigin = params['vcsOrigin']
+        if (pkg && orgId && projectId && pipelineDefinitionId && vcsOrigin) {
+          const contextIds = params['contextIds']
+          const permissions = this.trustPermissions(params)
+          const config: TrustedPublisher = {
+            id: `mock-trust-${++this.state.trustIdCounter}`,
+            permissions,
+            type: 'circleci',
+            orgId,
+            projectId,
+            pipelineDefinitionId,
+            vcsOrigin,
+            ...(contextIds ? { contextIds: contextIds.split(/[\s,]+/).filter(Boolean) } : {}),
+          }
+          this.state.trust[pkg] = [...(this.state.trust[pkg] ?? []), config]
+        }
+        break
+      }
+      case 'trust:revoke': {
+        const pkg = params['pkg']
+        const id = params['id']
+        if (pkg && id && this.state.trust[pkg]) {
+          this.state.trust[pkg] = this.state.trust[pkg].filter(config => config.id !== id)
+        }
+        break
+      }
     }
+  }
+
+  private trustPermissions(params: Record<string, string>): string[] {
+    const permissions: string[] = []
+    if (params['allowPublish'] === 'true') permissions.push('createPackage')
+    if (params['allowStagePublish'] === 'true') permissions.push('createStagedPackage')
+    return permissions
   }
 
   /** Topological sort by dependsOn. */
@@ -525,6 +614,8 @@ export class MockConnectorStateManager {
     this.state.userOrgs = []
     this.state.operations = []
     this.state.operationIdCounter = 0
+    this.state.trust = {}
+    this.state.trustIdCounter = 0
   }
 }
 

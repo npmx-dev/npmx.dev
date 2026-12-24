@@ -26,6 +26,10 @@ export type OperationType =
   | 'owner:add'
   | 'owner:rm'
   | 'package:init'
+  | 'trust:github'
+  | 'trust:gitlab'
+  | 'trust:circleci'
+  | 'trust:revoke'
 
 export type OperationStatus =
   | 'pending'
@@ -71,6 +75,7 @@ export interface ApiResponse<T = unknown> {
   success: boolean
   data?: T
   error?: string
+  authRequired?: boolean
 }
 
 // -- Connector API contract (shared by real + mock server) -------------------
@@ -78,6 +83,37 @@ export interface ApiResponse<T = unknown> {
 export type OrgRole = 'developer' | 'admin' | 'owner'
 
 export type AccessPermission = 'read-only' | 'read-write'
+
+interface TrustedPublisherBase {
+  id: string
+  permissions: string[]
+}
+
+export type TrustedPublisher =
+  | (TrustedPublisherBase & {
+      type: 'github'
+      repository: string
+      file: string
+      environment?: string
+    })
+  | (TrustedPublisherBase & {
+      type: 'gitlab'
+      project: string
+      file: string
+      environment?: string
+    })
+  | (TrustedPublisherBase & {
+      type: 'circleci'
+      orgId: string
+      projectId: string
+      pipelineDefinitionId: string
+      vcsOrigin: string
+      contextIds?: string[]
+    })
+  | (TrustedPublisherBase & {
+      type: 'unknown'
+      rawType: string
+    })
 
 /** POST /connect response data */
 export interface ConnectResponseData {
@@ -142,6 +178,7 @@ export interface ConnectorEndpoints {
   'GET /org/:org/teams': { body: never; data: string[] }
   'GET /team/:scopeTeam/users': { body: never; data: string[] }
   'GET /package/:pkg/collaborators': { body: never; data: Record<string, AccessPermission> }
+  'GET /package/:pkg/trust': { body: never; data: TrustedPublisher[] }
   'GET /user/packages': { body: never; data: Record<string, AccessPermission> }
   'GET /user/orgs': { body: never; data: string[] }
 }
