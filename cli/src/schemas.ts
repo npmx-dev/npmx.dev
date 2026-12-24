@@ -257,7 +257,9 @@ const GITLAB_PROJECT_RE = /^[\w.][\w.-]*(?:\/[\w.][\w.-]*)+$/
 // GitLab CI config path ending in .yml or .yaml, must not start with a dash
 const GITLAB_FILE_RE = /^[\w.][\w./-]*\.ya?ml$/
 // Deployment environment name, must not start with a dash
-const ENVIRONMENT_RE = /^\w[\w.-]{0,99}$/
+const ENVIRONMENT_RE = /^[\w.][\w.-]*$/
+// GitLab environment name, allows /, spaces, $, {}, . and -, but not leading/trailing /
+const GITLAB_ENVIRONMENT_RE = /^[\w.${}](?:[\w .${}/-]*[\w.${}-])?$/
 // Standard 8-4-4-4-12 UUID
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 // VCS origin in provider/owner/repo format, must not start with a dash
@@ -279,7 +281,14 @@ const TrustedPublisherIdSchema = v.pipe(
 
 const EnvironmentNameSchema = v.pipe(
   v.string(),
+  v.maxLength(255, 'Environment name is too long'),
   v.regex(ENVIRONMENT_RE, 'Invalid environment name'),
+)
+
+const GitlabEnvironmentNameSchema = v.pipe(
+  v.string(),
+  v.maxLength(255, 'Environment name is too long'),
+  v.regex(GITLAB_ENVIRONMENT_RE, 'Invalid environment name'),
 )
 
 const GithubRepositorySchema = v.pipe(
@@ -357,7 +366,7 @@ export const TrustGitlabParamsSchema = v.pipe(
     pkg: PackageNameSchema,
     project: GitlabProjectSchema,
     file: GitlabFileSchema,
-    environment: v.optional(EnvironmentNameSchema),
+    environment: v.optional(GitlabEnvironmentNameSchema),
     allowPublish: TrustFlagSchema,
     allowStagePublish: TrustFlagSchema,
   }),
