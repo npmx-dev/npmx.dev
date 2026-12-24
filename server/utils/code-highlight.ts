@@ -1,4 +1,5 @@
 import { isBuiltin } from 'node:module'
+import { ensureLanguageLoaded } from './shiki'
 // File extension to language mapping
 const EXTENSION_MAP: Record<string, string> = {
   // JavaScript/TypeScript
@@ -54,6 +55,25 @@ const EXTENSION_MAP: Record<string, string> = {
   gql: 'graphql',
   diff: 'diff',
   patch: 'diff',
+
+  // JVM, native, and build sources
+  java: 'java',
+  kt: 'kotlin',
+  kts: 'kotlin',
+  groovy: 'groovy',
+  gradle: 'groovy',
+  swift: 'swift',
+  m: 'objective-c',
+  mm: 'objective-cpp',
+  c: 'c',
+  h: 'c',
+  cpp: 'cpp',
+  cc: 'cpp',
+  cxx: 'cpp',
+  hpp: 'cpp',
+  hh: 'cpp',
+  cmake: 'cmake',
+  properties: 'properties',
 }
 
 // Special filenames that have specific languages
@@ -72,6 +92,7 @@ const FILENAME_MAP: Record<string, string> = {
   'bun.lock': 'jsonc',
   'Makefile': 'bash',
   'Dockerfile': 'bash',
+  'CMakeLists.txt': 'cmake',
   'LICENSE': 'text',
   'LICENCE': 'text',
   'CHANGELOG': 'markdown',
@@ -272,6 +293,11 @@ export async function highlightCode(
   options?: HighlightOptions,
 ): Promise<string> {
   const shiki = await getShikiHighlighter()
+  try {
+    await ensureLanguageLoaded(shiki, language)
+  } catch {
+    // Fall back to plain when a grammar cannot be loaded
+  }
   const loadedLangs = shiki.getLoadedLanguages()
 
   // Use Shiki if language is loaded

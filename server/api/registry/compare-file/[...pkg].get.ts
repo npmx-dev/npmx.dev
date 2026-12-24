@@ -3,6 +3,7 @@ import { defineCachedHandler } from 'nitro/cache'
 import { getQuery, getRouterParam } from 'nitro/h3'
 import { createError } from 'nuxt/server'
 import * as v from 'valibot'
+import { ensureLanguageLoaded } from '#server/utils/shiki'
 import { PackageFileDiffQuerySchema } from '#shared/schemas/package'
 import {
   countDiffStats,
@@ -265,6 +266,13 @@ export default defineCachedHandler(
         // Syntax-highlight diff segments using server-side Shiki
         const language = getLanguageFromPath(filePath)
         const shiki = shouldHighlight ? await getShikiHighlighter() : null
+        if (shiki) {
+          try {
+            await ensureLanguageLoaded(shiki, language)
+          } catch {
+            // Leave the diff unhighlighted when a grammar cannot be loaded
+          }
+        }
         const loadedLangs = shiki?.getLoadedLanguages() ?? []
 
         if (shiki && loadedLangs.includes(language as never)) {
