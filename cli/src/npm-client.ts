@@ -569,13 +569,6 @@ export async function listUserPackages(user: string): Promise<NpmExecResult> {
   return execNpm(['access', 'list', 'packages', `@${user}`, '--json'], { silent: true })
 }
 
-/**
- * Initialize and publish a new package to claim the name.
- * Creates a minimal package.json in a temp directory and publishes it.
- * @param name Package name to claim
- * @param author npm username of the publisher (for author field)
- * @param options Execution options (otp, interactive, etc.)
- */
 export interface TrustGithubOptions {
   repository: string
   file: string
@@ -597,7 +590,7 @@ export interface TrustCircleciOptions {
   projectId: string
   pipelineDefinitionId: string
   vcsOrigin: string
-  contextIds?: string[]
+  contextIds?: string
   allowPublish: boolean
   allowStagePublish: boolean
 }
@@ -613,6 +606,16 @@ function parseTrustParams<TSchema extends v.GenericSchema>(
     throw new Error(`Invalid ${label} trust params: ${message}`)
   }
   return result.output
+}
+
+function trustPermissionArgs(params: {
+  allowPublish: string
+  allowStagePublish: string
+}): string[] {
+  return [
+    ...(params.allowPublish === 'true' ? ['--allow-publish'] : []),
+    ...(params.allowStagePublish === 'true' ? ['--allow-stage-publish'] : []),
+  ]
 }
 
 export async function trustGithub(
@@ -642,8 +645,7 @@ export async function trustGithub(
     '--repo',
     params.repository,
     ...(params.environment !== undefined ? ['--env', params.environment] : []),
-    ...(params.allowPublish === 'true' ? ['--allow-publish'] : []),
-    ...(params.allowStagePublish === 'true' ? ['--allow-stage-publish'] : []),
+    ...trustPermissionArgs(params),
     '--yes',
   ]
   return execNpm(args, execOptions)
@@ -676,8 +678,7 @@ export async function trustGitlab(
     '--project',
     params.project,
     ...(params.environment !== undefined ? ['--env', params.environment] : []),
-    ...(params.allowPublish === 'true' ? ['--allow-publish'] : []),
-    ...(params.allowStagePublish === 'true' ? ['--allow-stage-publish'] : []),
+    ...trustPermissionArgs(params),
     '--yes',
   ]
   return execNpm(args, execOptions)
@@ -688,7 +689,6 @@ export async function trustCircleci(
   options: TrustCircleciOptions,
   execOptions?: ExecNpmOptions,
 ): Promise<NpmExecResult> {
-  const contextIds = options.contextIds?.length ? options.contextIds.join(',') : undefined
   const params = parseTrustParams(
     TrustCircleciParamsSchema,
     {
@@ -697,7 +697,7 @@ export async function trustCircleci(
       projectId: options.projectId,
       pipelineDefinitionId: options.pipelineDefinitionId,
       vcsOrigin: options.vcsOrigin,
-      ...(contextIds !== undefined ? { contextIds } : {}),
+      contextIds: options.contextIds,
       allowPublish: String(options.allowPublish),
       allowStagePublish: String(options.allowStagePublish),
     },
@@ -719,8 +719,7 @@ export async function trustCircleci(
     ...(params.contextIds
       ? parseContextIds(params.contextIds).flatMap(id => ['--context-id', id])
       : []),
-    ...(params.allowPublish === 'true' ? ['--allow-publish'] : []),
-    ...(params.allowStagePublish === 'true' ? ['--allow-stage-publish'] : []),
+    ...trustPermissionArgs(params),
     '--yes',
   ]
   return execNpm(args, execOptions)
@@ -751,76 +750,75 @@ export async function trustRevoke(
   return execNpm(['trust', 'revoke', params.pkg, '--id', params.id], options)
 }
 
-function readStringField(obj: Record<string, unknown>, ...keys: string[]): string | undefined {
-  for (const key of keys) {
-    const value = obj[key]
-    if (typeof value === 'string' && value) return value
-  }
-  return undefined
-}
+const NonEmptyStringSchema = v.pipe(v.string(), v.nonEmpty())
 
-function readStringArray(obj: Record<string, unknown>, ...keys: string[]): string[] | undefined {
-  for (const key of keys) {
-    const value = obj[key]
-    if (Array.isArray(value)) {
-      return value.filter((item): item is string => typeof item === 'string')
-    }
-  }
-  return undefined
-}
+const TrustedPublisherBaseSchema = v.object({
+  id: v.optional(v.string(), ''),
+  type: v.optional(v.string(), 'unknown'),
+  permissions: v.optional(v.array(v.string()), []),
+})
+
+const TrustGithubFieldsSchema = v.object({
+  repository: NonEmptyStringSchema,
+  file: NonEmptyStringSchema,
+  environment: v.optional(v.string()),
+})
+
+const TrustGitlabFieldsSchema = v.object({
+  project: NonEmptyStringSchema,
+  file: NonEmptyStringSchema,
+  environment: v.optional(v.string()),
+})
+
+const TrustCircleciFieldsSchema = v.object({
+  orgId: NonEmptyStringSchema,
+  projectId: NonEmptyStringSchema,
+  pipelineDefinitionId: NonEmptyStringSchema,
+  vcsOrigin: NonEmptyStringSchema,
+  contextIds: v.optional(v.array(v.string())),
+})
 
 function normalizeTrustedPublisher(raw: unknown): TrustedPublisher | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
-  const obj = raw as Record<string, unknown>
-  const id = readStringField(obj, 'id') ?? ''
-  const permissions = Array.isArray(obj.permissions)
-    ? obj.permissions.filter((p): p is string => typeof p === 'string')
-    : []
-  const rawType = typeof obj.type === 'string' ? obj.type : 'unknown'
 
-  if (rawType === 'github') {
-    const repository = readStringField(obj, 'repository')
-    const file = readStringField(obj, 'file')
-    if (repository && file) {
-      const environment = readStringField(obj, 'environment')
+  const base = v.safeParse(TrustedPublisherBaseSchema, raw)
+  if (!base.success) return null
+  const { id, type, permissions } = base.output
+
+  if (type === 'github') {
+    const fields = v.safeParse(TrustGithubFieldsSchema, raw)
+    if (fields.success) {
+      const { repository, file, environment } = fields.output
       return {
         id,
         permissions,
-        type: 'github',
+        type,
         repository,
         file,
         ...(environment ? { environment } : {}),
       }
     }
-  } else if (rawType === 'gitlab') {
-    const project = readStringField(obj, 'project')
-    const file = readStringField(obj, 'file')
-    if (project && file) {
-      const environment = readStringField(obj, 'environment')
+  } else if (type === 'gitlab') {
+    const fields = v.safeParse(TrustGitlabFieldsSchema, raw)
+    if (fields.success) {
+      const { project, file, environment } = fields.output
       return {
         id,
         permissions,
-        type: 'gitlab',
+        type,
         project,
         file,
         ...(environment ? { environment } : {}),
       }
     }
-  } else if (rawType === 'circleci') {
-    const orgId = readStringField(obj, 'orgId', 'org_id')
-    const projectId = readStringField(obj, 'projectId', 'project_id')
-    const pipelineDefinitionId = readStringField(
-      obj,
-      'pipelineDefinitionId',
-      'pipeline_definition_id',
-    )
-    const vcsOrigin = readStringField(obj, 'vcsOrigin', 'vcs_origin')
-    if (orgId && projectId && pipelineDefinitionId && vcsOrigin) {
-      const contextIds = readStringArray(obj, 'contextIds', 'context_ids')
+  } else if (type === 'circleci') {
+    const fields = v.safeParse(TrustCircleciFieldsSchema, raw)
+    if (fields.success) {
+      const { orgId, projectId, pipelineDefinitionId, vcsOrigin, contextIds } = fields.output
       return {
         id,
         permissions,
-        type: 'circleci',
+        type,
         orgId,
         projectId,
         pipelineDefinitionId,
@@ -830,7 +828,7 @@ function normalizeTrustedPublisher(raw: unknown): TrustedPublisher | null {
     }
   }
 
-  return { id, permissions, type: 'unknown', rawType }
+  return { id, permissions, type: 'unknown', rawType: type }
 }
 
 function parseJsonStream(text: string): unknown[] {
@@ -938,6 +936,13 @@ export function parseTrustedPublishers(stdout: string): TrustedPublisher[] {
     .filter((publisher): publisher is TrustedPublisher => publisher !== null)
 }
 
+/**
+ * Initialize and publish a new package to claim the name.
+ * Creates a minimal package.json in a temp directory and publishes it.
+ * @param name Package name to claim
+ * @param author npm username of the publisher (for author field)
+ * @param options Execution options (otp, interactive, etc.)
+ */
 export async function packageInit(
   name: string,
   author?: string,

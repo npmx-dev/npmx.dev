@@ -262,6 +262,7 @@ import {
   DepsStatsPackageJsonUpload,
   FilterChips,
   FilterPanel,
+  FormBase,
   HeaderAccountMenu,
   HeaderConnectorModal,
   HeaderSearchBox,
@@ -292,6 +293,7 @@ import {
   PackageInstallAdditionalCommands,
   PackageSecurityDowngradeAlert,
   PackageTrendsDataTable,
+  PackageTrustedPublishing,
   PackageManagerSelect,
   PackageMetricsBadges,
   PackagePlaygrounds,
@@ -2554,6 +2556,24 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('PackageTrustedPublishing', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(PackageTrustedPublishing, {
+        props: { packageName: '@nuxt/kit' },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations for unscoped package', async () => {
+      const component = await mountSuspended(PackageTrustedPublishing, {
+        props: { packageName: 'vue' },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
   describe('OrgMembersPanel', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(OrgMembersPanel, {
@@ -4231,6 +4251,16 @@ describe('component accessibility audits', () => {
   describe('HeaderSearchBox', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(HeaderSearchBox)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('FormBase', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(FormBase, {
+        props: { id: 'a11y-form-field', label: 'Repository' },
+      })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })

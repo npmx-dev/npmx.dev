@@ -372,35 +372,28 @@ export const useConnector = createSharedComposable(function useConnector() {
     pkg: string,
     options: { interactive?: boolean } = {},
   ): Promise<{ publishers: TrustedPublisher[]; authRequired: boolean; error: string | null }> {
-    if (!config.value) {
-      return { publishers: [], authRequired: false, error: null }
-    }
+    const query = options.interactive ? '?interactive=1' : ''
+    const response = await connectorFetch<ApiResponse<TrustedPublisher[]>>(
+      `/package/${encodeURIComponent(pkg)}/trust${query}`,
+      options.interactive ? { timeout: 120000 } : {},
+    )
 
-    try {
-      const query = options.interactive ? '?interactive=1' : ''
-      const response = await $fetch<ApiResponse<TrustedPublisher[]>>(
-        `${baseUrl.value}/package/${encodeURIComponent(pkg)}/trust${query}`,
-        {
-          headers: {
-            Authorization: `Bearer ${config.value.token}`,
-          },
-          timeout: options.interactive ? 120000 : 30000,
-        },
-      )
-
-      if (response.success) {
-        return { publishers: response.data ?? [], authRequired: false, error: null }
-      }
-
+    if (!response) {
       return {
         publishers: [],
-        authRequired: !!response.authRequired,
-        error: response.error ?? 'Failed to list trusted publishers',
+        authRequired: false,
+        error: config.value ? (state.value.error ?? 'Failed to list trusted publishers') : null,
       }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Request failed'
-      state.value.error = message
-      return { publishers: [], authRequired: false, error: message }
+    }
+
+    if (response.success) {
+      return { publishers: response.data ?? [], authRequired: false, error: null }
+    }
+
+    return {
+      publishers: [],
+      authRequired: !!response.authRequired,
+      error: response.error ?? 'Failed to list trusted publishers',
     }
   }
 

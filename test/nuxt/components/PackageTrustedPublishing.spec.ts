@@ -38,6 +38,10 @@ const gitlabPublisher: TrustedPublisher = {
   permissions: ['createStagedPackage'],
 }
 
+const UUID_A = '11111111-1111-1111-1111-111111111111'
+const UUID_B = '22222222-2222-2222-2222-222222222222'
+const UUID_C = '33333333-3333-3333-3333-333333333333'
+
 let wrapper: VueWrapper | undefined
 
 async function mountComponent() {
@@ -171,6 +175,63 @@ describe('PackageTrustedPublishing', () => {
     })
   })
 
+  it('submits a GitLab publisher form with the expected operation', async () => {
+    const component = await mountComponent()
+    await openAddForm(component)
+
+    await component.get('#trust-provider-select').setValue('gitlab')
+    await component.get('#trust-gitlab-project').setValue('group/subgroup/project')
+    await component.get('#trust-gitlab-file').setValue('.gitlab-ci.yml')
+    await component.get('#trust-gitlab-environment').setValue('production')
+    await component.get('form').trigger('submit')
+
+    expect(mockAddOperation).toHaveBeenCalledWith({
+      type: 'trust:gitlab',
+      params: {
+        pkg: '@scope/pkg',
+        project: 'group/subgroup/project',
+        file: '.gitlab-ci.yml',
+        environment: 'production',
+        allowPublish: 'false',
+        allowStagePublish: 'true',
+      },
+      description:
+        'Add GitLab trusted publisher group/subgroup/project (.gitlab-ci.yml) for @scope/pkg',
+      command:
+        'npm trust gitlab @scope/pkg --file .gitlab-ci.yml --project group/subgroup/project --env production --allow-stage-publish --yes',
+    })
+  })
+
+  it('submits a CircleCI publisher form with the expected operation', async () => {
+    const component = await mountComponent()
+    await openAddForm(component)
+
+    await component.get('#trust-provider-select').setValue('circleci')
+    await component.get('#trust-circleci-org-id').setValue(UUID_A)
+    await component.get('#trust-circleci-project-id').setValue(UUID_B)
+    await component.get('#trust-circleci-pipeline-definition-id').setValue(UUID_C)
+    await component.get('#trust-circleci-vcs-origin').setValue('github.com/owner/repo')
+    await component.get('#trust-circleci-context-ids').setValue(`${UUID_A}, ${UUID_B}`)
+    await findToggle(component, 'Allow npm publish').setValue(true)
+    await component.get('form').trigger('submit')
+
+    expect(mockAddOperation).toHaveBeenCalledWith({
+      type: 'trust:circleci',
+      params: {
+        pkg: '@scope/pkg',
+        orgId: UUID_A,
+        projectId: UUID_B,
+        pipelineDefinitionId: UUID_C,
+        vcsOrigin: 'github.com/owner/repo',
+        contextIds: `${UUID_A},${UUID_B}`,
+        allowPublish: 'true',
+        allowStagePublish: 'true',
+      },
+      description: 'Add CircleCI trusted publisher github.com/owner/repo for @scope/pkg',
+      command: `npm trust circleci @scope/pkg --org-id ${UUID_A} --project-id ${UUID_B} --pipeline-definition-id ${UUID_C} --vcs-origin github.com/owner/repo --context-id ${UUID_A} --context-id ${UUID_B} --allow-publish --allow-stage-publish --yes`,
+    })
+  })
+
   it('requires at least one permission before submitting', async () => {
     const component = await mountComponent()
     await openAddForm(component)
@@ -180,6 +241,23 @@ describe('PackageTrustedPublishing', () => {
     expect(component.text()).toContain('Select at least one permission')
     const submit = component.get('button[type="submit"]')
     expect(submit.attributes('disabled')).toBeDefined()
+  })
+
+  it('keeps the form open when queueing the operation fails', async () => {
+    mockAddOperation.mockResolvedValueOnce(null)
+    const component = await mountComponent()
+    await openAddForm(component)
+
+    await component.get('#trust-github-repository').setValue('owner/repo')
+    await component.get('#trust-github-file').setValue('release.yml')
+    await component.get('form').trigger('submit')
+
+    await vi.waitFor(() => {
+      expect(component.text()).toContain(
+        "Couldn't queue operation. Check the values and try again.",
+      )
+    })
+    expect(component.find('form').exists()).toBe(true)
   })
 
   it('handles authRequired by authenticating in the browser and loading publishers', async () => {

@@ -12,6 +12,42 @@ const { isConnected, lastExecutionTime, addOperation, listPackageTrustedPublishe
 
 type Provider = 'github' | 'gitlab' | 'circleci'
 
+interface TrustFormState {
+  provider: Provider
+  repository: string
+  githubFile: string
+  githubEnvironment: string
+  gitlabProject: string
+  gitlabFile: string
+  gitlabEnvironment: string
+  circleciOrgId: string
+  circleciProjectId: string
+  circleciPipelineDefinitionId: string
+  circleciVcsOrigin: string
+  circleciContextIds: string
+  allowPublish: boolean
+  allowStagePublish: boolean
+}
+
+function createInitialForm(): TrustFormState {
+  return {
+    provider: 'github',
+    repository: '',
+    githubFile: '',
+    githubEnvironment: '',
+    gitlabProject: '',
+    gitlabFile: '',
+    gitlabEnvironment: '',
+    circleciOrgId: '',
+    circleciProjectId: '',
+    circleciPipelineDefinitionId: '',
+    circleciVcsOrigin: '',
+    circleciContextIds: '',
+    allowPublish: false,
+    allowStagePublish: true,
+  }
+}
+
 const publishers = shallowRef<TrustedPublisher[]>([])
 const isLoading = shallowRef(false)
 const isAuthenticating = shallowRef(false)
@@ -19,20 +55,7 @@ const authRequired = shallowRef(false)
 const error = shallowRef<string | null>(null)
 
 const showForm = shallowRef(false)
-const provider = shallowRef<Provider>('github')
-const repository = shallowRef('')
-const githubFile = shallowRef('')
-const githubEnvironment = shallowRef('')
-const gitlabProject = shallowRef('')
-const gitlabFile = shallowRef('')
-const gitlabEnvironment = shallowRef('')
-const circleciOrgId = shallowRef('')
-const circleciProjectId = shallowRef('')
-const circleciPipelineDefinitionId = shallowRef('')
-const circleciVcsOrigin = shallowRef('')
-const circleciContextIds = shallowRef('')
-const allowPublish = shallowRef(false)
-const allowStagePublish = shallowRef(true)
+const form = reactive(createInitialForm())
 const isSubmitting = shallowRef(false)
 const submitError = shallowRef<string | null>(null)
 
@@ -43,24 +66,32 @@ const providerItems = computed(() => [
 ])
 
 const canSubmit = computed(() => {
-  if (!allowPublish.value && !allowStagePublish.value) return false
-  if (provider.value === 'github') {
-    return !!(repository.value.trim() && githubFile.value.trim())
+  if (!form.allowPublish && !form.allowStagePublish) return false
+  if (form.provider === 'github') {
+    return !!(form.repository.trim() && form.githubFile.trim())
   }
-  if (provider.value === 'gitlab') {
-    return !!(gitlabProject.value.trim() && gitlabFile.value.trim())
+  if (form.provider === 'gitlab') {
+    return !!(form.gitlabProject.trim() && form.gitlabFile.trim())
   }
   return !!(
-    circleciOrgId.value.trim() &&
-    circleciProjectId.value.trim() &&
-    circleciPipelineDefinitionId.value.trim() &&
-    circleciVcsOrigin.value.trim()
+    form.circleciOrgId.trim() &&
+    form.circleciProjectId.trim() &&
+    form.circleciPipelineDefinitionId.trim() &&
+    form.circleciVcsOrigin.trim()
   )
 })
 
 function providerLabel(publisher: TrustedPublisher): string {
-  if (publisher.type === 'unknown') return publisher.rawType
-  return t(`package.trusted_publishing.providers.${publisher.type}`)
+  switch (publisher.type) {
+    case 'github':
+      return t('package.trusted_publishing.providers.github')
+    case 'gitlab':
+      return t('package.trusted_publishing.providers.gitlab')
+    case 'circleci':
+      return t('package.trusted_publishing.providers.circleci')
+    case 'unknown':
+      return publisher.rawType
+  }
 }
 
 function permissionLabel(permission: string): string {
@@ -129,37 +160,24 @@ function handleRevoke(publisher: TrustedPublisher) {
 
 function resetForm() {
   submitError.value = null
-  provider.value = 'github'
-  repository.value = ''
-  githubFile.value = ''
-  githubEnvironment.value = ''
-  gitlabProject.value = ''
-  gitlabFile.value = ''
-  gitlabEnvironment.value = ''
-  circleciOrgId.value = ''
-  circleciProjectId.value = ''
-  circleciPipelineDefinitionId.value = ''
-  circleciVcsOrigin.value = ''
-  circleciContextIds.value = ''
-  allowPublish.value = false
-  allowStagePublish.value = true
+  Object.assign(form, createInitialForm())
 }
 
 function buildOperation(): NewOperation {
   const pkg = props.packageName
   const permissionParams = {
-    allowPublish: String(allowPublish.value),
-    allowStagePublish: String(allowStagePublish.value),
+    allowPublish: String(form.allowPublish),
+    allowStagePublish: String(form.allowStagePublish),
   }
   const permissionFlags = [
-    ...(allowPublish.value ? ['--allow-publish'] : []),
-    ...(allowStagePublish.value ? ['--allow-stage-publish'] : []),
+    ...(form.allowPublish ? ['--allow-publish'] : []),
+    ...(form.allowStagePublish ? ['--allow-stage-publish'] : []),
   ]
 
-  if (provider.value === 'github') {
-    const repo = repository.value.trim()
-    const file = githubFile.value.trim()
-    const environment = githubEnvironment.value.trim()
+  if (form.provider === 'github') {
+    const repo = form.repository.trim()
+    const file = form.githubFile.trim()
+    const environment = form.githubEnvironment.trim()
     const params: Record<string, string> = {
       pkg,
       repository: repo,
@@ -188,10 +206,10 @@ function buildOperation(): NewOperation {
     }
   }
 
-  if (provider.value === 'gitlab') {
-    const project = gitlabProject.value.trim()
-    const file = gitlabFile.value.trim()
-    const environment = gitlabEnvironment.value.trim()
+  if (form.provider === 'gitlab') {
+    const project = form.gitlabProject.trim()
+    const file = form.gitlabFile.trim()
+    const environment = form.gitlabEnvironment.trim()
     const params: Record<string, string> = {
       pkg,
       project,
@@ -220,11 +238,11 @@ function buildOperation(): NewOperation {
     }
   }
 
-  const orgId = circleciOrgId.value.trim()
-  const projectId = circleciProjectId.value.trim()
-  const pipelineDefinitionId = circleciPipelineDefinitionId.value.trim()
-  const vcsOrigin = circleciVcsOrigin.value.trim()
-  const contextIds = circleciContextIds.value
+  const orgId = form.circleciOrgId.trim()
+  const projectId = form.circleciProjectId.trim()
+  const pipelineDefinitionId = form.circleciPipelineDefinitionId.trim()
+  const vcsOrigin = form.circleciVcsOrigin.trim()
+  const contextIds = form.circleciContextIds
     .split(/[\s,]+/)
     .map(id => id.trim())
     .filter(Boolean)
@@ -410,50 +428,50 @@ watch(
           <SelectField
             :label="$t('package.trusted_publishing.provider_label')"
             id="trust-provider-select"
-            v-model="provider"
+            v-model="form.provider"
             name="trust-provider"
             block
             size="sm"
             :items="providerItems"
           />
 
-          <template v-if="provider === 'github'">
+          <template v-if="form.provider === 'github'">
             <FormBase
               id="trust-github-repository"
-              v-model="repository"
+              v-model="form.repository"
               :label="$t('package.trusted_publishing.repository_label')"
               :placeholder="$t('package.trusted_publishing.repository_placeholder')"
             />
             <FormBase
               id="trust-github-file"
-              v-model="githubFile"
+              v-model="form.githubFile"
               :label="$t('package.trusted_publishing.workflow_file_label')"
               :placeholder="$t('package.trusted_publishing.workflow_file_placeholder')"
             />
             <FormBase
               id="trust-github-environment"
-              v-model="githubEnvironment"
+              v-model="form.githubEnvironment"
               :label="$t('package.trusted_publishing.environment_label')"
               :placeholder="$t('package.trusted_publishing.environment_placeholder')"
             />
           </template>
 
-          <template v-else-if="provider === 'gitlab'">
+          <template v-else-if="form.provider === 'gitlab'">
             <FormBase
               id="trust-gitlab-project"
-              v-model="gitlabProject"
+              v-model="form.gitlabProject"
               :label="$t('package.trusted_publishing.project_label')"
               :placeholder="$t('package.trusted_publishing.project_placeholder')"
             />
             <FormBase
               id="trust-gitlab-file"
-              v-model="gitlabFile"
+              v-model="form.gitlabFile"
               :label="$t('package.trusted_publishing.ci_file_label')"
               :placeholder="$t('package.trusted_publishing.ci_file_placeholder')"
             />
             <FormBase
               id="trust-gitlab-environment"
-              v-model="gitlabEnvironment"
+              v-model="form.gitlabEnvironment"
               :label="$t('package.trusted_publishing.environment_label')"
               :placeholder="$t('package.trusted_publishing.environment_placeholder')"
             />
@@ -462,28 +480,28 @@ watch(
           <template v-else>
             <FormBase
               id="trust-circleci-org-id"
-              v-model="circleciOrgId"
+              v-model="form.circleciOrgId"
               :label="$t('package.trusted_publishing.org_id_label')"
             />
             <FormBase
               id="trust-circleci-project-id"
-              v-model="circleciProjectId"
+              v-model="form.circleciProjectId"
               :label="$t('package.trusted_publishing.project_id_label')"
             />
             <FormBase
               id="trust-circleci-pipeline-definition-id"
-              v-model="circleciPipelineDefinitionId"
+              v-model="form.circleciPipelineDefinitionId"
               :label="$t('package.trusted_publishing.pipeline_definition_id_label')"
             />
             <FormBase
               id="trust-circleci-vcs-origin"
-              v-model="circleciVcsOrigin"
+              v-model="form.circleciVcsOrigin"
               :label="$t('package.trusted_publishing.vcs_origin_label')"
               :placeholder="$t('package.trusted_publishing.vcs_origin_placeholder')"
             />
             <FormBase
               id="trust-circleci-context-ids"
-              v-model="circleciContextIds"
+              v-model="form.circleciContextIds"
               :label="$t('package.trusted_publishing.context_ids_label')"
               :placeholder="$t('package.trusted_publishing.context_ids_placeholder')"
             />
@@ -495,14 +513,14 @@ watch(
             </span>
             <SettingsToggle
               :label="$t('package.trusted_publishing.allow_publish')"
-              v-model="allowPublish"
+              v-model="form.allowPublish"
             />
             <SettingsToggle
               :label="$t('package.trusted_publishing.allow_stage_publish')"
-              v-model="allowStagePublish"
+              v-model="form.allowStagePublish"
             />
             <p
-              v-if="!allowPublish && !allowStagePublish"
+              v-if="!form.allowPublish && !form.allowStagePublish"
               class="text-xs text-red-400 m-0"
               role="alert"
             >

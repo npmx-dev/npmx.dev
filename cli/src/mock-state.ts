@@ -11,6 +11,7 @@ import type {
   AccessPermission,
   TrustedPublisher,
 } from './types.ts'
+import { parseContextIds } from './schemas.ts'
 
 export interface MockConnectorConfig {
   token: string
@@ -508,16 +509,14 @@ export class MockConnectorStateManager {
         const file = params['file']
         if (pkg && repository && file) {
           const environment = params['environment']
-          const permissions = this.trustPermissions(params)
-          const config: TrustedPublisher = {
+          this.addTrustConfig(pkg, {
             id: `mock-trust-${++this.state.trustIdCounter}`,
-            permissions,
+            permissions: this.trustPermissions(params),
             type: 'github',
             repository,
             file,
             ...(environment ? { environment } : {}),
-          }
-          this.state.trust[pkg] = [...(this.state.trust[pkg] ?? []), config]
+          })
         }
         break
       }
@@ -527,16 +526,14 @@ export class MockConnectorStateManager {
         const file = params['file']
         if (pkg && project && file) {
           const environment = params['environment']
-          const permissions = this.trustPermissions(params)
-          const config: TrustedPublisher = {
+          this.addTrustConfig(pkg, {
             id: `mock-trust-${++this.state.trustIdCounter}`,
-            permissions,
+            permissions: this.trustPermissions(params),
             type: 'gitlab',
             project,
             file,
             ...(environment ? { environment } : {}),
-          }
-          this.state.trust[pkg] = [...(this.state.trust[pkg] ?? []), config]
+          })
         }
         break
       }
@@ -548,18 +545,16 @@ export class MockConnectorStateManager {
         const vcsOrigin = params['vcsOrigin']
         if (pkg && orgId && projectId && pipelineDefinitionId && vcsOrigin) {
           const contextIds = params['contextIds']
-          const permissions = this.trustPermissions(params)
-          const config: TrustedPublisher = {
+          this.addTrustConfig(pkg, {
             id: `mock-trust-${++this.state.trustIdCounter}`,
-            permissions,
+            permissions: this.trustPermissions(params),
             type: 'circleci',
             orgId,
             projectId,
             pipelineDefinitionId,
             vcsOrigin,
-            ...(contextIds ? { contextIds: contextIds.split(/[\s,]+/).filter(Boolean) } : {}),
-          }
-          this.state.trust[pkg] = [...(this.state.trust[pkg] ?? []), config]
+            ...(contextIds ? { contextIds: parseContextIds(contextIds) } : {}),
+          })
         }
         break
       }
@@ -572,6 +567,10 @@ export class MockConnectorStateManager {
         break
       }
     }
+  }
+
+  private addTrustConfig(pkg: string, config: TrustedPublisher): void {
+    this.state.trust[pkg] = [...(this.state.trust[pkg] ?? []), config]
   }
 
   private trustPermissions(params: Record<string, string>): string[] {

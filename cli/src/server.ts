@@ -909,10 +909,7 @@ async function executeOperation(
           projectId: params.projectId,
           pipelineDefinitionId: params.pipelineDefinitionId,
           vcsOrigin: params.vcsOrigin,
-          contextIds:
-            params.contextIds !== undefined
-              ? params.contextIds.split(/[\s,]+/).filter(Boolean)
-              : undefined,
+          contextIds: params.contextIds,
           allowPublish: params.allowPublish === 'true',
           allowStagePublish: params.allowStagePublish === 'true',
         },
