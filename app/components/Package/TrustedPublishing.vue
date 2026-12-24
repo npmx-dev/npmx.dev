@@ -418,196 +418,75 @@ watch(
           />
 
           <template v-if="provider === 'github'">
-            <div>
-              <label
-                for="trust-github-repository"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.repository_label') }}
-              </label>
-              <InputBase
-                id="trust-github-repository"
-                v-model="repository"
-                type="text"
-                name="trust-github-repository"
-                :placeholder="$t('package.trusted_publishing.repository_placeholder')"
-                size="sm"
-                class="w-full"
-              />
-            </div>
-            <div>
-              <label
-                for="trust-github-file"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.workflow_file_label') }}
-              </label>
-              <InputBase
-                id="trust-github-file"
-                v-model="githubFile"
-                type="text"
-                name="trust-github-file"
-                :placeholder="$t('package.trusted_publishing.workflow_file_placeholder')"
-                size="sm"
-                class="w-full"
-              />
-            </div>
-            <div>
-              <label
-                for="trust-github-environment"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.environment_label') }}
-              </label>
-              <InputBase
-                id="trust-github-environment"
-                v-model="githubEnvironment"
-                type="text"
-                name="trust-github-environment"
-                :placeholder="$t('package.trusted_publishing.environment_placeholder')"
-                size="sm"
-                class="w-full"
-              />
-            </div>
+            <FormBase
+              id="trust-github-repository"
+              v-model="repository"
+              :label="$t('package.trusted_publishing.repository_label')"
+              :placeholder="$t('package.trusted_publishing.repository_placeholder')"
+            />
+            <FormBase
+              id="trust-github-file"
+              v-model="githubFile"
+              :label="$t('package.trusted_publishing.workflow_file_label')"
+              :placeholder="$t('package.trusted_publishing.workflow_file_placeholder')"
+            />
+            <FormBase
+              id="trust-github-environment"
+              v-model="githubEnvironment"
+              :label="$t('package.trusted_publishing.environment_label')"
+              :placeholder="$t('package.trusted_publishing.environment_placeholder')"
+            />
           </template>
 
           <template v-else-if="provider === 'gitlab'">
-            <div>
-              <label
-                for="trust-gitlab-project"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.project_label') }}
-              </label>
-              <InputBase
-                id="trust-gitlab-project"
-                v-model="gitlabProject"
-                type="text"
-                name="trust-gitlab-project"
-                :placeholder="$t('package.trusted_publishing.project_placeholder')"
-                size="sm"
-                class="w-full"
-              />
-            </div>
-            <div>
-              <label
-                for="trust-gitlab-file"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.ci_file_label') }}
-              </label>
-              <InputBase
-                id="trust-gitlab-file"
-                v-model="gitlabFile"
-                type="text"
-                name="trust-gitlab-file"
-                :placeholder="$t('package.trusted_publishing.ci_file_placeholder')"
-                size="sm"
-                class="w-full"
-              />
-            </div>
-            <div>
-              <label
-                for="trust-gitlab-environment"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.environment_label') }}
-              </label>
-              <InputBase
-                id="trust-gitlab-environment"
-                v-model="gitlabEnvironment"
-                type="text"
-                name="trust-gitlab-environment"
-                :placeholder="$t('package.trusted_publishing.environment_placeholder')"
-                size="sm"
-                class="w-full"
-              />
-            </div>
+            <FormBase
+              id="trust-gitlab-project"
+              v-model="gitlabProject"
+              :label="$t('package.trusted_publishing.project_label')"
+              :placeholder="$t('package.trusted_publishing.project_placeholder')"
+            />
+            <FormBase
+              id="trust-gitlab-file"
+              v-model="gitlabFile"
+              :label="$t('package.trusted_publishing.ci_file_label')"
+              :placeholder="$t('package.trusted_publishing.ci_file_placeholder')"
+            />
+            <FormBase
+              id="trust-gitlab-environment"
+              v-model="gitlabEnvironment"
+              :label="$t('package.trusted_publishing.environment_label')"
+              :placeholder="$t('package.trusted_publishing.environment_placeholder')"
+            />
           </template>
 
           <template v-else>
-            <div>
-              <label
-                for="trust-circleci-org-id"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.org_id_label') }}
-              </label>
-              <InputBase
-                id="trust-circleci-org-id"
-                v-model="circleciOrgId"
-                type="text"
-                name="trust-circleci-org-id"
-                size="sm"
-                class="w-full"
-              />
-            </div>
-            <div>
-              <label
-                for="trust-circleci-project-id"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.project_id_label') }}
-              </label>
-              <InputBase
-                id="trust-circleci-project-id"
-                v-model="circleciProjectId"
-                type="text"
-                name="trust-circleci-project-id"
-                size="sm"
-                class="w-full"
-              />
-            </div>
-            <div>
-              <label
-                for="trust-circleci-pipeline-definition-id"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.pipeline_definition_id_label') }}
-              </label>
-              <InputBase
-                id="trust-circleci-pipeline-definition-id"
-                v-model="circleciPipelineDefinitionId"
-                type="text"
-                name="trust-circleci-pipeline-definition-id"
-                size="sm"
-                class="w-full"
-              />
-            </div>
-            <div>
-              <label
-                for="trust-circleci-vcs-origin"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.vcs_origin_label') }}
-              </label>
-              <InputBase
-                id="trust-circleci-vcs-origin"
-                v-model="circleciVcsOrigin"
-                type="text"
-                name="trust-circleci-vcs-origin"
-                :placeholder="$t('package.trusted_publishing.vcs_origin_placeholder')"
-                size="sm"
-                class="w-full"
-              />
-            </div>
-            <div>
-              <label
-                for="trust-circleci-context-ids"
-                class="block mb-1 font-mono text-fg-subtle tracking-wide uppercase text-2xs"
-              >
-                {{ $t('package.trusted_publishing.context_ids_label') }}
-              </label>
-              <InputBase
-                id="trust-circleci-context-ids"
-                v-model="circleciContextIds"
-                type="text"
-                name="trust-circleci-context-ids"
-                :placeholder="$t('package.trusted_publishing.context_ids_placeholder')"
-                size="sm"
-                class="w-full"
-              />
-            </div>
+            <FormBase
+              id="trust-circleci-org-id"
+              v-model="circleciOrgId"
+              :label="$t('package.trusted_publishing.org_id_label')"
+            />
+            <FormBase
+              id="trust-circleci-project-id"
+              v-model="circleciProjectId"
+              :label="$t('package.trusted_publishing.project_id_label')"
+            />
+            <FormBase
+              id="trust-circleci-pipeline-definition-id"
+              v-model="circleciPipelineDefinitionId"
+              :label="$t('package.trusted_publishing.pipeline_definition_id_label')"
+            />
+            <FormBase
+              id="trust-circleci-vcs-origin"
+              v-model="circleciVcsOrigin"
+              :label="$t('package.trusted_publishing.vcs_origin_label')"
+              :placeholder="$t('package.trusted_publishing.vcs_origin_placeholder')"
+            />
+            <FormBase
+              id="trust-circleci-context-ids"
+              v-model="circleciContextIds"
+              :label="$t('package.trusted_publishing.context_ids_label')"
+              :placeholder="$t('package.trusted_publishing.context_ids_placeholder')"
+            />
           </template>
 
           <div class="space-y-1">
