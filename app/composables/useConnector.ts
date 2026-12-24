@@ -57,6 +57,7 @@ interface StateResponse {
 const STORAGE_KEY = 'npmx-connector'
 const DEFAULT_PORT = 31415
 const CONNECT_TIMEOUT_MS = 30000
+const INTERACTIVE_TIMEOUT_MS = 120000
 
 export const useConnector = createSharedComposable(function useConnector() {
   const { settings } = useSettings()
@@ -316,6 +317,7 @@ export const useConnector = createSharedComposable(function useConnector() {
       ApiResponse<{ results: unknown[]; otpRequired?: boolean }>
     >('/execute', {
       method: 'POST',
+      timeout: otp ? CONNECT_TIMEOUT_MS : INTERACTIVE_TIMEOUT_MS,
       body: {
         otp,
         interactive: !otp,
@@ -331,6 +333,7 @@ export const useConnector = createSharedComposable(function useConnector() {
         otpRequired: response.data?.otpRequired,
       }
     }
+    await refreshState()
     return { success: false }
   }
 
@@ -375,7 +378,7 @@ export const useConnector = createSharedComposable(function useConnector() {
     const query = options.interactive ? '?interactive=1' : ''
     const response = await connectorFetch<ApiResponse<TrustedPublisher[]>>(
       `/package/${encodeURIComponent(pkg)}/trust${query}`,
-      options.interactive ? { timeout: 120000 } : {},
+      options.interactive ? { timeout: INTERACTIVE_TIMEOUT_MS } : {},
     )
 
     if (!response) {
