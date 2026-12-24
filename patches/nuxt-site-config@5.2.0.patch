@@ -1,0 +1,31 @@
+diff --git a/dist/runtime/app/plugins/0.siteConfig.js b/dist/runtime/app/plugins/0.siteConfig.js
+index 20af44b7dba8fe0f24a5f7a87c224a5fd8eab231..7897eff940119a8185ab2e7102379d11331d73ec 100644
+--- a/dist/runtime/app/plugins/0.siteConfig.js
++++ b/dist/runtime/app/plugins/0.siteConfig.js
+@@ -18,7 +18,7 @@ export default defineNuxtPlugin({
+ 			});
+ 		}
+ 		if (import.meta.client) {
+-			const store = state.value || window.__NUXT_SITE_CONFIG__ || {};
++			const store = state.value || JSON.parse(document.getElementById("nuxt-site-config")?.textContent || "{}");
+ 			for (const k in store) {
+ 				if (k[0] !== "_") {
+ 					// keep the server priority, including runtime (0), so later client entries resolve as on the server
+diff --git a/dist/runtime/server/plugins/injectState.js b/dist/runtime/server/plugins/injectState.js
+index f8ec88cf12170fb8d8d2c78acd242bbbf3888ae6..d78a7210c0212d1b24d9683a881305b66229bf41 100644
+--- a/dist/runtime/server/plugins/injectState.js
++++ b/dist/runtime/server/plugins/injectState.js
+@@ -1,4 +1,3 @@
+-import devalue from "@nuxt/devalue";
+ import { useRuntimeConfig } from "nuxt/server";
+ import { toValue } from "site-config-stack";
+ import { NUXT_SITE_CONFIG_NO_SSR } from "#nuxt-site-config/no-ssr.mjs";
+@@ -51,7 +50,7 @@ export default defineNitroPlugin(async (nitroApp) => {
+ 		if (noSSR) {
+ 			// need to toValue all siteConfig entries
+ 			const siteConfig = Object.fromEntries(Object.entries(getSiteConfig(event)).map(([k, v]) => [k, toValue(v)]));
+-			ctx.body.push(`<script>window.__NUXT_SITE_CONFIG__=${devalue(siteConfig)}<\/script>`);
++			ctx.body.push(`<script type="application/json" id="nuxt-site-config">${JSON.stringify(siteConfig).replace(/</g, "\\u003C")}<\/script>`);
+ 		}
+ 	});
+ });

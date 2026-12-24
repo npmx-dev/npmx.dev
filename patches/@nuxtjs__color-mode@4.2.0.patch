@@ -1,0 +1,31 @@
+diff --git a/dist/module.mjs b/dist/module.mjs
+index f52e7e6fcd539194088d5f3b552f313b225c7a60..c204e5b9162a945bde2a799aeb10a0e95cbcf101 100644
+--- a/dist/module.mjs
++++ b/dist/module.mjs
+@@ -168,24 +168,8 @@ const module$1 = defineNuxtModule({
+     }
+     addComponent({ name: options.componentName, filePath: resolve(runtimeDir, "component.vue") });
+     addImports({ name: "useColorMode", as: "useColorMode", from: resolve(runtimeDir, "composables") });
+-    const rendererPlugin = addTemplate({
+-      filename: "color-mode-renderer.mjs",
+-      write: true,
+-      getContents: () => {
+-        const script = JSON.stringify(`<script>${options.script}<\/script>`);
+-        return `export default ({ hooks }) => {
+-  hooks.hook('render:html', (html) => {
+-    html.head.push(${script})
+-  })
+-}
+-`;
+-      }
+-    });
+-    addRendererPlugin({
+-      nuxt: rendererPlugin.dst,
+-      nitro2: rendererPlugin.dst,
+-      nitro3: rendererPlugin.dst
+-    });
++    nuxt.options.app.head.script ||= [];
++    nuxt.options.app.head.script.push({ innerHTML: options.script, tagPriority: "critical" });
+     addVitePlugin({
+       name: "nuxt-color-mode:script",
+       transformIndexHtml: () => [{ tag: "script", children: options.script, injectTo: "head" }]

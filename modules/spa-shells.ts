@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { defu } from 'defu'
 import { defineNuxtModule } from 'nuxt/kit'
 import { provider } from 'std-env'
+import { FRAME_ANCESTORS_CSP } from '../shared/utils/constants.ts'
 import {
   CLIENT_ONLY_ROUTES,
   routeToVercelSrc,
@@ -20,6 +21,7 @@ interface VercelRoute {
   src?: string
   dest?: string
   handle?: string
+  headers?: Record<string, string>
   has?: Array<{ type: string; key: string; value?: string }>
 }
 
@@ -71,7 +73,11 @@ export function addSpaShellRoutes(outputDir: string, shell: string, routes: stri
         dest: SSR_FUNCTION,
         has: [{ type: 'header', key: 'user-agent', value: UNFURL_USER_AGENT_PATTERN }],
       },
-      { src: routeToVercelSrc(route), dest: shell },
+      {
+        src: routeToVercelSrc(route),
+        dest: shell,
+        headers: { 'Content-Security-Policy': FRAME_ANCESTORS_CSP },
+      },
     ]),
   )
   writeFileSync(configPath, JSON.stringify(config, null, 2))

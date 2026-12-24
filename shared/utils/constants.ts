@@ -21,6 +21,7 @@ export const DIRECT_DEPS_HEALTH_MAX = 50
 export const NPMX_SITE = 'https://npmx.dev'
 export const NPMX_DOCS_SITE = 'https://docs.npmx.dev'
 export const NPMX_DID = 'did:plc:u5zp7npt5kpueado77kuihyz'
+export const FRAME_ANCESTORS_CSP = "frame-ancestors 'none'"
 export const BLUESKY_API = 'https://public.api.bsky.app'
 /** Max actors per `app.bsky.actor.getProfiles` request; larger requests fail with a 400 */
 export const BLUESKY_GET_PROFILES_MAX = 25
