@@ -260,6 +260,34 @@ describe('PackageTrustedPublishing', () => {
     expect(component.find('form').exists()).toBe(true)
   })
 
+  it('prevents closing or editing while submission is pending', async () => {
+    let resolveOperation!: (value: { id: string }) => void
+    mockAddOperation.mockReturnValueOnce(
+      new Promise(resolve => {
+        resolveOperation = resolve
+      }),
+    )
+    const component = await mountComponent()
+    await openAddForm(component)
+
+    await component.get('#trust-github-repository').setValue('owner/repo')
+    await component.get('#trust-github-file').setValue('release.yml')
+    await component.get('form').trigger('submit')
+
+    const form = component.get('form')
+    const cancelButton = component.get('button[aria-label="Cancel adding trusted publisher"]')
+    expect(form.attributes('inert')).toBeDefined()
+    expect(cancelButton.attributes('disabled')).toBeDefined()
+
+    await cancelButton.trigger('click')
+    expect(component.find('form').exists()).toBe(true)
+
+    resolveOperation({ id: 'op-1' })
+    await vi.waitFor(() => {
+      expect(component.find('form').exists()).toBe(false)
+    })
+  })
+
   it('handles authRequired by authenticating in the browser and loading publishers', async () => {
     let resolveInteractive!: (value: {
       publishers: TrustedPublisher[]

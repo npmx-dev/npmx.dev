@@ -286,12 +286,13 @@ function openForm() {
 }
 
 function closeForm() {
+  if (isSubmitting.value) return
   submitError.value = null
   showForm.value = false
 }
 
 async function handleSubmit() {
-  if (!canSubmit.value) return
+  if (!canSubmit.value || isSubmitting.value) return
 
   isSubmitting.value = true
   submitError.value = null
@@ -301,7 +302,7 @@ async function handleSubmit() {
       submitError.value = t('package.trusted_publishing.submit_error')
       return
     }
-    closeForm()
+    showForm.value = false
     resetForm()
   } finally {
     isSubmitting.value = false
@@ -424,7 +425,12 @@ watch(
       </p>
 
       <div v-if="showForm">
-        <form class="space-y-2" @submit.prevent="handleSubmit">
+        <form
+          class="space-y-2"
+          :inert="isSubmitting"
+          :aria-busy="isSubmitting"
+          @submit.prevent="handleSubmit"
+        >
           <SelectField
             :label="$t('package.trusted_publishing.provider_label')"
             id="trust-provider-select"
@@ -546,7 +552,8 @@ watch(
             </button>
             <button
               type="button"
-              class="p-1.5 text-fg-subtle hover:text-fg transition-colors duration-200 rounded focus-visible:outline-accent/70"
+              :disabled="isSubmitting"
+              class="p-1.5 text-fg-subtle hover:text-fg transition-colors duration-200 rounded disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-accent/70"
               :aria-label="$t('package.trusted_publishing.cancel_add')"
               @click="closeForm"
             >

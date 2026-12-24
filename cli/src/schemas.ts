@@ -248,20 +248,20 @@ export const PackageInitParamsSchema = v.object({
   author: v.optional(UsernameSchema),
 })
 
-// GitHub repository in owner/repo format
-const GITHUB_REPOSITORY_RE = /^[\w.-]+\/[\w.-]+$/
-// GitHub Actions workflow filename ending in .yml or .yaml
-const GITHUB_FILE_RE = /^[\w.-]+\.ya?ml$/
-// GitLab project path in group/project or group/subgroup/project format
-const GITLAB_PROJECT_RE = /^[\w.-]+(?:\/[\w.-]+)+$/
-// GitLab CI config path ending in .yml or .yaml
-const GITLAB_FILE_RE = /^[\w./-]+\.ya?ml$/
-// Deployment environment name
-const ENVIRONMENT_RE = /^[\w.-]{1,100}$/
+// GitHub repository in owner/repo format, must not start with a dash
+const GITHUB_REPOSITORY_RE = /^[\w.][\w.-]*\/[\w.][\w.-]*$/
+// GitHub Actions workflow filename ending in .yml or .yaml, must not start with a dash
+const GITHUB_FILE_RE = /^[\w.][\w.-]*\.ya?ml$/
+// GitLab project path in group/project or group/subgroup/project format, must not start with a dash
+const GITLAB_PROJECT_RE = /^[\w.][\w.-]*(?:\/[\w.][\w.-]*)+$/
+// GitLab CI config path ending in .yml or .yaml, must not start with a dash
+const GITLAB_FILE_RE = /^[\w.][\w./-]*\.ya?ml$/
+// Deployment environment name, must not start with a dash
+const ENVIRONMENT_RE = /^\w[\w.-]{0,99}$/
 // Standard 8-4-4-4-12 UUID
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-// VCS origin in provider/owner/repo format
-const VCS_ORIGIN_RE = /^[\w.-]+(?:\/[\w.-]+){2,}$/
+// VCS origin in provider/owner/repo format, must not start with a dash
+const VCS_ORIGIN_RE = /^[\w.][\w.-]*(?:\/[\w.][\w.-]*){2,}$/
 // Trust configuration id: safe identifier starting with a word character
 const TRUST_ID_RE = /^(?!_)\w[\w.:-]{0,127}$/
 

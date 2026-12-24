@@ -337,6 +337,15 @@ describe('trusted publishing param schemas', () => {
       false,
     )
     expect(
+      v.safeParse(TrustGithubParamsSchema, { ...base, environment: '--allow-publish' }).success,
+    ).toBe(false)
+    expect(
+      v.safeParse(TrustGithubParamsSchema, { ...base, repository: '-owner/repo' }).success,
+    ).toBe(false)
+    expect(v.safeParse(TrustGithubParamsSchema, { ...base, file: '-release.yml' }).success).toBe(
+      false,
+    )
+    expect(
       v.safeParse(TrustGithubParamsSchema, {
         ...base,
         allowPublish: 'false',
@@ -374,6 +383,12 @@ describe('trusted publishing param schemas', () => {
     expect(v.safeParse(TrustGitlabParamsSchema, { ...base, file: 'config.json' }).success).toBe(
       false,
     )
+    expect(
+      v.safeParse(TrustGitlabParamsSchema, { ...base, project: '-group/project' }).success,
+    ).toBe(false)
+    expect(v.safeParse(TrustGitlabParamsSchema, { ...base, file: '-release.yml' }).success).toBe(
+      false,
+    )
   })
 
   it('accepts valid CircleCI params and rejects bad UUIDs or context ids', () => {
@@ -396,6 +411,10 @@ describe('trusted publishing param schemas', () => {
     )
     expect(
       v.safeParse(TrustCircleciParamsSchema, { ...base, vcsOrigin: 'github/owner' }).success,
+    ).toBe(false)
+    expect(
+      v.safeParse(TrustCircleciParamsSchema, { ...base, vcsOrigin: '-github.com/owner/repo' })
+        .success,
     ).toBe(false)
     expect(v.safeParse(TrustCircleciParamsSchema, { ...base, contextIds: 'abc' }).success).toBe(
       false,
