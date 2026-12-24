@@ -1,0 +1,12 @@
+diff --git a/dist/plugins/nuxt/index.js b/dist/plugins/nuxt/index.js
+index f05dc27cc772134185e3be1abfe9a463c1f4afbc..d6f359d78597872ea3b52ffb786a5ef06a4982da 100644
+--- a/dist/plugins/nuxt/index.js
++++ b/dist/plugins/nuxt/index.js
+@@ -91,6 +91,7 @@ const findLayerConfigs = (cwd) => _syncGlob({ cwd, patterns: [`layers/*/${config
+ const definitionFiles = [
+     '.nuxt/imports.d.ts',
+     '.nuxt/components.d.ts',
++    '.nuxt/types/components.d.ts',
+     '.nuxt/types/nitro-routes.d.ts',
+     '.nuxt/types/nitro-imports.d.ts',
+     '.nuxt/types/server-imports.d.ts',
