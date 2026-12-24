@@ -1,10 +1,21 @@
-import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
-import { createError, type H3Event } from 'h3'
+import type { H3Event } from 'nitro/h3'
 import type { Packument, PackumentVersion } from '#shared/types/npm-registry'
+import { createError } from 'nuxt/server'
+import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
+
+let routerParam: string | undefined
+let queryParams: Record<string, string | number> = {}
+
+vi.mock('nitro/cache', () => ({
+  defineCachedHandler: (fn: Function) => fn,
+}))
+vi.mock('nitro/h3', () => ({
+  getRouterParam: () => routerParam,
+  getQuery: () => queryParams,
+}))
 
 const fetchNpmPackageMock = vi.fn()
 vi.stubGlobal('fetchNpmPackage', fetchNpmPackageMock)
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
 vi.stubGlobal('CACHE_MAX_AGE_FIVE_MINUTES', 300)
 
 const handleApiErrorMock = vi.fn(
@@ -14,14 +25,14 @@ const handleApiErrorMock = vi.fn(
 ) as unknown as typeof handleApiError
 vi.stubGlobal('handleApiError', handleApiErrorMock)
 
-let routerParam: string | undefined
-let queryParams: Record<string, string | number> = {}
-
-vi.stubGlobal('getRouterParam', (_event: unknown, _name: string) => routerParam)
-vi.stubGlobal('getQuery', () => queryParams)
-vi.stubGlobal('createError', createError)
-
-const handler = (await import('#server/api/registry/timeline/[...pkg].get')).default
+const handler = (await import('#server/api/registry/timeline/[...pkg].get')).default as unknown as (
+  event: H3Event,
+) => Promise<{
+  total: number
+  offset: number
+  limit: number
+  versions: Array<Record<string, any>>
+}>
 
 function makePackument(opts: {
   versions: Record<string, Partial<PackumentVersion>>
@@ -53,14 +64,14 @@ describe('timeline API', () => {
   it('throws 404 when package name param is missing', async () => {
     routerParam = undefined
     await expect(handler(fakeEvent)).rejects.toMatchObject({
-      statusCode: 404,
+      status: 404,
     })
   })
 
   it('throws 400 for invalid URI encoding', async () => {
     routerParam = '%E0%A4%A'
     await expect(handler(fakeEvent)).rejects.toMatchObject({
-      statusCode: 400,
+      status: 400,
     })
   })
 
@@ -342,6 +353,29 @@ describe('timeline API', () => {
     expect(result.versions[0]!.hasTypes).toBe(true)
   })
 
+  it.each([
+    [{ preinstall: 'node check.js' }, true],
+    [{ install: 'node install.js' }, true],
+    [{ postinstall: 'node setup.js' }, true],
+    [{ install: 'node install.js', postinstall: 'node setup.js' }, true],
+    [{ prepare: 'node prepare.js', build: 'vite build' }, undefined],
+    [{ install: '' }, undefined],
+  ] as const)('returns only install script presence for %o', async (scripts, expected) => {
+    routerParam = 'my-pkg'
+    fetchNpmPackageMock.mockResolvedValue(
+      makePackument({
+        versions: { '1.0.0': { scripts } },
+        time: { '1.0.0': '2024-01-01T00:00:00Z' },
+      }),
+    )
+
+    const result = await handler(fakeEvent)
+    const version = result.versions[0]
+    expect(version?.hasInstallScripts).toBe(expected)
+    expect(version).not.toHaveProperty('scripts')
+    expect(version).not.toHaveProperty('installScripts')
+  })
+
   it('sets hasTrustedPublisher when trustedPublisher is true', async () => {
     routerParam = 'my-pkg'
 
@@ -403,6 +437,7 @@ describe('timeline API', () => {
     expect(v.license).toBeUndefined()
     expect(v.type).toBeUndefined()
     expect(v.hasTypes).toBeUndefined()
+    expect(v.hasInstallScripts).toBeUndefined()
     expect(v.hasTrustedPublisher).toBeUndefined()
     expect(v.hasProvenance).toBeUndefined()
     expect(v.tags).toEqual([])

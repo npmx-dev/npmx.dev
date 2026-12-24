@@ -1,15 +1,11 @@
 import type { Preview } from '@storybook-vue/nuxt'
 import { withThemeByDataAttribute } from '@storybook/addon-themes'
-import { addons } from 'storybook/preview-api'
-import { currentLocales } from '../config/i18n'
-import { fn } from 'storybook/test'
-import { ACCENT_COLORS } from '../shared/utils/constants'
 import { mswLoader } from 'msw-storybook-addon/csf3'
-
+import { addons } from 'storybook/preview-api'
+import { getCurrentInstance } from 'vue'
+import { currentLocales } from '../config/i18n'
+import { ACCENT_COLORS } from '../shared/utils/constants'
 import npmxDark from './theme'
-
-// @ts-expect-error - dynamic global name
-globalThis.defineOgImage = fn()
 
 // Subscribe to locale changes from storybook-i18n addon (once, outside decorator)
 let currentI18nInstance: any = null
@@ -86,13 +82,15 @@ const preview: Preview = {
 
       return {
         template: '<story />',
-        created() {
+        setup() {
+          const i18n = getCurrentInstance()?.appContext.config.globalProperties.$i18n
+
           // Store i18n instance for LOCALE_CHANGED events
-          currentI18nInstance = this.$i18n
+          currentI18nInstance = i18n
 
           // Set initial locale when component is created
-          if (locale && this.$i18n) {
-            this.$i18n.setLocale(locale)
+          if (locale && i18n) {
+            i18n.setLocale(locale)
           }
         },
       }

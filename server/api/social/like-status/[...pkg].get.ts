@@ -1,6 +1,8 @@
 import type { PackageLikeStatus } from '#shared/types/social'
-import { setResponseHeader } from 'h3'
+import { createError, getRouterParam } from 'nuxt/server'
 import * as v from 'valibot'
+import { eventHandlerWithOAuthSession } from '#server/utils/atproto/oauth'
+import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 
 /**
@@ -10,7 +12,7 @@ import { PackageRouteParamsSchema } from '#shared/schemas/package'
  */
 export default eventHandlerWithOAuthSession(
   async (event, oAuthSession): Promise<PackageLikeStatus> => {
-    setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    event.res.headers.set('Cache-Control', 'private, no-store')
 
     const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
     const { rawPackageName } = parsePackageParams(pkgParamSegments)

@@ -13,6 +13,7 @@ const config: KnipConfig = {
         'lighthouse-setup.cjs',
         'uno-preset-*.ts!',
         'scripts/**/*.ts',
+        'server/atproto-undici.ts!', // Loaded through Nitro aliases in nuxt.config.ts.
         'test/e2e-vercel/{playwright.config,serve}.ts',
         '{*,.github/*,app/pages/blog/**}.md',
       ],
@@ -28,11 +29,13 @@ const config: KnipConfig = {
         entry: ['.storybook/.public/mockServiceWorker.js'],
       },
       ignoreDependencies: [
-        '@iconify-json/*',
         'puppeteer',
         'vite-plugin-pwa',
         '@vueuse/shared',
         '@nuxt/devtools',
+        'lru-cache',
+        // Imported by nuxt-og-image's virtual Nitro modules from the project root.
+        'mocked-exports',
       ],
       ignoreUnresolved: ['#oauth/config'],
       ignoreFiles: ['app/components/UserCombobox.vue'],

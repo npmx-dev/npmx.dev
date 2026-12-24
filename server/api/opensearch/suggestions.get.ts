@@ -1,8 +1,10 @@
+import { defineHandler, getQuery } from 'nuxt/server'
+import { $fetch } from 'ofetch'
 import * as v from 'valibot'
 import { SearchQuerySchema } from '#shared/schemas/package'
 import { NPM_REGISTRY } from '#shared/utils/constants'
 
-export default defineEventHandler(async event => {
+export default defineHandler(async event => {
   const query = getQuery(event)
 
   try {

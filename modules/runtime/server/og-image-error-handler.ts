@@ -1,7 +1,5 @@
-import type { H3Error, H3Event } from 'h3'
-import { removeResponseHeader, send, setResponseHeader, setResponseStatus } from 'h3'
-import { parseURL } from 'ufo'
-import { OG_FALLBACK_IMAGE_PNG } from './og-image-fallback-image'
+import type { H3Event, HTTPError, HTTPEvent } from 'nitro/h3'
+import { OG_FALLBACK_IMAGE_PNG } from './og-image-fallback-image.ts'
 
 export const OG_INVALID_CACHE_CONTROL = 'public, max-age=3600, s-maxage=3600'
 export const OG_NOT_FOUND_CACHE_CONTROL = 'public, max-age=300, s-maxage=300'
@@ -31,51 +29,59 @@ function logRenderFailureOnce(pathname: string, statusCode: number, message: str
   )
 }
 
-async function sendFallbackImage(
-  event: H3Event,
+function createFallbackImageResponse(
   pathname: string,
   statusCode: number,
   message: string,
-): Promise<void> {
+): Response {
   logRenderFailureOnce(pathname, statusCode, message)
-  setResponseHeader(event, 'content-type', 'image/png')
-  setResponseHeader(event, 'cache-control', OG_RENDER_FAILURE_CACHE_CONTROL)
-  setResponseHeader(event, 'cdn-cache-control', OG_RENDER_FAILURE_CDN_CACHE_CONTROL)
-  setResponseHeader(event, 'x-og-image-fallback', String(statusCode))
-  setResponseStatus(event, 200, 'OK')
-  await send(event, fallbackImage)
+  return new Response(fallbackImage, {
+    status: 200,
+    statusText: 'OK',
+    headers: {
+      'content-type': 'image/png',
+      'cache-control': OG_RENDER_FAILURE_CACHE_CONTROL,
+      'cdn-cache-control': OG_RENDER_FAILURE_CDN_CACHE_CONTROL,
+      'x-og-image-fallback': String(statusCode),
+    },
+  })
 }
 
-export async function handleOgImageError(error: H3Error, event: H3Event): Promise<void> {
-  if (event.handled) return
-
-  const pathname = parseURL(event.path).pathname
+export function handleOgImageError(error: HTTPError, event: H3Event): Response | void {
+  const pathname = event.url.pathname
   if (!isOgImagePath(pathname)) return
 
-  const statusCode = error.statusCode || 500
-  removeResponseHeader(event, 'vary')
+  const statusCode = error.status || 500
+  event.res.headers.delete('vary')
 
   if (isOgImageRenderFailure(pathname, statusCode)) {
-    return sendFallbackImage(event, pathname, statusCode, error.message)
+    return createFallbackImageResponse(pathname, statusCode, error.message)
   }
 
-  setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8')
-  setResponseHeader(event, 'x-content-type-options', 'nosniff')
+  const headers = new Headers({
+    'content-type': 'text/plain; charset=utf-8',
+    'x-content-type-options': 'nosniff',
+  })
 
   if (statusCode >= 400 && statusCode < 500 && statusCode !== 408) {
     // Vercel Edge Network caches 404/410 responses, not 400/403.
     const cacheControl = statusCode === 404 ? OG_NOT_FOUND_CACHE_CONTROL : OG_INVALID_CACHE_CONTROL
-    setResponseHeader(event, 'cache-control', cacheControl)
-    setResponseStatus(event, 404, 'Not Found')
-    return send(event, 'Not Found')
+    headers.set('cache-control', cacheControl)
+    return new Response('Not Found', {
+      status: 404,
+      statusText: 'Not Found',
+      headers,
+    })
   }
 
-  setResponseHeader(event, 'cache-control', 'no-store')
-  setResponseStatus(event, statusCode)
-  return send(event, 'Error')
+  headers.set('cache-control', 'no-store')
+  return new Response('Error', {
+    status: statusCode,
+    headers,
+  })
 }
 
-export default function ogImageErrorHandler(error: H3Error, event: H3Event): Promise<void> | void {
+export default function ogImageErrorHandler(error: HTTPError, event: HTTPEvent): Response | void {
   if (import.meta.dev || import.meta.prerender) return
-  return handleOgImageError(error, event)
+  return handleOgImageError(error, event as H3Event)
 }

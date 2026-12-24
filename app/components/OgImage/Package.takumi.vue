@@ -15,8 +15,8 @@ const KIND_ICONS: Record<string, string> = {
 <script setup lang="ts">
 import type { JsDelivrFileNode } from '#shared/types'
 import { joinURL } from 'ufo'
-import { useCharts } from '~/composables/useCharts'
 import { createSmoothPath } from 'vue-data-ui/utils'
+import { useCharts } from '~/composables/useCharts'
 
 function sortJsDelivrNodes(nodes: JsDelivrFileNode[]) {
   return [...nodes].sort((a, b) => {

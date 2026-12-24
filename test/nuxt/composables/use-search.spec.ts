@@ -1,7 +1,7 @@
+import type { NpmSearchResponse } from '#shared/types'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { nextTick, ref } from 'vue'
-import type { NpmSearchResponse } from '#shared/types'
 import { useSearch } from '~/composables/npm/useSearch'
 
 const { mockAlgoliaSearch, mockAlgoliaMultiSearch, mockUseAlgoliaSearch, mockUseNpmSearch } =

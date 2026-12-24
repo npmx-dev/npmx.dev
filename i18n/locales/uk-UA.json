@@ -231,7 +231,7 @@
     "upload": {
       "section": "Package.json",
       "label": "Завантажте package.json",
-      "hint": "Перетягніть файл package.json сюди або виберіть файл. Зчитуються лише поля, що містять залежності — на сервер нічого не завантажується",
+      "hint": "Перетягніть файл package.json сюди або виберіть файл. Сам файл ніколи не завантажується — для отримання статистики до npm надсилаються лише назви залежностей, до npmx — назви залежностей і діапазони версій, а до UNGH — власник і назва GitHub-репозиторію",
       "clear": "Очистити",
       "invalid_package_json": "Недійсний package.json"
     },
@@ -511,10 +511,7 @@
     "skills": {
       "title": "Навички агента",
       "skills_available": "{count} навичка доступна | {count} навички доступні | {count} навичок доступно",
-      "compatible_with": "Сумісний з {tool}",
       "install": "Встановити",
-      "installation_method": "Метод встановлення",
-      "learn_more": "Дізнатися більше",
       "available_skills": "Доступні навички",
       "click_to_expand": "Клікніть, щоб розгорнути",
       "no_description": "Немає опису",
@@ -523,8 +520,7 @@
         "refs": "{count} посилання | {count} посилання | {count} посилань",
         "assets": "{count} ресурс | {count} ресурси | {count} ресурсів"
       },
-      "view_source": "Переглянути код",
-      "skills_cli": "CLI навичок"
+      "view_source": "Переглянути код"
     },
     "links": {
       "main": "огляд",
@@ -615,13 +611,8 @@
     },
     "security_downgrade": {
       "title": "Зниження довіри",
-      "description_to_none_provenance": "Ця версія була опублікована без {provenance}.",
-      "description_to_none_trustedPublisher": "Ця версія була опублікована без {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Ця версія використовує {provenance}, але не {trustedPublishing}.",
       "fallback_install_provenance": "Команди встановлення закріплені на {version}, останній версії з походженням.",
-      "fallback_install_trustedPublisher": "Команди встановлення закріплені на {version}, останній версії з довіреною публікацією.",
-      "provenance_link_text": "походження",
-      "trusted_publishing_link_text": "довірена публікація"
+      "fallback_install_trustedPublisher": "Команди встановлення закріплені на {version}, останній версії з довіреною публікацією."
     },
     "keywords_title": "Ключові слова",
     "compatibility": "Сумісність",
@@ -687,8 +678,6 @@
       "load_more": "Завантажити ще",
       "load_error": "Не вдалося завантажити хронологію. Спробуйте пізніше.",
       "no_stable_versions": "Немає стабільних версій для показу. Вимкніть опцію \"лише стабільні\", щоб включити передвипуски.",
-      "size_increase": "Розмір встановлення збільшився на {percent}% ({size})",
-      "size_decrease": "Розмір встановлення зменшився на {percent}% ({size})",
       "dep_increase": "Додано {count} залежність | Додано {count} залежності | Додано {count} залежностей",
       "dep_decrease": "Видалено {count} залежність | Видалено {count} залежності | Видалено {count} залежностей",
       "license_change": "Ліцензію змінено з {from} на {to}",

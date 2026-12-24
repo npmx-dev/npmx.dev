@@ -231,7 +231,7 @@
     "upload": {
       "section": "Package.json",
       "label": "Upload package.json",
-      "hint": "Plaats hier een package.json bestand, of kies een bestand. Alleen de velden met dependencies worden gelezen — er wordt niets naar een server geüpload",
+      "hint": "Plaats hier een package.json bestand, of kies een bestand. Het bestand zelf wordt nooit geüpload — alleen dependencynamen worden naar npm gestuurd, dependencynamen en versie-ranges naar npmx, en de eigenaar en naam van de GitHub-repository naar UNGH om statistieken op te zoeken",
       "clear": "leegmaken",
       "invalid_package_json": "Ongeldige package.json"
     },
@@ -512,10 +512,7 @@
     "skills": {
       "title": "Agent Skills",
       "skills_available": "{count} skill beschikbaar | {count} skills beschikbaar",
-      "compatible_with": "Compatibel met {tool}",
       "install": "Installeer",
-      "installation_method": "Installatie methode",
-      "learn_more": "Leer meer",
       "available_skills": "Beschikbare Skills",
       "click_to_expand": "Klik om uit te vouwen",
       "no_description": "Geen beschrijving",
@@ -524,8 +521,7 @@
         "refs": "{count} verwijzing | {count} verwijzingen",
         "assets": "{count} bestand | {count} bestanden"
       },
-      "view_source": "Bekijk bron",
-      "skills_cli": "skills CLI"
+      "view_source": "Bekijk bron"
     },
     "links": {
       "main": "Overzicht",
@@ -616,14 +612,8 @@
     },
     "security_downgrade": {
       "title": "Vertrouwensvermindering",
-      "description_to_none_provenance": "Deze versie is gepubliceerd zonder {provenance}.",
-      "description_to_none_trustedPublisher": "Deze versie is gepubliceerd zonder {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Deze versie gebruikt {provenance} maar niet {trustedPublishing}.",
-      "description_to_trustedPublisher_without_provenance": "Deze versie gebruikt {trustedPublishing} maar was gepubliceerd zonder {provenance}.",
       "fallback_install_provenance": "Installatie commands zijn vastgezet op {version}, de laatste versie met geverifieerde herkomst.",
-      "fallback_install_trustedPublisher": "Installatie commands zijn vastgezet op {version}, the last version with vertrouwd publiceren.",
-      "provenance_link_text": "herkomstverificatie",
-      "trusted_publishing_link_text": "vertrouwd publiceren"
+      "fallback_install_trustedPublisher": "Installatie commands zijn vastgezet op {version}, the last version with vertrouwd publiceren."
     },
     "keywords_title": "Trefwoorden",
     "compatibility": "Compatibiliteit",
@@ -689,8 +679,6 @@
       "load_more": "Laad meer",
       "load_error": "De tijdlijn kan niet worden geladen. Probeer het later nog eens.",
       "no_stable_versions": "Er zijn geen stabiele versies om weer te geven. Schakel ‘alleen stabiele versies’ uit om Ontwikkelversies mee te nemen.",
-      "size_increase": "De installatiegrootte is toegenomen met {percent}% ({size})",
-      "size_decrease": "De installatiegrootte is afgenomen met {percent}% ({size})",
       "dep_increase": "{count} dependency toegevoegd | {count} dependencies toegevoegd",
       "dep_decrease": "{count} dependency verwijderd | {count} dependencies verwijderd",
       "license_change": "Licentie gewijzigd van {from} naar {to}",

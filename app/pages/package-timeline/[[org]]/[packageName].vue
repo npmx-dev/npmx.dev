@@ -327,6 +327,7 @@ if (import.meta.client) {
 }
 
 const bytesFormatter = useBytesFormatter()
+const percentFormatter = useNumberFormatter({ style: 'percent' })
 
 // Detect notable changes between consecutive versions (size, license, ESM, types).
 // Each version is compared against the item immediately after it in the
@@ -380,12 +381,12 @@ const versionSubEvents = computed(() => {
           state: sizeDecreased ? 'success' : 'warn',
           icon: sizeDecreased ? 'i-lucide:trending-down' : 'i-lucide:trending-up',
           text: sizeDecreased
-            ? t('package.timeline.size_decrease', {
-                percent: Math.abs(Math.round(sizeRatio * 100)),
+            ? t('package.size_decrease.size', {
+                percent: percentFormatter.value.format(Math.abs(sizeRatio)),
                 size: bytesFormatter.format(Math.abs(sizeDelta)),
               })
-            : t('package.timeline.size_increase', {
-                percent: Math.round(sizeRatio * 100),
+            : t('package.size_increase.size', {
+                percent: percentFormatter.value.format(Math.abs(sizeRatio)),
                 size: bytesFormatter.format(sizeDelta),
               }),
         })
@@ -451,6 +452,17 @@ const versionSubEvents = computed(() => {
         state: 'warn',
         icon: 'i-lucide:braces',
         text: t('package.timeline.types_removed'),
+      })
+    }
+
+    if (Boolean(current.hasInstallScripts) !== Boolean(previous.hasInstallScripts)) {
+      events.push({
+        key: 'installScript',
+        state: current.hasInstallScripts ? 'warn' : 'success',
+        icon: 'i-lucide:terminal',
+        text: current.hasInstallScripts
+          ? t('package.timeline.install_scripts_added')
+          : t('package.timeline.install_scripts_removed'),
       })
     }
 

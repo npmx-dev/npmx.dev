@@ -1,11 +1,11 @@
-import { CHART_ANNOTATOR_SLOTS, type AnnotatorSlotName } from '~/utils/charts'
-import { DEFAULT_FILTERS, type ColumnConfig, type FilterChip } from '#shared/types/preferences'
+import type { AxeResults, RunOptions } from 'axe-core'
 import { mountSuspended, registerEndpoint, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
-import 'axe-core'
-import type { AxeResults, RunOptions } from 'axe-core'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vite-plus/test'
+import 'axe-core'
 import { createLikesLeaderboardEntry } from '~~/test/fixtures/likes-leaderboard'
+import { DEFAULT_FILTERS, type ColumnConfig, type FilterChip } from '#shared/types/preferences'
+import { CHART_ANNOTATOR_SLOTS, type AnnotatorSlotName } from '~/utils/charts'
 
 // axe-core is a UMD module that exposes itself as window.axe in the browser
 declare const axe: {
@@ -184,6 +184,8 @@ vi.mock('~/composables/useCanGoBack', () => {
   }
 })
 
+import type { VueUiStackbarSvgSlotProps } from 'vue-data-ui/vue-ui-stackbar'
+import type { VueUiXyDatasetItem, VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
 // Import components from #components where possible
 // For server/client variants, we need to import directly to test the specific variant
 import {
@@ -198,6 +200,7 @@ import {
   AuthorAvatar,
   AuthorList,
   BackButton,
+  BlogPostFederatedArticle,
   BlogPostFederatedArticles,
   BlogPostListCard,
   BlogPostWrapper,
@@ -228,6 +231,8 @@ import {
   NoodleBlenderArt,
   NoodleSvelteLogo,
   NoodleSvelteArt,
+  NoodleChristmasLogo,
+  NoodleChristmasArt,
   LinkBase,
   CallToAction,
   ChangelogCard,
@@ -292,6 +297,7 @@ import {
   PackagePlaygrounds,
   PackageReplacement,
   PackageSidebar,
+  PackageSocialMentions,
   PackageSkeleton,
   PackageSkillsCard,
   PackageTable,
@@ -316,6 +322,7 @@ import {
   SettingsAccentColorPicker,
   SettingsBgThemePicker,
   SettingsFgThemePicker,
+  SettingsSwitch,
   SettingsToggle,
   TagStatic,
   TagRadioButton,
@@ -349,27 +356,24 @@ import {
   TabPanel,
   ButtonCopyMd,
 } from '#components'
-
 // Server variant components must be imported directly to test the server-side render
 // The #components import automatically provides the client variant
 import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
 import CommandPaletteComponent from '~/components/CommandPalette.client.vue'
-import HeaderAccountMenuServer from '~/components/Header/AccountMenu.server.vue'
-import ToggleServer from '~/components/Settings/Toggle.server.vue'
-import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
-import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
-import DailyDownloadsHeatmap from '~/components/Package/DailyDownloadsHeatmap.vue'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
-import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
+import HeaderAccountMenuServer from '~/components/Header/AccountMenu.server.vue'
+import DailyDownloadsHeatmap from '~/components/Package/DailyDownloadsHeatmap.vue'
 import PackageLikeCard from '~/components/Package/LikeCard.vue'
-import PackageTypeahead from '~/components/Package/Typeahead.vue'
-import SizeIncrease from '~/components/Package/SizeIncrease.vue'
-import SizeDecrease from '~/components/Package/SizeDecrease.vue'
 import Likes from '~/components/Package/Likes.vue'
+import SizeDecrease from '~/components/Package/SizeDecrease.vue'
+import SizeIncrease from '~/components/Package/SizeIncrease.vue'
+import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
+import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
+import PackageTypeahead from '~/components/Package/Typeahead.vue'
+import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
+import ToggleServer from '~/components/Settings/Toggle.server.vue'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
-import type { VueUiXyDatasetItem, VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
-import type { VueUiStackbarSvgSlotProps } from 'vue-data-ui/vue-ui-stackbar'
 
 describe('component accessibility audits', () => {
   describe('DateTime', () => {
@@ -584,6 +588,18 @@ describe('component accessibility audits', () => {
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
+
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(NoodleChristmasLogo)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(NoodleChristmasArt)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
   })
 
   describe('AppFooter', () => {
@@ -599,10 +615,6 @@ describe('component accessibility audits', () => {
       const component = await mountSuspended(LicenseChangeWarning, {
         props: {
           change: { from: 'MIT', to: 'GPL-3.0' },
-        },
-        global: {
-          mocks: { $t: (key: string) => key },
-          stubs: { 'i18n-t': { template: '<span><slot name="license_change" /></span>' } },
         },
       })
       const results = await runAxe(component)
@@ -957,6 +969,26 @@ describe('component accessibility audits', () => {
       await vi.waitFor(() => {
         expect(component.text()).toContain('#3')
       })
+
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('PackageSocialMentions', () => {
+    it('should have no accessibility violations', async () => {
+      registerEndpoint('/api/social/mentions/vue', () => ({ totalMentions: 12 }))
+
+      const component = await mountSuspended(PackageSocialMentions, {
+        props: { packageName: 'vue' },
+      })
+
+      await vi.waitFor(
+        () => {
+          expect(component.text()).toContain('12')
+        },
+        { timeout: 3000 },
+      )
 
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
@@ -3975,6 +4007,28 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('BlogPostFederatedArticle', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(BlogPostFederatedArticle, {
+        props: {
+          article: {
+            url: 'https://example.com/post-1',
+            title: 'Federated Testing Patterns',
+            description: 'How to keep accessibility checks simple and maintainable.',
+            author: {
+              name: 'Daniel Roe',
+              blueskyHandle: 'danielroe.dev',
+              avatar: null,
+              profileUrl: null,
+            },
+          },
+        },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
   describe('BlogPostFederatedArticles', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(BlogPostFederatedArticles, {
@@ -3998,6 +4052,29 @@ describe('component accessibility audits', () => {
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations with collapsed articles', async () => {
+      const component = await mountSuspended(BlogPostFederatedArticles, {
+        props: {
+          headline: 'Read more on Bluesky',
+          articles: Array.from({ length: 8 }, (_, index) => ({
+            url: `https://example.com/post-${index + 1}`,
+            title: `Article ${index + 1}`,
+            description: 'How to keep accessibility checks simple and maintainable.',
+            authorHandle: 'danielroe.dev',
+          })),
+        },
+      })
+      expect(component.findAll('a[href^="https://example.com/"]')).toHaveLength(8)
+      expect(component.findAll('details a[href^="https://example.com/"]')).toHaveLength(2)
+
+      const collapsedResults = await runAxe(component)
+      expect(collapsedResults.violations).toEqual([])
+
+      component.get('details').element.setAttribute('open', '')
+      const expandedResults = await runAxe(component)
+      expect(expandedResults.violations).toEqual([])
     })
   })
 
@@ -4397,6 +4474,16 @@ describe('component accessibility audits', () => {
     it('should have no accessibility violations when checked', async () => {
       const component = await mountSuspended(SettingsToggle, {
         props: { label: 'Enable feature', modelValue: true },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('Switch', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SettingsSwitch, {
+        props: { ariaLabel: 'Enable feature', modelValue: false },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])

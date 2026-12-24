@@ -1,8 +1,4 @@
-import crypto from 'node:crypto'
-import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
 import type { CorsOptions } from 'h3-next'
-import * as v from 'valibot'
-
 import type {
   ConnectorState,
   PendingOperation,
@@ -10,6 +6,9 @@ import type {
   ConnectorEndpoints,
   AssertEndpointsImplemented,
 } from './types.ts'
+import crypto from 'node:crypto'
+import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
+import * as v from 'valibot'
 
 // Endpoint completeness check — errors if this list diverges from ConnectorEndpoints.
 // oxlint-disable-next-line eslint/no-underscore-dangle
@@ -32,6 +31,8 @@ const _endpointCheck: AssertEndpointsImplemented<
   | 'GET /user/orgs'
 > = true
 void _endpointCheck
+// Read version from package.json
+import pkg from '../package.json' with { type: 'json' }
 import { logDebug, logError } from './logger.ts'
 import {
   getNpmUser,
@@ -68,9 +69,6 @@ import {
   safeParse,
   validateOperationParams,
 } from './schemas.ts'
-
-// Read version from package.json
-import pkg from '../package.json' with { type: 'json' }
 
 export const CONNECTOR_VERSION = pkg.version
 

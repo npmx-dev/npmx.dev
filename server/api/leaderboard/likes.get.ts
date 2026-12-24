@@ -1,8 +1,8 @@
-import { eventHandler } from 'h3'
 import type { LikesLeaderboardEntry } from '#shared/types/social'
+import { defineHandler } from 'nuxt/server'
 import { enrichLikesLeaderboardEntries, getLikesLeaderboard } from '#server/utils/likes-leaderboard'
 
-export default eventHandler(async (event): Promise<LikesLeaderboardEntry[]> => {
+export default defineHandler(async (event): Promise<LikesLeaderboardEntry[]> => {
   const leaderboardEntries = await getLikesLeaderboard(event)
   if (!leaderboardEntries) return []
 

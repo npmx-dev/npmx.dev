@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { defineLink } from '@unhead/vue'
 import type { RawBlogPostFrontmatter } from '#shared/schemas/blog'
-import { generateBlogTID } from '#shared/utils/atproto'
+import { defineLink } from '@unhead/vue'
 import { posts } from '#blog/posts'
+import { generateBlogTID } from '#shared/utils/atproto'
 
 const props = defineProps<{
   frontmatter: RawBlogPostFrontmatter
@@ -99,6 +99,11 @@ const blueskyPostUri = computed(() => blueskyLink.value?.postUri ?? null)
 :deep(.prose a:not(.not-prose a):not([class*='no-underline']):hover) {
   text-decoration-color: var(--fg);
   color: var(--fg);
+}
+
+/* Use the theme border instead of the typography preset's blue-gray */
+:deep(.prose hr) {
+  border-color: var(--border);
 }
 
 /* Inline code gets the same chip as inline code in READMEs, instead of the
