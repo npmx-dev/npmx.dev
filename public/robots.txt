@@ -32,6 +32,11 @@ Disallow: /skills/
 # Vercel internal proxy routes
 Disallow: /_v/
 
+# Link preview bots that honor robots.txt need to read shared pages' og: tags.
+# A bot matching a named group ignores the `*` group above.
+User-agent: LinkedInBot
+Allow: /
+
 # Block AI training crawlers from scraping package content
 User-agent: GPTBot
 Disallow: /
