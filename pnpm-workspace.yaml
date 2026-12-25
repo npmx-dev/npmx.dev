@@ -84,8 +84,8 @@ overrides:
   typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
   vue-router: 5.7.6
   oxc-parser: 0.163.0
-  '@nuxtjs/i18n>@nuxt/kit': '5.0.0-alpha.0'
-  '@storybook-vue/nuxt>@nuxt/vite-builder': '5.0.0-alpha.0'
+  '@nuxtjs/i18n>@nuxt/kit': '5.0.0-alpha.1'
+  '@storybook-vue/nuxt>@nuxt/vite-builder': '5.0.0-alpha.1'
   'docus>@takumi-rs/core': 2.23.2
   vite@*: catalog:vite-plus
   vitest@*: catalog:vite-plus
