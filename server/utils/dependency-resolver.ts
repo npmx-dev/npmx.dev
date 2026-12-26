@@ -40,36 +40,25 @@ interface PlatformRestrictions {
 }
 
 /**
+ * Check one `os`/`cpu`/`libc` list against the target value, like npm does: an exclusion
+ * of the target always wins, and a list of only exclusions allows everything else.
+ */
+function matchesPlatformList(list: string[] | undefined, target: string): boolean {
+  if (!Array.isArray(list) || list.length === 0) return true
+  if (list.includes(`!${target}`)) return false
+  return list.includes(target) || list.every(value => value.startsWith('!'))
+}
+
+/**
  * Check if a package version matches the target platform.
  * Returns false if the package explicitly excludes our target platform.
  */
 export function matchesPlatform(version: PlatformRestrictions): boolean {
-  if (version.os && Array.isArray(version.os) && version.os.length > 0) {
-    const osMatch = version.os.some(os => {
-      if (os.startsWith('!')) return os.slice(1) !== TARGET_PLATFORM.os
-      return os === TARGET_PLATFORM.os
-    })
-    if (!osMatch) return false
-  }
-
-  if (version.cpu && Array.isArray(version.cpu) && version.cpu.length > 0) {
-    const cpuMatch = version.cpu.some(cpu => {
-      if (cpu.startsWith('!')) return cpu.slice(1) !== TARGET_PLATFORM.cpu
-      return cpu === TARGET_PLATFORM.cpu
-    })
-    if (!cpuMatch) return false
-  }
-
-  const libc = version.libc
-  if (libc && Array.isArray(libc) && libc.length > 0) {
-    const libcMatch = libc.some(l => {
-      if (l.startsWith('!')) return l.slice(1) !== TARGET_PLATFORM.libc
-      return l === TARGET_PLATFORM.libc
-    })
-    if (!libcMatch) return false
-  }
-
-  return true
+  return (
+    matchesPlatformList(version.os, TARGET_PLATFORM.os) &&
+    matchesPlatformList(version.cpu, TARGET_PLATFORM.cpu) &&
+    matchesPlatformList(version.libc, TARGET_PLATFORM.libc)
+  )
 }
 
 function parsePublishTime(value: string | undefined): number | undefined {
@@ -181,17 +170,25 @@ export function getDependenciesResolutionLimitPure(
 }
 
 /**
- * Resolve a semver range to a specific version from available versions.
+ * Resolve a semver range or dist-tag to a specific version from available versions.
  *
  * When `before` is set, only versions published at or before that timestamp are
  * considered. An exact version is always respected, regardless of its publish time.
  * If no such version satisfies the range, the lowest version that does is used, which
  * is the first one that became available after `before`.
+ *
+ * The registry only knows where a dist-tag points today. With `before`, a `latest` that
+ * was published later is replaced by the highest stable version of that time, while other
+ * tags keep their current version.
  */
 export function resolveVersion(
   range: string,
   versions: string[],
-  options: { before?: number; versionsTimes?: Record<string, string> } = {},
+  options: {
+    before?: number
+    versionsTimes?: Record<string, string>
+    distTags?: Record<string, string>
+  } = {},
 ): string | null {
   if (versions.includes(range)) return range
 
@@ -216,7 +213,16 @@ export function resolveVersion(
     return null
   }
 
-  const { before, versionsTimes } = options
+  const { before, versionsTimes, distTags } = options
+
+  const taggedVersion = distTags?.[range]
+  if (taggedVersion && versions.includes(taggedVersion)) {
+    const published = parsePublishTime(versionsTimes?.[taggedVersion])
+    const isTooNew = before !== undefined && published !== undefined && published > before
+    if (range !== 'latest' || !isTooNew) return taggedVersion
+    return resolveVersion('*', versions, { before, versionsTimes }) ?? taggedVersion
+  }
+
   if (before === undefined || !versionsTimes) {
     return findMaxSatisfying(versions, range)
   }
@@ -321,6 +327,7 @@ export async function resolveDependencyTree(
         const version = resolveVersion(range, versions, {
           before: options.before,
           versionsTimes: versionsMeta?.time,
+          distTags: versionsMeta?.distTags ?? packument['dist-tags'],
         })
         if (!version) return
 
