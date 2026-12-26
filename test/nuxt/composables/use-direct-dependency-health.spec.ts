@@ -98,6 +98,69 @@ describe('useDirectDependencyHealth', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it('replaces stale batch findings when a retry succeeds', async () => {
+    const partialHealth: DirectDependencyHealthResult = {
+      vulnerable: {
+        pkg: {
+          name: 'pkg',
+          version: '1.0.0',
+          counts: { total: 1, critical: 0, high: 1, moderate: 0, low: 0 },
+        },
+      },
+      deprecated: { pkg: { name: 'pkg', version: '1.0.0', message: 'deprecated' } },
+      resolvedVersions: { pkg: '1.0.0' },
+      sourceStatus: 'partial',
+      unsupported: [],
+    }
+    fetchMock
+      .mockResolvedValueOnce(partialHealth)
+      .mockResolvedValueOnce({ ...EMPTY_HEALTH, resolvedVersions: { pkg: '2.0.0' } })
+
+    const dependencies = { pkg: { name: 'pkg', version: 'latest' } }
+    const result = scope.run(() => useDirectDependencyHealth(dependencies, ['pkg']))!
+
+    await result.requestHealth('pkg')
+    expect(result.health.value.vulnerable.pkg).toBeDefined()
+    expect(result.health.value.deprecated.pkg).toBeDefined()
+    expect(result.health.value.resolvedVersions.pkg).toBe('1.0.0')
+
+    await result.retryFailed()
+    expect(result.health.value.sourceStatus).toBe('ok')
+    expect(result.health.value.vulnerable.pkg).toBeUndefined()
+    expect(result.health.value.deprecated.pkg).toBeUndefined()
+    expect(result.health.value.resolvedVersions.pkg).toBe('2.0.0')
+  })
+
+  it('keeps findings from incomplete responses and clears only the successful batch', async () => {
+    const firstPartial: DirectDependencyHealthResult = {
+      vulnerable: {
+        pkg: {
+          name: 'pkg',
+          version: '1.0.0',
+          counts: { total: 1, critical: 0, high: 1, moderate: 0, low: 0 },
+        },
+      },
+      deprecated: {},
+      resolvedVersions: { pkg: '1.0.0' },
+      sourceStatus: 'partial',
+      unsupported: [],
+    }
+    const stillPartial: DirectDependencyHealthResult = {
+      ...EMPTY_HEALTH,
+      sourceStatus: 'partial',
+    }
+    fetchMock.mockResolvedValueOnce(firstPartial).mockResolvedValueOnce(stillPartial)
+
+    const dependencies = { pkg: { name: 'pkg', version: 'latest' } }
+    const result = scope.run(() => useDirectDependencyHealth(dependencies, ['pkg']))!
+
+    await result.requestHealth('pkg')
+    await result.retryFailed()
+    expect(result.health.value.sourceStatus).toBe('partial')
+    expect(result.health.value.vulnerable.pkg).toBeDefined()
+    expect(result.health.value.resolvedVersions.pkg).toBe('1.0.0')
+  })
+
   it('clears only the recovered batch failure and keeps successful batches settled', async () => {
     const names = Array.from({ length: DIRECT_DEPS_HEALTH_MAX + 1 }, (_, index) => `pkg-${index}`)
     const dependencies = Object.fromEntries(names.map(name => [name, { name, version: '^1.0.0' }]))

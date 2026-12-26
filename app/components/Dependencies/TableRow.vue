@@ -32,10 +32,21 @@ const item = computed(() => props.item)
 const targetName = computed(() => item.value.packageName || item.value.name)
 
 // Fetch rich package metadata from API (with hydrated useState caching)
-const { data: meta } = usePackageMeta(targetName)
+const { data: meta, status: metaStatus } = usePackageMeta(targetName)
 
 const searchResult = computed(() => {
-  if (!meta.value) return null
+  if (!meta.value) {
+    if (metaStatus.value === 'pending' || metaStatus.value === 'idle') return null
+    return {
+      package: {
+        name: item.value.name,
+        version: item.value.range,
+        date: '',
+        links: {},
+      },
+      searchScore: 0,
+    }
+  }
   const result = metaToSearchResult(meta.value)
   result.package.name = item.value.name
   result.package.version = item.value.range
@@ -46,9 +57,11 @@ const itemKey = computed(() => getDependencySpecKey(item.value))
 
 const resolvedVersion = computed(() => props.insights?.resolvedDeps.value?.[itemKey.value])
 
-const packageUrl = computed(() =>
-  resolvedVersion.value ? packageRoute(targetName.value, resolvedVersion.value) : undefined,
-)
+const packageUrl = computed(() => {
+  if (resolvedVersion.value) return packageRoute(targetName.value, resolvedVersion.value)
+  if (!meta.value || props.insights?.unsupportedDeps.value?.has(itemKey.value)) return undefined
+  return packageRoute(targetName.value)
+})
 
 const activeColumns = computed(() => props.columns ?? DEFAULT_COLUMNS)
 
@@ -88,7 +101,7 @@ const emit = defineEmits<{
     :dependency-key="itemKey"
     :filters="activeFilters"
     :to="packageUrl"
-    :link-disabled="!resolvedVersion"
+    :link-disabled="!packageUrl"
     @click-keyword="emit('clickKeyword', $event)"
   >
     <template #version="{ version }">
@@ -130,7 +143,7 @@ const emit = defineEmits<{
     <td class="py-2 px-3">
       <div class="flex items-center gap-2">
         <NuxtLink
-          v-if="resolvedVersion"
+          v-if="packageUrl"
           :to="packageUrl"
           class="row-link font-mono text-sm transition-colors duration-200 inline-flex items-center gap-2 min-w-0 after:content-[''] after:absolute after:inset-0"
           :data-result-index="index"

@@ -102,12 +102,18 @@ export function useDirectDependencyHealth(
       const newDeprecated = { ...health.value.deprecated }
       const newResolvedVersions = { ...health.value.resolvedVersions }
       const responseStatus = result.sourceStatus ?? 'ok'
+      const unsupported = new Set(result.unsupported ?? [])
+      const newUnsupported = new Set(health.value.unsupported)
       hasSuccessfulResponse = true
       if (responseStatus === 'ok') {
         for (const candidateKey of batchKeys) {
           failed.delete(candidateKey)
           rejected.delete(candidateKey)
           batchFailures.delete(candidateKey)
+          delete newVulnerable[candidateKey]
+          delete newDeprecated[candidateKey]
+          delete newResolvedVersions[candidateKey]
+          newUnsupported.delete(candidateKey)
         }
       } else {
         for (const candidateKey of batchKeys) {
@@ -117,8 +123,6 @@ export function useDirectDependencyHealth(
           batchFailures.set(candidateKey, responseStatus)
         }
       }
-      const unsupported = new Set(result.unsupported ?? [])
-      const newUnsupported = new Set(health.value.unsupported)
 
       for (const candidateKey of batchKeys) {
         const itemSpec: DependencySpec | undefined = deps[candidateKey]

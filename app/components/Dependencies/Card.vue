@@ -28,10 +28,21 @@ const activeFilters = computed<StructuredFilters>(() => {
 const targetName = computed(() => props.item.packageName || props.item.name)
 
 // Fetch rich package metadata from API (with hydrated useState caching)
-const { data: meta } = usePackageMeta(targetName)
+const { data: meta, status: metaStatus } = usePackageMeta(targetName)
 
 const searchResult = computed(() => {
-  if (!meta.value) return null
+  if (!meta.value) {
+    if (metaStatus.value === 'pending' || metaStatus.value === 'idle') return null
+    return {
+      package: {
+        name: props.item.name,
+        version: props.item.range,
+        date: '',
+        links: {},
+      },
+      searchScore: 0,
+    }
+  }
   const result = metaToSearchResult(meta.value)
   result.package.name = props.item.name
   result.package.version = props.item.range
@@ -42,9 +53,11 @@ const itemKey = computed(() => getDependencySpecKey(props.item))
 
 const resolvedVersion = computed(() => props.insights?.resolvedDeps.value?.[itemKey.value])
 
-const packageUrl = computed(() =>
-  resolvedVersion.value ? packageRoute(targetName.value, resolvedVersion.value) : undefined,
-)
+const packageUrl = computed(() => {
+  if (resolvedVersion.value) return packageRoute(targetName.value, resolvedVersion.value)
+  if (!meta.value || props.insights?.unsupportedDeps.value?.has(itemKey.value)) return undefined
+  return packageRoute(targetName.value)
+})
 
 const isLoadingData = computed(() => {
   if (props.insights) {
@@ -70,7 +83,7 @@ const emit = defineEmits<{
           class="font-mono text-sm sm:text-base font-medium text-fg group-hover:text-fg transition-colors duration-200 min-w-0 break-all inline-flex items-center gap-2"
         >
           <NuxtLink
-            v-if="resolvedVersion"
+            v-if="packageUrl"
             :to="packageUrl"
             class="decoration-none hover:text-accent-fallback after:content-[''] after:absolute after:inset-0 inline-flex items-center gap-2 min-w-0"
             :data-result-index="index"
@@ -116,7 +129,7 @@ const emit = defineEmits<{
     :dependency-key="itemKey"
     :filters="activeFilters"
     :to="packageUrl"
-    :link-disabled="!resolvedVersion"
+    :link-disabled="!packageUrl"
     version-is-range
     @click-keyword="emit('clickKeyword', $event)"
   >
