@@ -70,6 +70,16 @@ test.describe('npmjs.com URL Compatibility', () => {
     })
   })
 
+  test.describe('Package Tab URLs Without Version (Redirects)', () => {
+    for (const path of ['/package-stats/vue', '/package-code/vue', '/package-timeline/vue']) {
+      test(`${path} redirects to latest version`, async ({ page, goto }) => {
+        await goto(path, { waitUntil: 'networkidle' })
+
+        await expect(page).toHaveURL(url => url.pathname === `${path}/v/3.5.27`)
+      })
+    }
+  })
+
   test.describe('Search Pages', () => {
     test('/search?q=vue → search results', async ({ page, goto }) => {
       await goto('/search?q=vue', { waitUntil: 'domcontentloaded' })

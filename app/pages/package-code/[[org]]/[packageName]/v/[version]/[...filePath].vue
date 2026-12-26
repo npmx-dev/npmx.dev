@@ -9,6 +9,7 @@ definePageMeta({
   name: 'code',
   path: '/package-code/:org?/:packageName/v/:version/:filePath(.*)?',
   alias: [
+    '/package-code/:org?/:packageName',
     '/package/code/:org?/:packageName/v/:version/:filePath(.*)?',
     '/package/code/:packageName/v/:version/:filePath(.*)?',
     // '/code/@:org?/:packageName/v/:version/:filePath(.*)?',
@@ -27,6 +28,7 @@ definePageMeta({
 })
 
 const route = useRoute('code')
+const router = useRouter()
 
 const mobileFileTreeRef = useTemplateRef('mobileFileTreeRef')
 
@@ -70,6 +72,26 @@ const packageRequest = usePackage(packageName, null, { lazy: false, server: fals
 const { data: pkg } = packageRequest
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
+
+if (import.meta.client) {
+  watch(
+    [version, () => pkg.value?.['dist-tags']?.latest, packageName],
+    ([currentVersion, latest, name]) => {
+      if (!currentVersion && latest && name) {
+        router.replace({
+          path: getCodeUrl({
+            org: route.params.org,
+            packageName: route.params.packageName,
+            version: latest,
+          }),
+          query: route.query,
+          hash: route.hash,
+        })
+      }
+    },
+    { immediate: true },
+  )
+}
 
 const commandPalettePackageContext = computed(() => {
   const packageData = pkg.value
@@ -162,7 +184,7 @@ const treeRequest = useAsyncData<PackageFileTreeResponse>(
 const { data: fileTree, status: treeStatus } = treeRequest
 
 // The page is rendered client-side only: wait for data on the first render to avoid layout shift.
-if (useNuxtApp().isHydrating) {
+if (useNuxtApp().isHydrating && version.value) {
   await Promise.all([packageRequest, treeRequest])
 }
 
