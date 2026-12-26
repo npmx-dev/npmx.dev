@@ -11,3 +11,11 @@ export function hasTransientSourceFailure(
 ): boolean {
   return Object.values(sourceStatus).some(status => status === 'failed' || status === 'partial')
 }
+
+export function combineSourceStatuses(
+  statuses: readonly SecuritySourceStatus[],
+): SecuritySourceStatus {
+  if (statuses.includes('failed')) return 'failed'
+  if (statuses.includes('partial')) return 'partial'
+  return 'ok'
+}

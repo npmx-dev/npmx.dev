@@ -1,28 +1,27 @@
 import type { PackageVersionsInfo } from 'fast-npm-meta'
+import type { DependencySpec } from '~/utils/npm/package-dependency-sections'
 import { getVersionsBatch } from 'fast-npm-meta'
-import { difference, findMaxSatisfying, getMajor, getMinor, isGreaterThan, isStable } from 'verkit'
+import {
+  difference,
+  findMaxSatisfying,
+  getMajor,
+  getMinor,
+  isGreaterThan,
+  isStable,
+  isValidRange,
+} from 'verkit'
 import { parseDependencyVersion } from '#shared/utils/npm'
 import {
   type OutdatedDependencyInfo,
   constraintIncludesPrerelease,
-} from '~/utils/npm/outdated-dependencies'
-
-const BATCH_SIZE = 50
+} from '~/utils/npm/problematic-dependencies'
 
 function resolveOutdated(
   versions: string[],
   latestTag: string,
   constraint: string,
 ): OutdatedDependencyInfo | null {
-  if (constraint === 'latest') {
-    return {
-      resolved: latestTag,
-      latest: latestTag,
-      majorsBehind: 0,
-      minorsBehind: 0,
-      diffType: null,
-    }
-  }
+  if (constraint === 'latest' || !isValidRange(constraint)) return null
 
   let filteredVersions = versions
   if (!constraintIncludesPrerelease(constraint)) {
@@ -52,78 +51,87 @@ function resolveOutdated(
   }
 }
 
-/**
- * Check for outdated dependencies via fast-npm-meta batch version lookups.
- * Returns a reactive map of dependency name to outdated info.
- */
-export function useOutdatedDependencies(
-  dependencies: MaybeRefOrGetter<Record<string, string> | undefined>,
-) {
-  const outdated = shallowRef<Record<string, OutdatedDependencyInfo>>({})
+interface OutdatedLookupResult {
+  map: Record<string, OutdatedDependencyInfo>
+  failed: number
+  total: number
+}
 
-  async function fetchOutdatedInfo(deps: Record<string, string> | undefined) {
-    if (!deps || Object.keys(deps).length === 0) {
-      outdated.value = {}
-      return
+async function fetchOutdatedMap(
+  deps: Record<string, DependencySpec>,
+): Promise<OutdatedLookupResult> {
+  const semverEntries = Object.entries(deps).filter(([, spec]) => {
+    const parsed = parseDependencyVersion(spec.version)
+    return parsed.range !== null
+  })
+  if (semverEntries.length === 0) return { map: {}, failed: 0, total: 0 }
+
+  const names = Array.from(new Set(semverEntries.map(([, spec]) => spec.name)))
+  const dataList = await getVersionsBatch(names, { throw: false }).catch(() => null)
+  if (!dataList) return { map: {}, failed: names.length, total: names.length }
+
+  const versionMap = new Map<string, PackageVersionsInfo>()
+  let failed = 0
+  for (let i = 0; i < names.length; i++) {
+    const data = dataList[i]
+    if (!data || 'error' in data) {
+      failed++
+      continue
     }
-
-    // Resolve npm: aliases and filter out non-semver constraints
-    const resolvedEntries = Object.entries(deps)
-      .map(([key, value]) => {
-        const parsed = parseDependencyVersion(value)
-        return { key, realName: parsed.name ?? key, range: parsed.range }
-      })
-      .filter((e): e is typeof e & { range: string } => e.range !== null)
-
-    if (resolvedEntries.length === 0) {
-      outdated.value = {}
-      return
-    }
-
-    const packageNames = [...new Set(resolvedEntries.map(e => e.realName))]
-
-    const chunks: string[][] = []
-    for (let i = 0; i < packageNames.length; i += BATCH_SIZE) {
-      chunks.push(packageNames.slice(i, i + BATCH_SIZE))
-    }
-    const batchResults = await Promise.all(
-      chunks.map(chunk => getVersionsBatch(chunk, { throw: false })),
-    )
-    const allVersionData = batchResults.flat()
-
-    // Build a lookup map from package name to version data
-    const versionMap = new Map<string, PackageVersionsInfo>()
-    for (const data of allVersionData) {
-      if ('error' in data) continue
-      versionMap.set(data.name, data)
-    }
-
-    const results: Record<string, OutdatedDependencyInfo> = {}
-    for (const { key, realName, range } of resolvedEntries) {
-      const data = versionMap.get(realName)
-      if (!data) continue
-
-      const latestTag = data.distTags.latest
-      if (!latestTag) continue
-
-      const info = resolveOutdated(data.versions, latestTag, range)
-      if (info) {
-        results[key] = info
-      }
-    }
-
-    outdated.value = results
+    versionMap.set(names[i]!, data)
   }
 
-  watch(
-    () => toValue(dependencies),
-    deps => {
-      fetchOutdatedInfo(deps).catch(() => {
-        // Network failure or fast-npm-meta outage — leave stale results in place
-      })
+  const results: Record<string, OutdatedDependencyInfo> = {}
+  for (const [key, spec] of semverEntries) {
+    const data = versionMap.get(spec.name)
+    if (!data?.distTags?.latest) continue
+    const parsed = parseDependencyVersion(spec.version)
+    const constraint = parsed.range ?? spec.version
+    const info = resolveOutdated(data.versions, data.distTags.latest, constraint)
+    if (info) results[key] = info
+  }
+
+  return { map: results, failed, total: names.length }
+}
+
+/**
+ * Check for outdated dependencies via fast-npm-meta batch version lookups.
+ * Returns an AsyncData result.
+ */
+export function useOutdatedDependencies(
+  dependencies: MaybeRefOrGetter<Record<string, DependencySpec> | undefined>,
+) {
+  const key = computed(() => {
+    const deps = toValue(dependencies)
+    if (!deps) return 'outdated:none'
+    const sorted = Object.keys(deps).sort()
+    return sorted.length === 0
+      ? 'outdated:none'
+      : `outdated:${sorted.map(k => `${k}:${deps[k]!.name}@${deps[k]!.version}`).join(',')}`
+  })
+
+  const asyncData = useAsyncData<OutdatedLookupResult>(
+    key,
+    async () => {
+      const deps = toValue(dependencies)
+      if (!deps || Object.keys(deps).length === 0) return { map: {}, failed: 0, total: 0 }
+      return await fetchOutdatedMap(deps)
     },
-    { immediate: true },
+    {
+      watch: [key],
+      default: () => ({ map: {}, failed: 0, total: 0 }),
+    },
   )
 
-  return outdated
+  const failedCount = computed(() => asyncData.data.value?.failed ?? 0)
+  const totalCount = computed(() => asyncData.data.value?.total ?? 0)
+
+  return {
+    ...asyncData,
+    data: computed(() => asyncData.data.value?.map ?? {}),
+    failedCount,
+    totalCount,
+    hasFailures: computed(() => failedCount.value > 0),
+    allFailed: computed(() => totalCount.value > 0 && failedCount.value === totalCount.value),
+  }
 }

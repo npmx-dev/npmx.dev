@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CACHE_CONTROL_PAGE_HOUR, CACHE_CONTROL_PAGE_TAG } from '#shared/utils/constants'
 import { isExactVersion } from '#shared/utils/npm'
+import { getPackageDependencyData } from '~/utils/npm/package-dependency-sections'
 
 definePageMeta({
   name: 'stats',
@@ -21,10 +22,18 @@ usePageCacheControl(
   isExactVersion(version.value) ? CACHE_CONTROL_PAGE_HOUR : CACHE_CONTROL_PAGE_TAG,
 )
 
-const { data: pkg, status: packageStatus } = usePackage(packageName, version)
+const { data: pkg, status: packageStatus } = await usePackage(packageName, version)
+
 const versionUnavailable = computed(
   () => packageStatus.value === 'success' && pkg.value && !pkg.value.requestedVersion,
 )
+
+const displayVersion = computed(() => pkg.value?.requestedVersion ?? null)
+const dependencyData = computed(() => getPackageDependencyData(displayVersion.value))
+const sections = computed(() => dependencyData.value.sections)
+const allDependencies = computed(() => dependencyData.value.normalizedDependencies)
+
+const insights = usePackageDependencyInsights(allDependencies)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 
@@ -109,8 +118,10 @@ useSeoMeta({
       page="stats"
     />
 
-    <section class="container w-full py-8">
-      <h2 class="text-fg-muted mb-2 uppercase">{{ $t('package.stats.main_information') }}</h2>
+    <section class="container w-full py-4">
+      <h2 class="text-fg-muted mb-2 uppercase text-xs font-semibold tracking-wider">
+        {{ $t('package.stats.main_information') }}
+      </h2>
       <div v-if="versionUnavailable" class="border-y border-y-border py-2 text-sm">
         <p class="text-fg-muted">
           {{ $t('package.stats.version_unavailable', { version, package: packageName }) }}
@@ -148,7 +159,16 @@ useSeoMeta({
           </dd>
         </div>
       </dl>
+
+      <DependenciesInsightsSummary
+        :insights="insights"
+        :sections="sections"
+        :show-skeleton="packageStatus === 'pending' || packageStatus === 'idle'"
+        :package-name="packageName"
+        :interactive="false"
+      />
     </section>
+
     <div class="container w-full flex max-lg:flex-col gap-8 pb-16">
       <div class="flex-1">
         <section id="trends">

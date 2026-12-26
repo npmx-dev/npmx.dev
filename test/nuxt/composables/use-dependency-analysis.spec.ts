@@ -23,6 +23,39 @@ it('sends one request when several components use the same analysis', async () =
   expect(requests).toBe(1)
 })
 
+it('does not request until the package name is available', async () => {
+  let requests = 0
+  let emptyRequests = 0
+  registerEndpoint('/api/registry/vulnerabilities//v/1.0.0', () => {
+    emptyRequests++
+    return { vulnerablePackages: [] }
+  })
+  registerEndpoint('/api/registry/vulnerabilities/active-package/v/1.0.0', () => {
+    requests++
+    return { vulnerablePackages: [] }
+  })
+
+  const packageName = ref('')
+  let analysisStatus: ReturnType<typeof useDependencyAnalysis>['status']
+  const Consumer = defineComponent({
+    setup() {
+      const { data, status } = useDependencyAnalysis(packageName, '1.0.0')
+      analysisStatus = status
+      return () => h('div', data.value ? 'loaded' : 'pending')
+    },
+  })
+  const wrapper = await mountSuspended(Consumer)
+
+  await vi.waitFor(() => expect(analysisStatus.value).toBe('success'))
+  expect(requests).toBe(0)
+  expect(emptyRequests).toBe(0)
+
+  packageName.value = 'active-package'
+  await vi.waitFor(() => expect(wrapper.text()).toBe('loaded'))
+  expect(requests).toBe(1)
+  expect(emptyRequests).toBe(0)
+})
+
 it('shows only direct and transitive dependencies in the deprecated tree', async () => {
   const props = { packageName: 'deprecated-root', version: '1.0.0' }
   registerEndpoint('/api/registry/vulnerabilities/deprecated-root/v/1.0.0', () => ({

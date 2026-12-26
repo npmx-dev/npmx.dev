@@ -1578,6 +1578,7 @@ describe('dependency-analysis', () => {
       const result = await analyzeDirectDependencyHealth({ a: 'latest' })
 
       expect(result.vulnerable.a?.counts.high).toBe(5)
+      expect(result.sourceStatus).toBe('partial')
     })
 
     it('keeps the warning when a detail continuation request fails', async () => {
@@ -1591,6 +1592,93 @@ describe('dependency-analysis', () => {
       const result = await analyzeDirectDependencyHealth({ a: 'latest' })
 
       expect(result.vulnerable.a?.counts.high).toBe(1)
+      expect(result.sourceStatus).toBe('partial')
+    })
+
+    it('reports a failed status when the npm lookup fails', async () => {
+      fetchNpmPackageAbbreviatedMock.mockRejectedValueOnce(new Error('npm registry failed'))
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest' })
+
+      expect(result).toEqual({
+        vulnerable: {},
+        deprecated: {},
+        resolvedVersions: {},
+        sourceStatus: 'failed',
+        unsupported: [],
+      })
+      expect($fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('reports unsupported specifications separately without marking lookups as failed', async () => {
+      fetchNpmPackageAbbreviatedMock.mockResolvedValueOnce({
+        'dist-tags': { latest: '1.0.0' },
+        'versions': {},
+      })
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest' })
+
+      expect(result).toEqual({
+        vulnerable: {},
+        deprecated: {},
+        resolvedVersions: {},
+        sourceStatus: 'ok',
+        unsupported: ['a'],
+      })
+    })
+
+    it('keeps supported findings when another dependency specification is unsupported', async () => {
+      fetchNpmPackageAbbreviatedMock.mockImplementation(async (name: string) =>
+        name === 'a'
+          ? { 'dist-tags': { latest: '1.0.0' }, 'versions': {} }
+          : {
+              'dist-tags': { latest: '1.0.0' },
+              'versions': {
+                '1.0.0': { name, version: '1.0.0', deprecated: 'Use something else' },
+              },
+            },
+      )
+      mockOsvApi(
+        [{ vulns: [{ id: 'GHSA-b', modified: '2024-01-01' }] }],
+        new Map([
+          [
+            'b@1.0.0',
+            {
+              vulns: [
+                {
+                  id: 'GHSA-b',
+                  summary: 'Vulnerability',
+                  database_specific: { severity: 'HIGH' },
+                },
+              ],
+            },
+          ],
+        ]),
+      )
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest', b: 'latest' })
+
+      expect(result.unsupported).toEqual(['a'])
+      expect(result.resolvedVersions).toEqual({ b: '1.0.0' })
+      expect(result.deprecated.b?.message).toBe('Use something else')
+      expect(result.vulnerable.b?.counts.high).toBe(1)
+      expect(result.sourceStatus).toBe('ok')
+    })
+
+    it('reports partial status when only some npm lookups fail', async () => {
+      fetchNpmPackageAbbreviatedMock.mockImplementation(async (name: string) => {
+        if (name === 'a') throw new Error('npm registry failed')
+        return {
+          'dist-tags': { latest: '1.0.0' },
+          'versions': { '1.0.0': { name, version: '1.0.0' } },
+        }
+      })
+      mockOsvApi([{ vulns: [] }])
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest', b: 'latest' })
+
+      expect(result.resolvedVersions).toEqual({ b: '1.0.0' })
+      expect(result.sourceStatus).toBe('partial')
     })
   })
 })

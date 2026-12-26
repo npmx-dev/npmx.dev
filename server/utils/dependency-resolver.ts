@@ -1,6 +1,5 @@
-import { findMaxSatisfying, findMinSatisfying, isGreaterThan, isStable } from 'verkit'
+import { findMaxSatisfying, findMinSatisfying, isGreaterThan, isStable, isValidRange } from 'verkit'
 import { mapWithConcurrency } from '#shared/utils/async'
-import { parseDependencyVersion } from '#shared/utils/npm'
 
 /** Concurrency limit for fetching packuments during dependency resolution */
 const PACKUMENT_FETCH_CONCURRENCY = 20
@@ -145,43 +144,10 @@ export function getDependenciesResolutionLimitPure(
   if (next === undefined) return undefined
 
   return Math.max(next - RESOLUTION_GRACE_MS, publishedAt + RESOLUTION_GRACE_MS)
-
-  // Why do we need this Math.max + RESOLUTION_GRACE_MS above? Good question :)
-  //
-  // When publishing monorepo packages their timing gets mixed up a little bit by
-  // npm. For example:
-  //
-  //     --- Babel 8.0.5
-  //        0s  @babel/types      21:12:34
-  //       +5s  @babel/parser     21:12:39
-  //      +43s  @babel/traverse   21:13:16
-  //      +45s  @babel/core       21:13:19
-  //      +71s  @babel/generator  21:13:44
-  //     --- Babel 8.0.6
-  //        0s  @babel/generator  13:47:44
-  //      +27s  @babel/core       13:48:10
-  //      +75s  @babel/traverse   13:48:59
-  //     +100s  @babel/parser     13:49:23
-  //     +185s  @babel/types      13:50:49
-  //
-  // We want that `@babel/core@8.0.5` to consider `@babel/generator@8.0.5` as its
-  // latest good dependency, even though technically `@babel/generator@8.0.6` was
-  // released before `@babel/core@8.0.5`. So we want to return not `next`, but
-  // `next - RESOLUTION_GRACE_MS`.
-  //
-  // We cannot _just_ return `next - RESOLUTION_GRACE_MS` however, because what if
-  // a package has two consecutive releases within the grace period? We don't want
-  // to limit the oder version's dependencies to too far in the past! So we need to
-  // do `max(next - RESOLUTION_GRACE_MS, publishedAt)`.
-  //
-  // That is still not enough: if the Babel 8.0.5 and 8.0.6 releases were close enough
-  // that the `max` trigger and it returns `publishedAt`, we want `@babel/core@8.0.5` to
-  // be able to depend on `@babel/generator@8.0.5` even though it was published slightly
-  // later than `publishedAt`, so we use `publishedAt + RESOLUTION_GRACE_MS` instead.
 }
 
 /**
- * Resolve a semver range to a specific version from available versions.
+ * Resolve a semver range or dist-tag to a specific version from available versions.
  *
  * When `before` is set, only versions published at or before that timestamp are
  * considered. An exact version is always respected, regardless of its publish time.
@@ -191,9 +157,29 @@ export function getDependenciesResolutionLimitPure(
 export function resolveVersion(
   range: string,
   versions: string[],
-  options: { before?: number; versionsTimes?: Record<string, string> } = {},
+  distTagsOrOptions?:
+    | Record<string, string>
+    | {
+        before?: number
+        versionsTimes?: Record<string, string>
+        distTags?: Record<string, string>
+      },
 ): string | null {
   if (versions.includes(range)) return range
+
+  const options =
+    distTagsOrOptions &&
+    !('before' in distTagsOrOptions) &&
+    !('versionsTimes' in distTagsOrOptions) &&
+    !('distTags' in distTagsOrOptions)
+      ? { distTags: distTagsOrOptions as Record<string, string> }
+      : ((distTagsOrOptions as
+          | {
+              before?: number
+              versionsTimes?: Record<string, string>
+              distTags?: Record<string, string>
+            }
+          | undefined) ?? {})
 
   // Handle npm: protocol (aliases)
   if (range.startsWith('npm:')) {
@@ -202,6 +188,17 @@ export function resolveVersion(
       return resolveVersion(range.slice(atIndex + 1), versions, options)
     }
     return null
+  }
+
+  // Handle dist-tags (e.g. "latest", "next", "canary", etc.)
+  if (options.distTags && options.distTags[range]) {
+    const taggedVersion = options.distTags[range]!
+    if (!versions.includes(taggedVersion)) return null
+    if (options.before !== undefined && options.versionsTimes) {
+      const published = parsePublishTime(options.versionsTimes[taggedVersion])
+      if (published !== undefined && published > options.before) return null
+    }
+    return taggedVersion
   }
 
   // Handle URLs, git refs, etc. - we can't resolve these
@@ -218,6 +215,7 @@ export function resolveVersion(
 
   const { before, versionsTimes } = options
   if (before === undefined || !versionsTimes) {
+    if (!isValidRange(range)) return null
     return findMaxSatisfying(versions, range)
   }
 
@@ -229,6 +227,7 @@ export function resolveVersion(
 
   // Nothing in range was published yet, e.g. a monorepo sibling published moments
   // after its dependent. Keep the dependency, with the first release that came after.
+  if (!isValidRange(range)) return null
   return findMaxSatisfying(eligible, range) ?? findMinSatisfying(versions, range)
 }
 
@@ -254,16 +253,21 @@ type DependencyRequest = {
   path: string[]
 }
 
-function requestKey(name: string, range: string): string {
-  // Match the alias-range extraction used by resolveVersion.
+function parseDependencyRequest(name: string, range: string): [name: string, range: string] {
   if (range.startsWith('npm:')) {
     const atIndex = range.lastIndexOf('@')
     if (atIndex > 4) {
-      range = range.slice(atIndex + 1)
+      return [range.slice(4, atIndex), range.slice(atIndex + 1)]
     }
   }
 
-  return JSON.stringify([name, range])
+  return [name, range]
+}
+
+function requestKey(name: string, range: string): string {
+  const [targetName, targetRange] = parseDependencyRequest(name, range)
+
+  return JSON.stringify([targetName, targetRange])
 }
 
 /**
@@ -321,11 +325,15 @@ export async function resolveDependencyTree(
         const version = resolveVersion(range, versions, {
           before: options.before,
           versionsTimes: versionsMeta?.time,
+          distTags: packument['dist-tags'],
         })
         if (!version) return
 
         let versionData = packument.versions[version]
         if (!versionData) return
+
+        const tarballUrl = versionData.dist?.tarball
+        if (!tarballUrl) return
 
         // `os`/`cpu` come from the abbreviated metadata; reject mismatches before paying for
         // the separate libc lookup.
@@ -346,64 +354,61 @@ export async function resolveDependencyTree(
 
         if (!matchesPlatform(versionData)) return
 
-        const size = versionData.dist?.unpackedSize ?? 0
-        const tarballUrl = versionData.dist?.tarball ?? ''
-        const key = `${name}@${version}`
-
-        // Build path for this package (path to parent + this package with version)
-        const currentPath = [...path, key]
-
-        const existing = resolved.get(key)
+        // Skip if we already resolved this exact version, promoting optional to required
+        const resolvedKey = `${name}@${version}`
+        const existing = resolved.get(resolvedKey)
         if (existing) {
           if (!optional) existing.optional = false
-        } else {
-          const pkg: ResolvedPackage = { name, version, size, tarballUrl, optional }
-          if (options.trackDepth) {
-            pkg.depth = level === 0 ? 'root' : level === 1 ? 'direct' : 'transitive'
-            pkg.path = currentPath
-          }
-          if (versionData.deprecated) {
-            pkg.deprecated = versionData.deprecated
-          }
-          resolved.set(key, pkg)
+          return
         }
 
-        // Collect dependencies for next level.
-        // An npm alias ("npm:pkg@range") is resolved against the aliased package, not the dependency key.
-        if (versionData.dependencies) {
-          for (const [depKey, depRange] of Object.entries(versionData.dependencies)) {
-            const depName = parseDependencyVersion(depRange).name ?? depKey
-            const reqKey = requestKey(depName, depRange)
-            const queued = nextLevel.get(reqKey)
+        // Build the path for this package (includes self for tracking in dependencies)
+        const currentPath = [...path, resolvedKey]
 
-            if (queued) {
-              // A required request upgrades a queued optional request.
-              queued.optional = false
-            } else if (!seen.has(reqKey)) {
-              nextLevel.set(reqKey, {
-                name: depName,
-                range: depRange,
-                optional: false,
-                path: currentPath,
-              })
-            }
+        resolved.set(resolvedKey, {
+          name,
+          version,
+          size: versionData.dist?.unpackedSize ?? 0,
+          tarballUrl,
+          optional,
+          ...(versionData.deprecated !== undefined && { deprecated: versionData.deprecated }),
+          ...(options.trackDepth && {
+            depth: level === 0 ? 'root' : level === 1 ? 'direct' : 'transitive',
+            path: currentPath,
+          }),
+        })
+
+        // Queue dependencies for next level
+        const deps = versionData.dependencies ?? {}
+        for (const [depName, depRange] of Object.entries(deps)) {
+          const key = requestKey(depName, depRange)
+          const queued = nextLevel.get(key)
+          if (queued) {
+            // A required dependency promotes an already queued optional one.
+            queued.optional = false
+          } else if (!seen.has(key)) {
+            const [targetName, targetRange] = parseDependencyRequest(depName, depRange)
+            nextLevel.set(key, {
+              name: targetName,
+              range: targetRange,
+              optional: false,
+              path: currentPath,
+            })
           }
         }
 
-        // Collect optional dependencies
-        if (versionData.optionalDependencies) {
-          for (const [depKey, depRange] of Object.entries(versionData.optionalDependencies)) {
-            const depName = parseDependencyVersion(depRange).name ?? depKey
-            const reqKey = requestKey(depName, depRange)
-
-            if (!seen.has(reqKey) && !nextLevel.has(reqKey)) {
-              nextLevel.set(reqKey, {
-                name: depName,
-                range: depRange,
-                optional: true,
-                path: currentPath,
-              })
-            }
+        // Optional dependencies (only if not already queued as regular dep)
+        const optionalDeps = versionData.optionalDependencies ?? {}
+        for (const [depName, depRange] of Object.entries(optionalDeps)) {
+          const key = requestKey(depName, depRange)
+          if (!seen.has(key) && !nextLevel.has(key)) {
+            const [targetName, targetRange] = parseDependencyRequest(depName, depRange)
+            nextLevel.set(key, {
+              name: targetName,
+              range: targetRange,
+              optional: true,
+              path: currentPath,
+            })
           }
         }
       },

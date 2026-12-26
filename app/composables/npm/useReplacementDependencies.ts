@@ -1,15 +1,13 @@
 import type { ModuleReplacement } from 'module-replacements'
-import { parseDependencyVersion } from '#shared/utils/npm'
+import type { DependencySpec } from '~/utils/npm/package-dependency-sections'
 
 async function fetchReplacements(
-  deps: Record<string, string>,
+  deps: Record<string, DependencySpec>,
 ): Promise<Record<string, ModuleReplacement>> {
-  const names = [
-    ...new Set(
-      Object.entries(deps).map(([key, value]) => parseDependencyVersion(value).name ?? key),
-    ),
-  ]
+  const entries = Object.entries(deps)
+  if (entries.length === 0) return {}
 
+  const names = Array.from(new Set(entries.map(([, spec]) => spec.name)))
   const results = await Promise.all(
     names.map(async name => {
       try {
@@ -22,48 +20,41 @@ async function fetchReplacements(
     }),
   )
 
+  const byName = new Map(results.map(r => [r.name, r.replacement]))
   const map: Record<string, ModuleReplacement> = {}
-  for (const { name, replacement } of results) {
-    if (replacement) {
-      map[name] = replacement
-    }
+  for (const [key, spec] of entries) {
+    const match = byName.get(spec.name)
+    if (match) map[key] = match
   }
   return map
 }
 
 /**
  * Fetch module replacement suggestions for a set of dependencies.
- * Returns a reactive map of dependency name to ModuleReplacement.
+ * Returns an AsyncData result.
  */
 export function useReplacementDependencies(
-  dependencies: MaybeRefOrGetter<Record<string, string> | undefined>,
+  dependencies: MaybeRefOrGetter<Record<string, DependencySpec> | undefined>,
 ) {
-  const replacements = shallowRef<Record<string, ModuleReplacement>>({})
-  let generation = 0
+  const key = computed(() => {
+    const deps = toValue(dependencies)
+    if (!deps) return 'replacements:none'
+    const sorted = Object.keys(deps).sort()
+    return sorted.length === 0
+      ? 'replacements:none'
+      : `replacements:${sorted.map(k => `${k}:${deps[k]!.name}@${deps[k]!.version}`).join(',')}`
+  })
 
-  if (import.meta.client) {
-    watch(
-      () => toValue(dependencies),
-      async deps => {
-        const currentGeneration = ++generation
-
-        if (!deps || Object.keys(deps).length === 0) {
-          replacements.value = {}
-          return
-        }
-
-        try {
-          const result = await fetchReplacements(deps)
-          if (currentGeneration === generation) {
-            replacements.value = result
-          }
-        } catch {
-          // catastrophic failure, just keep whatever we have
-        }
-      },
-      { immediate: true },
-    )
-  }
-
-  return replacements
+  return useAsyncData<Record<string, ModuleReplacement>>(
+    key,
+    async () => {
+      const deps = toValue(dependencies)
+      if (!deps || Object.keys(deps).length === 0) return {}
+      return await fetchReplacements(deps)
+    },
+    {
+      watch: [key],
+      default: () => ({}),
+    },
+  )
 }

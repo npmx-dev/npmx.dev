@@ -189,7 +189,6 @@ interface Navigation {
 }
 
 const NAVIGATIONS: Navigation[] = [
-  { from: '/package/nuxt', to: '/package/@nuxt/kit', loading: 'main > article[aria-busy="true"]' },
   { from: '/package/@nuxt/kit', to: '/org/nuxt', loading: 'main [aria-busy="true"]' },
   { from: '/package/vue', to: '/package-code/vue/v/3.5.27', loading: 'text=Loading file tree' },
   {

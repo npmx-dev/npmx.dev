@@ -7,6 +7,7 @@ import type {
   SortOption,
   StructuredFilters,
 } from '#shared/types/preferences'
+import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { buildSortOption, parseSortOption, toggleDirection } from '#shared/types/preferences'
 
 const props = defineProps<{
@@ -14,6 +15,7 @@ const props = defineProps<{
   columns: ColumnConfig[]
   filters?: StructuredFilters
   isLoading?: boolean
+  insights?: PackageDependencyInsights
   skeletonRows?: number
 }>()
 
@@ -102,7 +104,7 @@ const { selectable } = usePackageSelectionContext()
 </script>
 
 <template>
-  <div class="overflow-x-auto">
+  <div class="overflow-x-auto" tabindex="0">
     <table class="w-full text-start">
       <thead class="border-b border-border">
         <tr>
@@ -304,6 +306,7 @@ const { selectable } = usePackageSelectionContext()
             :columns="columns"
             :index="index"
             :filters="filters"
+            :insights="insights"
             @click-keyword="emit('clickKeyword', $event)"
           />
         </template>

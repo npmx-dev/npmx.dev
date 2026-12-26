@@ -430,8 +430,6 @@
     },
     "dependencies": {
       "title": "Dependency ({count}) | Dependency ({count})",
-      "list_label": "Dependency của gói",
-      "show_all": "hiện {count} dep | hiện tất cả {count} dep",
       "optional": "tùy chọn",
       "view_vulnerabilities": "Xem lỗ hổng",
       "outdated_major": "Chậm {count} major (mới nhất: {latest}) | Chậm {count} major (mới nhất: {latest})",
@@ -439,16 +437,6 @@
       "outdated_patch": "Có bản cập nhật patch (mới nhất: {latest})",
       "has_replacement": "Dependency này có gợi ý thay thế",
       "vulnerabilities_count": "{count} lỗ hổng | {count} lỗ hổng"
-    },
-    "peer_dependencies": {
-      "title": "Peer Dependency ({count}) | Peer Dependencies ({count})",
-      "list_label": "Peer dependency của gói",
-      "show_all": "hiện {count} peer dep | hiện tất cả {count} peer dep"
-    },
-    "optional_dependencies": {
-      "title": "Optional Dependency ({count}) | Optional Dependencies ({count})",
-      "list_label": "Optional dependency của gói",
-      "show_all": "hiện {count} optional dep | hiện tất cả {count} optional dep"
     },
     "maintainers": {
       "title": "Người duy trì",
