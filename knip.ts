@@ -13,6 +13,8 @@ const config: KnipConfig = {
         'lighthouse-setup.cjs',
         'uno-preset-*.ts!',
         'scripts/**/*.ts',
+        'pwa.config.ts',
+        'service-worker/*.ts!',
         'server/atproto-undici.ts!', // Loaded through Nitro aliases in nuxt.config.ts.
         'test/e2e-vercel/{playwright.config,serve}.ts',
         '{*,.github/*,app/pages/blog/**}.md',
@@ -30,7 +32,12 @@ const config: KnipConfig = {
       },
       ignoreDependencies: [
         'puppeteer',
-        'vite-plugin-pwa',
+        '@unplugin-pwa/core',
+        '@unplugin-pwa/inspector',
+        '@unplugin-pwa/vite',
+        '@vite-pwa/nuxt-vite',
+        '@vite-pwa/workbox-window',
+        '@vite-pwa/workbox-build',
         '@vueuse/shared',
         '@nuxt/devtools',
         'lru-cache',
