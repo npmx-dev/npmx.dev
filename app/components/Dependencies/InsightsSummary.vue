@@ -41,7 +41,7 @@ const stats = computed(() => {
     for (const item of section.items) {
       const key = getDependencySpecKey(item)
       const entry = specs.get(key) ?? { urgent: false, active: false }
-      entry.urgent ||= isUrgent
+      entry.urgent ||= isUrgent || item.flags.includes('bundled')
       entry.active ||= isActive
       specs.set(key, entry)
     }
@@ -127,6 +127,7 @@ interface InsightMetric {
   nonUrgentCount: number
   totalCount: number
   activeCount: number
+  partial?: boolean
 }
 
 const metrics = computed<InsightMetric[]>(() => {
@@ -176,6 +177,7 @@ const metrics = computed<InsightMetric[]>(() => {
       iconColor: 'text-red-600',
       loading: vulnLoading.value,
       unavailable: vulnUnavailable.value || (vulnPartial.value && total('vulnerable') === 0),
+      partial: vulnPartial.value && total('vulnerable') > 0,
       urgentCount: s.urgent.vulnerable,
       nonUrgentCount: s.nonUrgent.vulnerable,
       totalCount: total('vulnerable'),
@@ -188,6 +190,7 @@ const metrics = computed<InsightMetric[]>(() => {
       iconColor: 'text-purple-700 dark:text-purple-500',
       loading: vulnLoading.value,
       unavailable: vulnUnavailable.value || (vulnPartial.value && total('deprecated') === 0),
+      partial: vulnPartial.value && total('deprecated') > 0,
       urgentCount: s.urgent.deprecated,
       nonUrgentCount: s.nonUrgent.deprecated,
       totalCount: total('deprecated'),
@@ -325,6 +328,13 @@ const hasDependencies = computed(() => props.sections.some(s => s.items.length >
                   {{ item.totalCount }}
                 </span>
               </template>
+              <span
+                v-if="item.partial"
+                class="i-lucide:circle-alert w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0"
+                role="img"
+                :title="$t('package.vulnerabilities.scan_failed')"
+                :aria-label="$t('package.vulnerabilities.scan_failed')"
+              />
             </span>
           </template>
         </span>

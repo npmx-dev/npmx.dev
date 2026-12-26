@@ -152,10 +152,10 @@ export async function analyzeDirectDependencyHealth(
         const packument = await fetchNpmPackageAbbreviated(name)
         const versions = Object.keys(packument.versions)
         const version = packument['dist-tags']?.[range] ?? resolveVersion(range, versions)
-        if (!version) return { status: 'unsupported' as const }
+        if (!version) return { status: 'unsupported' as const, name }
 
         const versionData = packument.versions[version]
-        if (!versionData) return { status: 'unsupported' as const }
+        if (!versionData) return { status: 'unsupported' as const, name }
 
         return {
           status: 'resolved' as const,
@@ -173,6 +173,7 @@ export async function analyzeDirectDependencyHealth(
   const packages: PackageQueryInfo[] = []
   const deprecated: DirectDependencyHealthResult['deprecated'] = {}
   const resolvedVersions: DirectDependencyHealthResult['resolvedVersions'] = {}
+  const unsupported: string[] = []
   let failedNpmLookups = 0
 
   for (const pkg of resolved) {
@@ -180,7 +181,10 @@ export async function analyzeDirectDependencyHealth(
       failedNpmLookups++
       continue
     }
-    if (pkg.status === 'unsupported') continue
+    if (pkg.status === 'unsupported') {
+      unsupported.push(pkg.name)
+      continue
+    }
     resolvedVersions[pkg.name] = pkg.version
     packages.push({
       name: pkg.name,
@@ -203,7 +207,7 @@ export async function analyzeDirectDependencyHealth(
   const vulnerable: DirectDependencyHealthResult['vulnerable'] = {}
 
   if (packages.length === 0) {
-    return { vulnerable, deprecated, resolvedVersions, sourceStatus: npmStatus }
+    return { vulnerable, deprecated, resolvedVersions, sourceStatus: npmStatus, unsupported }
   }
 
   const { vulnerableIndices, failedPackages } = await queryOsvBatch(packages)
@@ -233,5 +237,6 @@ export async function analyzeDirectDependencyHealth(
     deprecated,
     resolvedVersions,
     sourceStatus: combineSourceStatuses([npmStatus, osvStatus]),
+    unsupported,
   }
 }

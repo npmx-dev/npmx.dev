@@ -4,7 +4,13 @@ import { DIRECT_DEPS_HEALTH_MAX } from '#shared/utils/constants'
 import { combineSourceStatuses } from '#shared/utils/security-sources'
 
 function createEmptyHealth(): DirectDependencyHealthResult {
-  return { vulnerable: {}, deprecated: {}, resolvedVersions: {}, sourceStatus: 'ok' }
+  return {
+    vulnerable: {},
+    deprecated: {},
+    resolvedVersions: {},
+    sourceStatus: 'ok',
+    unsupported: [],
+  }
 }
 
 function getOwnEntry<T>(record: Record<string, T> | undefined, key: string): T | undefined {
@@ -80,9 +86,14 @@ async function fetchDirectDependencyHealth(
       health.sourceStatus,
       response.sourceStatus ?? 'ok',
     ])
+    const unsupported = new Set(response.unsupported ?? [])
     for (const key of batch.keys) {
       const spec = deps[key]!
       const target = spec.name
+
+      if (unsupported.has(target) && !health.unsupported.includes(key)) {
+        health.unsupported.push(key)
+      }
 
       const vulnInfo = getOwnEntry(response.vulnerable, target)
       if (vulnInfo) health.vulnerable[key] = vulnInfo
@@ -142,9 +153,10 @@ export function usePackageDependencyInsights(
   const vulnerableDeps = computed(() => health.data.value?.health.vulnerable ?? {})
   const deprecatedDeps = computed(() => health.data.value?.health.deprecated ?? {})
   const resolvedDeps = computed(() => health.data.value?.health.resolvedVersions ?? {})
+  const unsupportedDeps = computed(() => new Set(health.data.value?.health.unsupported ?? []))
   const vulnPartial = computed(() => {
     const data = health.data.value
-    return !!data && data.health.sourceStatus !== 'ok'
+    return !!data && (data.health.sourceStatus !== 'ok' || data.health.unsupported.length > 0)
   })
 
   const hasError = computed(() => {
@@ -163,6 +175,7 @@ export function usePackageDependencyInsights(
     vulnerableDeps,
     deprecatedDeps,
     resolvedDeps,
+    unsupportedDeps,
     vulnStatus: health.status,
     vulnPartial,
     vulnError: health.error,

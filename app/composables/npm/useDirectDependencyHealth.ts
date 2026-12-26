@@ -8,6 +8,7 @@ const EMPTY_HEALTH: DirectDependencyHealthResult = {
   deprecated: {},
   resolvedVersions: {},
   sourceStatus: 'ok',
+  unsupported: [],
 }
 
 function getOwnEntry<T>(record: Record<string, T> | undefined, key: string): T | undefined {
@@ -88,11 +89,17 @@ export function useDirectDependencyHealth(
         health.value.sourceStatus,
         result.sourceStatus ?? 'ok',
       ])
+      const unsupported = new Set(result.unsupported ?? [])
+      const newUnsupported = new Set(health.value.unsupported)
 
       for (const candidateKey of batchKeys) {
         const itemSpec: DependencySpec | undefined = deps[candidateKey]
         if (!itemSpec) continue
         const targetName = itemSpec.name
+
+        if (unsupported.has(targetName)) {
+          newUnsupported.add(candidateKey)
+        }
 
         const vulnInfo = getOwnEntry(result.vulnerable, targetName)
         if (vulnInfo) {
@@ -115,6 +122,7 @@ export function useDirectDependencyHealth(
         deprecated: newDeprecated,
         resolvedVersions: newResolvedVersions,
         sourceStatus: newSourceStatus,
+        unsupported: [...newUnsupported],
       }
     } catch {
       if (currentGeneration === generation) {

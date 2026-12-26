@@ -9,6 +9,7 @@ const EMPTY_HEALTH: DirectDependencyHealthResult = {
   deprecated: {},
   resolvedVersions: {},
   sourceStatus: 'ok',
+  unsupported: [],
 }
 
 describe('useDirectDependencyHealth', () => {
@@ -99,6 +100,7 @@ describe('useDirectDependencyHealth', () => {
         express: '4.18.2',
       },
       sourceStatus: 'ok',
+      unsupported: ['lodash'],
     }
     fetchMock.mockResolvedValueOnce(mockResponse)
 
@@ -113,6 +115,7 @@ describe('useDirectDependencyHealth', () => {
 
     expect(result.health.value.vulnerable['my-lodash']).toEqual(mockResponse.vulnerable.lodash)
     expect(result.health.value.deprecated['express']).toEqual(mockResponse.deprecated.express)
+    expect(result.health.value.unsupported).toEqual(['my-lodash'])
   })
 
   it('preserves distinct results for aliases targeting different versions of the same package', async () => {
@@ -133,6 +136,7 @@ describe('useDirectDependencyHealth', () => {
       deprecated: {},
       resolvedVersions: { lodash: '3.10.1' },
       sourceStatus: 'ok',
+      unsupported: [],
     }
 
     const mockResponse2: DirectDependencyHealthResult = {
@@ -146,6 +150,7 @@ describe('useDirectDependencyHealth', () => {
       deprecated: {},
       resolvedVersions: { lodash: '4.17.21' },
       sourceStatus: 'ok',
+      unsupported: [],
     }
 
     fetchMock.mockResolvedValueOnce(mockResponse1).mockResolvedValueOnce(mockResponse2)
@@ -174,6 +179,7 @@ describe('useDirectDependencyHealth', () => {
       deprecated: {},
       resolvedVersions: {},
       sourceStatus: 'ok',
+      unsupported: [],
     }
     fetchMock.mockResolvedValueOnce(mockResponse)
 

@@ -74,6 +74,15 @@ const healthStatusAlerts = computed(() => {
     })
   }
 
+  if (props.insights && unref(props.insights.unsupportedDeps)?.has(dependencyKey.value)) {
+    alerts.push({
+      key: 'unsupported',
+      icon: 'i-lucide:circle-alert',
+      cssClass: 'text-fg-subtle',
+      tooltipText: $t('package.vulnerabilities.scan_failed'),
+    })
+  }
+
   const replacementAvailable = props.insights
     ? !!unref(props.insights.replacementDeps)?.[dependencyKey.value]
     : !!props.hasReplacement
