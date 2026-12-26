@@ -1,6 +1,6 @@
 import type { ConsoleMessage, Page, Route } from '@playwright/test'
-import { test as base, expect } from '@nuxt/test-utils/playwright'
 import { createRequire } from 'node:module'
+import { test as base, expect } from '@nuxt/test-utils/playwright'
 
 const require = createRequire(import.meta.url)
 const mockRoutes = require('../fixtures/mock-routes.cjs')

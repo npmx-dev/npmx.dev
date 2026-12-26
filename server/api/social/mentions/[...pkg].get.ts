@@ -1,5 +1,6 @@
-import { setResponseHeader } from 'h3'
+import { createError, defineHandler, getRouterParam } from 'nuxt/server'
 import * as v from 'valibot'
+import { PackageSocialMentionsUtils } from '#server/utils/atproto/utils/social-mentions'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 
 /**
@@ -7,7 +8,7 @@ import { PackageRouteParamsSchema } from '#shared/schemas/package'
  *
  * Gets the number of unique social posts that mention a npm package, capped at 99+
  */
-export default defineEventHandler(async event => {
+export default defineHandler(async event => {
   const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
   const { rawPackageName } = parsePackageParams(pkgParamSegments)
 
@@ -36,8 +37,7 @@ export default defineEventHandler(async event => {
     const mentionsUtil = new PackageSocialMentionsUtils()
     const mentions = await mentionsUtil.getMentions(packageName)
 
-    setResponseHeader(
-      event,
+    event.res.headers.set(
       'Cache-Control',
       `public, max-age=0, s-maxage=${CACHE_MAX_AGE_ONE_HOUR}, stale-while-revalidate=${CACHE_MAX_AGE_ONE_HOUR}`,
     )

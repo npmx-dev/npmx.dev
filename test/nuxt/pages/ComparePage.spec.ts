@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test'
-import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
+import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it } from 'vite-plus/test'
 import CopyToClipboardButtonComponent from '~/components/CopyToClipboardButton.vue'
 
 const mockPackagesData = ref<(PackageComparisonData | null)[]>([])

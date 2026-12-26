@@ -104,9 +104,9 @@ export function initPreferencesOnPrehydrate() {
       document.documentElement.dataset.kbdShortcuts = 'false'
     }
 
-    // Code font ligatures (default: true)
-    if (settings.codeLigatures === false) {
-      document.documentElement.dataset.codeLigatures = 'false'
+    // Code font ligatures (default: false)
+    if (settings.codeLigatures === true) {
+      document.documentElement.dataset.codeLigatures = 'true'
     }
 
     // Runs before NuxtTime's own prehydrate script, which formats each <time> from its data attributes

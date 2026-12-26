@@ -1,16 +1,16 @@
 <script setup lang="ts">
+import type { RepoRef } from '#shared/utils/git-providers'
+import type { WeeklyDataPoint } from '~/types/chart'
+import { onKeyDown } from '@vueuse/core'
 import {
   VueUiSparkline,
   type VueUiSparklineConfig,
   type VueUiSparklineDatasetItem,
 } from 'vue-data-ui/vue-ui-sparkline'
 import { useColors } from '~/composables/useColors'
-import type { WeeklyDataPoint } from '~/types/chart'
 import { applyDataCorrection } from '~/utils/chart-data-correction'
 import { OKLCH_NEUTRAL_FALLBACK, lightenOklch } from '~/utils/colors'
 import { applyBlocklistCorrection } from '~/utils/download-anomalies'
-import type { RepoRef } from '#shared/utils/git-providers'
-import { onKeyDown } from '@vueuse/core'
 
 import('vue-data-ui/style.css')
 
@@ -24,7 +24,7 @@ const props = defineProps<{
 const { settings } = useSettings()
 
 const { fetchPackageDownloadEvolution } = useCharts()
-const numberFormatter = useNumberFormatter()
+const compactNumberFormatter = useCompactNumberFormatter()
 
 const { accentColors, selectedAccentColor } = useAccentColor()
 
@@ -283,11 +283,11 @@ const config = computed<VueUiSparklineConfig>(() => {
       },
       dataLabel: {
         offsetX: -12,
-        fontSize: 28,
+        fontSize: 30,
         bold: false,
         color: colors.value.fg,
         formatter: ({ value }) => {
-          return numberFormatter.value.format(value)
+          return compactNumberFormatter.value.format(value)
         },
       },
       line: {

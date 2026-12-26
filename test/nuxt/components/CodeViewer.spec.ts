@@ -1,6 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { nextTick } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { nextTick } from 'vue'
 import CodeViewer from '~/components/Code/Viewer.vue'
 
 const html = [

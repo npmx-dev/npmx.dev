@@ -1,16 +1,16 @@
 <script setup lang="ts">
+import type { VueUiXyDatasetItem } from 'vue-data-ui/vue-ui-xy'
+import type { ChartTimeGranularity } from '~/types/chart'
+import { getPalette, lightenColor } from 'vue-data-ui/utils'
+import { VueUiPatternSeed } from 'vue-data-ui/vue-ui-pattern-seed'
 import {
   VueUiSparkline,
   type VueUiSparklineConfig,
   type VueUiSparklineDatasetItem,
 } from 'vue-data-ui/vue-ui-sparkline'
-import { VueUiPatternSeed } from 'vue-data-ui/vue-ui-pattern-seed'
-import { useColors } from '~/composables/useColors'
-import type { VueUiXyDatasetItem } from 'vue-data-ui/vue-ui-xy'
-import { getPalette, lightenColor } from 'vue-data-ui/utils'
-import { CHART_PATTERN_CONFIG } from '~/utils/charts'
 import { isMissingDownloadValue } from '#shared/utils/trends-chart'
-import type { ChartTimeGranularity } from '~/types/chart'
+import { useColors } from '~/composables/useColors'
+import { CHART_PATTERN_CONFIG } from '~/utils/charts'
 
 import('vue-data-ui/style.css')
 
@@ -35,7 +35,7 @@ const props = defineProps<{
 
 const { locale } = useI18n()
 const colorMode = useColorMode()
-const numberFormatter = useNumberFormatter()
+const compactNumberFormatter = useCompactNumberFormatter()
 const resolvedMode = shallowRef<'light' | 'dark'>('light')
 const rootEl = shallowRef<HTMLElement | null>(null)
 const palette = getPalette('')
@@ -89,12 +89,12 @@ function formatDataLabel(seriesIndex: number, value: number): string {
     if (isLargeSeries(seriesIndex) && isMissingDownloadValue(rawLastValue)) {
       const lastValidValue = getLastValidValue(series, lastIndex)
       if (lastValidValue !== null) {
-        return `${numberFormatter.value.format(lastValidValue)}*`
+        return `${compactNumberFormatter.value.format(lastValidValue)}*`
       }
     }
 
     if (rawLastValue == null) return $t('package.trends.no_data_short')
-    return numberFormatter.value.format(value)
+    return compactNumberFormatter.value.format(value)
   }
 
   // Hover | kbd interaction: show the actual value at the hovered index
@@ -103,7 +103,7 @@ function formatDataLabel(seriesIndex: number, value: number): string {
     return $t('package.trends.no_data_short')
   }
 
-  return numberFormatter.value.format(value)
+  return compactNumberFormatter.value.format(value)
 }
 
 const datasets = computed<VueUiSparklineDatasetItem[][]>(() => {
@@ -211,7 +211,7 @@ const configs = computed(() => {
         },
         dataLabel: {
           offsetX: -12,
-          fontSize: 24,
+          fontSize: 30,
           bold: false,
           color: colors.value.fg,
           formatter: ({ value }) => formatDataLabel(i, value),

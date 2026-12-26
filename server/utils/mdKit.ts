@@ -6,11 +6,11 @@ import {
   type Marked,
   marked,
 } from 'marked'
-import { highlightCodeSync } from './shiki'
-import { decodeHtmlEntities, stripHtmlTags, slugify } from '#shared/utils/html'
-import { escapeHtml } from './docs/text'
 import sanitizeHtml, { type IOptions } from 'sanitize-html'
 import { hasProtocol } from 'ufo'
+import { decodeHtmlEntities, stripHtmlTags, slugify } from '#shared/utils/html'
+import { escapeHtml } from './docs/text'
+import { highlightCodeSync } from './shiki'
 
 /// for marked
 
@@ -369,12 +369,10 @@ export function renderToRawHtml({
   // While marky-markdown handles these gracefully, marked fails to recognize
   // the end of a code block if the closing fences are followed by unexpected whitespaces.
   const normalizedContent = markdownBody.replace(/^( {0,3}(?:`{3,}|~{3,}))\s*$/gm, '$1')
-  return (
-    frontmatterHtml +
-    ((markedInstance ?? marked).parse(normalizedContent, {
-      renderer,
-    }) as string)
-  )
+  const html = markedInstance
+    ? markedInstance.parse(normalizedContent, { renderer, async: false })
+    : marked.parse(normalizedContent, { renderer, async: false })
+  return frontmatterHtml + html
 }
 
 /// sanatizer

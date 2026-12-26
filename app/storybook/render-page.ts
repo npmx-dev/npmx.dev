@@ -1,8 +1,8 @@
-import { clearNuxtData, useRouter } from '#app'
-import { PageRouteSymbol } from '#app/components/injections'
-import { h, provide, shallowReactive, Suspense } from 'vue'
 import type { Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
+import { h, provide, shallowReactive, Suspense } from 'vue'
+import { clearNuxtData, useRouter } from '#app'
+import { PageRouteSymbol } from '#app/components/injections'
 
 export function renderPageAt(component: Component, path: RouteLocationRaw) {
   return () => ({

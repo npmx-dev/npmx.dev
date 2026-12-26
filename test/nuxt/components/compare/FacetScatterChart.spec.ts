@@ -1,6 +1,6 @@
+import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h, nextTick } from 'vue'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
 
 // vue-data-ui relies on DOM measurements and throws while re-rendering in

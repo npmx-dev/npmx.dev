@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { VueWrapper } from '@vue/test-utils'
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createLikesLeaderboardEntry } from '~~/test/fixtures/likes-leaderboard'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
 

@@ -1,8 +1,8 @@
 import { NO_DEPENDENCY_ID } from '#shared/utils/compare'
-import { repoApiPath } from '#shared/utils/repo-api'
 import { parsePackageSpec } from '#shared/utils/parse-package-param'
-import { getDependencyCount } from '~/utils/npm/dependency-count'
+import { repoApiPath } from '#shared/utils/repo-api'
 import { getRepoMeta } from '#shared/utils/repository-meta'
+import { getDependencyCount } from '~/utils/npm/dependency-count'
 
 /**
  * Special display values for the "no dependency" column.
@@ -132,7 +132,7 @@ export function usePackageComparison(packageNames: MaybeRefOrGetter<string[]>) {
             // `requestedVersion`.
             const pkg = await $fetch<SlimPackument>(
               `/api/registry/packument/${encodePackageName(name)}`,
-              { params: requestedVersion ? { version: requestedVersion } : undefined },
+              { query: requestedVersion ? { version: requestedVersion } : undefined },
             )
             const versionData = pkg.requestedVersion
             const resolvedVersion = versionData?.version

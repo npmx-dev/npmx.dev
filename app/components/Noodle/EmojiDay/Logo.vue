@@ -6,16 +6,16 @@
 </template>
 
 <script setup lang="ts">
-import ThemedLogo from './ThemedLogo.vue'
-import red from './emojisets/red.png'
 import blue from './emojisets/blue.png'
+import earth from './emojisets/earth.png'
 import faces from './emojisets/faces.png'
 import gold from './emojisets/gold.png'
-import hearts from './emojisets/hearts.png'
 import green from './emojisets/green.png'
-import earth from './emojisets/earth.png'
-import light from './emojisets/themed-light.png'
+import hearts from './emojisets/hearts.png'
+import red from './emojisets/red.png'
 import dark from './emojisets/themed-dark.png'
+import light from './emojisets/themed-light.png'
+import ThemedLogo from './ThemedLogo.vue'
 
 const colorMode = useColorMode()
 

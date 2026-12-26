@@ -1,24 +1,24 @@
+import crypto from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
+import { glob, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import Markdown from 'unplugin-vue-markdown/vite'
-import { addTemplate, addVitePlugin, defineNuxtModule, useNuxt, createResolver } from 'nuxt/kit'
 import shiki from '@shikijs/markdown-exit'
-import MarkdownItAnchor from 'markdown-it-anchor'
 import { defu } from 'defu'
-import { read } from 'gray-matter'
+import matter from 'gray-matter'
+import { imageMeta } from 'image-meta'
+import MarkdownItAnchor from 'markdown-it-anchor'
+import { addTemplate, addVitePlugin, defineNuxtModule, useNuxt, createResolver } from 'nuxt/kit'
+import Markdown from 'unplugin-vue-markdown/vite'
 import { array, safeParse } from 'valibot'
+import { isProduction } from '../config/env.ts'
 import {
   AuthorSchema,
   RawBlogPostSchema,
   type Author,
   type BlogPostFrontmatter,
   type ResolvedAuthor,
-} from '../shared/schemas/blog'
-import { isProduction } from '../config/env'
-import { BLUESKY_API, BLUESKY_GET_PROFILES_MAX } from '../shared/utils/constants'
-import { glob, mkdir, writeFile } from 'node:fs/promises'
-import { existsSync, readFileSync } from 'node:fs'
-import { imageMeta } from 'image-meta'
-import crypto from 'node:crypto'
+} from '../shared/schemas/blog.ts'
+import { BLUESKY_API, BLUESKY_GET_PROFILES_MAX } from '../shared/utils/constants.ts'
 
 /**
  * Fetches Bluesky avatars for a set of authors at build time.
@@ -111,7 +111,7 @@ async function loadBlogPosts(
   const allHandles = new Set<string>()
 
   for (const file of files) {
-    const { data: frontmatter } = read(file)
+    const { data: frontmatter } = matter.read(file)
 
     // Normalise slug → path (same logic as standard-site-sync)
     if (typeof frontmatter.slug === 'string' && !frontmatter.path) {

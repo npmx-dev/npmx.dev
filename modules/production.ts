@@ -1,5 +1,5 @@
-import { defineNuxtModule, useNuxt } from 'nuxt/kit'
 import { defu } from 'defu'
+import { defineNuxtModule, useNuxt } from 'nuxt/kit'
 import { isCI, provider } from 'std-env'
 
 export default defineNuxtModule({

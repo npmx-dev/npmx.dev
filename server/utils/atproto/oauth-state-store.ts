@@ -1,4 +1,6 @@
 import type { NodeSavedState, NodeSavedStateStore } from '@atproto/oauth-client-node'
+import type { CacheAdapter } from '#server/utils/cache/shared'
+import { getCacheAdapter } from '#server/utils/cache/adapter'
 import { OAUTH_CACHE_STORAGE_BASE } from './storage'
 
 // It is recommended that oauth state is only saved for 30 minutes

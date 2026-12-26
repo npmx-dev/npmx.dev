@@ -1,13 +1,13 @@
-import { getTrustStatus } from 'packumeta'
-import { extractInstallScriptsInfo } from '#shared/utils/install-scripts'
-import { normalizeLicense } from '#shared/utils/npm'
-import { detectSecurityDowngradeForVersion } from '~/utils/publish-security'
 import type {
   Packument,
   SlimPackument,
   SlimPackumentVersion,
   SlimVersion,
 } from '#shared/types/npm-registry'
+import { getTrustStatus } from 'packumeta'
+import { extractInstallScriptsInfo } from '#shared/utils/install-scripts'
+import { getInstallSizeComparisonVersion, normalizeLicense } from '#shared/utils/npm'
+import { detectSecurityDowngradeForVersion } from '~/utils/publish-security'
 
 /** Number of recent versions to include in initial payload */
 const RECENT_VERSIONS_COUNT = 5
@@ -101,6 +101,19 @@ export function transformPackument(
     if (pkg.time[v]) filteredTime[v] = pkg.time[v]
   }
 
+  // The size warning compares against the previous version in the package's
+  // full history, so pass the selection explicitly and make sure its publish
+  // time is present in the slim payload.
+  const installSizeComparisonVersion = requestedVersion
+    ? getInstallSizeComparisonVersion(
+        Object.keys(pkg.versions).filter(v => pkg.time[v]),
+        requestedVersion,
+      )
+    : null
+  if (installSizeComparisonVersion && pkg.time[installSizeComparisonVersion]) {
+    filteredTime[installSizeComparisonVersion] = pkg.time[installSizeComparisonVersion]
+  }
+
   // Normalize license field
   const license = normalizeLicense(requestedVersion ? versionData?.license : pkg.license)
 
@@ -132,5 +145,6 @@ export function transformPackument(
     'requestedVersion': versionData,
     'versions': filteredVersions,
     'publishSecurityDowngrade': publishSecurityDowngrade,
+    'installSizeComparisonVersion': installSizeComparisonVersion,
   }
 }

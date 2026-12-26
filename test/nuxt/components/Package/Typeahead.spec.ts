@@ -1,6 +1,6 @@
+import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { nextTick } from 'vue'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 import PackageTypeahead from '~/components/Package/Typeahead.vue'
 
 const mockFetch = vi.fn()
