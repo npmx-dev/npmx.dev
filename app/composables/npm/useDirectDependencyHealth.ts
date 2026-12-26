@@ -24,13 +24,17 @@ export function useDirectDependencyHealth(
 
   const settled = new Set<string>()
   const failed = new Set<string>()
-  let serverStatus: DirectDependencyHealthResult['sourceStatus'] = 'ok'
+  const rejected = new Set<string>()
+  const batchFailures = new Map<string, DirectDependencyHealthResult['sourceStatus']>()
   let hasSuccessfulResponse = false
   let generation = 0
 
-  function getSourceStatus(failedKeys: Set<string>): DirectDependencyHealthResult['sourceStatus'] {
-    const failureStatus = hasSuccessfulResponse ? 'partial' : 'failed'
-    return combineSourceStatuses([serverStatus, failedKeys.size > 0 ? failureStatus : 'ok'])
+  function getSourceStatus(): DirectDependencyHealthResult['sourceStatus'] {
+    const statuses: DirectDependencyHealthResult['sourceStatus'][] = [...batchFailures.values()]
+    if (rejected.size > 0) {
+      statuses.push(hasSuccessfulResponse ? 'partial' : 'failed')
+    }
+    return combineSourceStatuses(statuses)
   }
 
   watch(
@@ -39,7 +43,8 @@ export function useDirectDependencyHealth(
       generation++
       settled.clear()
       failed.clear()
-      serverStatus = 'ok'
+      rejected.clear()
+      batchFailures.clear()
       hasSuccessfulResponse = false
       health.value = EMPTY_HEALTH
     },
@@ -96,9 +101,22 @@ export function useDirectDependencyHealth(
       const newVulnerable = { ...health.value.vulnerable }
       const newDeprecated = { ...health.value.deprecated }
       const newResolvedVersions = { ...health.value.resolvedVersions }
-      serverStatus = combineSourceStatuses([serverStatus, result.sourceStatus ?? 'ok'])
+      const responseStatus = result.sourceStatus ?? 'ok'
       hasSuccessfulResponse = true
-      for (const candidateKey of batchKeys) failed.delete(candidateKey)
+      if (responseStatus === 'ok') {
+        for (const candidateKey of batchKeys) {
+          failed.delete(candidateKey)
+          rejected.delete(candidateKey)
+          batchFailures.delete(candidateKey)
+        }
+      } else {
+        for (const candidateKey of batchKeys) {
+          settled.delete(candidateKey)
+          failed.add(candidateKey)
+          rejected.delete(candidateKey)
+          batchFailures.set(candidateKey, responseStatus)
+        }
+      }
       const unsupported = new Set(result.unsupported ?? [])
       const newUnsupported = new Set(health.value.unsupported)
 
@@ -131,7 +149,7 @@ export function useDirectDependencyHealth(
         vulnerable: newVulnerable,
         deprecated: newDeprecated,
         resolvedVersions: newResolvedVersions,
-        sourceStatus: getSourceStatus(failed),
+        sourceStatus: getSourceStatus(),
         unsupported: [...newUnsupported],
       }
     } catch {
@@ -139,11 +157,21 @@ export function useDirectDependencyHealth(
         for (const candidateKey of batchKeys) {
           settled.delete(candidateKey)
           failed.add(candidateKey)
+          rejected.add(candidateKey)
+          batchFailures.delete(candidateKey)
         }
-        health.value = { ...health.value, sourceStatus: getSourceStatus(failed) }
+        health.value = { ...health.value, sourceStatus: getSourceStatus() }
       }
     }
   }
 
-  return { health, requestHealth }
+  async function retryFailed() {
+    if (!import.meta.client || failed.size === 0) return
+
+    const ordered = toValue(orderedNames)
+    const keys = [...failed].sort((a, b) => ordered.indexOf(a) - ordered.indexOf(b))
+    await Promise.all(keys.map(key => requestHealth(key)))
+  }
+
+  return { health, requestHealth, retryFailed }
 }

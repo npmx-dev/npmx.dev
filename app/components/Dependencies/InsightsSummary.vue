@@ -215,6 +215,14 @@ function isItemInteractive(item: InsightMetric): boolean {
   return props.interactive && item.totalCount > 0
 }
 
+function getMetricAriaLabel(item: InsightMetric): string | undefined {
+  if (!isItemInteractive(item)) return undefined
+  const action = selectedInsights.value.includes(item.id)
+    ? $t('package.dependencies.insights.clear_filter', { filter: item.label })
+    : $t('package.dependencies.insights.filter_by', { filter: item.label })
+  return item.partial ? `${action}. ${$t('package.vulnerabilities.scan_failed')}` : action
+}
+
 const tooltipText = computed(() => {
   return `${$t('package.dependencies.insights.subtitle')} — ${$t('package.dependencies.insights.tooltip_urgent')} / ${$t('package.dependencies.insights.tooltip_all')}`
 })
@@ -269,13 +277,7 @@ const hasDependencies = computed(() => props.sections.some(s => s.items.length >
             : '',
         ]"
         :aria-pressed="isItemInteractive(item) ? selectedInsights.includes(item.id) : undefined"
-        :aria-label="
-          isItemInteractive(item)
-            ? selectedInsights.includes(item.id)
-              ? $t('package.dependencies.insights.clear_filter', { filter: item.label })
-              : $t('package.dependencies.insights.filter_by', { filter: item.label })
-            : undefined
-        "
+        :aria-label="getMetricAriaLabel(item)"
         @click="isItemInteractive(item) ? toggleInsight(item.id) : undefined"
       >
         <span

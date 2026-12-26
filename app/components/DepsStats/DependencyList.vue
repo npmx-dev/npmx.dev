@@ -66,7 +66,13 @@ const orderedRegistryNames = computed(() => {
 
 const { data: outdatedDeps } = useOutdatedDependencies(registryDeps)
 const { data: replacementDeps } = useReplacementDependencies(registryDeps)
-const { health, requestHealth } = useDirectDependencyHealth(registryDeps, orderedRegistryNames)
+const { health, requestHealth, retryFailed } = useDirectDependencyHealth(
+  registryDeps,
+  orderedRegistryNames,
+)
+const healthWarningText = computed(
+  () => `${t('package.vulnerabilities.scan_failed')} — ${t('common.retry')}`,
+)
 
 const insights = computed(() => ({
   outdatedDeps,
@@ -143,13 +149,14 @@ useIntersectionObserver(
         <div class="flex items-center gap-1.5">
           <TooltipApp
             v-if="health.sourceStatus !== 'ok'"
-            :text="$t('package.vulnerabilities.scan_failed')"
+            :text="healthWarningText"
             class="items-center shrink-0"
           >
             <button
               type="button"
-              class="inline-flex items-center justify-center p-1 -m-1 border-0 bg-transparent appearance-none cursor-help"
-              :aria-label="$t('package.vulnerabilities.scan_failed')"
+              class="inline-flex items-center justify-center p-1 -m-1 border-0 bg-transparent appearance-none cursor-pointer"
+              :aria-label="healthWarningText"
+              @click="retryFailed()"
             >
               <span
                 class="i-lucide:circle-alert w-3.5 h-3.5 text-amber-600 dark:text-amber-400"
