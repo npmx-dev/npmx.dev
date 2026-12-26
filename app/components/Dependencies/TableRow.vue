@@ -3,6 +3,7 @@ import type { PackageDependencyItem } from '#shared/types/package-dependencies'
 import type { ColumnConfig, StructuredFilters } from '#shared/types/preferences'
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { DEFAULT_COLUMNS, DEFAULT_FILTERS } from '#shared/types/preferences'
+import { getDependencySpecKey } from '~/utils/npm/package-dependency-sections'
 import { getVersionClass, getOutdatedTooltip } from '~/utils/npm/problematic-dependencies'
 
 const props = defineProps<{
@@ -41,9 +42,11 @@ const searchResult = computed(() => {
   return result
 })
 
-const minVersion = computed(() => resolveMinVersion(item.value.range))
+const itemKey = computed(() => getDependencySpecKey(item.value))
 
-const packageUrl = computed(() => packageRoute(targetName.value, minVersion.value))
+const resolvedVersion = computed(() => props.insights?.resolvedDeps.value?.[itemKey.value])
+
+const packageUrl = computed(() => packageRoute(targetName.value, resolvedVersion.value))
 
 const activeColumns = computed(() => props.columns ?? DEFAULT_COLUMNS)
 
@@ -51,9 +54,9 @@ function isColumnVisible(id: string): boolean {
   return activeColumns.value.find(c => c.id === id)?.visible ?? false
 }
 
-const outdated = computed(() => props.insights?.outdatedDeps.value?.[item.value.name])
+const outdated = computed(() => props.insights?.outdatedDeps.value?.[itemKey.value])
 
-const versionClass = computed(() => getVersionClass(item.value.name, props.insights))
+const versionClass = computed(() => getVersionClass(itemKey.value, props.insights))
 
 const isLoadingData = computed(() => {
   if (props.insights) {
@@ -80,6 +83,7 @@ const emit = defineEmits<{
     :columns="activeColumns"
     :index="index"
     :insights="insights || undefined"
+    :dependency-key="itemKey"
     :filters="activeFilters"
     :to="packageUrl"
     @click-keyword="emit('clickKeyword', $event)"
@@ -91,13 +95,15 @@ const emit = defineEmits<{
         :text="getOutdatedTooltip(outdated, t)"
         position="bottom"
       >
-        <div
+        <button
+          type="button"
           :class="versionClass"
-          class="relative z-10 inline-flex items-baseline gap-1.5 cursor-help"
+          class="relative z-10 inline-flex items-baseline gap-1.5 cursor-help border-0 bg-transparent p-0 appearance-none"
+          :aria-label="getOutdatedTooltip(outdated, t)"
         >
           <span class="i-lucide:arrow-up shrink-0 self-end" aria-hidden="true" />
           <span>{{ version }}</span>
-        </div>
+        </button>
       </TooltipApp>
       <div v-else class="flex items-center gap-1.5">
         <span>{{ version }}</span>
@@ -107,8 +113,8 @@ const emit = defineEmits<{
       <DependenciesStatusIndicators
         :name="item.name"
         :package-name="targetName"
+        :dependency-key="itemKey"
         :flags="item.flags"
-        :deprecated="searchResult?.package.deprecated"
         v-bind="{ insights }"
         :is-loading="isLoadingData"
       />
@@ -131,8 +137,8 @@ const emit = defineEmits<{
         <DependenciesStatusIndicators
           :name="item.name"
           :package-name="targetName"
+          :dependency-key="itemKey"
           :flags="item.flags"
-          :deprecated="searchResult?.package.deprecated"
           v-bind="{ insights }"
           :is-loading="isLoadingData"
         />

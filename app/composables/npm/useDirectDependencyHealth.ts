@@ -5,6 +5,7 @@ import { DIRECT_DEPS_HEALTH_MAX } from '#shared/utils/constants'
 const EMPTY_HEALTH: DirectDependencyHealthResult = {
   vulnerable: {},
   deprecated: {},
+  resolvedVersions: {},
 }
 
 /** Lazily fetch direct dependency health in display-order batches. */
@@ -76,6 +77,7 @@ export function useDirectDependencyHealth(
 
       const newVulnerable = { ...health.value.vulnerable }
       const newDeprecated = { ...health.value.deprecated }
+      const newResolvedVersions = { ...health.value.resolvedVersions }
 
       for (const candidateKey of batchKeys) {
         const itemSpec: DependencySpec | undefined = deps[candidateKey]
@@ -91,11 +93,17 @@ export function useDirectDependencyHealth(
         if (depInfo) {
           newDeprecated[candidateKey] = depInfo
         }
+
+        const resolvedVersion = result.resolvedVersions?.[targetName]
+        if (resolvedVersion) {
+          newResolvedVersions[candidateKey] = resolvedVersion
+        }
       }
 
       health.value = {
         vulnerable: newVulnerable,
         deprecated: newDeprecated,
+        resolvedVersions: newResolvedVersions,
       }
     } catch {
       if (currentGeneration === generation) {

@@ -105,14 +105,21 @@ function createDependencyItem(
   }
 }
 
+export function getDependencySpecKey(
+  item: Pick<PackageDependencyItem, 'name' | 'packageName' | 'range'>,
+): string {
+  return `${item.name}:${item.packageName}@${item.range}`
+}
+
 function mergeDependencyItems(
-  mergedByName: Map<string, PackageDependencyItem>,
+  mergedBySpec: Map<string, PackageDependencyItem>,
   items: PackageDependencyItem[],
 ): void {
   for (const item of items) {
-    const existing = mergedByName.get(item.name)
+    const key = getDependencySpecKey(item)
+    const existing = mergedBySpec.get(key)
     if (!existing) {
-      mergedByName.set(item.name, { ...item, flags: [...item.flags] })
+      mergedBySpec.set(key, { ...item, flags: [...item.flags] })
       continue
     }
     for (const flag of item.flags) {
@@ -134,7 +141,7 @@ export function getPackageDependencyData(
       : []
   const bundledSet = new Set(bundledDeps)
   const activeSectionSet = new Set(activeSectionIds)
-  const mergedByName = new Map<string, PackageDependencyItem>()
+  const mergedBySpec = new Map<string, PackageDependencyItem>()
   const normalizedDependencies: Record<string, DependencySpec> = {}
 
   const sections: PackageDependencySection[] = []
@@ -146,12 +153,12 @@ export function getPackageDependencyData(
     const items = entriesToItems(record, bundledSet, extraFlags)
     sections.push({ id, items })
     for (const item of items) {
-      normalizedDependencies[item.name] = {
+      normalizedDependencies[getDependencySpecKey(item)] = {
         name: item.packageName,
         version: item.range,
       }
     }
-    if (activeSectionSet.has(id)) mergeDependencyItems(mergedByName, items)
+    if (activeSectionSet.has(id)) mergeDependencyItems(mergedBySpec, items)
   }
 
   addSection('dependencies', version.dependencies)
@@ -182,19 +189,19 @@ export function getPackageDependencyData(
     } satisfies PackageDependencySection
     sections.push(section)
     for (const item of section.items) {
-      normalizedDependencies[item.name] = {
+      normalizedDependencies[getDependencySpecKey(item)] = {
         name: item.packageName,
         version: item.range,
       }
     }
-    if (activeSectionSet.has(section.id)) mergeDependencyItems(mergedByName, section.items)
+    if (activeSectionSet.has(section.id)) mergeDependencyItems(mergedBySpec, section.items)
   }
 
   return {
     sections: sections
       .filter(section => section.items.length > 0)
       .sort((a, b) => SECTION_ORDER.indexOf(a.id) - SECTION_ORDER.indexOf(b.id)),
-    allItems: Array.from(mergedByName.values()),
+    allItems: Array.from(mergedBySpec.values()),
     normalizedDependencies,
   }
 }

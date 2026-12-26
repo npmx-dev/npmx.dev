@@ -19,6 +19,8 @@ const props = defineProps<{
   searchQuery?: string
   /** Optional pre-computed insights to avoid duplicate fetching/processing */
   insights?: PackageDependencyInsights
+  /** Key into dependency insights when it differs from the package name */
+  dependencyKey?: string
   /** Version by default, adds "v" prefix. */
   versionIsRange?: boolean
   to?: RouteLocationRaw | string
@@ -51,6 +53,7 @@ const pkgDescription = useMarkdown(() => ({
 }))
 
 const insights = computed(() => props.insights)
+const insightKey = computed(() => props.dependencyKey ?? props.result.package.name)
 
 const standaloneReplacementRes = useModuleReplacement(() =>
   insights.value ? '' : props.result.package.name,
@@ -62,17 +65,21 @@ const standaloneDepAnalysisRes = useDependencyAnalysis(
 
 const hasReplacement = computed(() => {
   if (insights.value) {
-    return !!unref(insights.value.replacementDeps)?.[props.result.package.name]
+    return !!unref(insights.value.replacementDeps)?.[insightKey.value]
   }
   return !!standaloneReplacementRes.data.value?.replacement
 })
 
 const effectiveVulnTree = computed(() => {
   if (insights.value) {
-    return unref(insights.value.vulnTree)
+    return undefined
   }
   return standaloneDepAnalysisRes.data.value ?? undefined
 })
+
+const outdated = computed(() =>
+  insights.value ? unref(insights.value.outdatedDeps)?.[insightKey.value] : undefined,
+)
 
 const isLoadingData = computed(() => {
   if (insights.value) {
@@ -122,6 +129,7 @@ const numberFormatter = useNumberFormatter()
         <slot name="status-indicators" :insights="insights">
           <DependenciesStatusIndicators
             :name="result.package.name"
+            :dependency-key="props.dependencyKey"
             :deprecated="result.package.deprecated"
             :has-replacement="hasReplacement"
             :vuln-tree="effectiveVulnTree"
@@ -156,20 +164,18 @@ const numberFormatter = useNumberFormatter()
         <div v-if="result.package.version" class="contents">
           <dt class="sr-only">{{ $t('package.card.version') }}</dt>
           <dd class="flex items-center gap-1.5 font-mono max-w-32">
-            <TooltipApp
-              v-if="insights?.outdatedDeps.value?.[result.package.name]"
-              :text="getOutdatedTooltip(insights.outdatedDeps.value[result.package.name]!, $t)"
-              position="top"
-            >
-              <div
-                :class="getVersionClass(result.package.name, insights)"
-                class="inline-flex items-center gap-1 cursor-help py-3 -my-3 z-10 max-w-32"
+            <TooltipApp v-if="outdated" :text="getOutdatedTooltip(outdated, $t)" position="top">
+              <button
+                type="button"
+                :class="getVersionClass(insightKey, insights)"
+                class="inline-flex items-center gap-1 cursor-help py-3 -my-3 z-10 max-w-32 border-0 bg-transparent p-0 appearance-none"
+                :aria-label="getOutdatedTooltip(outdated, $t)"
               >
                 <span class="i-lucide:arrow-up w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span class="truncate"
                   >{{ versionIsRange ? '' : 'v' }}{{ result.package.version }}</span
                 >
-              </div>
+              </button>
             </TooltipApp>
             <div v-else class="inline-flex items-center gap-1 py-3 -my-3 z-10">
               <span> {{ versionIsRange ? '' : 'v' }}{{ result.package.version }} </span>

@@ -6,6 +6,7 @@ import type {
 import type { ColumnConfig, ColumnId, StructuredFilters } from '#shared/types/preferences'
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { DEFAULT_COLUMNS } from '#shared/types/preferences'
+import { getDependencySpecKey } from '~/utils/npm/package-dependency-sections'
 
 const props = defineProps<{
   items: PackageDependencyItem[]
@@ -149,7 +150,7 @@ function getColumnLabel(id: ColumnId): string {
       <tbody>
         <DependenciesTableRow
           v-for="(item, index) in items"
-          :key="item.name"
+          :key="getDependencySpecKey(item)"
           :item="item"
           :index="index"
           :show-skeleton="showSkeleton"

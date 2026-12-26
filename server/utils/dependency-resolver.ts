@@ -192,7 +192,13 @@ export function resolveVersion(
 
   // Handle dist-tags (e.g. "latest", "next", "canary", etc.)
   if (options.distTags && options.distTags[range]) {
-    return options.distTags[range]
+    const taggedVersion = options.distTags[range]!
+    if (!versions.includes(taggedVersion)) return null
+    if (options.before !== undefined && options.versionsTimes) {
+      const published = parsePublishTime(options.versionsTimes[taggedVersion])
+      if (published !== undefined && published > options.before) return null
+    }
+    return taggedVersion
   }
 
   // Handle URLs, git refs, etc. - we can't resolve these
@@ -348,9 +354,13 @@ export async function resolveDependencyTree(
 
         if (!matchesPlatform(versionData)) return
 
-        // Skip if we already resolved this exact version
+        // Skip if we already resolved this exact version, promoting optional to required
         const resolvedKey = `${name}@${version}`
-        if (resolved.has(resolvedKey)) return
+        const existing = resolved.get(resolvedKey)
+        if (existing) {
+          if (!optional) existing.optional = false
+          return
+        }
 
         // Build the path for this package (includes self for tracking in dependencies)
         const currentPath = [...path, resolvedKey]
@@ -372,7 +382,11 @@ export async function resolveDependencyTree(
         const deps = versionData.dependencies ?? {}
         for (const [depName, depRange] of Object.entries(deps)) {
           const key = requestKey(depName, depRange)
-          if (!seen.has(key) && !nextLevel.has(key)) {
+          const queued = nextLevel.get(key)
+          if (queued) {
+            // A required dependency promotes an already queued optional one.
+            queued.optional = false
+          } else if (!seen.has(key)) {
             const [targetName, targetRange] = parseDependencyRequest(depName, depRange)
             nextLevel.set(key, {
               name: targetName,
@@ -403,9 +417,6 @@ export async function resolveDependencyTree(
 
     currentLevel = nextLevel
     level++
-
-    // Safety limit - don't go too deep
-    if (level > 10) break
   }
 
   return resolved

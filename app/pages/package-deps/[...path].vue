@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
-import type { DepSectionId, DependencySortOption } from '#shared/types/package-dependencies'
+import type {
+  DepSectionId,
+  DependencySortOption,
+  PackageDependencyItem,
+} from '#shared/types/package-dependencies'
 import { setResponseHeader } from 'h3'
 import { debounce } from 'perfect-debounce'
 import { DEFAULT_FILTERS } from '#shared/types/preferences'
@@ -8,10 +12,10 @@ import { getInvalidPackageNameError } from '#shared/utils/npm'
 import { normalizeSearchParam } from '#shared/utils/url'
 import {
   getDefaultDependencySection,
+  getDependencySpecKey,
   getPackageDependencyData,
   isDepSectionId,
 } from '~/utils/npm/package-dependency-sections'
-import { getVulnerableDepInfo, getDeprecatedDepInfo } from '~/utils/npm/problematic-dependencies'
 
 definePageMeta({
   name: 'dependencies',
@@ -74,13 +78,20 @@ const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVers
 
 const latestVersionTag = computed(() => pkg.value?.['dist-tags']?.latest ?? null)
 
+function preserveQuery(target: RouteLocationRaw): RouteLocationRaw {
+  if (typeof target === 'string') return target
+  return { ...target, query: { ...route.query } }
+}
+
 if (import.meta.server && !requestedVersion.value && packageName.value) {
   const app = useNuxtApp()
   const latest = await fetchLatestVersion(packageName.value)
   if (latest) {
     setResponseHeader(useRequestEvent()!, 'Cache-Control', 'no-cache')
     app.runWithContext(() =>
-      navigateTo(dependenciesRoute(packageName.value, latest), { redirectCode: 302 }),
+      navigateTo(preserveQuery(dependenciesRoute(packageName.value, latest)), {
+        redirectCode: 302,
+      }),
     )
   }
 }
@@ -89,7 +100,7 @@ watch(
   [requestedVersion, latestVersionTag, packageName],
   ([reqVer, latest, name]) => {
     if (!reqVer && latest && name) {
-      router.replace(dependenciesRoute(name, latest))
+      router.replace(preserveQuery(dependenciesRoute(name, latest)))
     }
   },
   { immediate: true },
@@ -165,6 +176,8 @@ watch(
   { immediate: true },
 )
 
+let lastWrittenSections: string | undefined | null = null
+
 const updateUrl = debounce(() => {
   const newQ = filter.value.trim() || undefined
   const newSort = sort.value !== DEFAULT_SORT ? sort.value : undefined
@@ -197,6 +210,7 @@ const updateUrl = debounce(() => {
     if (newSections) query.sections = newSections
     else delete query.sections
 
+    lastWrittenSections = newSections
     router.replace({ query })
   }
 }, 300)
@@ -229,12 +243,29 @@ watch(
     }
 
     const sectionsFromUrl = parseSectionsFromQuery(newQuery.sections ?? newQuery.section)
+    const urlSections = sectionsFromUrl.join(',') || undefined
+    if (lastWrittenSections !== null && lastWrittenSections === urlSections) {
+      // Ignore our own URL write so a pending debounced update cannot reset a newer selection.
+      lastWrittenSections = null
+      return
+    }
+    lastWrittenSections = null
+
     if (sectionsFromUrl.length > 0) {
       const isSame =
         sectionsFromUrl.length === activeSections.value.length &&
         sectionsFromUrl.every((sec, i) => sec === activeSections.value[i])
       if (!isSame) {
         activeSections.value = sectionsFromUrl
+      }
+    } else {
+      const defaultSec =
+        sections.value.length > 0 ? getDefaultDependencySection(sections.value) : 'dependencies'
+      if (
+        defaultSec &&
+        (activeSections.value.length !== 1 || activeSections.value[0] !== defaultSec)
+      ) {
+        activeSections.value = [defaultSec]
       }
     }
   },
@@ -276,11 +307,12 @@ useCommandPalettePackageContext(commandPalettePackageContext, {
 useCommandPalettePackageCommands(commandPalettePackageContext)
 useCommandPaletteVersionCommands(commandPalettePackageContext, depsVersionRoute)
 
-const insights = usePackageDependencyInsights(packageName, resolvedVersion, allDependencies)
+const insights = usePackageDependencyInsights(allDependencies)
 
 const { viewMode, columns, toggleColumn, resetColumns } = usePackageListPreferences()
 
 const selectedInsights = ref<string[]>([])
+const selectedKeywords = ref<string[]>([])
 
 const packageMetaCache = usePackageMetaState()
 const { searchProviderValue } = useSearchProvider()
@@ -351,6 +383,33 @@ watch(
   { immediate: true },
 )
 
+function itemMatchesSelectedInsights(item: PackageDependencyItem): boolean {
+  const key = getDependencySpecKey(item)
+  const outdated = insights.outdatedDeps.value?.[key]
+  return selectedInsights.value.some(id => {
+    switch (id) {
+      case 'major':
+        return outdated ? outdated.majorsBehind > 0 : false
+      case 'minor':
+        return outdated ? outdated.majorsBehind === 0 && outdated.minorsBehind > 0 : false
+      case 'patch':
+        return outdated
+          ? outdated.majorsBehind === 0 &&
+              outdated.minorsBehind === 0 &&
+              outdated.resolved !== outdated.latest
+          : false
+      case 'vulnerable':
+        return !!insights.vulnerableDeps.value?.[key]
+      case 'deprecated':
+        return !!insights.deprecatedDeps.value?.[key]
+      case 'replacement':
+        return !!insights.replacementDeps.value?.[key]
+      default:
+        return false
+    }
+  })
+}
+
 const filteredItems = computed(() => {
   const items = allSectionItems.value
   const query = filter.value.trim().toLowerCase()
@@ -361,33 +420,17 @@ const filteredItems = computed(() => {
       )
     : [...items]
 
-  if (selectedInsights.value.length > 0) {
+  if (selectedKeywords.value.length > 0) {
     result = result.filter(item => {
-      const targetName = item.packageName || item.name
-      const outdated = insights.outdatedDeps.value?.[item.name]
-      return selectedInsights.value.some(id => {
-        switch (id) {
-          case 'major':
-            return outdated ? outdated.majorsBehind > 0 : false
-          case 'minor':
-            return outdated ? outdated.majorsBehind === 0 && outdated.minorsBehind > 0 : false
-          case 'patch':
-            return outdated
-              ? outdated.majorsBehind === 0 &&
-                  outdated.minorsBehind === 0 &&
-                  outdated.resolved !== outdated.latest
-              : false
-          case 'vulnerable':
-            return !!getVulnerableDepInfo(targetName, insights.vulnTree.value)
-          case 'deprecated':
-            return !!getDeprecatedDepInfo(targetName, insights.vulnTree.value)
-          case 'replacement':
-            return !!insights.replacementDeps.value?.[item.name]
-          default:
-            return false
-        }
-      })
+      const keywords = packageMetaCache.value[item.packageName || item.name]?.keywords
+      if (!keywords?.length) return false
+      const lowerKeywords = new Set(keywords.map(keyword => keyword.toLowerCase()))
+      return selectedKeywords.value.every(keyword => lowerKeywords.has(keyword.toLowerCase()))
     })
+  }
+
+  if (selectedInsights.value.length > 0) {
+    result = result.filter(itemMatchesSelectedInsights)
   }
 
   if (sort.value === 'updated-desc' || sort.value === 'updated-asc') {
@@ -468,32 +511,21 @@ defineOgImage(
 
 const showSkeleton = shallowRef(false)
 
-const { model: globalSearchModel } = useGlobalSearch()
-
-const structuredFilters = computed(() => {
-  const parsed = parseSearchOperators(globalSearchModel.value)
-  return {
-    ...DEFAULT_FILTERS,
-    keywords: parsed.keywords ?? [],
-    text: parsed.text ?? '',
-  }
-})
+const structuredFilters = computed(() => ({
+  ...DEFAULT_FILTERS,
+  keywords: selectedKeywords.value,
+  text: filter.value.trim(),
+}))
 
 function handleKeywordClick(keyword: string) {
-  const currentQuery = globalSearchModel.value.trim()
-  const parsed = parseSearchOperators(currentQuery)
-  const alreadyExists = parsed.keywords?.includes(keyword)
-
-  let queryStr: string
-  if (alreadyExists) {
-    queryStr = removeKeywordFromQuery(currentQuery, keyword)
-  } else if (currentQuery) {
-    queryStr = `${currentQuery} keyword:${keyword}`
+  const lower = keyword.toLowerCase()
+  if (selectedKeywords.value.some(current => current.toLowerCase() === lower)) {
+    selectedKeywords.value = selectedKeywords.value.filter(
+      current => current.toLowerCase() !== lower,
+    )
   } else {
-    queryStr = `keyword:${keyword}`
+    selectedKeywords.value = [...selectedKeywords.value, keyword]
   }
-
-  globalSearchModel.value = queryStr
 }
 
 const unselectedSectionsWithMatchingItems = computed(() => {
@@ -505,34 +537,7 @@ const unselectedSectionsWithMatchingItems = computed(() => {
   const matchingSections: typeof sections.value = []
 
   for (const section of unselectedSections) {
-    const hasMatch = section.items.some(item => {
-      const targetName = item.packageName || item.name
-      const outdated = insights.outdatedDeps.value?.[item.name]
-      return selectedInsights.value.some(id => {
-        switch (id) {
-          case 'major':
-            return outdated ? outdated.majorsBehind > 0 : false
-          case 'minor':
-            return outdated ? outdated.majorsBehind === 0 && outdated.minorsBehind > 0 : false
-          case 'patch':
-            return outdated
-              ? outdated.majorsBehind === 0 &&
-                  outdated.minorsBehind === 0 &&
-                  outdated.resolved !== outdated.latest
-              : false
-          case 'vulnerable':
-            return !!getVulnerableDepInfo(targetName, insights.vulnTree.value)
-          case 'deprecated':
-            return !!getDeprecatedDepInfo(targetName, insights.vulnTree.value)
-          case 'replacement':
-            return !!insights.replacementDeps.value?.[item.name]
-          default:
-            return false
-        }
-      })
-    })
-
-    if (hasMatch) {
+    if (section.items.some(itemMatchesSelectedInsights)) {
       matchingSections.push(section)
     }
   }

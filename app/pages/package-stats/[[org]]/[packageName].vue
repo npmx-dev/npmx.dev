@@ -22,8 +22,6 @@ usePageCacheControl(
   isExactVersion(version.value) ? CACHE_CONTROL_PAGE_HOUR : CACHE_CONTROL_PAGE_TAG,
 )
 
-const { data: resolvedVersion } = await useResolvedVersion(packageName, version)
-
 const { data: pkg, status: packageStatus } = await usePackage(packageName, version)
 
 const versionUnavailable = computed(
@@ -35,7 +33,7 @@ const dependencyData = computed(() => getPackageDependencyData(displayVersion.va
 const sections = computed(() => dependencyData.value.sections)
 const allDependencies = computed(() => dependencyData.value.normalizedDependencies)
 
-const insights = usePackageDependencyInsights(packageName, resolvedVersion, allDependencies)
+const insights = usePackageDependencyInsights(allDependencies)
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 

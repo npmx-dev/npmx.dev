@@ -8,6 +8,12 @@ describe('PackageMetricsBadges', () => {
 
   afterEach(() => wrapper?.unmount())
 
+  async function waitForSettledBadges() {
+    await vi.waitFor(() => {
+      expect(wrapper.find('.i-svg-spinners\\:ring-resize').exists()).toBe(false)
+    })
+  }
+
   it('renders the badges', async () => {
     registerEndpoint('/api/registry/analysis/ufo', () => ({
       moduleFormat: 'dual',
@@ -18,9 +24,7 @@ describe('PackageMetricsBadges', () => {
       props: { packageName: 'ufo' },
     })
 
-    await vi.waitFor(() => {
-      expect(wrapper.text()).toContain('CJS')
-    })
+    await waitForSettledBadges()
 
     const text = wrapper.text()
     expect(text).toContain('Types')
@@ -38,9 +42,7 @@ describe('PackageMetricsBadges', () => {
       props: { packageName: 'swc-plugin-transform-webpack-context' },
     })
 
-    await vi.waitFor(() => {
-      expect(wrapper.text()).toContain('WASM')
-    })
+    await waitForSettledBadges()
 
     const text = wrapper.text()
     expect(text).toContain('WASM')
@@ -57,9 +59,7 @@ describe('PackageMetricsBadges', () => {
       props: { packageName: '@nuxt/kit' },
     })
 
-    await vi.waitFor(() => {
-      expect(wrapper.text()).not.toContain('CJS')
-    })
+    await waitForSettledBadges()
 
     const text = wrapper.text()
     expect(text).toContain('Types')

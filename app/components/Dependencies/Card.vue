@@ -3,6 +3,7 @@ import type { PackageDependencyItem } from '#shared/types/package-dependencies'
 import type { StructuredFilters } from '#shared/types/preferences'
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { DEFAULT_FILTERS } from '#shared/types/preferences'
+import { getDependencySpecKey } from '~/utils/npm/package-dependency-sections'
 
 const props = defineProps<{
   insights?: PackageDependencyInsights
@@ -37,9 +38,11 @@ const searchResult = computed(() => {
   return result
 })
 
-const minVersion = computed(() => resolveMinVersion(props.item.range))
+const itemKey = computed(() => getDependencySpecKey(props.item))
 
-const packageUrl = computed(() => packageRoute(targetName.value, minVersion.value))
+const resolvedVersion = computed(() => props.insights?.resolvedDeps.value?.[itemKey.value])
+
+const packageUrl = computed(() => packageRoute(targetName.value, resolvedVersion.value))
 
 const isLoadingData = computed(() => {
   if (props.insights) {
@@ -76,8 +79,8 @@ const emit = defineEmits<{
         <DependenciesStatusIndicators
           :name="item.name"
           :package-name="targetName"
+          :dependency-key="itemKey"
           :flags="item.flags"
-          :deprecated="searchResult?.package.deprecated"
           :is-loading="isLoadingData"
           class="z-10"
         />
@@ -103,6 +106,7 @@ const emit = defineEmits<{
     :result="searchResult"
     :index="index"
     :insights="insights || undefined"
+    :dependency-key="itemKey"
     :filters="activeFilters"
     :to="packageUrl"
     version-is-range
@@ -112,8 +116,8 @@ const emit = defineEmits<{
       <DependenciesStatusIndicators
         :name="item.name"
         :package-name="targetName"
+        :dependency-key="itemKey"
         :flags="item.flags"
-        :deprecated="searchResult?.package.deprecated"
         v-bind="{ insights }"
         :is-loading="isLoadingData"
       />

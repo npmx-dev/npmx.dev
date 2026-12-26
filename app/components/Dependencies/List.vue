@@ -6,6 +6,7 @@ import type {
 import type { ColumnConfig, StructuredFilters, ViewMode } from '#shared/types/preferences'
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { onKeyDown } from '@vueuse/core'
+import { getDependencySpecKey } from '~/utils/npm/package-dependency-sections'
 
 defineProps<{
   items: PackageDependencyItem[]
@@ -108,7 +109,7 @@ onKeyDown(['ArrowDown', 'ArrowUp', 'Enter'], handleResultsKeydown)
     v-show="viewMode === 'cards'"
     class="dependencies-list-element list-none m-0 p-0 flex flex-col gap-4"
   >
-    <li v-for="(item, index) in items" :key="item.name">
+    <li v-for="(item, index) in items" :key="getDependencySpecKey(item)">
       <DependenciesCard
         :item="item"
         :index="index"

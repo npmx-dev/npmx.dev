@@ -224,11 +224,11 @@ function populateDependencyTree() {
 
 try {
   await Promise.all([
-    refreshPkg().then(() => {
-      refreshRepoMeta()
+    refreshPkg().then(async () => {
       if (variant === 'dependency-tree') {
         populateDependencyTree()
       }
+      await refreshRepoMeta()
     }),
     variant === 'code-tree'
       ? fetchCodeTree()

@@ -2028,11 +2028,7 @@ describe('component accessibility audits', () => {
 
   describe('DependenciesCard', () => {
     it('should have no accessibility violations', async () => {
-      const insights = usePackageDependencyInsights(
-        'test-package',
-        '1.0.0',
-        normalizeDependencies({ vue: '^3.0.0' }),
-      )
+      const insights = usePackageDependencyInsights(normalizeDependencies({ vue: '^3.0.0' }))
       const component = await mountSuspended(DependenciesCard, {
         props: {
           insights,
@@ -2115,11 +2111,7 @@ describe('component accessibility audits', () => {
 
   describe('DependenciesTableRow', () => {
     it('should have no accessibility violations', async () => {
-      const insights = usePackageDependencyInsights(
-        'test-package',
-        '1.0.0',
-        normalizeDependencies({ vue: '^3.0.0' }),
-      )
+      const insights = usePackageDependencyInsights(normalizeDependencies({ vue: '^3.0.0' }))
       const component = await mountSuspended(DependenciesTableRow, {
         props: {
           insights,

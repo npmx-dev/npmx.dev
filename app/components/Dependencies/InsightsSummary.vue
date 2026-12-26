@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PackageDependencySection } from '#shared/types/package-dependencies'
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
-import { getVulnerableDepInfo, getDeprecatedDepInfo } from '~/utils/npm/problematic-dependencies'
+import { getDependencySpecKey } from '~/utils/npm/package-dependency-sections'
 
 const selectedInsights = defineModel<string[]>('selectedInsights', { default: () => [] })
 
@@ -40,7 +40,8 @@ const stats = computed(() => {
     const target = isUrgent ? urgent : nonUrgent
 
     for (const item of section.items) {
-      const outdated = props.insights.outdatedDeps.value?.[item.name]
+      const key = getDependencySpecKey(item)
+      const outdated = props.insights.outdatedDeps.value?.[key]
       if (outdated) {
         if (outdated.majorsBehind > 0) {
           target.major++
@@ -54,16 +55,15 @@ const stats = computed(() => {
         }
       }
 
-      if (props.insights.replacementDeps.value?.[item.name]) {
+      if (props.insights.replacementDeps.value?.[key]) {
         target.replacement++
         if (isActive) active.replacement++
       }
-      const realName = item.packageName || item.name
-      if (getVulnerableDepInfo(realName, props.insights.vulnTree.value)) {
+      if (props.insights.vulnerableDeps.value?.[key]) {
         target.vulnerable++
         if (isActive) active.vulnerable++
       }
-      if (getDeprecatedDepInfo(realName, props.insights.vulnTree.value)) {
+      if (props.insights.deprecatedDeps.value?.[key]) {
         target.deprecated++
         if (isActive) active.deprecated++
       }
@@ -92,86 +92,114 @@ const replacementLoading = computed(
     props.insights.replacementStatus?.value === 'pending',
 )
 
+const outdatedUnavailable = computed(
+  () =>
+    !!props.insights &&
+    (props.insights.outdatedStatus?.value === 'error' ||
+      props.insights.outdatedAllFailed?.value === true),
+)
+const outdatedPartial = computed(
+  () => !!props.insights?.outdatedHasFailures?.value && !outdatedUnavailable.value,
+)
+const vulnUnavailable = computed(
+  () => !!props.insights && props.insights.vulnStatus?.value === 'error',
+)
+const vulnPartial = computed(() => !!props.insights?.vulnPartial?.value && !vulnUnavailable.value)
+const replacementUnavailable = computed(
+  () => !!props.insights && props.insights.replacementStatus?.value === 'error',
+)
+
 interface InsightMetric {
   id: string
   label: string
   icon: string
   iconColor: string
   loading: boolean
+  unavailable: boolean
   urgentCount: number
   nonUrgentCount: number
   totalCount: number
   activeCount: number
 }
 
-const metrics = computed<InsightMetric[]>(() => [
-  {
-    id: 'major',
-    label: $t('package.dependencies.insights.major_behind'),
-    icon: 'i-lucide:arrow-up',
-    iconColor: 'text-red-700 dark:text-red-500',
-    loading: outdatedLoading.value,
-    urgentCount: stats.value.urgent.major,
-    nonUrgentCount: stats.value.nonUrgent.major,
-    totalCount: stats.value.urgent.major + stats.value.nonUrgent.major,
-    activeCount: stats.value.active.major,
-  },
-  {
-    id: 'minor',
-    label: $t('package.dependencies.insights.minor_behind'),
-    icon: 'i-lucide:arrow-up',
-    iconColor: 'text-orange-700 dark:text-orange-500',
-    loading: outdatedLoading.value,
-    urgentCount: stats.value.urgent.minor,
-    nonUrgentCount: stats.value.nonUrgent.minor,
-    totalCount: stats.value.urgent.minor + stats.value.nonUrgent.minor,
-    activeCount: stats.value.active.minor,
-  },
-  {
-    id: 'patch',
-    label: $t('package.dependencies.insights.patch_behind'),
-    icon: 'i-lucide:arrow-up',
-    iconColor: 'text-yellow-700 dark:text-yellow-500',
-    loading: outdatedLoading.value,
-    urgentCount: stats.value.urgent.patch,
-    nonUrgentCount: stats.value.nonUrgent.patch,
-    totalCount: stats.value.urgent.patch + stats.value.nonUrgent.patch,
-    activeCount: stats.value.active.patch,
-  },
-  {
-    id: 'vulnerable',
-    label: $t('package.dependencies.insights.vulnerable'),
-    icon: 'i-lucide:shield-alert',
-    iconColor: 'text-red-600',
-    loading: vulnLoading.value,
-    urgentCount: stats.value.urgent.vulnerable,
-    nonUrgentCount: stats.value.nonUrgent.vulnerable,
-    totalCount: stats.value.urgent.vulnerable + stats.value.nonUrgent.vulnerable,
-    activeCount: stats.value.active.vulnerable,
-  },
-  {
-    id: 'deprecated',
-    label: $t('package.dependencies.insights.deprecated'),
-    icon: 'i-lucide:octagon-alert',
-    iconColor: 'text-purple-700 dark:text-purple-500',
-    loading: vulnLoading.value,
-    urgentCount: stats.value.urgent.deprecated,
-    nonUrgentCount: stats.value.nonUrgent.deprecated,
-    totalCount: stats.value.urgent.deprecated + stats.value.nonUrgent.deprecated,
-    activeCount: stats.value.active.deprecated,
-  },
-  {
-    id: 'replacement',
-    label: $t('package.dependencies.insights.replacements_available'),
-    icon: 'i-lucide:lightbulb',
-    iconColor: 'text-amber-700 dark:text-amber-500',
-    loading: replacementLoading.value,
-    urgentCount: stats.value.urgent.replacement,
-    nonUrgentCount: stats.value.nonUrgent.replacement,
-    totalCount: stats.value.urgent.replacement + stats.value.nonUrgent.replacement,
-    activeCount: stats.value.active.replacement,
-  },
-])
+const metrics = computed<InsightMetric[]>(() => {
+  const s = stats.value
+  const total = (id: keyof typeof s.urgent) => s.urgent[id] + s.nonUrgent[id]
+  return [
+    {
+      id: 'major',
+      label: $t('package.dependencies.insights.major_behind'),
+      icon: 'i-lucide:arrow-up',
+      iconColor: 'text-red-700 dark:text-red-500',
+      loading: outdatedLoading.value,
+      unavailable: outdatedUnavailable.value || (outdatedPartial.value && total('major') === 0),
+      urgentCount: s.urgent.major,
+      nonUrgentCount: s.nonUrgent.major,
+      totalCount: total('major'),
+      activeCount: s.active.major,
+    },
+    {
+      id: 'minor',
+      label: $t('package.dependencies.insights.minor_behind'),
+      icon: 'i-lucide:arrow-up',
+      iconColor: 'text-orange-700 dark:text-orange-500',
+      loading: outdatedLoading.value,
+      unavailable: outdatedUnavailable.value || (outdatedPartial.value && total('minor') === 0),
+      urgentCount: s.urgent.minor,
+      nonUrgentCount: s.nonUrgent.minor,
+      totalCount: total('minor'),
+      activeCount: s.active.minor,
+    },
+    {
+      id: 'patch',
+      label: $t('package.dependencies.insights.patch_behind'),
+      icon: 'i-lucide:arrow-up',
+      iconColor: 'text-yellow-700 dark:text-yellow-500',
+      loading: outdatedLoading.value,
+      unavailable: outdatedUnavailable.value || (outdatedPartial.value && total('patch') === 0),
+      urgentCount: s.urgent.patch,
+      nonUrgentCount: s.nonUrgent.patch,
+      totalCount: total('patch'),
+      activeCount: s.active.patch,
+    },
+    {
+      id: 'vulnerable',
+      label: $t('package.dependencies.insights.vulnerable'),
+      icon: 'i-lucide:shield-alert',
+      iconColor: 'text-red-600',
+      loading: vulnLoading.value,
+      unavailable: vulnUnavailable.value || (vulnPartial.value && total('vulnerable') === 0),
+      urgentCount: s.urgent.vulnerable,
+      nonUrgentCount: s.nonUrgent.vulnerable,
+      totalCount: total('vulnerable'),
+      activeCount: s.active.vulnerable,
+    },
+    {
+      id: 'deprecated',
+      label: $t('package.dependencies.insights.deprecated'),
+      icon: 'i-lucide:octagon-alert',
+      iconColor: 'text-purple-700 dark:text-purple-500',
+      loading: vulnLoading.value,
+      unavailable: vulnUnavailable.value || (vulnPartial.value && total('deprecated') === 0),
+      urgentCount: s.urgent.deprecated,
+      nonUrgentCount: s.nonUrgent.deprecated,
+      totalCount: total('deprecated'),
+      activeCount: s.active.deprecated,
+    },
+    {
+      id: 'replacement',
+      label: $t('package.dependencies.insights.replacements_available'),
+      icon: 'i-lucide:lightbulb',
+      iconColor: 'text-amber-700 dark:text-amber-500',
+      loading: replacementLoading.value,
+      unavailable: replacementUnavailable.value,
+      urgentCount: s.urgent.replacement,
+      nonUrgentCount: s.nonUrgent.replacement,
+      totalCount: total('replacement'),
+      activeCount: s.active.replacement,
+    },
+  ]
+})
 
 function isItemInteractive(item: InsightMetric): boolean {
   return props.interactive && item.totalCount > 0
@@ -192,7 +220,13 @@ const hasDependencies = computed(() => props.sections.some(s => s.items.length >
           {{ $t('package.dependencies.insights.title') }}
         </h2>
         <TooltipApp :text="tooltipText" position="bottom">
-          <span class="i-lucide:info w-3.5 h-3.5" aria-hidden="true" />
+          <button
+            type="button"
+            class="inline-flex items-center justify-center border-0 bg-transparent p-0 appearance-none"
+            :aria-label="tooltipText"
+          >
+            <span class="i-lucide:info w-3.5 h-3.5" aria-hidden="true" />
+          </button>
         </TooltipApp>
       </div>
 
@@ -261,7 +295,15 @@ const hasDependencies = computed(() => props.sections.some(s => s.items.length >
             </span>
           </template>
           <template v-else>
-            <span class="flex text-sm items-center text-fg-subtle gap-1">
+            <span
+              v-if="item.unavailable"
+              class="flex text-sm items-center text-fg-subtle gap-1"
+              :title="$t('common.error')"
+            >
+              <span aria-hidden="true">–</span>
+              <span class="sr-only">{{ $t('common.error') }}</span>
+            </span>
+            <span v-else class="flex text-sm items-center text-fg-subtle gap-1">
               <span
                 v-if="item.totalCount === 0"
                 class="i-lucide:check w-3 h-3"

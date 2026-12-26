@@ -7,6 +7,7 @@ import { useDirectDependencyHealth } from '~/composables/npm/useDirectDependency
 const EMPTY_HEALTH: DirectDependencyHealthResult = {
   vulnerable: {},
   deprecated: {},
+  resolvedVersions: {},
 }
 
 describe('useDirectDependencyHealth', () => {
@@ -92,6 +93,10 @@ describe('useDirectDependencyHealth', () => {
           message: 'Express is deprecated',
         },
       },
+      resolvedVersions: {
+        lodash: '4.17.21',
+        express: '4.18.2',
+      },
     }
     fetchMock.mockResolvedValueOnce(mockResponse)
 
@@ -124,6 +129,7 @@ describe('useDirectDependencyHealth', () => {
         },
       },
       deprecated: {},
+      resolvedVersions: { lodash: '3.10.1' },
     }
 
     const mockResponse2: DirectDependencyHealthResult = {
@@ -135,6 +141,7 @@ describe('useDirectDependencyHealth', () => {
         },
       },
       deprecated: {},
+      resolvedVersions: { lodash: '4.17.21' },
     }
 
     fetchMock.mockResolvedValueOnce(mockResponse1).mockResolvedValueOnce(mockResponse2)
@@ -161,6 +168,7 @@ describe('useDirectDependencyHealth', () => {
     const mockResponse: DirectDependencyHealthResult = {
       vulnerable: {},
       deprecated: {},
+      resolvedVersions: {},
     }
     fetchMock.mockResolvedValueOnce(mockResponse)
 

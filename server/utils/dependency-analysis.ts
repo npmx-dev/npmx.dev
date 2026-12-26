@@ -171,9 +171,11 @@ export async function analyzeDirectDependencyHealth(
 
   const packages: PackageQueryInfo[] = []
   const deprecated: DirectDependencyHealthResult['deprecated'] = {}
+  const resolvedVersions: DirectDependencyHealthResult['resolvedVersions'] = {}
 
   for (const pkg of resolved) {
     if (!pkg) continue
+    resolvedVersions[pkg.name] = pkg.version
     packages.push({
       name: pkg.name,
       version: pkg.version,
@@ -192,12 +194,12 @@ export async function analyzeDirectDependencyHealth(
   const vulnerable: DirectDependencyHealthResult['vulnerable'] = {}
 
   if (packages.length === 0) {
-    return { vulnerable, deprecated }
+    return { vulnerable, deprecated, resolvedVersions }
   }
 
   const { vulnerableIndices } = await queryOsvBatch(packages)
   if (vulnerableIndices.length === 0) {
-    return { vulnerable, deprecated }
+    return { vulnerable, deprecated, resolvedVersions }
   }
 
   const detailResults = await mapWithConcurrency(
@@ -217,5 +219,5 @@ export async function analyzeDirectDependencyHealth(
     }
   }
 
-  return { vulnerable, deprecated }
+  return { vulnerable, deprecated, resolvedVersions }
 }

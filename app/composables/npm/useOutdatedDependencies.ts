@@ -51,21 +51,34 @@ function resolveOutdated(
   }
 }
 
+interface OutdatedLookupResult {
+  map: Record<string, OutdatedDependencyInfo>
+  failed: number
+  total: number
+}
+
 async function fetchOutdatedMap(
   deps: Record<string, DependencySpec>,
-): Promise<Record<string, OutdatedDependencyInfo>> {
+): Promise<OutdatedLookupResult> {
   const semverEntries = Object.entries(deps).filter(([, spec]) => {
     const parsed = parseDependencyVersion(spec.version)
     return parsed.range !== null
   })
-  if (semverEntries.length === 0) return {}
+  if (semverEntries.length === 0) return { map: {}, failed: 0, total: 0 }
 
   const names = Array.from(new Set(semverEntries.map(([, spec]) => spec.name)))
-  const dataList = await getVersionsBatch(names, { throw: false })
+  const dataList = await getVersionsBatch(names, { throw: false }).catch(() => null)
+  if (!dataList) return { map: {}, failed: names.length, total: names.length }
 
   const versionMap = new Map<string, PackageVersionsInfo>()
-  for (const data of dataList) {
-    if (data && !('error' in data)) versionMap.set(data.name, data)
+  let failed = 0
+  for (let i = 0; i < names.length; i++) {
+    const data = dataList[i]
+    if (!data || 'error' in data) {
+      failed++
+      continue
+    }
+    versionMap.set(names[i]!, data)
   }
 
   const results: Record<string, OutdatedDependencyInfo> = {}
@@ -78,7 +91,7 @@ async function fetchOutdatedMap(
     if (info) results[key] = info
   }
 
-  return results
+  return { map: results, failed, total: names.length }
 }
 
 /**
@@ -97,16 +110,28 @@ export function useOutdatedDependencies(
       : `outdated:${sorted.map(k => `${k}:${deps[k]!.name}@${deps[k]!.version}`).join(',')}`
   })
 
-  return useAsyncData<Record<string, OutdatedDependencyInfo>>(
+  const asyncData = useAsyncData<OutdatedLookupResult>(
     key,
     async () => {
       const deps = toValue(dependencies)
-      if (!deps || Object.keys(deps).length === 0) return {}
+      if (!deps || Object.keys(deps).length === 0) return { map: {}, failed: 0, total: 0 }
       return await fetchOutdatedMap(deps)
     },
     {
       watch: [key],
-      default: () => ({}),
+      default: () => ({ map: {}, failed: 0, total: 0 }),
     },
   )
+
+  const failedCount = computed(() => asyncData.data.value?.failed ?? 0)
+  const totalCount = computed(() => asyncData.data.value?.total ?? 0)
+
+  return {
+    ...asyncData,
+    data: computed(() => asyncData.data.value?.map ?? {}),
+    failedCount,
+    totalCount,
+    hasFailures: computed(() => failedCount.value > 0),
+    allFailed: computed(() => totalCount.value > 0 && failedCount.value === totalCount.value),
+  }
 }

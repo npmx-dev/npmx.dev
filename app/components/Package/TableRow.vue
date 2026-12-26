@@ -11,6 +11,7 @@ const props = defineProps<{
   index?: number
   filters?: StructuredFilters
   insights?: PackageDependencyInsights
+  dependencyKey?: string
   to?: RouteLocationRaw | string
 }>()
 
@@ -20,6 +21,7 @@ const emit = defineEmits<{
 
 const pkg = computed(() => props.result.package)
 const insights = computed(() => props.insights)
+const insightKey = computed(() => props.dependencyKey ?? props.result.package.name)
 
 const updatedDate = computed(() => props.result.package.date)
 const { isPackageSelected, togglePackageSelection, canSelectMore } = usePackageSelection()
@@ -67,19 +69,27 @@ const isLoadingData = computed(() => {
 
 const hasReplacement = computed(() => {
   if (insights.value) {
-    return !!unref(insights.value.replacementDeps)?.[props.result.package.name]
+    return !!unref(insights.value.replacementDeps)?.[insightKey.value]
   }
   return !!standaloneReplacementRes.data.value?.replacement
 })
 
 const effectiveVulnTree = computed(() => {
   if (insights.value) {
-    return unref(insights.value.vulnTree)
+    return undefined
   }
   return standaloneDepAnalysisRes.data.value ?? undefined
 })
 
 const packageTextColorClass = computed(() => {
+  if (insights.value) {
+    if (unref(insights.value.vulnerableDeps)?.[insightKey.value]) return 'text-red-600'
+    if (unref(insights.value.deprecatedDeps)?.[insightKey.value]) {
+      return 'text-purple-700 dark:text-purple-500'
+    }
+    if (hasReplacement.value) return 'text-amber-700 dark:text-amber-500'
+    return 'text-fg hover:text-accent-fallback'
+  }
   const dependencyName = pkg.value.name
   if (getVulnerableDepInfo(dependencyName, effectiveVulnTree.value)) return 'text-red-600'
   if (
@@ -124,6 +134,7 @@ const { selectable } = usePackageSelectionContext()
         <slot name="status-indicators" :insights="insights">
           <DependenciesStatusIndicators
             :name="pkg.name"
+            :dependency-key="props.dependencyKey"
             :deprecated="result.package.deprecated"
             :has-replacement="hasReplacement"
             :vuln-tree="effectiveVulnTree"

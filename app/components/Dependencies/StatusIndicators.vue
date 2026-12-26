@@ -6,6 +6,7 @@ import { getVulnerableDepInfo, getDeprecatedDepInfo } from '~/utils/npm/problema
 const props = defineProps<{
   name: string
   packageName?: string
+  dependencyKey?: string
   flags?: string[]
   insights?: PackageDependencyInsights
   deprecated?: boolean | string
@@ -22,6 +23,7 @@ const structuralMeta = computed<Record<string, { icon: string; text: string }>>(
 }))
 
 const realPackageName = computed(() => props.packageName || props.name)
+const dependencyKey = computed(() => props.dependencyKey || props.name)
 
 const isAliased = computed(() => !!props.packageName && props.packageName !== props.name)
 
@@ -46,9 +48,11 @@ const healthStatusAlerts = computed(() => {
     tooltipText: string
   }> = []
 
-  const effectiveVulnTree = props.insights ? unref(props.insights.vulnTree) : props.vulnTree
+  const isVulnerable = props.insights
+    ? !!unref(props.insights.vulnerableDeps)?.[dependencyKey.value]
+    : !!getVulnerableDepInfo(realPackageName.value, props.vulnTree)
 
-  if (getVulnerableDepInfo(realPackageName.value, effectiveVulnTree)) {
+  if (isVulnerable) {
     alerts.push({
       key: 'vulnerable',
       icon: 'i-lucide:shield-alert',
@@ -57,7 +61,11 @@ const healthStatusAlerts = computed(() => {
     })
   }
 
-  if (getDeprecatedDepInfo(realPackageName.value, effectiveVulnTree, props.deprecated)) {
+  const isDeprecated = props.insights
+    ? !!unref(props.insights.deprecatedDeps)?.[dependencyKey.value]
+    : !!getDeprecatedDepInfo(realPackageName.value, props.vulnTree, props.deprecated)
+
+  if (isDeprecated) {
     alerts.push({
       key: 'deprecated',
       icon: 'i-lucide:octagon-alert',
@@ -67,7 +75,7 @@ const healthStatusAlerts = computed(() => {
   }
 
   const replacementAvailable = props.insights
-    ? !!unref(props.insights.replacementDeps)?.[props.name]
+    ? !!unref(props.insights.replacementDeps)?.[dependencyKey.value]
     : !!props.hasReplacement
 
   if (replacementAvailable) {
@@ -90,9 +98,13 @@ const healthStatusAlerts = computed(() => {
       :text="$t('package.dependencies.aliased_to', { name: realPackageName })"
       class="items-center shrink-0"
     >
-      <span class="inline-flex items-center justify-center px-1.5 py-3 -my-3 cursor-help">
+      <button
+        type="button"
+        class="inline-flex items-center justify-center px-1.5 py-3 -my-3 cursor-help border-0 bg-transparent appearance-none"
+        :aria-label="$t('package.dependencies.aliased_to', { name: realPackageName })"
+      >
         <span class="i-lucide:arrow-right-left w-3.5 h-3.5 text-fg-subtle" aria-hidden="true" />
-      </span>
+      </button>
     </TooltipApp>
 
     <template v-for="attribute in flags" :key="attribute">
@@ -101,20 +113,28 @@ const healthStatusAlerts = computed(() => {
         :text="structuralMeta[attribute].text"
         class="items-center shrink-0"
       >
-        <span class="inline-flex items-center justify-center px-1.5 py-3 -my-3 cursor-help">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center px-1.5 py-3 -my-3 cursor-help border-0 bg-transparent appearance-none"
+          :aria-label="structuralMeta[attribute].text"
+        >
           <span
             :class="structuralMeta[attribute].icon"
             class="w-3.5 h-3.5 text-fg-subtle"
             aria-hidden="true"
           />
-        </span>
+        </button>
       </TooltipApp>
     </template>
 
     <TooltipApp v-if="isDataLoading" :text="$t('common.loading')" class="items-center shrink-0">
-      <span class="inline-flex items-center justify-center px-1.5 py-3 -my-3 cursor-help">
+      <button
+        type="button"
+        class="inline-flex items-center justify-center px-1.5 py-3 -my-3 cursor-help border-0 bg-transparent appearance-none"
+        :aria-label="$t('common.loading')"
+      >
         <span class="i-svg-spinners:ring-resize w-3.5 h-3.5 text-fg-subtle" aria-hidden="true" />
-      </span>
+      </button>
     </TooltipApp>
 
     <TooltipApp
@@ -123,9 +143,13 @@ const healthStatusAlerts = computed(() => {
       :text="alert.tooltipText"
       class="items-center shrink-0"
     >
-      <span class="inline-flex items-center justify-center px-1.5 py-3 -my-3 cursor-help">
+      <button
+        type="button"
+        class="inline-flex items-center justify-center px-1.5 py-3 -my-3 cursor-help border-0 bg-transparent appearance-none"
+        :aria-label="alert.tooltipText"
+      >
         <span :class="[alert.icon, alert.cssClass]" class="w-3.5 h-3.5" aria-hidden="true" />
-      </span>
+      </button>
     </TooltipApp>
   </div>
 </template>
