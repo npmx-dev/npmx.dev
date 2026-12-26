@@ -1,6 +1,7 @@
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { SEVERITY_LEVELS } from '#shared/types/dependency-analysis'
 
 interface FetchOptions {
   baseURL?: string
@@ -105,20 +106,53 @@ function stubVulnerabilities(name: string, vulnerabilities: () => Promise<unknow
   )
 }
 
+// mirrors how the server derives OSV's status: failed only when nothing usable came back
+function osvStatus(totalPackages: number, failedQueries: number, hasFindings = false) {
+  if (totalPackages > 0 && failedQueries >= totalPackages && !hasFindings) return 'failed' as const
+  return failedQueries > 0 ? ('partial' as const) : ('ok' as const)
+}
+
 function vulnerabilityResult(
   name: string,
   totalPackages: number,
   failedQueries: number,
   totalCounts = { total: 0, critical: 0, high: 0, moderate: 0, low: 0 },
 ) {
+  // displayed counts are re-derived from the findings, so build findings that match the totals
+  const vulnerabilities = SEVERITY_LEVELS.flatMap(severity =>
+    Array.from({ length: totalCounts[severity] }, (_, i) => ({
+      id: `GHSA-${severity}-${i}`,
+      summary: severity,
+      severity,
+      aliases: [],
+      url: `https://github.com/advisories/GHSA-${severity}-${i}`,
+      sources: ['osv' as const],
+    })),
+  )
   return {
     package: name,
     version: '1.0.0',
-    vulnerablePackages: [],
+    vulnerablePackages: vulnerabilities.length
+      ? [
+          {
+            name,
+            version: '1.0.0',
+            depth: 'root',
+            path: [name],
+            vulnerabilities,
+            counts: totalCounts,
+          },
+        ]
+      : [],
     deprecatedPackages: [],
+    supplyChainPackages: [],
     totalPackages,
     failedQueries,
     totalCounts,
+    sourceStatus: {
+      osv: osvStatus(totalPackages, failedQueries, vulnerabilities.length > 0),
+      socket: 'unconfigured',
+    },
   }
 }
 

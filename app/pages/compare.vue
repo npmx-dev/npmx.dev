@@ -129,15 +129,19 @@ async function exportComparisonDataAsMarkdown() {
     const data = getFacetValues(facet.id)
     mdData.push([
       label,
-      ...data.map(item =>
-        item?.type === 'date'
-          ? new Date(item.display).toLocaleDateString(locale.value, {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-            })
-          : item?.display || '',
-      ),
+      ...data.map(item => {
+        if (item?.type === 'date') {
+          return new Date(item.display).toLocaleDateString(locale.value, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          })
+        }
+        // a withheld value (e.g. no security source enabled) is only a placeholder
+        // on its own, so the copied table needs the reason the UI shows as a tooltip
+        if (item?.raw === null && item.tooltip) return `${item.display} (${item.tooltip})`
+        return item?.display || ''
+      }),
     ])
     mdData?.[index + 1]?.forEach((item, itemIndex) => {
       if (item.length > (maxLengths?.[itemIndex] || 0)) {
