@@ -47,6 +47,36 @@ describe('useDirectDependencyHealth', () => {
     expect(Object.values(secondBatch).every(v => typeof v === 'string')).toBe(true)
   })
 
+  it('records a failed request and clears the failure after a retry succeeds', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new Error('health unavailable'))
+      .mockResolvedValueOnce(EMPTY_HEALTH)
+
+    const dependencies = { pkg: { name: 'pkg', version: '^1.0.0' } }
+    const result = scope.run(() => useDirectDependencyHealth(dependencies, ['pkg']))!
+
+    await result.requestHealth('pkg')
+    expect(result.health.value.sourceStatus).toBe('failed')
+
+    await result.requestHealth('pkg')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(result.health.value.sourceStatus).toBe('ok')
+  })
+
+  it('marks the health status partial after a failure once a batch has succeeded', async () => {
+    const names = Array.from({ length: DIRECT_DEPS_HEALTH_MAX + 1 }, (_, index) => `pkg-${index}`)
+    const dependencies = Object.fromEntries(names.map(name => [name, { name, version: '^1.0.0' }]))
+    fetchMock
+      .mockResolvedValueOnce(EMPTY_HEALTH)
+      .mockRejectedValueOnce(new Error('health unavailable'))
+
+    const result = scope.run(() => useDirectDependencyHealth(dependencies, names))!
+    await result.requestHealth(names[0]!)
+    await result.requestHealth(names[DIRECT_DEPS_HEALTH_MAX]!)
+
+    expect(result.health.value.sourceStatus).toBe('partial')
+  })
+
   it('does not let a stale failed request clear current settled state', async () => {
     let rejectStaleRequest!: (reason: Error) => void
     fetchMock

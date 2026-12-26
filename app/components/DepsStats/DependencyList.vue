@@ -140,9 +140,27 @@ useIntersectionObserver(
         <h2 class="text-xs text-fg-subtle uppercase tracking-wider">
           {{ $t('deps_stats.dependencies.title') }}
         </h2>
-        <span class="font-mono text-3xs text-fg-muted">
-          {{ $t('deps_stats.dependencies.count', { count: totalCount }, totalCount) }}
-        </span>
+        <div class="flex items-center gap-1.5">
+          <TooltipApp
+            v-if="health.sourceStatus !== 'ok'"
+            :text="$t('package.vulnerabilities.scan_failed')"
+            class="items-center shrink-0"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center justify-center p-1 -m-1 border-0 bg-transparent appearance-none cursor-help"
+              :aria-label="$t('package.vulnerabilities.scan_failed')"
+            >
+              <span
+                class="i-lucide:circle-alert w-3.5 h-3.5 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
+            </button>
+          </TooltipApp>
+          <span class="font-mono text-3xs text-fg-muted">
+            {{ $t('deps_stats.dependencies.count', { count: totalCount }, totalCount) }}
+          </span>
+        </div>
       </div>
       <label class="block">
         <span class="sr-only">{{ $t('deps_stats.dependencies.filter_label') }}</span>

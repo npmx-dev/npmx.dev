@@ -23,13 +23,24 @@ export function useDirectDependencyHealth(
   const health = shallowRef<DirectDependencyHealthResult>(EMPTY_HEALTH)
 
   const settled = new Set<string>()
+  const failed = new Set<string>()
+  let serverStatus: DirectDependencyHealthResult['sourceStatus'] = 'ok'
+  let hasSuccessfulResponse = false
   let generation = 0
+
+  function getSourceStatus(failedKeys: Set<string>): DirectDependencyHealthResult['sourceStatus'] {
+    const failureStatus = hasSuccessfulResponse ? 'partial' : 'failed'
+    return combineSourceStatuses([serverStatus, failedKeys.size > 0 ? failureStatus : 'ok'])
+  }
 
   watch(
     () => toValue(dependencies),
     () => {
       generation++
       settled.clear()
+      failed.clear()
+      serverStatus = 'ok'
+      hasSuccessfulResponse = false
       health.value = EMPTY_HEALTH
     },
     { immediate: true },
@@ -85,10 +96,9 @@ export function useDirectDependencyHealth(
       const newVulnerable = { ...health.value.vulnerable }
       const newDeprecated = { ...health.value.deprecated }
       const newResolvedVersions = { ...health.value.resolvedVersions }
-      const newSourceStatus = combineSourceStatuses([
-        health.value.sourceStatus,
-        result.sourceStatus ?? 'ok',
-      ])
+      serverStatus = combineSourceStatuses([serverStatus, result.sourceStatus ?? 'ok'])
+      hasSuccessfulResponse = true
+      for (const candidateKey of batchKeys) failed.delete(candidateKey)
       const unsupported = new Set(result.unsupported ?? [])
       const newUnsupported = new Set(health.value.unsupported)
 
@@ -121,12 +131,16 @@ export function useDirectDependencyHealth(
         vulnerable: newVulnerable,
         deprecated: newDeprecated,
         resolvedVersions: newResolvedVersions,
-        sourceStatus: newSourceStatus,
+        sourceStatus: getSourceStatus(failed),
         unsupported: [...newUnsupported],
       }
     } catch {
       if (currentGeneration === generation) {
-        for (const candidateKey of batchKeys) settled.delete(candidateKey)
+        for (const candidateKey of batchKeys) {
+          settled.delete(candidateKey)
+          failed.add(candidateKey)
+        }
+        health.value = { ...health.value, sourceStatus: getSourceStatus(failed) }
       }
     }
   }
