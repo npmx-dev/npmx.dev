@@ -3,6 +3,8 @@ import { pageDecorator } from '../../../../.storybook/decorators'
 import {
   mockCollectionHandle,
   mockCollectionHandler,
+  mockCollectionFollowHandlers,
+  mockCollectionLikeHandlers,
   mockCollectionRkey,
   mockPackageCardsHandler,
 } from '../../../storybook/mocks/handlers/collections'
@@ -17,7 +19,13 @@ const meta = {
     `/collections/${mockCollectionHandle}/${mockCollectionRkey}`,
   ),
   beforeEach({ msw }) {
-    msw.use(mockCollectionHandler, mockPackageCardsHandler, mockAuthSessionHandler())
+    msw.use(
+      mockCollectionHandler,
+      mockPackageCardsHandler,
+      ...mockCollectionLikeHandlers,
+      ...mockCollectionFollowHandlers,
+      mockAuthSessionHandler(),
+    )
   },
   parameters: { layout: 'fullscreen' },
   decorators: [pageDecorator],
