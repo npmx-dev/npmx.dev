@@ -27,6 +27,7 @@ const _endpointCheck: AssertEndpointsImplemented<
   | 'GET /org/:org/teams'
   | 'GET /team/:scopeTeam/users'
   | 'GET /package/:pkg/collaborators'
+  | 'GET /package/:pkg/trust'
   | 'GET /user/packages'
   | 'GET /user/orgs'
 > = true
@@ -49,6 +50,13 @@ import {
   accessGrant,
   accessRevoke,
   accessListCollaborators,
+  trustGithub,
+  trustGitlab,
+  trustCircleci,
+  trustList,
+  trustRevoke,
+  parseTrustedPublishers,
+  parseTrustedPublishersText,
   ownerAdd,
   ownerRemove,
   packageInit,
@@ -648,6 +656,63 @@ export function createConnectorApp(expectedToken: string): H3 {
     }
   })
 
+  app.get('/package/:pkg/trust', async event => {
+    const auth = event.req.headers.get('authorization')
+    if (!validateToken(auth)) {
+      throw new HTTPError({ statusCode: 401, message: 'Unauthorized' })
+    }
+
+    const pkgRaw = event.context.params?.pkg
+    if (!pkgRaw) {
+      throw new HTTPError({ statusCode: 400, message: 'Package name required' })
+    }
+
+    const decodedPkg = decodeURIComponent(pkgRaw)
+
+    const pkgValidation = safeParse(PackageNameSchema, decodedPkg)
+    if (!pkgValidation.success) {
+      throw new HTTPError({ statusCode: 400, message: pkgValidation.error })
+    }
+
+    const url = new URL(event.req.url)
+    const interactiveParam = url.searchParams.get('interactive')
+    const interactive = interactiveParam === '1' || interactiveParam === 'true'
+
+    const result = await trustList(
+      pkgValidation.data,
+      interactive ? { interactive: true, openUrls: true, silent: true, json: false } : undefined,
+    )
+
+    if (result.exitCode !== 0) {
+      if (result.requiresOtp || result.authFailure) {
+        return {
+          success: false,
+          error: 'Authentication required',
+          authRequired: true,
+        } as ApiResponse
+      }
+      return {
+        success: false,
+        error: result.stderr || 'Failed to list trusted publishers',
+      } as ApiResponse
+    }
+
+    try {
+      const publishers = interactive
+        ? parseTrustedPublishersText(result.stdout)
+        : parseTrustedPublishers(result.stdout)
+      return {
+        success: true,
+        data: publishers,
+      } satisfies ApiResponse<ConnectorEndpoints['GET /package/:pkg/trust']['data']>
+    } catch {
+      return {
+        success: false,
+        error: 'Failed to parse trusted publishers',
+      } as ApiResponse
+    }
+  })
+
   // User-specific endpoints
 
   app.get('/user/packages', async event => {
@@ -809,6 +874,50 @@ async function executeOperation(
       break
     case 'package:init':
       result = await packageInit(params.name, params.author, execOptions)
+      break
+    case 'trust:github':
+      result = await trustGithub(
+        params.pkg,
+        {
+          repository: params.repository,
+          file: params.file,
+          environment: params.environment,
+          allowPublish: params.allowPublish === 'true',
+          allowStagePublish: params.allowStagePublish === 'true',
+        },
+        execOptions,
+      )
+      break
+    case 'trust:gitlab':
+      result = await trustGitlab(
+        params.pkg,
+        {
+          project: params.project,
+          file: params.file,
+          environment: params.environment,
+          allowPublish: params.allowPublish === 'true',
+          allowStagePublish: params.allowStagePublish === 'true',
+        },
+        execOptions,
+      )
+      break
+    case 'trust:circleci':
+      result = await trustCircleci(
+        params.pkg,
+        {
+          orgId: params.orgId,
+          projectId: params.projectId,
+          pipelineDefinitionId: params.pipelineDefinitionId,
+          vcsOrigin: params.vcsOrigin,
+          contextIds: params.contextIds,
+          allowPublish: params.allowPublish === 'true',
+          allowStagePublish: params.allowStagePublish === 'true',
+        },
+        execOptions,
+      )
+      break
+    case 'trust:revoke':
+      result = await trustRevoke(params.pkg, params.id, execOptions)
       break
     default:
       return {

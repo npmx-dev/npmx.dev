@@ -1,4 +1,4 @@
-import type { PendingOperation, OperationStatus, OperationType } from '#cli/types'
+import type { PendingOperation, OperationStatus, OperationType, TrustedPublisher } from '#cli/types'
 import { $fetch } from 'ofetch'
 
 export interface NewOperation {
@@ -14,6 +14,7 @@ interface ApiResponse<T = unknown> {
   success: boolean
   data?: T
   error?: string
+  authRequired?: boolean
 }
 
 export interface ConnectorState {
@@ -56,6 +57,7 @@ interface StateResponse {
 const STORAGE_KEY = 'npmx-connector'
 const DEFAULT_PORT = 31415
 const CONNECT_TIMEOUT_MS = 30000
+const INTERACTIVE_TIMEOUT_MS = 120000
 
 export const useConnector = createSharedComposable(function useConnector() {
   const { settings } = useSettings()
@@ -203,7 +205,11 @@ export const useConnector = createSharedComposable(function useConnector() {
 
   async function connectorFetch<T>(
     path: string,
-    options: { method?: 'GET' | 'POST' | 'DELETE'; body?: Record<string, unknown> } = {},
+    options: {
+      method?: 'GET' | 'POST' | 'DELETE'
+      body?: Record<string, unknown>
+      timeout?: number
+    } = {},
   ): Promise<T | null> {
     if (!config.value) return null
 
@@ -214,7 +220,7 @@ export const useConnector = createSharedComposable(function useConnector() {
           Authorization: `Bearer ${config.value.token}`,
         },
         body: options.body,
-        timeout: 30000,
+        timeout: options.timeout ?? CONNECT_TIMEOUT_MS,
       })
       return response as T
     } catch (err) {
@@ -311,6 +317,7 @@ export const useConnector = createSharedComposable(function useConnector() {
       ApiResponse<{ results: unknown[]; otpRequired?: boolean }>
     >('/execute', {
       method: 'POST',
+      timeout: otp ? CONNECT_TIMEOUT_MS : INTERACTIVE_TIMEOUT_MS,
       body: {
         otp,
         interactive: !otp,
@@ -326,6 +333,7 @@ export const useConnector = createSharedComposable(function useConnector() {
         otpRequired: response.data?.otpRequired,
       }
     }
+    await refreshState()
     return { success: false }
   }
 
@@ -361,6 +369,35 @@ export const useConnector = createSharedComposable(function useConnector() {
       `/package/${encodeURIComponent(pkg)}/collaborators`,
     )
     return response?.success ? (response.data ?? null) : null
+  }
+
+  async function listPackageTrustedPublishers(
+    pkg: string,
+    options: { interactive?: boolean } = {},
+  ): Promise<{ publishers: TrustedPublisher[]; authRequired: boolean; error: string | null }> {
+    const query = options.interactive ? '?interactive=1' : ''
+    const response = await connectorFetch<ApiResponse<TrustedPublisher[]>>(
+      `/package/${encodeURIComponent(pkg)}/trust${query}`,
+      options.interactive ? { timeout: INTERACTIVE_TIMEOUT_MS } : {},
+    )
+
+    if (!response) {
+      return {
+        publishers: [],
+        authRequired: false,
+        error: config.value ? (state.value.error ?? 'Failed to list trusted publishers') : null,
+      }
+    }
+
+    if (response.success) {
+      return { publishers: response.data ?? [], authRequired: false, error: null }
+    }
+
+    return {
+      publishers: [],
+      authRequired: !!response.authRequired,
+      error: response.error ?? 'Failed to list trusted publishers',
+    }
   }
 
   async function listUserPackages(): Promise<Record<string, 'read-write' | 'read-only'> | null> {
@@ -456,6 +493,7 @@ export const useConnector = createSharedComposable(function useConnector() {
     listOrgTeams,
     listTeamUsers,
     listPackageCollaborators,
+    listPackageTrustedPublishers,
     listUserPackages,
     listUserOrgs,
   }

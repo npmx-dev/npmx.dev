@@ -10,6 +10,7 @@ import type {
   ApiResponse,
   ConnectorEndpoints,
   AssertEndpointsImplemented,
+  TrustedPublisher,
 } from './types.ts'
 import { H3, HTTPError, handleCors, type H3Event } from 'h3-next'
 import { serve, type Server } from 'srvx'
@@ -31,6 +32,7 @@ const _endpointCheck: AssertEndpointsImplemented<
   | 'GET /org/:org/teams'
   | 'GET /team/:scopeTeam/users'
   | 'GET /package/:pkg/collaborators'
+  | 'GET /package/:pkg/trust'
   | 'GET /user/packages'
   | 'GET /user/orgs'
 > = true
@@ -328,6 +330,20 @@ function createMockConnectorApp(stateManager: MockConnectorStateManager) {
     >
   })
 
+  app.get('/package/:pkg/trust', (event: H3Event) => {
+    requireAuth(event)
+
+    const pkg = event.context.params?.pkg
+    if (!pkg) {
+      throw new HTTPError({ statusCode: 400, message: 'Missing package parameter' })
+    }
+
+    const trustConfigs = stateManager.getTrustConfigs(decodeURIComponent(pkg))
+    return { success: true, data: trustConfigs ?? [] } satisfies ApiResponse<
+      ConnectorEndpoints['GET /package/:pkg/trust']['data']
+    >
+  })
+
   // GET /user/packages
   app.get('/user/packages', (event: H3Event) => {
     requireAuth(event)
@@ -415,6 +431,19 @@ function createMockConnectorApp(stateManager: MockConnectorStateManager) {
       collaborators: body.collaborators ?? {},
     })
 
+    return { success: true }
+  })
+
+  app.post('/__test__/trust', async (event: H3Event) => {
+    const body = (await event.req.json()) as {
+      package?: string
+      configs?: TrustedPublisher[]
+    }
+    if (!body?.package) {
+      throw new HTTPError({ statusCode: 400, message: 'Missing package parameter' })
+    }
+
+    stateManager.setTrustData(body.package, body.configs ?? [])
     return { success: true }
   })
 

@@ -3,6 +3,7 @@
  * (which includes external API mocking) with connector-specific helpers.
  */
 
+import type { TrustedPublisher } from '../../../cli/src/types.ts'
 import { test as base } from '../test-utils.ts'
 import { DEFAULT_MOCK_CONFIG } from './mock-connector.ts'
 
@@ -81,6 +82,10 @@ export class MockConnectorClient {
     data: { collaborators?: Record<string, 'read-only' | 'read-write'> },
   ): Promise<void> {
     await this.testEndpoint('/__test__/package', { package: pkg, ...data })
+  }
+
+  async setTrustData(pkg: string, configs: TrustedPublisher[]): Promise<void> {
+    await this.testEndpoint('/__test__/trust', { package: pkg, configs })
   }
 
   async addOperation(operation: {

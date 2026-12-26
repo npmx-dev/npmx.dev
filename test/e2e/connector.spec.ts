@@ -358,6 +358,50 @@ test.describe('Package Access Controls', () => {
   })
 })
 
+test.describe('Trusted Publishing', () => {
+  test.beforeEach(async ({ mockConnector }) => {
+    await mockConnector.setTrustData('@nuxt/kit', [
+      {
+        id: 'trust-1',
+        type: 'github',
+        repository: 'nuxt/nuxt',
+        file: 'release.yml',
+        environment: 'npm',
+        permissions: ['createPackage', 'createStagedPackage'],
+      },
+    ])
+  })
+
+  test('shows trusted publishers and creates a revoke operation', async ({
+    page,
+    gotoConnected,
+    mockConnector,
+  }) => {
+    await gotoConnected('/')
+    await expectConnected(page)
+    await page.goto('/package/@nuxt/kit')
+    await expect(page.locator('h1')).toContainText('kit', { timeout: 30_000 })
+
+    const section = page.locator('section:has(#trusted-publishing-heading)')
+    await expect(section).toBeVisible({ timeout: 15_000 })
+
+    const list = section.getByRole('list', { name: /trusted publishers/i })
+    await expect(list).toContainText('nuxt/nuxt')
+    await expect(list).toContainText('release.yml')
+    await expect(list).toContainText('publish')
+
+    await Promise.all([
+      page.waitForResponse(resp => resp.url().includes('/operations') && resp.ok()),
+      section.getByRole('button', { name: /revoke nuxt\/nuxt/i }).click(),
+    ])
+
+    const operations = await mockConnector.getOperations()
+    expect(operations).toHaveLength(1)
+    expect(operations[0]?.type).toBe('trust:revoke')
+    expect(operations[0]?.params).toEqual({ pkg: '@nuxt/kit', id: 'trust-1' })
+  })
+})
+
 test.describe('Operations Queue', () => {
   test('shows operations in connector modal', async ({ page, gotoConnected, mockConnector }) => {
     await mockConnector.addOperation({
