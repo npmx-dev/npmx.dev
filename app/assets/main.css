@@ -411,3 +411,180 @@ html:has(dialog:modal) {
 .vue-ui-pen-and-paper-group-actions {
   background-color: transparent !important;
 }
+
+/* Registered so the brand theme easter egg can fade between palettes */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --bg-subtle {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --bg-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --bg-elevated {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --fg-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --fg-subtle {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --border {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --border-subtle {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --border-hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --border-elevated {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --accent-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --syntax-fn {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --syntax-str {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --syntax-kw {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --syntax-comment {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --brand-1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --brand-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --brand-3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+:root[data-brand-fade] {
+  transition-property:
+    --bg, --bg-subtle, --bg-muted, --bg-elevated, --fg, --fg-muted, --fg-subtle, --border,
+    --border-subtle, --border-hover, --border-elevated, --accent, --accent-muted, --syntax-fn,
+    --syntax-str, --syntax-kw, --syntax-comment, --brand-1, --brand-2, --brand-3;
+  transition-duration: 0.6s;
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-brand-fade] {
+    transition: none;
+  }
+}
+
+/* Brand light falling across the top of themed pages, above the content so no surface can cut it */
+:root {
+  --brand-glow: 16%;
+}
+
+:root[data-theme='light'] {
+  --brand-glow: 12%;
+}
+
+html:is([data-brand], [data-brand-fade])::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: 75vh;
+  z-index: 60;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--brand-1), var(--brand-2), var(--brand-3)) top / 100% 2px no-repeat,
+    radial-gradient(
+      55% 65% at 8% 0,
+      color-mix(in oklch, var(--brand-1) var(--brand-glow), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 60% at 92% 0,
+      color-mix(in oklch, var(--brand-2) var(--brand-glow), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 45% at 50% 0,
+      color-mix(in oklch, var(--brand-3) var(--brand-glow), transparent),
+      transparent 70%
+    );
+}
+
+@media print, (forced-colors: active) {
+  html::after {
+    display: none;
+  }
+}

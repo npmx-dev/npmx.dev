@@ -213,6 +213,15 @@ defineOgImage(
             <!-- Divider -->
             <div class="border-t border-border my-4" />
 
+            <!-- Brand themes toggle -->
+            <SettingsToggle
+              :label="$t('settings.brand_themes')"
+              :description="$t('settings.brand_themes_description')"
+              v-model="settings.brandThemes"
+            />
+
+            <div class="border-t border-border my-4" />
+
             <!-- Code ligatures toggle -->
             <SettingsToggle
               :label="$t('settings.enable_code_ligatures')"
