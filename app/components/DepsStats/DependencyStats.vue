@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
 
 defineProps<{
   dependency: PackageJsonDependency | null

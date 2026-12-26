@@ -205,6 +205,22 @@ export interface VulnerabilityTreeResult {
   totalCounts: VulnerabilityCounts
 }
 
+interface DependencyTreePackage {
+  name: string
+  version: string
+  /** Unpacked size in bytes (0 when the registry does not report it) */
+  size: number
+  /** `name@version` of every resolved direct dependency; may form cycles */
+  dependencies: string[]
+}
+
+/**
+ * Dependency tree analysis including every resolved package, starting with the root
+ */
+export interface DependencyTreeResult extends VulnerabilityTreeResult {
+  packages: DependencyTreePackage[]
+}
+
 /**
  * Vulnerability info for a direct dependency (no tree depth/path)
  */
@@ -229,4 +245,19 @@ export interface DirectDeprecatedDependency {
 export interface DirectDependencyHealthResult {
   vulnerable: Record<string, DirectVulnerableDependency>
   deprecated: Record<string, DirectDeprecatedDependency>
+}
+
+export interface PackageHealth {
+  name: string
+  version: string
+  /** Unpacked size in bytes (0 when the registry does not report it) */
+  size: number
+  deprecated: string | null
+  vulnerabilities: VulnerabilitySummary[]
+}
+
+export interface PackagesHealthResult {
+  packages: PackageHealth[]
+  /** Number of packages that could not be checked (OSV query failed, invalid name or version) */
+  failedQueries: number
 }

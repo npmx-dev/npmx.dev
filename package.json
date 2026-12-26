@@ -87,6 +87,7 @@
     "@vueuse/router": "^15.0.0",
     "@vueuse/shared": "15.1.0",
     "algoliasearch": "5.68.0",
+    "confbox": "0.3.2",
     "defu": "6.1.7",
     "diff": "^9.0.0",
     "fast-npm-meta": "2.2.0",

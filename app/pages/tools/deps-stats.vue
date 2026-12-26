@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
 import { useRouteQuery } from '@vueuse/router'
 
 definePageMeta({
@@ -56,28 +56,15 @@ defineOgImage(
 
 <template>
   <main class="container w-full pt-6">
-    <div class="flex items-center gap-2 min-w-0">
-      <NuxtLink
-        :to="{ name: 'tools' }"
-        class="text-lg font-medium hover:text-fg-muted transition-colors shrink-0"
-      >
-        {{ $t('tools.title') }}
-      </NuxtLink>
-      <span class="text-fg-subtle shrink-0">/</span>
-      <h1 class="text-sm text-fg-muted shrink-0">{{ $t('deps_stats.title') }}</h1>
-    </div>
+    <ToolsHeader :title="$t('deps_stats.title')" />
 
-    <section class="mt-4" aria-labelledby="upload-heading">
-      <h2 id="upload-heading" class="text-xs text-fg-subtle uppercase tracking-wider mb-3 sr-only">
-        {{ $t('deps_stats.upload.section') }}
-      </h2>
-      <DepsStatsPackageJsonUpload
-        :file-name="fileName"
-        :error="parseError"
-        @parsed="handleParsed"
-        @clear="handleClear"
-      />
-    </section>
+    <DepsStatsPackageJsonUpload
+      class="mt-4"
+      :file-name="fileName"
+      :error="parseError"
+      @parsed="handleParsed"
+      @clear="handleClear"
+    />
 
     <section v-if="hasParsedFile" class="flex-1 min-h-0 flex flex-col mt-4">
       <div

@@ -12,6 +12,12 @@ const tools = computed(() => [
     description: t('tools.deps_stats.description'),
     to: { name: 'tools-deps-stats' } as const,
   },
+  {
+    id: 'deps-tree',
+    name: t('tools.deps_tree.name'),
+    description: t('tools.deps_tree.description'),
+    to: { name: 'tools-deps-tree' } as const,
+  },
 ])
 
 useSeoMeta({

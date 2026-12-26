@@ -3,7 +3,7 @@ import type {
   DirectDeprecatedDependency,
   DirectVulnerableDependency,
 } from '#shared/types/dependency-analysis'
-import type { DependencyCategory, PackageJsonDependency } from '~/utils/parse-package-json-deps'
+import type { DependencyCategory, PackageJsonDependency } from '~/utils/tools/package-json'
 import { SEVERITY_TEXT_COLORS, getHighestSeverity } from '#shared/utils/severity'
 import { getOutdatedTooltip, getVersionClass } from '~/utils/npm/outdated-dependencies'
 import { packageRoute } from '~/utils/router'
@@ -41,7 +41,7 @@ const registryDeps = computed(() => {
   const map: Record<string, string> = {}
   for (const dep of props.dependencies) {
     if (dep.nonRegistry) continue
-    map[dep.packageName] = dep.range
+    map[dep.packageName] = dep.version || dep.range
   }
   return map
 })
@@ -95,7 +95,7 @@ function getDepVersionTooltip(dep: PackageJsonDependency) {
   const outdated = outdatedDeps.value[dep.packageName]
   if (outdated) return getOutdatedTooltip(outdated, t)
   if (replacementDeps.value[dep.packageName]) return t('package.dependencies.has_replacement')
-  return dep.range
+  return dep.version || dep.range
 }
 
 function getDepVersionClass(dep: PackageJsonDependency) {
@@ -256,7 +256,7 @@ useIntersectionObserver(
                   :class="getDepVersionClass(dep)"
                   :title="getDepVersionTooltip(dep)"
                 >
-                  {{ dep.range }}
+                  {{ dep.version || dep.range }}
                 </span>
                 <span v-if="outdatedDeps[dep.packageName]" class="sr-only">
                   ({{ getOutdatedTooltip(outdatedDeps[dep.packageName]!, $t) }})
