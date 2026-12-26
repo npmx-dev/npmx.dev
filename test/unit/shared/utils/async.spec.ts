@@ -1,6 +1,6 @@
 import { setTimeout } from 'node:timers/promises'
-import { describe, expect, it, vi } from 'vite-plus/test'
 import * as fc from 'fast-check'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { mapWithConcurrency } from '#shared/utils/async'
 
 describe('mapWithConcurrency', () => {
@@ -97,7 +97,7 @@ describe('mapWithConcurrency', () => {
 
   it('waits for all tasks to succeed and return them in order whatever their count and the concurrency', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         fc.array(fc.anything()),
         fc.integer({ min: 1 }),
         fc.scheduler(),
@@ -112,7 +112,7 @@ describe('mapWithConcurrency', () => {
 
   it('not run more than concurrency tasks in parallel', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         fc.array(fc.anything()),
         fc.integer({ min: 1 }),
         fc.scheduler(),

@@ -1,3 +1,6 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { normalizeLicense } from '#shared/utils/npm'
 
 interface LicenseChangeRecord {
@@ -5,7 +8,7 @@ interface LicenseChangeRecord {
   to: string
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     // 1. Extract the package name from the catch-all parameter
     const packageName = getRouterParam(event, 'pkg')
@@ -70,6 +73,7 @@ export default defineCachedEventHandler(
     // 5. Cache Configuration
     maxAge: 60 * 60, // time in seconds
     swr: true,
+    allowQuery: ['version'],
     getKey: event => {
       const pkg = getRouterParam(event, 'pkg') ?? ''
       const query = getQuery(event)

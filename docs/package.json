@@ -19,11 +19,11 @@
     "preview": "nuxt preview"
   },
   "dependencies": {
-    "@nuxt/ui": "4.13.1",
-    "@nuxtjs/mdc": "0.23.4",
+    "@nuxt/ui": "4.13.3",
+    "@nuxtjs/mdc": "0.23.7",
     "better-sqlite3": "13.2.0",
     "docus": "5.15.1",
-    "nuxt": "4.7.0",
+    "nuxt": "5.0.0-alpha.0",
     "tailwindcss": "4.3.5"
   }
 }

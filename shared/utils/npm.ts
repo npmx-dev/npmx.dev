@@ -1,8 +1,7 @@
-import { getLatestVersion } from 'fast-npm-meta'
-import { createError } from 'h3'
-import validatePackageName from 'validate-npm-package-name'
-import { isValid } from 'verkit'
 import type { PackumentLicense } from '#shared/types/npm-registry'
+import { getLatestVersion } from 'fast-npm-meta'
+import validatePackageName from 'validate-npm-package-name'
+import { compare, isPrerelease, isStable, isValid, tryParse } from 'verkit'
 
 /**
  * Encode package name for URL usage.
@@ -33,19 +32,16 @@ export async function fetchLatestVersion(name: string): Promise<string | null> {
 }
 
 /**
- * Validate an npm package name and throw an HTTP error if invalid.
+ * Validate an npm package name and return an error message if invalid, or `null` if valid.
  * Uses validate-npm-package-name to check against npm naming rules.
  */
-export function assertValidPackageName(name: string): void {
+export function getInvalidPackageNameError(name: string): string | null {
   const result = validatePackageName(name)
   if (!result.validForNewPackages && !result.validForOldPackages) {
     const errors = [...(result.errors ?? []), ...(result.warnings ?? [])]
-    throw createError({
-      // TODO: throwing 404 rather than 400 as it's cacheable
-      statusCode: 404,
-      message: `Invalid package name: ${errors[0] ?? 'unknown error'}`,
-    })
+    return `Invalid package name: ${errors[0] ?? 'unknown error'}`
   }
+  return null
 }
 
 /**
@@ -55,6 +51,54 @@ export function assertValidPackageName(name: string): void {
  */
 export function isExactVersion(version: string): boolean {
   return isValid(version)
+}
+
+/**
+ * Find the version whose install size should be used as a baseline for
+ * `resolvedVersion`. Stable versions compare to the previous stable version in
+ * semver order; prereleases compare to the previous prerelease of the same
+ * version, falling back to the previous stable version.
+ */
+export function getInstallSizeComparisonVersion(
+  versionKeys: Iterable<string>,
+  resolvedVersion: string,
+): string | null {
+  const versions = [...versionKeys].filter(v => tryParse(v))
+
+  if (isPrerelease(resolvedVersion)) {
+    const current = tryParse(resolvedVersion)
+    if (!current) return null
+
+    const previousPrerelease = versions
+      .filter(v => {
+        const parsed = tryParse(v)
+        return (
+          isPrerelease(v) &&
+          compare(v, resolvedVersion) < 0 &&
+          parsed?.major === current.major &&
+          parsed.minor === current.minor &&
+          parsed.patch === current.patch
+        )
+      })
+      .sort(compare)
+      .at(-1)
+    if (previousPrerelease) return previousPrerelease
+
+    return (
+      versions
+        .filter(v => isStable(v) && compare(v, resolvedVersion) < 0)
+        .sort(compare)
+        .at(-1) ?? null
+    )
+  }
+
+  const stableVersions = versions.filter(v => isStable(v)).sort(compare)
+  const currentIdx = stableVersions.indexOf(resolvedVersion)
+  // Don't compare the second version against the first as the first
+  // has no baseline so a large size difference is expected
+  if (currentIdx <= 1) return null
+
+  return stableVersions[currentIdx - 1]!
 }
 
 /** Parsed result of an npm dependency version value */

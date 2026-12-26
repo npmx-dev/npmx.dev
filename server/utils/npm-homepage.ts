@@ -1,11 +1,13 @@
-import type { H3Event } from 'h3'
-import * as v from 'valibot'
+import type { RequestEvent } from 'nuxt/server'
 import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
+import { useRuntimeConfig } from 'nuxt/server'
+import * as v from 'valibot'
 import { isAllowedImageUrl, toProxiedImageUrl } from '#server/utils/image-proxy'
 import { fetchNpmPackage } from '#server/utils/npm'
 import { CACHE_MAX_AGE_ONE_DAY, MICROLINK_API } from '#shared/utils/constants'
 
 const MICROLINK_FETCH_TIMEOUT_MS = 1500
+const MAX_DATA_ICON_LENGTH = 16 * 1024
 
 const MicrolinkAssetSchema = v.object({
   url: v.string(),
@@ -17,8 +19,17 @@ const MicrolinkResponseSchema = v.object({
   data: v.object({
     image: v.optional(v.nullable(MicrolinkAssetSchema)),
     logo: v.optional(v.nullable(MicrolinkAssetSchema)),
+    icon: v.optional(v.nullable(v.string())),
+    touchIcon: v.optional(v.nullable(v.string())),
   }),
 })
+
+type MicrolinkAsset = v.InferOutput<typeof MicrolinkAssetSchema>
+
+const MICROLINK_ICON_RULES = {
+  icon: 'link[rel~="icon"]',
+  touchIcon: 'link[rel~="apple-touch-icon"]',
+}
 
 export type HomepageMetadata = {
   homepageUrl: string | null
@@ -42,15 +53,33 @@ export function emptyHomepageMetadata(homepageUrl: string | null = null): Homepa
   }
 }
 
-function getDisplayImageUrl(event: H3Event, url: string): string | null {
+function getDisplayImageUrl(url: string): string | null {
   if (!isAllowedImageUrl(url)) return null
 
-  const imageProxySecret = useRuntimeConfig(event).imageProxySecret
+  const imageProxySecret = useRuntimeConfig().imageProxySecret
   return imageProxySecret ? toProxiedImageUrl(url, imageProxySecret) : url
 }
 
+function getDisplayIconUrl(url: string): string | null {
+  if (url.startsWith('data:image/')) return url.length <= MAX_DATA_ICON_LENGTH ? url : null
+  return getDisplayImageUrl(url)
+}
+
+function getDisplayLogo(
+  data: v.InferOutput<typeof MicrolinkResponseSchema>['data'],
+): MicrolinkAsset | null {
+  // Microlink's logo guess can pick any image on the page, so prefer the declared icons
+  for (const icon of [data.icon, data.touchIcon]) {
+    const url = icon ? getDisplayIconUrl(icon) : null
+    if (url) return { url }
+  }
+
+  const url = data.logo ? getDisplayImageUrl(data.logo.url) : null
+  return url ? { ...data.logo, url } : null
+}
+
 export async function getHomepageMetadata(
-  event: H3Event,
+  event: RequestEvent,
   homepageUrl: string | null | undefined,
 ): Promise<HomepageMetadata> {
   if (!homepageUrl) return emptyHomepageMetadata()
@@ -61,6 +90,11 @@ export async function getHomepageMetadata(
   try {
     const url = new URL(MICROLINK_API)
     url.searchParams.set('url', homepageUrl)
+    for (const [name, selector] of Object.entries(MICROLINK_ICON_RULES)) {
+      url.searchParams.set(`data.${name}.selector`, selector)
+      url.searchParams.set(`data.${name}.attr`, 'href')
+      url.searchParams.set(`data.${name}.type`, 'url')
+    }
 
     // Microlink's free tier is limited to 50 requests/day, so keep this cached
     // aggressively. Homepage previews/logos rarely change, and stale media here
@@ -81,14 +115,14 @@ export async function getHomepageMetadata(
     if (!parsedResponse.success) return emptyHomepageMetadata(homepageUrl)
 
     const image = parsedResponse.output.data.image
-    const logo = parsedResponse.output.data.logo
+    const logo = getDisplayLogo(parsedResponse.output.data)
 
     return {
       homepageUrl,
-      homepagePreviewUrl: image ? getDisplayImageUrl(event, image.url) : null,
+      homepagePreviewUrl: image ? getDisplayImageUrl(image.url) : null,
       homepagePreviewWidth: image?.width ?? null,
       homepagePreviewHeight: image?.height ?? null,
-      homepageLogoUrl: logo ? getDisplayImageUrl(event, logo.url) : null,
+      homepageLogoUrl: logo?.url ?? null,
       homepageLogoWidth: logo?.width ?? null,
       homepageLogoHeight: logo?.height ?? null,
     }
@@ -98,7 +132,7 @@ export async function getHomepageMetadata(
 }
 
 export async function getPackageHomepageMetadata(
-  event: H3Event,
+  event: RequestEvent,
   packageName: string,
 ): Promise<HomepageMetadata> {
   try {

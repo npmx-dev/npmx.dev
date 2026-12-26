@@ -1,7 +1,7 @@
 import type { UrlTarget } from 'forges'
 import type { ProviderId, RepoRef } from '~~/shared/utils/git-providers'
-import { forgeWeb, toForgeRepoRef } from '~~/shared/utils/forges'
 import type { MarkdownRepoInfo } from './markdown'
+import { forgeWeb, toForgeRepoRef } from '~~/shared/utils/forges'
 
 type AccountSyntax = Pick<MarkdownRepoInfo, 'accountChar' | 'keepAccountChar'>
 

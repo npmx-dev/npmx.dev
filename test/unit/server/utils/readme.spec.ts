@@ -1,6 +1,13 @@
 import type { RepositoryInfo } from '#shared/utils/git-providers'
 import { describe, expect, it, vi, beforeAll } from 'vite-plus/test'
 
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useRuntimeConfig: vi.fn().mockReturnValue({
+    imageProxySecret: 'test-secret-for-readme-tests',
+  }),
+}))
+
 // Mock the global Nuxt auto-imports before importing the module
 beforeAll(() => {
   vi.stubGlobal(
@@ -8,12 +15,6 @@ beforeAll(() => {
     vi.fn().mockResolvedValue({
       getLoadedLanguages: () => [],
       codeToHtml: (code: string) => `<pre><code>${code}</code></pre>`,
-    }),
-  )
-  vi.stubGlobal(
-    'useRuntimeConfig',
-    vi.fn().mockReturnValue({
-      imageProxySecret: 'test-secret-for-readme-tests',
     }),
   )
 })
@@ -852,6 +853,13 @@ describe('HTML output', () => {
     expect(result.html).toContain('target="_blank"')
     expect(result.html).not.toContain('rel="bookmark"')
     expect(result.html).not.toContain('target="_self"')
+  })
+
+  it('only uses the first word of a fenced code info string as its language', async () => {
+    const markdown = '```ts second-word\nconst value = 1\n```'
+    const result = await renderReadmeHtml(markdown, 'test-pkg')
+
+    expect(result.html).toContain('<code class="language-ts">')
   })
 })
 

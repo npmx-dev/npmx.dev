@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import TooltipBase from '~/components/Tooltip/Base.vue'
+import { describe, expect, it } from 'vite-plus/test'
 import TooltipApp from '~/components/Tooltip/App.vue'
+import TooltipBase from '~/components/Tooltip/Base.vue'
 
 describe('TooltipBase to prop', () => {
   it('teleports to body by default', async () => {

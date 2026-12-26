@@ -1,8 +1,8 @@
 /* eslint-disable no-console */
 import type { LocaleObject } from '@nuxtjs/i18n'
-import * as process from 'node:process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
+import * as process from 'node:process'
 import { deepCopy } from '@intlify/shared'
 import { countryLocaleVariants, currentLocales } from '../config/i18n.ts'
 import { COLORS } from './utils.ts'

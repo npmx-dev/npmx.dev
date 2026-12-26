@@ -1,5 +1,8 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
+import { $fetch, FetchError } from 'ofetch'
 import { CACHE_MAX_AGE_ONE_HOUR, NPM_REGISTRY } from '#shared/utils/constants'
-import { FetchError } from 'ofetch'
 
 // Validation pattern for npm org names - should be a url-safe symbol and not start with a dot (incl. ~test24214. or -ex~-)
 const NPM_ORG_NAME_RE = /^[\w~-][\w.~-]*$/
@@ -14,7 +17,7 @@ function validateOrgName(name: string): void {
   }
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const org = getRouterParam(event, 'org')?.toLowerCase()
 

@@ -1,7 +1,10 @@
-import type { Component } from 'vue'
-import { createError, getQuery } from 'h3'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended, mockNuxtImport, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { nextTick, type Component } from 'vue'
+
+function getQuery(event: { url: URL }): Record<string, string> {
+  return Object.fromEntries(event.url.searchParams)
+}
 
 const fetchFileContent = vi.fn()
 
@@ -32,6 +35,25 @@ mockNuxtImport('useCommandPalettePackageVersions', () => {
   })
 })
 
+function registerCodeFileEndpoint() {
+  registerEndpoint('/api/registry/files/@types/vscode/v/1.118.0', () => ({
+    package: '@types/vscode',
+    version: '1.118.0',
+    tree: [{ name: 'index.d.ts', path: 'index.d.ts', type: 'file', size: 100 }],
+  }))
+
+  registerEndpoint('/api/registry/file/@types/vscode/v/1.118.0/index.d.ts', () => ({
+    package: '@types/vscode',
+    version: '1.118.0',
+    path: 'index.d.ts',
+    language: 'typescript',
+    contentType: 'text/typescript',
+    content: 'const value = 1',
+    html: '<pre><code><span class="line">const value = 1</span></code></pre>',
+    lines: 1,
+  }))
+}
+
 describe('package code page', () => {
   const mounted: Array<{ unmount: () => void }> = []
 
@@ -44,6 +66,17 @@ describe('package code page', () => {
     return component
   }
 
+  async function emitLineClick(
+    component: Awaited<ReturnType<typeof mountPage>>,
+    lineNum: number,
+    options: { shiftKey?: boolean } = {},
+  ) {
+    const viewer = component.findComponent({ name: 'CodeViewer' })
+    viewer.vm.$emit('lineClick', lineNum, new MouseEvent('click', { ...options }))
+    await nextTick()
+    return viewer
+  }
+
   beforeEach(() => {
     clearNuxtData()
     fetchFileContent.mockClear()
@@ -53,6 +86,11 @@ describe('package code page', () => {
     while (mounted.length > 0) {
       mounted.pop()?.unmount()
     }
+    window.history.replaceState(
+      window.history.state,
+      '',
+      window.location.pathname + window.location.search,
+    )
   })
 
   it('shows the raw-file fallback instead of loading forever for large files', async () => {
@@ -442,5 +480,26 @@ describe('package code page', () => {
         { name: 'loaded.d.ts', path: 'lib/loaded.d.ts', type: 'file', size: 16 },
       ])
     })
+  })
+
+  it('clears the shift-click anchor when history navigation replaces the selection', async () => {
+    registerCodeFileEndpoint()
+    const component = await mountPage('/package-code/@types/vscode/v/1.118.0/index.d.ts#L10')
+
+    await vi.waitFor(() => {
+      expect(component.findComponent({ name: 'CodeViewer' }).exists()).toBe(true)
+    })
+
+    const viewer = await emitLineClick(component, 20)
+    expect(viewer.props('selectedLines')).toEqual({ start: 20, end: 20 })
+
+    window.history.replaceState(window.history.state, '', '#L5-L10')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await nextTick()
+    expect(viewer.props('selectedLines')).toEqual({ start: 5, end: 10 })
+
+    await emitLineClick(component, 30, { shiftKey: true })
+    expect(viewer.props('selectedLines')).toEqual({ start: 5, end: 30 })
+    expect(window.location.hash).toBe('#L5-L30')
   })
 })

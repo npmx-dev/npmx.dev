@@ -1,5 +1,5 @@
-import type { RemovableRef } from '@vueuse/core'
 import type { LocaleObject } from '@nuxtjs/i18n'
+import type { RemovableRef } from '@vueuse/core'
 import { useLocalStorage, useMounted } from '@vueuse/core'
 import { isEqual } from 'ohash'
 import { ACCENT_COLORS, type AccentColorId } from '#shared/utils/constants'
@@ -85,7 +85,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     autoOpenURL: false,
   },
   codeContainerFull: false,
-  codeLigatures: true,
+  codeLigatures: false,
   sidebar: {
     collapsed: [],
   },
@@ -388,9 +388,9 @@ export const useCodeLigatures = createSharedComposable(function useCodeLigatures
       codeLigatures,
       value => {
         if (value) {
-          delete document.documentElement.dataset.codeLigatures
+          document.documentElement.dataset.codeLigatures = 'true'
         } else {
-          document.documentElement.dataset.codeLigatures = 'false'
+          delete document.documentElement.dataset.codeLigatures
         }
       },
       { immediate: true },

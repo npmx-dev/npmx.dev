@@ -1,12 +1,13 @@
-import Error from './error.vue'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import type { NuxtError } from '#app'
+import Error from './error.vue'
 
 const meta = {
   title: 'pages/error',
   component: Error,
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/404' },
   },
 } satisfies Meta<typeof Error>
 

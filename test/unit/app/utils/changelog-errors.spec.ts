@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vite-plus/test'
 import type { NuxtError } from 'nuxt/app'
-import { ERROR_UNGH_API_KEY_EXHAUSTED } from '../../../../shared/utils/constants'
+import { describe, expect, it } from 'vite-plus/test'
 import { isUnghRateLimitError } from '../../../../app/utils/changelog-errors'
+import { ERROR_UNGH_API_KEY_EXHAUSTED } from '../../../../shared/utils/constants'
 
 function nuxtError(fields: Partial<NuxtError>): NuxtError {
   return fields as NuxtError

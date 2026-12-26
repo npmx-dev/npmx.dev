@@ -121,7 +121,7 @@ onPrehydrate(el => {
       :key="noodle.key"
       :id="`intro-header-noodle-${noodle.key}`"
       class="hidden"
-      aria-hidden="true"
+      :aria-hidden="noodle.interactive ? undefined : 'true'"
       :is="noodle.logo"
     />
     <p

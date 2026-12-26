@@ -1,3 +1,5 @@
+import type { FetchOptions as NuxtFetchOptions } from 'nuxt/app'
+import type { FetchOptions } from 'ofetch'
 import type { CachedFetchResult } from '#shared/utils/fetch-cache-config'
 
 /**
@@ -31,10 +33,10 @@ import type { CachedFetchResult } from '#shared/utils/fetch-cache-config'
 export function useCachedFetch(): CachedFetchFunction {
   const defaultFetch: CachedFetchFunction = async <T = unknown>(
     url: string,
-    options: Parameters<typeof $fetch>[1] = {},
+    options: FetchOptions = {},
     _ttl: number = FETCH_CACHE_DEFAULT_TTL,
   ): Promise<CachedFetchResult<T>> => {
-    const data = (await $fetch<T>(url, options)) as T
+    const data = (await $fetch<T>(url, options as NuxtFetchOptions)) as T
     return { data, isStale: false, cachedAt: null }
   }
 

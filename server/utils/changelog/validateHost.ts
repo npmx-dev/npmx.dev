@@ -1,6 +1,6 @@
-import { providerNeedsHost, validateHost, type ProviderId } from '~~/shared/utils/git-providers'
 import * as v from 'valibot'
 import { ERROR_UNKNOWN_GIT_HOST } from '~~/shared/utils/constants'
+import { providerNeedsHost, validateHost, type ProviderId } from '~~/shared/utils/git-providers'
 
 export function validateHostWithValibot(provider: ProviderId) {
   return v.optional(

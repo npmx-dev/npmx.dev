@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { JsrPackageInfo } from '#shared/types/jsr'
 import type { SlimPackumentVersion } from '#shared/types'
+import type { JsrPackageInfo } from '#shared/types/jsr'
 import type { DevDependencySuggestion } from '#shared/utils/dev-dependency'
 import type { PublishSecurityDowngrade } from '~/utils/publish-security'
 import { getPackageManagerConfig } from '~/utils/install-command'

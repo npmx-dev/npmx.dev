@@ -1,4 +1,10 @@
-export default defineCachedEventHandler(
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
+import { generateDocsWithDeno } from '#server/utils/docs'
+import { assertValidPackageName } from '#server/utils/npm'
+
+export default defineCachedHandler(
   async event => {
     const pkgParam = getRouterParam(event, 'pkg')
     if (!pkgParam) {

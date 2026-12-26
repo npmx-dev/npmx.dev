@@ -1,4 +1,14 @@
 <script setup lang="ts">
+import type { TimelineVersion, SubEvent } from '~~/server/api/registry/timeline/[...pkg].get'
+import { useMediaQuery, useTimeoutFn } from '@vueuse/core'
+import { useTooltipPosition } from 'vue-data-ui/composables'
+import {
+  VueUiStackbar,
+  type VueUiStackbarConfig,
+  type VueUiStackbarDatasetItem,
+  type VueUiStackbarFormattedDatasetItem,
+  type VueUiStackbarTooltipDatapoint,
+} from 'vue-data-ui/vue-ui-stackbar'
 import {
   VueUiXy,
   type VueUiXyConfig,
@@ -7,14 +17,9 @@ import {
   type VueUiXyDatasetLineItem,
   type VueUiXyDatasetPlotItem,
 } from 'vue-data-ui/vue-ui-xy'
-import {
-  VueUiStackbar,
-  type VueUiStackbarConfig,
-  type VueUiStackbarDatasetItem,
-  type VueUiStackbarFormattedDatasetItem,
-  type VueUiStackbarTooltipDatapoint,
-} from 'vue-data-ui/vue-ui-stackbar'
-import { useTooltipPosition } from 'vue-data-ui/composables'
+import { drawSmallNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
+import { useColors } from '~/composables/useColors'
+import { useCopyChartPng } from '~/composables/useCopyChartPng'
 import {
   sanitise,
   applyEllipsis,
@@ -28,16 +33,11 @@ import {
   type TimelinePlotItem,
   type TimelineMarkerItem,
 } from '~/utils/charts'
-import type { TimelineVersion, SubEvent } from '~~/server/api/registry/timeline/[...pkg].get'
-import { drawSmallNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
-import { useColors } from '~/composables/useColors'
 import { downloadFileLink } from '~/utils/download'
-import { useCopyChartPng } from '~/composables/useCopyChartPng'
-import { useMediaQuery, useTimeoutFn } from '@vueuse/core'
-import TimelineChartDepSizeTooltip from './TimelineChartDepSizeTooltip.vue'
-import TimelineChartXyTooltip from './TimelineChartXyTooltip.vue'
-import TimelineChartXySvgSlot from './TimelineChartXySvgSlot.vue'
 import TimelineChartDepSizeSvgSlot from './TimelineChartDepSizeSvgSlot.vue'
+import TimelineChartDepSizeTooltip from './TimelineChartDepSizeTooltip.vue'
+import TimelineChartXySvgSlot from './TimelineChartXySvgSlot.vue'
+import TimelineChartXyTooltip from './TimelineChartXyTooltip.vue'
 
 import('vue-data-ui/style.css')
 
