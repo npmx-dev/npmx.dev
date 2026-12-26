@@ -9,6 +9,7 @@ const { locale, locales } = useI18n()
 
 // Initialize user preferences (accent color, package manager) before hydration to prevent flash/CLS
 initPreferencesOnPrehydrate()
+useBrandTheme()
 
 const isHomepage = computed(() => route.name === 'index')
 const isUnfurl = import.meta.server && !!useRequestEvent()?.context.unfurl
