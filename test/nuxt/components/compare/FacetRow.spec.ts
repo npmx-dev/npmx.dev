@@ -73,6 +73,19 @@ describe('FacetRow', () => {
       expect(component.findAll('.i-svg-spinners\\:ring-resize').length).toBe(2)
     })
 
+    it('keeps loaded values visible while the facet is loading', async () => {
+      const component = await mountSuspended(FacetRow, {
+        props: {
+          ...baseProps,
+          values: [{ raw: 1000, display: '1K', status: 'neutral' }, null],
+          facetLoading: true,
+        },
+      })
+      // Only the cell without data should show a spinner
+      expect(component.findAll('.i-svg-spinners\\:ring-resize').length).toBe(1)
+      expect(component.text()).toContain('1K')
+    })
+
     it('renders loading state for specific column loading', async () => {
       const component = await mountSuspended(FacetRow, {
         props: {
