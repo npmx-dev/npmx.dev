@@ -3,11 +3,14 @@ import { Client, isAtIdentifierString } from '@atproto/lex'
 import { createError } from 'nuxt/server'
 import { getCacheAdapter } from '#server/utils/cache/adapter'
 import * as blue from '#shared/types/lexicons/blue'
+import { CACHE_MAX_AGE_ONE_HOUR, SLINGSHOT_HOST } from '#shared/utils/constants'
 
 const HEADERS = { 'User-Agent': 'npmx' }
 
 // Aggressive cache on identity since that doesn't change a ton
 const CACHE_MAX_AGE_IDENTITY = CACHE_MAX_AGE_ONE_HOUR * 6
+
+const RESOLVE_TIMEOUT_MS = 5_000
 
 const CACHE_KEY_IDENTITY = (identity: string) => `identity:${identity}`
 
@@ -38,9 +41,19 @@ export class IdentityUtils {
     if (cached) {
       return cached
     }
-    const result = await this.slingShotClient.call(blue.microcosm.identity.resolveMiniDoc, {
-      identifier,
-    })
+    const result = await this.slingShotClient
+      .call(
+        blue.microcosm.identity.resolveMiniDoc,
+        { identifier },
+        { signal: AbortSignal.timeout(RESOLVE_TIMEOUT_MS) },
+      )
+      .catch(error => {
+        // How Slingshot answers for a handle or DID that doesn't resolve
+        if (error?.error === 'InvalidRequest') {
+          throw createError({ status: 404, message: 'Account not found' })
+        }
+        throw error
+      })
     await this.cache.set(cacheKey, result, CACHE_MAX_AGE_IDENTITY)
     return result
   }
