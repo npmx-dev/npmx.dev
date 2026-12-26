@@ -475,6 +475,7 @@
     "new": "New collection",
     "new_title": "New collection - npmx",
     "empty": "No collections yet.",
+    "empty_containing": "No collections to show. Collections that were deleted, changed or hidden by moderation aren't listed.",
     "load_error": "Couldn't load collections. Please try again later.",
     "empty_collection": "This collection is empty.",
     "by": "by {'@'}{handle}",
@@ -488,12 +489,16 @@
     "delete_title": "Delete this collection?",
     "delete_body": "This can't be undone.",
     "delete_error": "Couldn't delete the collection. Please try again.",
+    "in_collections": "In {count} collection | In {count} collections",
+    "containing_package_title": "Collections with {name}",
+    "including_title": "Collections that include this one",
     "includes": "Includes",
     "unknown_item": "Unrecognized item",
     "unavailable_collection": "Unavailable collection",
     "items_page": "Items, page {page} of {total}",
     "unavailable": {
-      "unresolvable": "This collection couldn't be loaded."
+      "unresolvable": "This collection couldn't be loaded.",
+      "hidden": "This collection is hidden."
     },
     "not_found": "Collection Not Found",
     "not_found_message": "This collection doesn't exist, was deleted, or is hidden.",
