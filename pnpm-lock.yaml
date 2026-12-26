@@ -466,8 +466,8 @@ importers:
         specifier: 3.5.48
         version: 3.5.48(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)
       vue-data-ui:
-        specifier: 3.29.11
-        version: 3.29.11(vue@3.5.48)
+        specifier: 3.29.13
+        version: 3.29.13(vue@3.5.48)
       vue-router:
         specifier: 5.7.6
         version: 5.7.6(@voidzero-dev/vite-plus-core@8.4.4001)(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.68.9)(vue@3.5.48)(webpack@5.113.0)
@@ -10032,8 +10032,8 @@ packages:
   vue-component-type-helpers@3.4.4:
     resolution: {integrity: sha512-+UnAbTiMIaUl9WftpaJo9AcoZFinI6WDFH095S/CaSlbcP/fuPtKWEfk3V62CiK07m/hz5ZwT+5GA2cn95Yn7g==}
 
-  vue-data-ui@3.29.11:
-    resolution: {integrity: sha512-N02CtuVWTEUttCo+g3CubBFwRQcJahIylNO7zivKtId7TPHtH8UkNYaOv9/1MVATftYm7EDwh4QmtaJY1WB3kQ==}
+  vue-data-ui@3.29.13:
+    resolution: {integrity: sha512-bx/C0oOCu0vKNYe6bUP7bw51qSHArjt5QkOpndgFxOnqMuhaGeHZxge0M3F5mM4o8/CG14uedxS5vOledctAxA==}
     peerDependencies:
       jspdf: '>=3.0.1'
       vue: 3.5.48
@@ -21687,7 +21687,7 @@ snapshots:
 
   vue-component-type-helpers@3.4.4: {}
 
-  vue-data-ui@3.29.11(vue@3.5.48):
+  vue-data-ui@3.29.13(vue@3.5.48):
     dependencies:
       vue: 3.5.48(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1)
 

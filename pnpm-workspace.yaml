@@ -73,6 +73,7 @@ minimumReleaseAgeExclude:
   - '@storybook/builder-vite@11.1.0'
   - '@storybook/vue3-vite@11.1.0'
   - '@storybook/vue3@11.1.0'
+  - vue-data-ui@3.29.13
 
 minimumReleaseAgeExcludePrune: true
 
