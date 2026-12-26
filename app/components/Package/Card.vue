@@ -3,6 +3,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import type { StructuredFilters } from '#shared/types/preferences'
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { getOutdatedTooltip, getVersionClass } from '~/utils/npm/problematic-dependencies'
+import { isVulnerabilityScanFailed } from '~/utils/vulnerability-scan'
 
 const props = defineProps<{
   /** The search result object containing package data */
@@ -80,6 +81,14 @@ const effectiveVulnTree = computed(() => {
   return standaloneDepAnalysisRes.data.value ?? undefined
 })
 
+const standaloneScanFailed = computed(() => {
+  if (insights.value) return false
+  if (standaloneDepAnalysisRes.status.value === 'error') return true
+  const tree = standaloneDepAnalysisRes.data.value
+  if (!tree) return false
+  return isVulnerabilityScanFailed(tree) || tree.sourceStatus.osv !== 'ok'
+})
+
 const outdated = computed(() =>
   insights.value ? unref(insights.value.outdatedDeps)?.[insightKey.value] : undefined,
 )
@@ -138,9 +147,11 @@ const numberFormatter = useNumberFormatter()
           <DependenciesStatusIndicators
             :name="result.package.name"
             :dependency-key="props.dependencyKey"
+            :version="result.package.version"
             :deprecated="result.package.deprecated"
             :has-replacement="hasReplacement"
             :vuln-tree="effectiveVulnTree"
+            :vuln-scan-failed="standaloneScanFailed"
             :insights="insights"
             :is-loading="isLoadingData"
             class="z-10"

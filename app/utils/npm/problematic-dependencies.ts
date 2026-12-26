@@ -78,10 +78,16 @@ export function getVersionClass(
 export function getVulnerableDepInfo(
   depName: string,
   vulnTree: VulnerabilityTreeResult | undefined,
+  version?: string,
 ) {
   if (!vulnTree?.vulnerablePackages) return null
-  return vulnTree.vulnerablePackages.find(
-    p => p.name === depName && (p.depth === 'root' || p.depth === 'direct'),
+  return (
+    vulnTree.vulnerablePackages.find(
+      p =>
+        p.name === depName &&
+        (p.depth === 'root' || p.depth === 'direct') &&
+        (!version || p.version === version),
+    ) ?? null
   )
 }
 
@@ -89,10 +95,14 @@ export function getDeprecatedDepInfo(
   depName: string,
   vulnTree: VulnerabilityTreeResult | undefined,
   fallbackDeprecated?: string | boolean,
+  version?: string,
 ) {
   if (vulnTree?.deprecatedPackages) {
     const found = vulnTree.deprecatedPackages.find(
-      p => p.name === depName && (p.depth === 'root' || p.depth === 'direct'),
+      p =>
+        p.name === depName &&
+        (p.depth === 'root' || p.depth === 'direct') &&
+        (!version || p.version === version),
     )
     if (found) return found
   }

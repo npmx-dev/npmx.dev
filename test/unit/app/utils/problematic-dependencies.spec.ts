@@ -73,6 +73,42 @@ describe('problematic dependencies utils', () => {
       const info = getVulnerableDepInfo('safe-pkg', undefined)
       expect(info).toBeNull()
     })
+
+    it('matches the displayed version when the same package name appears at another depth', () => {
+      const directEntry = {
+        name: 'dup-pkg',
+        version: '1.0.0',
+        depth: 'direct' as const,
+        path: ['root', 'dup-pkg'],
+        vulnerabilities: [],
+        counts: { total: 1, critical: 0, high: 1, moderate: 0, low: 0 },
+      }
+      const rootEntry = {
+        ...directEntry,
+        version: '2.0.0',
+        depth: 'root' as const,
+        path: ['dup-pkg'],
+      }
+      const vulnTree: VulnerabilityTreeResult = {
+        package: 'root',
+        version: '1.0.0',
+        vulnerablePackages: [directEntry, rootEntry],
+        deprecatedPackages: [],
+        totalPackages: 2,
+        failedQueries: 0,
+        sourceStatus: { osv: 'ok' },
+        totalCounts: { total: 2, critical: 0, high: 2, moderate: 0, low: 0 },
+      }
+
+      expect(getVulnerableDepInfo('dup-pkg', vulnTree, '2.0.0')?.version).toBe('2.0.0')
+      expect(
+        getVulnerableDepInfo(
+          'dup-pkg',
+          { ...vulnTree, vulnerablePackages: [directEntry] },
+          '2.0.0',
+        ),
+      ).toBeNull()
+    })
   })
 
   describe('combined status checks for packages with multiple issues', () => {

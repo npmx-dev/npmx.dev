@@ -131,7 +131,43 @@ describe('useDirectDependencyHealth', () => {
     expect(result.health.value.resolvedVersions.pkg).toBe('2.0.0')
   })
 
-  it('keeps findings from incomplete responses and clears only the successful batch', async () => {
+  it('clears stale findings when a partial response changes the resolved version', async () => {
+    const firstPartial: DirectDependencyHealthResult = {
+      vulnerable: {
+        pkg: {
+          name: 'pkg',
+          version: '1.0.0',
+          counts: { total: 1, critical: 0, high: 1, moderate: 0, low: 0 },
+        },
+      },
+      deprecated: { pkg: { name: 'pkg', version: '1.0.0', message: 'deprecated' } },
+      resolvedVersions: { pkg: '1.0.0' },
+      sourceStatus: 'partial',
+      unsupported: [],
+    }
+    const secondPartial: DirectDependencyHealthResult = {
+      ...EMPTY_HEALTH,
+      resolvedVersions: { pkg: '2.0.0' },
+      sourceStatus: 'partial',
+    }
+    fetchMock.mockResolvedValueOnce(firstPartial).mockResolvedValueOnce(secondPartial)
+
+    const dependencies = { pkg: { name: 'pkg', version: 'latest' } }
+    const result = scope.run(() => useDirectDependencyHealth(dependencies, ['pkg']))!
+
+    await result.requestHealth('pkg')
+    expect(result.health.value.vulnerable.pkg).toBeDefined()
+    expect(result.health.value.deprecated.pkg).toBeDefined()
+    expect(result.health.value.resolvedVersions.pkg).toBe('1.0.0')
+
+    await result.retryFailed()
+    expect(result.health.value.sourceStatus).toBe('partial')
+    expect(result.health.value.vulnerable.pkg).toBeUndefined()
+    expect(result.health.value.deprecated.pkg).toBeUndefined()
+    expect(result.health.value.resolvedVersions.pkg).toBe('2.0.0')
+  })
+
+  it('keeps findings from partial responses that omit the resolved version', async () => {
     const firstPartial: DirectDependencyHealthResult = {
       vulnerable: {
         pkg: {

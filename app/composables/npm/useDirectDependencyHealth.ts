@@ -133,6 +133,15 @@ export function useDirectDependencyHealth(
           newUnsupported.add(candidateKey)
         }
 
+        const resolvedVersion = getOwnEntry(result.resolvedVersions, targetName)
+        if (resolvedVersion) {
+          if (resolvedVersion !== getOwnEntry(newResolvedVersions, candidateKey)) {
+            delete newVulnerable[candidateKey]
+            delete newDeprecated[candidateKey]
+          }
+          newResolvedVersions[candidateKey] = resolvedVersion
+        }
+
         const vulnInfo = getOwnEntry(result.vulnerable, targetName)
         if (vulnInfo) {
           newVulnerable[candidateKey] = vulnInfo
@@ -141,11 +150,6 @@ export function useDirectDependencyHealth(
         const depInfo = getOwnEntry(result.deprecated, targetName)
         if (depInfo) {
           newDeprecated[candidateKey] = depInfo
-        }
-
-        const resolvedVersion = getOwnEntry(result.resolvedVersions, targetName)
-        if (resolvedVersion) {
-          newResolvedVersions[candidateKey] = resolvedVersion
         }
       }
 

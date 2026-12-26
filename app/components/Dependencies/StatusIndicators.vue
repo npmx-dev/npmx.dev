@@ -7,11 +7,13 @@ const props = defineProps<{
   name: string
   packageName?: string
   dependencyKey?: string
+  version?: string
   flags?: string[]
   insights?: PackageDependencyInsights
   deprecated?: boolean | string
   hasReplacement?: boolean
   vulnTree?: VulnerabilityTreeResult
+  vulnScanFailed?: boolean
   isLoading?: boolean
 }>()
 
@@ -50,7 +52,7 @@ const healthStatusAlerts = computed(() => {
 
   const isVulnerable = props.insights
     ? !!unref(props.insights.vulnerableDeps)?.[dependencyKey.value]
-    : !!getVulnerableDepInfo(realPackageName.value, props.vulnTree)
+    : !!getVulnerableDepInfo(realPackageName.value, props.vulnTree, props.version)
 
   if (isVulnerable) {
     alerts.push({
@@ -59,11 +61,18 @@ const healthStatusAlerts = computed(() => {
       cssClass: 'text-red-600',
       tooltipText: $t('package.dependencies.vulnerable'),
     })
+  } else if (!props.insights && props.vulnScanFailed) {
+    alerts.push({
+      key: 'vulnerability-scan-failed',
+      icon: 'i-lucide:circle-alert',
+      cssClass: 'text-amber-600 dark:text-amber-400',
+      tooltipText: $t('package.vulnerabilities.scan_failed'),
+    })
   }
 
   const isDeprecated = props.insights
     ? !!unref(props.insights.deprecatedDeps)?.[dependencyKey.value]
-    : !!getDeprecatedDepInfo(realPackageName.value, props.vulnTree, props.deprecated)
+    : !!getDeprecatedDepInfo(realPackageName.value, props.vulnTree, props.deprecated, props.version)
 
   if (isDeprecated) {
     alerts.push({

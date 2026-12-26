@@ -4,6 +4,7 @@ import type { NpmSearchResult } from '#shared/types/npm-registry'
 import type { ColumnConfig, StructuredFilters } from '#shared/types/preferences'
 import type { PackageDependencyInsights } from '~/composables/usePackageDependencyInsights'
 import { getVulnerableDepInfo, getDeprecatedDepInfo } from '~/utils/npm/problematic-dependencies'
+import { isVulnerabilityScanFailed } from '~/utils/vulnerability-scan'
 
 const props = defineProps<{
   result: NpmSearchResult
@@ -87,6 +88,14 @@ const effectiveVulnTree = computed(() => {
   return standaloneDepAnalysisRes.data.value ?? undefined
 })
 
+const standaloneScanFailed = computed(() => {
+  if (insights.value) return false
+  if (standaloneDepAnalysisRes.status.value === 'error') return true
+  const tree = standaloneDepAnalysisRes.data.value
+  if (!tree) return false
+  return isVulnerabilityScanFailed(tree) || tree.sourceStatus.osv !== 'ok'
+})
+
 const packageTextColorClass = computed(() => {
   if (insights.value) {
     if (unref(insights.value.vulnerableDeps)?.[insightKey.value]) return 'text-red-600'
@@ -97,9 +106,16 @@ const packageTextColorClass = computed(() => {
     return healthyTextColorClass.value
   }
   const dependencyName = pkg.value.name
-  if (getVulnerableDepInfo(dependencyName, effectiveVulnTree.value)) return 'text-red-600'
+  if (getVulnerableDepInfo(dependencyName, effectiveVulnTree.value, pkg.value.version)) {
+    return 'text-red-600'
+  }
   if (
-    getDeprecatedDepInfo(dependencyName, effectiveVulnTree.value, props.result.package.deprecated)
+    getDeprecatedDepInfo(
+      dependencyName,
+      effectiveVulnTree.value,
+      props.result.package.deprecated,
+      pkg.value.version,
+    )
   )
     return 'text-purple-700 dark:text-purple-500'
   if (hasReplacement.value) return 'text-amber-700 dark:text-amber-500'
@@ -150,9 +166,11 @@ const { selectable } = usePackageSelectionContext()
           <DependenciesStatusIndicators
             :name="pkg.name"
             :dependency-key="props.dependencyKey"
+            :version="pkg.version"
             :deprecated="result.package.deprecated"
             :has-replacement="hasReplacement"
             :vuln-tree="effectiveVulnTree"
+            :vuln-scan-failed="standaloneScanFailed"
             :insights="insights"
             :is-loading="isLoadingData"
             class="z-10"
