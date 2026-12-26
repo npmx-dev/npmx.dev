@@ -24,7 +24,7 @@ const props = defineProps<{
 const { settings } = useSettings()
 
 const { fetchPackageDownloadEvolution } = useCharts()
-const numberFormatter = useNumberFormatter()
+const compactNumberFormatter = useCompactNumberFormatter()
 
 const { accentColors, selectedAccentColor } = useAccentColor()
 
@@ -283,11 +283,11 @@ const config = computed<VueUiSparklineConfig>(() => {
       },
       dataLabel: {
         offsetX: -12,
-        fontSize: 28,
+        fontSize: 30,
         bold: false,
         color: colors.value.fg,
         formatter: ({ value }) => {
-          return numberFormatter.value.format(value)
+          return compactNumberFormatter.value.format(value)
         },
       },
       line: {
