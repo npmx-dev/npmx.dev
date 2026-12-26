@@ -745,6 +745,29 @@ describe('dependency-resolver', () => {
       })
     })
 
+    it('records every edge to shared, cyclic and differently requested packages', async () => {
+      const deps: Record<string, Record<string, string>> = {
+        root: { a: '^1.0.0', b: '^1.0.0', missing: '^1.0.0' },
+        a: { shared: '^1.0.0' },
+        b: { shared: '1.x', a: '^1.0.0' },
+        shared: { a: '^1.0.0' },
+      }
+      mockAbbreviatedPackument.mockImplementation(async (name: string) =>
+        deps[name] ? makePackument(name, [{ version: '1.0.0', deps: deps[name] }]) : null,
+      )
+
+      const result = await resolveDependencyTree('root', '1.0.0', { trackDepth: true })
+
+      expect(
+        Object.fromEntries(Array.from(result, ([key, pkg]) => [key, pkg.dependencies])),
+      ).toEqual({
+        'root@1.0.0': ['a@1.0.0', 'b@1.0.0'],
+        'a@1.0.0': ['shared@1.0.0'],
+        'b@1.0.0': ['shared@1.0.0', 'a@1.0.0'],
+        'shared@1.0.0': ['a@1.0.0'],
+      })
+    })
+
     it('does not include depth/path when trackDepth is not enabled', async () => {
       mockAbbreviatedPackument.mockResolvedValue(makePackument('root', [{ version: '1.0.0' }]))
 

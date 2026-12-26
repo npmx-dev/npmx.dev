@@ -204,6 +204,42 @@ describe('dependency-analysis', () => {
       expect(result.sourceStatus).toEqual({ osv: 'ok' })
     })
 
+    it('lists every package with its dependencies', async () => {
+      const base = { version: '1.0.0', size: 1000, optional: false, tarballUrl: '' }
+      vi.mocked(resolveDependencyTree).mockResolvedValue(
+        new Map([
+          [
+            'root@1.0.0',
+            {
+              ...base,
+              name: 'root',
+              depth: 'root',
+              path: ['root@1.0.0'],
+              dependencies: ['dep@1.0.0'],
+            },
+          ],
+          [
+            'dep@1.0.0',
+            {
+              ...base,
+              name: 'dep',
+              depth: 'direct',
+              path: ['root@1.0.0', 'dep@1.0.0'],
+              dependencies: [],
+            },
+          ],
+        ]),
+      )
+      mockOsvApi([{}, {}])
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.packages).toEqual([
+        { name: 'root', version: '1.0.0', size: 1000, dependencies: ['dep@1.0.0'] },
+        { name: 'dep', version: '1.0.0', size: 1000, dependencies: [] },
+      ])
+    })
+
     it('tracks failed queries when OSV batch API fails', async () => {
       // Suppress expected console output from error path
       vi.spyOn(console, 'warn').mockImplementation(() => {})

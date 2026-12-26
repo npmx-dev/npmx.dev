@@ -244,6 +244,11 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* The reserved gutter would stay visible next to fullscreen elements */
+html:has(:fullscreen) {
+  scrollbar-gutter: auto;
+}
+
 /*
  * Enable CSS scroll-state container queries for the document
  * This allows the footer to query the scroll state using pure CSS
