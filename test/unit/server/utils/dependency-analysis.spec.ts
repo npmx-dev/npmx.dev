@@ -252,23 +252,30 @@ describe('dependency-analysis', () => {
       // Suppress expected console output from error path
       vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-      const mockResolved = new Map([
-        [
-          'test-pkg@1.0.0',
-          {
-            name: 'test-pkg',
-            version: '1.0.0',
-            size: 1000,
-            optional: false,
-            depth: 'root' as const,
-            path: ['test-pkg@1.0.0'],
-            tarballUrl: 'https://example.com/test-pkg-1.0.0.tgz',
-          },
-        ],
-      ])
-      vi.mocked(resolveDependencyTree).mockResolvedValue(mockResolved)
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a', 'b']))
 
-      // Batch succeeds and reports a vulnerable package, but the detail query fails
+      // Batch succeeds and flags only a, but a's detail query fails; b was checked and is clean
+      $fetchMock.mockImplementation(async (url: string) => {
+        if (url === 'https://api.osv.dev/v1/querybatch') {
+          return { results: [{ vulns: [{ id: 'GHSA-test', modified: '2024-01-01' }] }, {}] }
+        }
+        throw new Error('OSV detail query failed')
+      })
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.vulnerablePackages).toHaveLength(0)
+      expect(result.failedQueries).toBe(1)
+      expect(result.sourceStatus).toEqual({ osv: 'partial' })
+    })
+
+    it('reports a failed source when no package yielded usable results', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      vi.mocked(resolveDependencyTree).mockResolvedValue(resolvedPackages(['a']))
+
+      // the batch answered, but the only flagged package's details are missing,
+      // so the result is as empty as an outage and must not read as clean
       $fetchMock.mockImplementation(async (url: string) => {
         if (url === 'https://api.osv.dev/v1/querybatch') {
           return { results: [{ vulns: [{ id: 'GHSA-test', modified: '2024-01-01' }] }] }
@@ -276,11 +283,11 @@ describe('dependency-analysis', () => {
         throw new Error('OSV detail query failed')
       })
 
-      const result = await analyzeDependencyTree('test-pkg', '1.0.0')
+      const result = await analyzeDependencyTree('root', '1.0.0')
 
       expect(result.vulnerablePackages).toHaveLength(0)
       expect(result.failedQueries).toBe(1)
-      expect(result.sourceStatus).toEqual({ osv: 'partial' })
+      expect(result.sourceStatus).toEqual({ osv: 'failed' })
     })
 
     it('correctly counts vulnerabilities by severity', async () => {

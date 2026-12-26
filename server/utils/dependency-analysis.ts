@@ -104,11 +104,19 @@ export const analyzeDependencyTree = defineCachedFunction(
       )
     }
 
-    const osvStatus: SecuritySourceStatus = batchFailed
-      ? 'failed'
-      : failedQueries > 0
-        ? 'partial'
-        : 'ok'
+    // 'failed' whenever no package yielded usable results, not only when the
+    // batch query failed: if every flagged package's details are missing too,
+    // the result is just as empty and must not read as a clean scan. Packages
+    // whose details stopped early also count as failed queries, but their
+    // findings are shown, so any finding makes the scan partial instead.
+    // Clean answers are usable results too, so a partial scan may have no
+    // findings at all; the UI flags that incompleteness via failedQueries
+    const osvStatus: SecuritySourceStatus =
+      packages.length > 0 && failedQueries >= packages.length && vulnerablePackages.length === 0
+        ? 'failed'
+        : failedQueries > 0
+          ? 'partial'
+          : 'ok'
 
     return {
       package: name,
@@ -125,7 +133,7 @@ export const analyzeDependencyTree = defineCachedFunction(
     maxAge: 60 * 60,
     swr: true,
     name: 'dependency-analysis',
-    getKey: (name: string, version: string) => `v3:${name}@${version}`,
+    getKey: (name: string, version: string) => `v4:${name}@${version}`,
     // Results degraded by a transient source failure (e.g. an OSV outage)
     // are only served from cache briefly, so a blip doesn't strip findings
     // from the cache for a whole hour after recovery
