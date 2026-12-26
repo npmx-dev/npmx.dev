@@ -13,6 +13,7 @@ const props = defineProps<{
   insights?: PackageDependencyInsights
   dependencyKey?: string
   to?: RouteLocationRaw | string
+  linkDisabled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -33,7 +34,12 @@ function isColumnVisible(id: string): boolean {
   return props.columns.find(c => c.id === id)?.visible ?? false
 }
 
-const packageUrl = computed(() => props.to ?? packageRoute(pkg.value.name))
+const packageUrl = computed(() =>
+  props.linkDisabled ? undefined : (props.to ?? packageRoute(pkg.value.name)),
+)
+const healthyTextColorClass = computed(() =>
+  props.linkDisabled ? 'text-fg' : 'text-fg hover:text-accent-fallback',
+)
 
 const allMaintainersText = computed(() => {
   if (!pkg.value.maintainers?.length) return ''
@@ -88,7 +94,7 @@ const packageTextColorClass = computed(() => {
       return 'text-purple-700 dark:text-purple-500'
     }
     if (hasReplacement.value) return 'text-amber-700 dark:text-amber-500'
-    return 'text-fg hover:text-accent-fallback'
+    return healthyTextColorClass.value
   }
   const dependencyName = pkg.value.name
   if (getVulnerableDepInfo(dependencyName, effectiveVulnTree.value)) return 'text-red-600'
@@ -98,7 +104,7 @@ const packageTextColorClass = computed(() => {
     return 'text-purple-700 dark:text-purple-500'
   if (hasReplacement.value) return 'text-amber-700 dark:text-amber-500'
 
-  return 'text-fg hover:text-accent-fallback'
+  return healthyTextColorClass.value
 })
 
 const compactNumberFormatter = useCompactNumberFormatter()
@@ -123,6 +129,7 @@ const { selectable } = usePackageSelectionContext()
     <td class="py-2 px-3">
       <div class="flex items-center gap-2">
         <NuxtLink
+          v-if="!linkDisabled"
           :to="packageUrl"
           class="row-link font-mono text-sm transition-colors duration-200 inline-flex items-center gap-2 min-w-0 after:content-[''] after:absolute after:inset-0"
           :class="packageTextColorClass"
@@ -131,6 +138,14 @@ const { selectable } = usePackageSelectionContext()
           <span class="i-simple-icons:npm w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span class="truncate" dir="ltr">{{ pkg.name }}</span>
         </NuxtLink>
+        <span
+          v-else
+          class="font-mono text-sm inline-flex items-center gap-2 min-w-0"
+          :class="packageTextColorClass"
+        >
+          <span class="i-simple-icons:npm w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span class="truncate" dir="ltr">{{ pkg.name }}</span>
+        </span>
         <slot name="status-indicators" :insights="insights">
           <DependenciesStatusIndicators
             :name="pkg.name"

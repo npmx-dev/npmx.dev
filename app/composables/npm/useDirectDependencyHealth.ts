@@ -1,11 +1,17 @@
 import type { DirectDependencyHealthResult } from '#shared/types/dependency-analysis'
 import type { DependencySpec } from '~/utils/npm/package-dependency-sections'
 import { DIRECT_DEPS_HEALTH_MAX } from '#shared/utils/constants'
+import { combineSourceStatuses } from '#shared/utils/security-sources'
 
 const EMPTY_HEALTH: DirectDependencyHealthResult = {
   vulnerable: {},
   deprecated: {},
   resolvedVersions: {},
+  sourceStatus: 'ok',
+}
+
+function getOwnEntry<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined
 }
 
 /** Lazily fetch direct dependency health in display-order batches. */
@@ -78,23 +84,27 @@ export function useDirectDependencyHealth(
       const newVulnerable = { ...health.value.vulnerable }
       const newDeprecated = { ...health.value.deprecated }
       const newResolvedVersions = { ...health.value.resolvedVersions }
+      const newSourceStatus = combineSourceStatuses([
+        health.value.sourceStatus,
+        result.sourceStatus ?? 'ok',
+      ])
 
       for (const candidateKey of batchKeys) {
         const itemSpec: DependencySpec | undefined = deps[candidateKey]
         if (!itemSpec) continue
         const targetName = itemSpec.name
 
-        const vulnInfo = result.vulnerable[targetName]
+        const vulnInfo = getOwnEntry(result.vulnerable, targetName)
         if (vulnInfo) {
           newVulnerable[candidateKey] = vulnInfo
         }
 
-        const depInfo = result.deprecated[targetName]
+        const depInfo = getOwnEntry(result.deprecated, targetName)
         if (depInfo) {
           newDeprecated[candidateKey] = depInfo
         }
 
-        const resolvedVersion = result.resolvedVersions?.[targetName]
+        const resolvedVersion = getOwnEntry(result.resolvedVersions, targetName)
         if (resolvedVersion) {
           newResolvedVersions[candidateKey] = resolvedVersion
         }
@@ -104,6 +114,7 @@ export function useDirectDependencyHealth(
         vulnerable: newVulnerable,
         deprecated: newDeprecated,
         resolvedVersions: newResolvedVersions,
+        sourceStatus: newSourceStatus,
       }
     } catch {
       if (currentGeneration === generation) {

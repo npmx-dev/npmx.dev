@@ -9,7 +9,7 @@ import type {
 import { defineCachedFunction } from 'nitro/cache'
 import { mapWithConcurrency } from '#shared/utils/async'
 import { CACHE_MAX_AGE_FIVE_MINUTES } from '#shared/utils/constants'
-import { hasTransientSourceFailure } from '#shared/utils/security-sources'
+import { combineSourceStatuses, hasTransientSourceFailure } from '#shared/utils/security-sources'
 import { resolveDependencyTree, resolveVersion } from './dependency-resolver'
 import { queryOsvBatch, queryOsvDetails, type PackageQueryInfo } from './osv'
 
@@ -152,18 +152,19 @@ export async function analyzeDirectDependencyHealth(
         const packument = await fetchNpmPackageAbbreviated(name)
         const versions = Object.keys(packument.versions)
         const version = packument['dist-tags']?.[range] ?? resolveVersion(range, versions)
-        if (!version) return null
+        if (!version) return { status: 'unsupported' as const }
 
         const versionData = packument.versions[version]
-        if (!versionData) return null
+        if (!versionData) return { status: 'unsupported' as const }
 
         return {
+          status: 'resolved' as const,
           name,
           version,
           deprecated: versionData?.deprecated,
         }
       } catch {
-        return null
+        return { status: 'failed' as const }
       }
     },
     DIRECT_DEPS_RESOLVE_CONCURRENCY,
@@ -172,9 +173,14 @@ export async function analyzeDirectDependencyHealth(
   const packages: PackageQueryInfo[] = []
   const deprecated: DirectDependencyHealthResult['deprecated'] = {}
   const resolvedVersions: DirectDependencyHealthResult['resolvedVersions'] = {}
+  let failedNpmLookups = 0
 
   for (const pkg of resolved) {
-    if (!pkg) continue
+    if (pkg.status === 'failed') {
+      failedNpmLookups++
+      continue
+    }
+    if (pkg.status === 'unsupported') continue
     resolvedVersions[pkg.name] = pkg.version
     packages.push({
       name: pkg.name,
@@ -191,33 +197,41 @@ export async function analyzeDirectDependencyHealth(
     }
   }
 
+  const npmStatus: SecuritySourceStatus =
+    failedNpmLookups === 0 ? 'ok' : failedNpmLookups === entries.length ? 'failed' : 'partial'
+
   const vulnerable: DirectDependencyHealthResult['vulnerable'] = {}
 
   if (packages.length === 0) {
-    return { vulnerable, deprecated, resolvedVersions }
+    return { vulnerable, deprecated, resolvedVersions, sourceStatus: npmStatus }
   }
 
-  const { vulnerableIndices } = await queryOsvBatch(packages)
-  if (vulnerableIndices.length === 0) {
-    return { vulnerable, deprecated, resolvedVersions }
-  }
+  const { vulnerableIndices, failedPackages } = await queryOsvBatch(packages)
+  let osvStatus: SecuritySourceStatus =
+    failedPackages === packages.length ? 'failed' : failedPackages > 0 ? 'partial' : 'ok'
 
-  const detailResults = await mapWithConcurrency(
-    vulnerableIndices,
-    i => queryOsvDetails(packages[i]!),
-    OSV_DETAIL_CONCURRENCY,
-  )
+  if (vulnerableIndices.length > 0) {
+    const detailResults = await mapWithConcurrency(
+      vulnerableIndices,
+      i => queryOsvDetails(packages[i]!),
+      OSV_DETAIL_CONCURRENCY,
+    )
 
-  // findings from incomplete detail queries are kept: a partial warning is
-  // more useful than none, and this result carries no completeness status
-  for (const { info } of detailResults) {
-    if (!info?.counts.total) continue
-    vulnerable[info.name] = {
-      name: info.name,
-      version: info.version,
-      counts: info.counts,
+    for (const { info, complete } of detailResults) {
+      if (!complete && osvStatus !== 'failed') osvStatus = 'partial'
+      if (!info?.counts.total) continue
+      vulnerable[info.name] = {
+        name: info.name,
+        version: info.version,
+        counts: info.counts,
+      }
     }
   }
 
-  return { vulnerable, deprecated, resolvedVersions }
+  return {
+    vulnerable,
+    deprecated,
+    resolvedVersions,
+    sourceStatus: combineSourceStatuses([npmStatus, osvStatus]),
+  }
 }

@@ -230,4 +230,5 @@ export interface DirectDependencyHealthResult {
   vulnerable: Record<string, DirectVulnerableDependency>
   deprecated: Record<string, DirectDeprecatedDependency>
   resolvedVersions: Record<string, string>
+  sourceStatus: SecuritySourceStatus
 }

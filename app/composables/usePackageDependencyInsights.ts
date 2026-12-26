@@ -1,9 +1,14 @@
 import type { DirectDependencyHealthResult } from '#shared/types/dependency-analysis'
 import type { DependencySpec } from '~/utils/npm/package-dependency-sections'
 import { DIRECT_DEPS_HEALTH_MAX } from '#shared/utils/constants'
+import { combineSourceStatuses } from '#shared/utils/security-sources'
 
 function createEmptyHealth(): DirectDependencyHealthResult {
-  return { vulnerable: {}, deprecated: {}, resolvedVersions: {} }
+  return { vulnerable: {}, deprecated: {}, resolvedVersions: {}, sourceStatus: 'ok' }
+}
+
+function getOwnEntry<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined
 }
 
 interface HealthBatch {
@@ -71,19 +76,30 @@ async function fetchDirectDependencyHealth(
     }
 
     const { batch, response } = result.value
+    health.sourceStatus = combineSourceStatuses([
+      health.sourceStatus,
+      response.sourceStatus ?? 'ok',
+    ])
     for (const key of batch.keys) {
       const spec = deps[key]!
       const target = spec.name
 
-      const vulnInfo = response.vulnerable?.[target]
+      const vulnInfo = getOwnEntry(response.vulnerable, target)
       if (vulnInfo) health.vulnerable[key] = vulnInfo
 
-      const depInfo = response.deprecated?.[target]
+      const depInfo = getOwnEntry(response.deprecated, target)
       if (depInfo) health.deprecated[key] = depInfo
 
-      const resolvedVersion = response.resolvedVersions?.[target]
+      const resolvedVersion = getOwnEntry(response.resolvedVersions, target)
       if (resolvedVersion) health.resolvedVersions[key] = resolvedVersion
     }
+  }
+
+  if (failedBatches > 0) {
+    health.sourceStatus = combineSourceStatuses([
+      health.sourceStatus,
+      failedBatches === batches.length ? 'failed' : 'partial',
+    ])
   }
 
   if (failedBatches === batches.length) {
@@ -126,7 +142,10 @@ export function usePackageDependencyInsights(
   const vulnerableDeps = computed(() => health.data.value?.health.vulnerable ?? {})
   const deprecatedDeps = computed(() => health.data.value?.health.deprecated ?? {})
   const resolvedDeps = computed(() => health.data.value?.health.resolvedVersions ?? {})
-  const vulnPartial = computed(() => (health.data.value?.failedBatches ?? 0) > 0)
+  const vulnPartial = computed(() => {
+    const data = health.data.value
+    return !!data && data.health.sourceStatus !== 'ok'
+  })
 
   const hasError = computed(() => {
     return !!(health.error.value || outdated.error.value || replacements.error.value)

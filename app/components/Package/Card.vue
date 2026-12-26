@@ -24,6 +24,7 @@ const props = defineProps<{
   /** Version by default, adds "v" prefix. */
   versionIsRange?: boolean
   to?: RouteLocationRaw | string
+  linkDisabled?: boolean
 }>()
 
 const { selectable } = usePackageSelectionContext()
@@ -37,7 +38,9 @@ const emit = defineEmits<{
 }>()
 
 /** Check if this package is an exact match for the search query */
-const packageUrl = computed(() => props.to ?? packageRoute(props.result.package.name))
+const packageUrl = computed(() =>
+  props.linkDisabled ? undefined : (props.to ?? packageRoute(props.result.package.name)),
+)
 
 const isExactMatch = computed(() => {
   if (!props.searchQuery) return false
@@ -112,6 +115,7 @@ const numberFormatter = useNumberFormatter()
           class="font-mono text-sm sm:text-base font-medium text-fg group-hover:text-fg transition-colors duration-200 min-w-0 break-all inline-flex items-center gap-2"
         >
           <NuxtLink
+            v-if="!linkDisabled"
             :to="packageUrl"
             :prefetch-on="prefetch ? 'visibility' : 'interaction'"
             class="decoration-none hover:text-accent-fallback after:content-[''] after:absolute after:inset-0 inline-flex items-center gap-2 min-w-0"
@@ -120,6 +124,10 @@ const numberFormatter = useNumberFormatter()
             <span class="i-simple-icons:npm w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span class="truncate" dir="ltr">{{ result.package.name }}</span>
           </NuxtLink>
+          <span v-else class="inline-flex items-center gap-2 min-w-0">
+            <span class="i-simple-icons:npm w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span class="truncate" dir="ltr">{{ result.package.name }}</span>
+          </span>
           <span
             v-if="isExactMatch"
             class="text-xs px-1.5 py-0.5 ms-2 rounded bg-bg-elevated border border-border-hover text-fg z-10"

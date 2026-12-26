@@ -42,7 +42,9 @@ const itemKey = computed(() => getDependencySpecKey(props.item))
 
 const resolvedVersion = computed(() => props.insights?.resolvedDeps.value?.[itemKey.value])
 
-const packageUrl = computed(() => packageRoute(targetName.value, resolvedVersion.value))
+const packageUrl = computed(() =>
+  resolvedVersion.value ? packageRoute(targetName.value, resolvedVersion.value) : undefined,
+)
 
 const isLoadingData = computed(() => {
   if (props.insights) {
@@ -68,6 +70,7 @@ const emit = defineEmits<{
           class="font-mono text-sm sm:text-base font-medium text-fg group-hover:text-fg transition-colors duration-200 min-w-0 break-all inline-flex items-center gap-2"
         >
           <NuxtLink
+            v-if="resolvedVersion"
             :to="packageUrl"
             class="decoration-none hover:text-accent-fallback after:content-[''] after:absolute after:inset-0 inline-flex items-center gap-2 min-w-0"
             :data-result-index="index"
@@ -75,6 +78,10 @@ const emit = defineEmits<{
             <span class="i-simple-icons:npm w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span class="truncate" dir="ltr">{{ item.name }}</span>
           </NuxtLink>
+          <span v-else class="inline-flex items-center gap-2 min-w-0">
+            <span class="i-simple-icons:npm w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span class="truncate" dir="ltr">{{ item.name }}</span>
+          </span>
         </h2>
         <DependenciesStatusIndicators
           :name="item.name"
@@ -109,6 +116,7 @@ const emit = defineEmits<{
     :dependency-key="itemKey"
     :filters="activeFilters"
     :to="packageUrl"
+    :link-disabled="!resolvedVersion"
     version-is-range
     @click-keyword="emit('clickKeyword', $event)"
   >

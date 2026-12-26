@@ -1578,6 +1578,7 @@ describe('dependency-analysis', () => {
       const result = await analyzeDirectDependencyHealth({ a: 'latest' })
 
       expect(result.vulnerable.a?.counts.high).toBe(5)
+      expect(result.sourceStatus).toBe('partial')
     })
 
     it('keeps the warning when a detail continuation request fails', async () => {
@@ -1591,6 +1592,53 @@ describe('dependency-analysis', () => {
       const result = await analyzeDirectDependencyHealth({ a: 'latest' })
 
       expect(result.vulnerable.a?.counts.high).toBe(1)
+      expect(result.sourceStatus).toBe('partial')
+    })
+
+    it('reports a failed status when the npm lookup fails', async () => {
+      fetchNpmPackageAbbreviatedMock.mockRejectedValueOnce(new Error('npm registry failed'))
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest' })
+
+      expect(result).toEqual({
+        vulnerable: {},
+        deprecated: {},
+        resolvedVersions: {},
+        sourceStatus: 'failed',
+      })
+      expect($fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('does not treat unsupported specifications as failed lookups', async () => {
+      fetchNpmPackageAbbreviatedMock.mockResolvedValueOnce({
+        'dist-tags': { latest: '1.0.0' },
+        'versions': {},
+      })
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest' })
+
+      expect(result).toEqual({
+        vulnerable: {},
+        deprecated: {},
+        resolvedVersions: {},
+        sourceStatus: 'ok',
+      })
+    })
+
+    it('reports partial status when only some npm lookups fail', async () => {
+      fetchNpmPackageAbbreviatedMock.mockImplementation(async (name: string) => {
+        if (name === 'a') throw new Error('npm registry failed')
+        return {
+          'dist-tags': { latest: '1.0.0' },
+          'versions': { '1.0.0': { name, version: '1.0.0' } },
+        }
+      })
+      mockOsvApi([{ vulns: [] }])
+
+      const result = await analyzeDirectDependencyHealth({ a: 'latest', b: 'latest' })
+
+      expect(result.resolvedVersions).toEqual({ b: '1.0.0' })
+      expect(result.sourceStatus).toBe('partial')
     })
   })
 })

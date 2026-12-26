@@ -34,39 +34,46 @@ const stats = computed(() => {
 
   if (!props.insights) return { urgent, nonUrgent, active }
 
+  const specs = new Map<string, { urgent: boolean; active: boolean }>()
   for (const section of props.sections) {
     const isUrgent = ['dependencies', 'bundledDependencies'].includes(section.id)
     const isActive = !props.activeSections || props.activeSections.includes(section.id)
-    const target = isUrgent ? urgent : nonUrgent
-
     for (const item of section.items) {
       const key = getDependencySpecKey(item)
-      const outdated = props.insights.outdatedDeps.value?.[key]
-      if (outdated) {
-        if (outdated.majorsBehind > 0) {
-          target.major++
-          if (isActive) active.major++
-        } else if (outdated.minorsBehind > 0) {
-          target.minor++
-          if (isActive) active.minor++
-        } else if (outdated.resolved !== outdated.latest) {
-          target.patch++
-          if (isActive) active.patch++
-        }
-      }
+      const entry = specs.get(key) ?? { urgent: false, active: false }
+      entry.urgent ||= isUrgent
+      entry.active ||= isActive
+      specs.set(key, entry)
+    }
+  }
 
-      if (props.insights.replacementDeps.value?.[key]) {
-        target.replacement++
-        if (isActive) active.replacement++
+  for (const [key, { urgent: isUrgent, active: isActive }] of specs) {
+    const target = isUrgent ? urgent : nonUrgent
+    const outdated = props.insights.outdatedDeps.value?.[key]
+    if (outdated) {
+      if (outdated.majorsBehind > 0) {
+        target.major++
+        if (isActive) active.major++
+      } else if (outdated.minorsBehind > 0) {
+        target.minor++
+        if (isActive) active.minor++
+      } else if (outdated.resolved !== outdated.latest) {
+        target.patch++
+        if (isActive) active.patch++
       }
-      if (props.insights.vulnerableDeps.value?.[key]) {
-        target.vulnerable++
-        if (isActive) active.vulnerable++
-      }
-      if (props.insights.deprecatedDeps.value?.[key]) {
-        target.deprecated++
-        if (isActive) active.deprecated++
-      }
+    }
+
+    if (props.insights.replacementDeps.value?.[key]) {
+      target.replacement++
+      if (isActive) active.replacement++
+    }
+    if (props.insights.vulnerableDeps.value?.[key]) {
+      target.vulnerable++
+      if (isActive) active.vulnerable++
+    }
+    if (props.insights.deprecatedDeps.value?.[key]) {
+      target.deprecated++
+      if (isActive) active.deprecated++
     }
   }
 

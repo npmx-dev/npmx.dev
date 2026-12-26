@@ -8,6 +8,7 @@ const EMPTY_HEALTH: DirectDependencyHealthResult = {
   vulnerable: {},
   deprecated: {},
   resolvedVersions: {},
+  sourceStatus: 'ok',
 }
 
 describe('useDirectDependencyHealth', () => {
@@ -97,6 +98,7 @@ describe('useDirectDependencyHealth', () => {
         lodash: '4.17.21',
         express: '4.18.2',
       },
+      sourceStatus: 'ok',
     }
     fetchMock.mockResolvedValueOnce(mockResponse)
 
@@ -130,6 +132,7 @@ describe('useDirectDependencyHealth', () => {
       },
       deprecated: {},
       resolvedVersions: { lodash: '3.10.1' },
+      sourceStatus: 'ok',
     }
 
     const mockResponse2: DirectDependencyHealthResult = {
@@ -142,6 +145,7 @@ describe('useDirectDependencyHealth', () => {
       },
       deprecated: {},
       resolvedVersions: { lodash: '4.17.21' },
+      sourceStatus: 'ok',
     }
 
     fetchMock.mockResolvedValueOnce(mockResponse1).mockResolvedValueOnce(mockResponse2)
@@ -169,6 +173,7 @@ describe('useDirectDependencyHealth', () => {
       vulnerable: {},
       deprecated: {},
       resolvedVersions: {},
+      sourceStatus: 'ok',
     }
     fetchMock.mockResolvedValueOnce(mockResponse)
 
@@ -179,5 +184,8 @@ describe('useDirectDependencyHealth', () => {
     expect(fetchMock.mock.calls[0]?.[1]?.body.dependencies).toEqual({
       constructor: '^1.0.0',
     })
+    expect(result.health.value.vulnerable).not.toHaveProperty('constructor')
+    expect(result.health.value.deprecated).not.toHaveProperty('constructor')
+    expect(result.health.value.resolvedVersions).not.toHaveProperty('constructor')
   })
 })

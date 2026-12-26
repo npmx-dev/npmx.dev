@@ -5,6 +5,7 @@ import type {
   DependencySortOption,
   PackageDependencyItem,
 } from '#shared/types/package-dependencies'
+import type { FilterChip } from '#shared/types/preferences'
 import { setResponseHeader } from 'h3'
 import { debounce } from 'perfect-debounce'
 import { DEFAULT_FILTERS } from '#shared/types/preferences'
@@ -311,8 +312,17 @@ const insights = usePackageDependencyInsights(allDependencies)
 
 const { viewMode, columns, toggleColumn, resetColumns } = usePackageListPreferences()
 
+const { t } = useI18n()
 const selectedInsights = ref<string[]>([])
 const selectedKeywords = ref<string[]>([])
+const keywordChips = computed<FilterChip[]>(() =>
+  selectedKeywords.value.map(keyword => ({
+    id: `keyword-${keyword.toLowerCase()}`,
+    type: 'keywords',
+    label: t('filters.chips.keyword'),
+    value: keyword,
+  })),
+)
 
 const packageMetaCache = usePackageMetaState()
 const { searchProviderValue } = useSearchProvider()
@@ -528,6 +538,11 @@ function handleKeywordClick(keyword: string) {
   }
 }
 
+function removeKeywordChip(chip: FilterChip) {
+  const value = String(chip.value).toLowerCase()
+  selectedKeywords.value = selectedKeywords.value.filter(keyword => keyword.toLowerCase() !== value)
+}
+
 const unselectedSectionsWithMatchingItems = computed(() => {
   if (selectedInsights.value.length === 0) return []
 
@@ -625,6 +640,14 @@ function enableUnselectedSections() {
           :sections="sections"
           @toggle-column="toggleColumn"
           @reset-columns="resetColumns"
+        />
+
+        <FilterChips
+          v-if="keywordChips.length > 0"
+          class="my-3"
+          :chips="keywordChips"
+          @remove="removeKeywordChip"
+          @clear-all="selectedKeywords = []"
         />
 
         <div
