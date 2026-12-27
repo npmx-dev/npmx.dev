@@ -371,6 +371,35 @@ test.describe('Keyboard Shortcuts', () => {
     await expect(searchInput).toHaveValue('c')
   })
 
+  test('typing in a select picks an option instead of triggering a shortcut', async ({
+    page,
+    goto,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('npmx-settings', JSON.stringify({ selectedLocale: 'ru-RU' }))
+    })
+    await goto('/settings', { waitUntil: 'hydration' })
+
+    const themeSelect = page.locator('#theme-select')
+    await expect(themeSelect.locator('option:checked')).toHaveText('Системная')
+    await themeSelect.selectOption('dark')
+    await themeSelect.focus()
+
+    // `page.keyboard` only knows the US layout, so send the Cyrillic "с" key through CDP
+    const cdp = await page.context().newCDPSession(page)
+    const pressCyrillicC = () =>
+      cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'с', code: 'KeyC', text: 'с' })
+
+    await pressCyrillicC()
+    await expect(themeSelect).toHaveValue('system')
+    await expect(page).toHaveURL(/\/settings/)
+
+    // The same key still works as a shortcut outside of the select
+    await themeSelect.blur()
+    await pressCyrillicC()
+    await expect(page).toHaveURL(/\/compare/)
+  })
+
   test('"c" on package page does not navigate when any modifier key is pressed', async ({
     page,
     goto,
