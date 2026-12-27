@@ -158,7 +158,7 @@ function handleGlobalKeydown(event: KeyboardEvent) {
   if (event.isComposing) return
 
   const isToggleShortcut =
-    event.key.toLowerCase() === 'k' &&
+    isShortcutKey(event, 'k') &&
     (event.metaKey || event.ctrlKey) &&
     !event.altKey &&
     !event.shiftKey
