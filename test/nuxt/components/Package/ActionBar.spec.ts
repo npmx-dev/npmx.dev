@@ -2,6 +2,20 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test'
 import { PackageActionBar } from '#components'
 
+function pressIn(target: HTMLElement, key: string) {
+  document.body.append(target)
+  target.focus()
+  target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key, code: 'KeyB' }))
+  target.remove()
+}
+
+function createCardCheckbox() {
+  const checkbox = document.createElement('input')
+  checkbox.type = 'checkbox'
+  checkbox.setAttribute('data-package-card-checkbox', '')
+  return checkbox
+}
+
 describe('PackageActionBar', () => {
   let wrapper: Awaited<ReturnType<typeof mountSuspended>>
 
@@ -17,21 +31,7 @@ describe('PackageActionBar', () => {
     useSettings().settings.value.keyboardShortcuts = true
   })
 
-  const bar = () => wrapper.get<HTMLElement>('section').element
-
-  function pressIn(target: HTMLElement, key: string) {
-    document.body.append(target)
-    target.focus()
-    target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key, code: 'KeyB' }))
-    target.remove()
-  }
-
-  function createCardCheckbox() {
-    const checkbox = document.createElement('input')
-    checkbox.type = 'checkbox'
-    checkbox.setAttribute('data-package-card-checkbox', '')
-    return checkbox
-  }
+  const bar = (): HTMLElement => wrapper.get('section').element
 
   describe.each(['b', 'и'])('"%s" key', key => {
     it('focuses the bar', () => {

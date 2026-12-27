@@ -28,7 +28,7 @@ export function isFormControl(target: EventTarget | null): boolean {
   return Boolean(target.closest('select, [role="combobox"], [role="listbox"], [role="radiogroup"]'))
 }
 
-/** Letters of a specific non-Latin script. Named keys (`Enter`, `Process`) are Latin, symbols are Common. */
+/** Matches values without any Latin, Common (most symbols and digits) or Inherited characters. */
 const NON_LATIN_KEY_RE = /^[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]+$/u
 
 /**
