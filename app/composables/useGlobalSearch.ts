@@ -1,10 +1,47 @@
+import type { InjectionKey } from 'vue'
 import { debounce } from 'perfect-debounce'
+import { inject, provide } from 'vue'
 import { normalizeSearchParam } from '#shared/utils/url'
 
 // Pages that have their own local filter using ?q
 const pagesWithLocalFilter = new Set(['~username', 'org'])
 
 const SEARCH_DEBOUNCE_MS = 100
+
+interface SearchFocusContext {
+  register: (focus: () => boolean) => () => void
+  focus: () => boolean
+}
+
+const SEARCH_FOCUS_KEY: InjectionKey<SearchFocusContext> = Symbol('searchFocus')
+
+/**
+ * Provides a shared registry so global shortcuts and pages can focus the active
+ * search input via template refs instead of DOM selector queries.
+ */
+export function provideSearchFocus(): SearchFocusContext {
+  const focusHandlers = new Set<() => boolean>()
+  const context: SearchFocusContext = {
+    register(handler) {
+      focusHandlers.add(handler)
+      return () => {
+        focusHandlers.delete(handler)
+      }
+    },
+    focus() {
+      for (const handler of focusHandlers) {
+        if (handler()) return true
+      }
+      return false
+    },
+  }
+  provide(SEARCH_FOCUS_KEY, context)
+  return context
+}
+
+export function useSearchFocus(): SearchFocusContext | null {
+  return inject(SEARCH_FOCUS_KEY, null)
+}
 
 export function useGlobalSearch(place: 'header' | 'content' = 'content') {
   const { settings } = useSettings()

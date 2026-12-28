@@ -3,6 +3,17 @@ import { SHOWCASED_FRAMEWORKS } from '~/utils/frameworks'
 
 const { model: searchQuery, startSearch } = useGlobalSearch()
 const isSearchFocused = shallowRef(false)
+const searchInputRef = useTemplateRef('searchInputRef')
+const searchFocus = useSearchFocus()
+
+const unregisterSearchFocus = searchFocus?.register(() => {
+  if (!searchInputRef.value) return false
+  searchInputRef.value.focus()
+  return true
+})
+if (unregisterSearchFocus) {
+  onBeforeUnmount(unregisterSearchFocus)
+}
 
 async function search() {
   startSearch()
@@ -54,6 +65,7 @@ defineOgImage('Splash.takumi', {}, { alt: () => $t('seo.home.description') })
 
                 <InputBase
                   id="home-search"
+                  ref="searchInputRef"
                   v-model="searchQuery"
                   type="search"
                   name="q"

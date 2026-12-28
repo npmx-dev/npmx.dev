@@ -39,12 +39,20 @@ function handleBlur() {
   emit('blur')
 }
 function focus() {
-  inputRef.value?.focus()
+  if (!inputRef.value) return false
+  inputRef.value.focus()
+  return true
 }
 function blur() {
   inputRef.value?.blur()
 }
 defineExpose({ focus, blur })
+
+const searchFocus = useSearchFocus()
+const unregisterSearchFocus = searchFocus?.register(focus)
+if (unregisterSearchFocus) {
+  onBeforeUnmount(unregisterSearchFocus)
+}
 </script>
 <template>
   <search v-if="showSearchBar" :class="'flex-1 sm:max-w-md ' + inputClass">
