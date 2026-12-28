@@ -3,6 +3,26 @@ import { describe, expect, it } from 'vite-plus/test'
 import PackageSecurityDowngradeAlert from '~/components/Package/SecurityDowngradeAlert.vue'
 
 describe('PackageSecurityDowngradeAlert', () => {
+  it('explains the loss of staged publishing when the new version still has provenance', async () => {
+    const component = await mountSuspended(PackageSecurityDowngradeAlert, {
+      props: {
+        packageName: 'vue',
+        downgrade: {
+          downgradedVersion: '1.0.1',
+          downgradedTrustLevel: 'trustedPublisherWithProvenance',
+          downgradedTrustedPublisher: true,
+          trustedVersion: '1.0.0',
+          trustedTrustLevel: 'stagedPublish',
+        },
+      },
+    })
+
+    expect(component.get('a[href="https://docs.npmjs.com/staged-publishing/"]').text()).toBe(
+      'staged publishing',
+    )
+    expect(component.text()).not.toContain('without provenance')
+  })
+
   it.each(['vue', '@nuxt/kit'])(
     'links to the trusted-to-downgraded diff for %s',
     async packageName => {

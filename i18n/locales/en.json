@@ -629,6 +629,10 @@
     },
     "security_downgrade": {
       "title": "Trust downgrade",
+      "from_stagedPublish": {
+        "description": "This version was published without the approval step required by {stagedPublishing}.",
+        "staged_publishing_link_text": "staged publishing"
+      },
       "to_none_provenance": {
         "description": "This version was published without {provenance}.",
         "provenance_link_text": "provenance"
@@ -647,6 +651,7 @@
         "trusted_publishing_link_text": "trusted publishing",
         "provenance_link_text": "provenance"
       },
+      "fallback_install_stagedPublish": "Install commands are pinned to {version}, the last staged release.",
       "fallback_install_provenance": "Install commands are pinned to {version}, the last version with provenance.",
       "fallback_install_trustedPublisher": "Install commands are pinned to {version}, the last version with trusted publishing."
     },
