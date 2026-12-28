@@ -146,7 +146,7 @@
     "fast-check": "5.0.1",
     "feed": "6.0.0",
     "image-meta": "0.3.1",
-    "knip": "6.57.0",
+    "knip": "6.58.0",
     "markdown-it-anchor": "10.1.0",
     "mocked-exports": "0.1.1",
     "msw": "catalog:msw",
