@@ -1,0 +1,1053 @@
+[
+  {
+    "comments": 1,
+    "created_at": "2026-04-12T07:55:23Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/1",
+    "labels": [],
+    "node_id": "PR_1",
+    "pull_request": {
+      "merged_at": "2026-04-12T07:55:23Z"
+    },
+    "reactions": {
+      "total_count": 2
+    },
+    "title": "feat: show install size",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-04T01:51:14Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/2",
+    "labels": [],
+    "node_id": "PR_2",
+    "pull_request": {
+      "merged_at": "2026-02-04T01:51:14Z"
+    },
+    "reactions": {
+      "total_count": 2
+    },
+    "title": "feat: support more registries",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-07T12:17:12Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/3",
+    "labels": [],
+    "node_id": "PR_3",
+    "pull_request": {
+      "merged_at": "2026-03-07T12:17:12Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "feat: support more registries",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-15T01:27:19Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/4",
+    "labels": [],
+    "node_id": "PR_4",
+    "pull_request": {
+      "merged_at": "2026-02-15T01:27:19Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "feat: show install size",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-11T03:58:08Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/5",
+    "labels": [],
+    "node_id": "PR_5",
+    "pull_request": {
+      "merged_at": "2026-04-11T03:58:08Z"
+    },
+    "reactions": {
+      "total_count": 2
+    },
+    "title": "feat: support more registries",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-02T04:05:47Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/6",
+    "labels": [],
+    "node_id": "PR_6",
+    "pull_request": {
+      "merged_at": "2026-03-02T04:05:47Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "feat: add drag-to-zoom to charts",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-28T03:28:24Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/7",
+    "labels": [],
+    "node_id": "PR_7",
+    "pull_request": {
+      "merged_at": "2026-03-28T03:28:24Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "feat: show install size",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-18T05:04:17Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/8",
+    "labels": [],
+    "node_id": "PR_8",
+    "pull_request": {
+      "merged_at": "2026-02-18T05:04:17Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "feat: show install size",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-03T11:16:28Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/9",
+    "labels": [],
+    "node_id": "PR_9",
+    "pull_request": {
+      "merged_at": "2026-02-03T11:16:28Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "fix: align the header",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-11T07:40:08Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/10",
+    "labels": [],
+    "node_id": "PR_10",
+    "pull_request": {
+      "merged_at": "2026-02-11T07:40:08Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "fix: align the header",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-02T08:27:35Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/11",
+    "labels": [],
+    "node_id": "PR_11",
+    "pull_request": {
+      "merged_at": "2026-03-02T08:27:35Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "fix: align the header",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-15T05:17:11Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/12",
+    "labels": [],
+    "node_id": "PR_12",
+    "pull_request": {
+      "merged_at": "2026-03-15T05:17:11Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "fix: align the header",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-15T00:38:49Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/13",
+    "labels": [],
+    "node_id": "PR_13",
+    "pull_request": {
+      "merged_at": "2026-03-15T00:38:49Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "docs: explain the fixtures",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-23T00:05:05Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/14",
+    "labels": [],
+    "node_id": "PR_14",
+    "pull_request": {
+      "merged_at": "2026-02-23T00:05:05Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-02T13:03:26Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/15",
+    "labels": [],
+    "node_id": "PR_15",
+    "pull_request": {
+      "merged_at": "2026-04-02T13:03:26Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-16T08:18:48Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/16",
+    "labels": [],
+    "node_id": "PR_16",
+    "pull_request": {
+      "merged_at": "2026-04-16T08:18:48Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-31T06:12:32Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/17",
+    "labels": [],
+    "node_id": "I_17",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-01-31T10:42:59Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/18",
+    "labels": [],
+    "node_id": "I_18",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-08T04:27:05Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/19",
+    "labels": [],
+    "node_id": "I_19",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": null,
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-01-29T12:37:42Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/20",
+    "labels": [],
+    "node_id": "I_20",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": null,
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-ada",
+      "id": 9000001,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-18T02:10:12Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/30",
+    "labels": [],
+    "node_id": "PR_30",
+    "pull_request": {
+      "merged_at": "2026-02-18T02:10:12Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "feat: add drag-to-zoom to charts",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-22T04:59:01Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/31",
+    "labels": [],
+    "node_id": "PR_31",
+    "pull_request": {
+      "merged_at": "2026-02-22T04:59:01Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "feat: add drag-to-zoom to charts",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-17T11:26:36Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/32",
+    "labels": [],
+    "node_id": "PR_32",
+    "pull_request": {
+      "merged_at": "2026-02-17T11:26:36Z"
+    },
+    "reactions": {
+      "total_count": 2
+    },
+    "title": "fix: handle scoped names",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-10T13:46:17Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/33",
+    "labels": [],
+    "node_id": "PR_33",
+    "pull_request": {
+      "merged_at": "2026-02-10T13:46:17Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "fix: keep focus after closing the menu",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-14T11:15:07Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/34",
+    "labels": [],
+    "node_id": "PR_34",
+    "pull_request": {
+      "merged_at": "2026-02-14T11:15:07Z"
+    },
+    "reactions": {
+      "total_count": 2
+    },
+    "title": "fix: align the header",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-16T00:55:40Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/35",
+    "labels": [],
+    "node_id": "PR_35",
+    "pull_request": {
+      "merged_at": "2026-02-16T00:55:40Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "fix: handle scoped names",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-22T00:01:58Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/36",
+    "labels": [],
+    "node_id": "PR_36",
+    "pull_request": {
+      "merged_at": "2026-02-22T00:01:58Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "fix: keep focus after closing the menu",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-10T02:16:07Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/37",
+    "labels": [],
+    "node_id": "PR_37",
+    "pull_request": {
+      "merged_at": "2026-02-10T02:16:07Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "fix: keep focus after closing the menu",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-17T00:36:03Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/38",
+    "labels": [],
+    "node_id": "PR_38",
+    "pull_request": {
+      "merged_at": "2026-02-17T00:36:03Z"
+    },
+    "reactions": {
+      "total_count": 2
+    },
+    "title": "fix: keep focus after closing the menu",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-18T09:08:26Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/39",
+    "labels": [],
+    "node_id": "PR_39",
+    "pull_request": {
+      "merged_at": "2026-02-18T09:08:26Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "fix: handle scoped names",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-12T05:43:36Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/40",
+    "labels": [],
+    "node_id": "PR_40",
+    "pull_request": {
+      "merged_at": "2026-02-12T05:43:36Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "fix: handle scoped names",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-16T11:46:36Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/41",
+    "labels": [],
+    "node_id": "PR_41",
+    "pull_request": {
+      "merged_at": "2026-02-16T11:46:36Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-15T04:49:22Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/42",
+    "labels": [],
+    "node_id": "I_42",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-15T07:48:15Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/43",
+    "labels": [],
+    "node_id": "I_43",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-12T10:06:46Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/44",
+    "labels": [],
+    "node_id": "I_44",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": null,
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-grace",
+      "id": 9000002,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T05:44:00Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/51",
+    "labels": [],
+    "node_id": "PR_51",
+    "pull_request": {
+      "merged_at": "2026-04-19T05:44:00Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "fix: align the header",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T08:23:21Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/52",
+    "labels": [],
+    "node_id": "PR_52",
+    "pull_request": {
+      "merged_at": "2026-04-19T08:23:21Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "docs: explain the fixtures",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T09:45:16Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/53",
+    "labels": [],
+    "node_id": "PR_53",
+    "pull_request": {
+      "merged_at": "2026-04-19T09:45:16Z"
+    },
+    "reactions": {
+      "total_count": 1
+    },
+    "title": "docs: explain the fixtures",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T07:44:05Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/54",
+    "labels": [],
+    "node_id": "PR_54",
+    "pull_request": {
+      "merged_at": "2026-04-19T07:44:05Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "docs: explain the fixtures",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T00:30:41Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/55",
+    "labels": [],
+    "node_id": "PR_55",
+    "pull_request": {
+      "merged_at": "2026-04-19T00:30:41Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "docs: explain the fixtures",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T04:46:22Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/56",
+    "labels": [],
+    "node_id": "PR_56",
+    "pull_request": {
+      "merged_at": "2026-04-19T04:46:22Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "docs: explain the fixtures",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T02:14:30Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/57",
+    "labels": [],
+    "node_id": "PR_57",
+    "pull_request": {
+      "merged_at": "2026-04-19T02:14:30Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "docs: explain the fixtures",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T01:58:39Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/58",
+    "labels": [],
+    "node_id": "PR_58",
+    "pull_request": {
+      "merged_at": "2026-04-19T01:58:39Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T09:41:03Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/59",
+    "labels": [],
+    "node_id": "PR_59",
+    "pull_request": {
+      "merged_at": "2026-04-19T09:41:03Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-19T02:36:45Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/60",
+    "labels": [],
+    "node_id": "I_60",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": null,
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-linus",
+      "id": 9000003,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-02T02:12:28Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/64",
+    "labels": [],
+    "node_id": "I_64",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-margaret",
+      "id": 9000004,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-01-29T12:15:40Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/65",
+    "labels": [],
+    "node_id": "I_65",
+    "reactions": {
+      "total_count": 1
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-margaret",
+      "id": 9000004,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-08T05:10:44Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/66",
+    "labels": [],
+    "node_id": "I_66",
+    "reactions": {
+      "total_count": 2
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-margaret",
+      "id": 9000004,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-01T01:36:58Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/67",
+    "labels": [],
+    "node_id": "I_67",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-margaret",
+      "id": 9000004,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-09T10:15:38Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/68",
+    "labels": [],
+    "node_id": "I_68",
+    "reactions": {
+      "total_count": 2
+    },
+    "state_reason": "completed",
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-margaret",
+      "id": 9000004,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-05T13:01:08Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/69",
+    "labels": [],
+    "node_id": "I_69",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": null,
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-margaret",
+      "id": 9000004,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-01-29T10:05:37Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/70",
+    "labels": [],
+    "node_id": "I_70",
+    "reactions": {
+      "total_count": 2
+    },
+    "state_reason": null,
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-margaret",
+      "id": 9000004,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-04-05T08:48:06Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/83",
+    "labels": [],
+    "node_id": "PR_83",
+    "pull_request": {
+      "merged_at": "2026-04-05T08:48:06Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "feat: show install size",
+    "user": {
+      "login": "octo-alan",
+      "id": 9000005,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-02-15T13:41:26Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/issues/85",
+    "labels": [],
+    "node_id": "I_85",
+    "reactions": {
+      "total_count": 0
+    },
+    "state_reason": null,
+    "title": "Show more details about a package",
+    "user": {
+      "login": "octo-hedy",
+      "id": 9000006,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-10T09:47:40Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/87",
+    "labels": [],
+    "node_id": "PR_87",
+    "pull_request": {
+      "merged_at": "2026-03-10T09:47:40Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "renovate-bot",
+      "id": 9000007,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-08T10:38:30Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/88",
+    "labels": [],
+    "node_id": "PR_88",
+    "pull_request": {
+      "merged_at": "2026-03-08T10:38:30Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "renovate-bot",
+      "id": 9000007,
+      "type": "User"
+    }
+  },
+  {
+    "comments": 1,
+    "created_at": "2026-03-02T05:35:34Z",
+    "html_url": "https://github.com/npmx-dev/npmx.dev/pull/89",
+    "labels": [],
+    "node_id": "PR_89",
+    "pull_request": {
+      "merged_at": "2026-03-02T05:35:34Z"
+    },
+    "reactions": {
+      "total_count": 0
+    },
+    "title": "chore: update dependencies",
+    "user": {
+      "login": "renovate-bot",
+      "id": 9000007,
+      "type": "User"
+    }
+  }
+]

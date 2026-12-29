@@ -358,6 +358,16 @@ export function useCommandPaletteGlobalCommands() {
         to: { name: 'about' },
       },
       {
+        id: 'contributors',
+        group: 'npmx',
+        label: t('footer.contributors'),
+        keywords: [t('contributors.title'), t('contributors.leaderboard.title')],
+        iconClass: 'i-lucide:users',
+        active: route.name === 'contributors',
+        activeLabel: activeLabel(route.name === 'contributors', t('command_palette.here')),
+        to: { name: 'contributors' },
+      },
+      {
         id: 'blog',
         group: 'npmx',
         label: t('footer.blog'),

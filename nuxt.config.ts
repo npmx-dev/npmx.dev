@@ -190,6 +190,7 @@ export default defineNuxtConfig({
     }),
     '/api/gravatar/**': getISRConfig(60 * 60 * 24 /* one day */, { allowQuery: [] }),
     '/api/contributors': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
+    '/api/contributor-stats/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
     '/api/repo-stats': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
     '/api/atproto/pds-graphs': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
     '/api/atproto/pds-users': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
@@ -281,6 +282,7 @@ export default defineNuxtConfig({
     },
     // pages
     '/leaderboard/likes': getISRConfig(900, { allowQuery: [] }),
+    '/contributors/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
     '/package/**': getISRConfig(300, {
       fallback: 'html',
       passQuery: true,
@@ -368,6 +370,10 @@ export default defineNuxtConfig({
       'atproto': {
         driver: 'fsLite',
         base: './.cache/atproto',
+      },
+      'contributor-stats': {
+        driver: 'fsLite',
+        base: './.cache/contributor-stats',
       },
     },
     typescript: {

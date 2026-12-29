@@ -68,6 +68,14 @@ const mobileLinks = computed<NavigationConfigWithGroups>(() => [
         iconClass: 'i-lucide:info',
       },
       {
+        name: 'Contributors',
+        label: $t('footer.contributors'),
+        to: { name: 'contributors' },
+        type: 'link',
+        external: false,
+        iconClass: 'i-lucide:users',
+      },
+      {
         name: 'Blog',
         label: $t('footer.blog'),
         to: { name: 'blog' },

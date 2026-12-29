@@ -3,8 +3,11 @@ import { mountSuspended, registerEndpoint, mockNuxtImport } from '@nuxt/test-uti
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vite-plus/test'
 import 'axe-core'
+import { CONTRIBUTOR_PROFILE, CONTRIBUTORS_OVERVIEW } from '~~/test/fixtures/contributors'
 import { createLikesLeaderboardEntry } from '~~/test/fixtures/likes-leaderboard'
 import { DEFAULT_FILTERS, type ColumnConfig, type FilterChip } from '#shared/types/preferences'
+import { mergeActivity } from '#shared/utils/contributor-chart'
+import { getWeekCount, groupByWeek } from '#shared/utils/contributor-stats'
 import { CHART_ANNOTATOR_SLOTS, type AnnotatorSlotName } from '~/utils/charts'
 
 // axe-core is a UMD module that exposes itself as window.axe in the browser
@@ -257,6 +260,25 @@ import {
   DateTime,
   DependencyPathPopup,
   DepsStatsDependencyList,
+  ContributorActivity,
+  ContributorActivityChart,
+  ContributorAvatar,
+  ContributorBloom,
+  ContributorCopyButton,
+  ContributorHighlights,
+  ContributorKindBar,
+  ContributorKindFilter,
+  ContributorLeaderboard,
+  ContributorNeighbors,
+  ContributorNewcomers,
+  ContributorPageSkeleton,
+  ContributorReadmeCard,
+  ContributorRecords,
+  ContributorScoreBreakdown,
+  ContributorScoreGuide,
+  ContributorStage,
+  ContributorTimeline,
+  ContributorTotals,
   DepsStatsDependencyStats,
   DepsStatsDependencyStatsPanel,
   DepsStatsPackageJsonUpload,
@@ -373,6 +395,7 @@ import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
 import PackageTypeahead from '~/components/Package/Typeahead.vue'
 import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
 import ToggleServer from '~/components/Settings/Toggle.server.vue'
+import ContributorsPage from '~/pages/contributors/index.vue'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
 
 describe('component accessibility audits', () => {
@@ -992,6 +1015,161 @@ describe('component accessibility audits', () => {
 
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('Contributor components', () => {
+    const { contributors, startDate, totals } = CONTRIBUTORS_OVERVIEW
+    const { contributor, highlights, next, previous } = CONTRIBUTOR_PROFILE
+    const { counts, days, id, login } = contributor
+    const weeks = groupByWeek(days)
+    const weekCount = getWeekCount(totals.length)
+
+    async function getViolations(component: VueWrapper) {
+      const { violations } = await runAxe(component)
+      return violations
+    }
+
+    it('should have no accessibility violations in the bloom', async () => {
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorBloom, {
+            props: { contributors, day: 59, kind: null, matches: new Set([login]) },
+          }),
+        ),
+      ).toEqual([])
+    })
+
+    it('should have no accessibility violations in the stage, also in full screen', async () => {
+      const component = await mountSuspended(ContributorStage, {
+        props: {
+          day: 59,
+          days: mergeActivity(days, totals.length),
+          kind: null,
+          matches: null,
+          overview: CONTRIBUTORS_OVERVIEW,
+          peopleCount: 3,
+        },
+      })
+      expect(await getViolations(component)).toEqual([])
+
+      await component.get('button[aria-label="Show in full screen"]').trigger('click')
+      await vi.waitFor(() => expect(component.find('[role="dialog"]').exists()).toBe(true))
+      expect(await getViolations(component)).toEqual([])
+      component.unmount()
+    })
+
+    it('should have no accessibility violations in the timeline', async () => {
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorTimeline, {
+            props: {
+              day: 3,
+              days: mergeActivity(days, totals.length),
+              kind: null,
+              peopleCount: 1,
+              startDate,
+            },
+          }),
+        ),
+      ).toEqual([])
+    })
+
+    it('should have no accessibility violations in the filter and the totals', async () => {
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorKindFilter, { props: { modelValue: 'fixes' } }),
+        ),
+      ).toEqual([])
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorTotals, {
+            props: { day: 3, overview: CONTRIBUTORS_OVERVIEW, peopleCount: 1 },
+          }),
+        ),
+      ).toEqual([])
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorCopyButton, {
+            props: { icon: 'i-lucide:copy', label: 'Copy link', text: 'https://npmx.dev' },
+          }),
+        ),
+      ).toEqual([])
+    })
+
+    it('should have no accessibility violations in the leaderboard', async () => {
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorLeaderboard, {
+            props: {
+              entries: rankContributors(contributors, null),
+              kind: null,
+              maxPoints: 49,
+              weekCount,
+            },
+          }),
+        ),
+      ).toEqual([])
+    })
+
+    it('should have no accessibility violations in the lists beside the leaderboard', async () => {
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorNewcomers, { props: { newcomers: contributors } }),
+        ),
+      ).toEqual([])
+      expect(
+        await getViolations(await mountSuspended(ContributorRecords, { props: { contributors } })),
+      ).toEqual([])
+      expect(await getViolations(await mountSuspended(ContributorScoreGuide))).toEqual([])
+      expect(await getViolations(await mountSuspended(ContributorPageSkeleton))).toEqual([])
+    })
+
+    it('should have no accessibility violations in the parts of a profile', async () => {
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorActivity, { props: { startDate, weekCount, weeks } }),
+        ),
+      ).toEqual([])
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorActivityChart, { props: { weekCount, weeks } }),
+        ),
+      ).toEqual([])
+      expect(
+        await getViolations(await mountSuspended(ContributorKindBar, { props: { days } })),
+      ).toEqual([])
+      expect(
+        await getViolations(await mountSuspended(ContributorAvatar, { props: { id, size: 40 } })),
+      ).toEqual([])
+      expect(
+        await getViolations(await mountSuspended(ContributorScoreBreakdown, { props: { counts } })),
+      ).toEqual([])
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorHighlights, { props: { highlights, weeks } }),
+        ),
+      ).toEqual([])
+      expect(
+        await getViolations(await mountSuspended(ContributorReadmeCard, { props: { login } })),
+      ).toEqual([])
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorNeighbors, { props: { next, previous } }),
+        ),
+      ).toEqual([])
+    })
+
+    it('should have no accessibility violations on the whole page', async () => {
+      clearNuxtData()
+      registerEndpoint('/api/contributor-stats', () => CONTRIBUTORS_OVERVIEW)
+
+      const component = await mountSuspended(ContributorsPage, { route: '/contributors' })
+      await vi.waitFor(() => {
+        expect(component.text()).toContain('octo-ada')
+      })
+
+      expect(await getViolations(component)).toEqual([])
     })
   })
 

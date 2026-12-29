@@ -183,8 +183,13 @@ const communityContributors = computed(
           <h2 class="text-lg uppercase tracking-wider mb-4">
             {{ $t('about.team.title') }}
           </h2>
-          <p class="text-fg-muted leading-relaxed mb-6">
+          <p class="text-fg-muted leading-relaxed mb-4">
             {{ $t('about.contributors.description') }}
+          </p>
+          <p class="text-fg-muted text-sm leading-relaxed mb-6">
+            <LinkBase :to="{ name: 'contributors' }">
+              {{ $t('about.contributors.see_all') }}
+            </LinkBase>
           </p>
 
           <!-- Governance: stewards + core -->

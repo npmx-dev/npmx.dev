@@ -43,6 +43,9 @@
         "about": {
           "type": "string"
         },
+        "contributors": {
+          "type": "string"
+        },
         "sponsors": {
           "type": "string"
         },
@@ -3016,6 +3019,333 @@
       },
       "additionalProperties": false
     },
+    "contributors": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "heading": {
+          "type": "string"
+        },
+        "meta_description": {
+          "type": "string"
+        },
+        "points": {
+          "type": "string"
+        },
+        "points_label": {
+          "type": "string"
+        },
+        "bloom": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "kinds": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "all": {
+              "type": "string"
+            },
+            "features": {
+              "type": "string"
+            },
+            "fixes": {
+              "type": "string"
+            },
+            "upkeep": {
+              "type": "string"
+            },
+            "community": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "features": {
+              "type": "string"
+            },
+            "fixes": {
+              "type": "string"
+            },
+            "docs": {
+              "type": "string"
+            },
+            "chores": {
+              "type": "string"
+            },
+            "helpful_issues": {
+              "type": "string"
+            },
+            "helpful_comments": {
+              "type": "string"
+            },
+            "commits": {
+              "type": "string"
+            },
+            "issues": {
+              "type": "string"
+            },
+            "comments": {
+              "type": "string"
+            },
+            "reactions": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "people": {
+              "type": "string"
+            },
+            "pull_requests": {
+              "type": "string"
+            },
+            "issues": {
+              "type": "string"
+            },
+            "comments": {
+              "type": "string"
+            },
+            "reactions": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "search": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "placeholder": {
+              "type": "string"
+            },
+            "results": {
+              "type": "string"
+            },
+            "empty_title": {
+              "type": "string"
+            },
+            "empty_description": {
+              "type": "string"
+            },
+            "empty_link": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "timeline": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "play": {
+              "type": "string"
+            },
+            "pause": {
+              "type": "string"
+            },
+            "enter_full_screen": {
+              "type": "string"
+            },
+            "leave_full_screen": {
+              "type": "string"
+            },
+            "now": {
+              "type": "string"
+            },
+            "until": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "leaderboard": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "show_more": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "newcomers": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "records": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "features": {
+              "type": "string"
+            },
+            "fixes": {
+              "type": "string"
+            },
+            "docs": {
+              "type": "string"
+            },
+            "helpful_issues": {
+              "type": "string"
+            },
+            "comments": {
+              "type": "string"
+            },
+            "reactions": {
+              "type": "string"
+            },
+            "streak": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "score": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "helpful": {
+              "type": "string"
+            },
+            "missing": {
+              "type": "string"
+            },
+            "missing_link": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "unavailable": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "profile": {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "string"
+            },
+            "not_found": {
+              "type": "string"
+            },
+            "meta_title": {
+              "type": "string"
+            },
+            "position": {
+              "type": "string"
+            },
+            "copy_link": {
+              "type": "string"
+            },
+            "activity": {
+              "type": "string"
+            },
+            "week": {
+              "type": "string"
+            },
+            "week_points": {
+              "type": "string"
+            },
+            "busiest_week": {
+              "type": "string"
+            },
+            "breakdown": {
+              "type": "string"
+            },
+            "highlights": {
+              "type": "string"
+            },
+            "first": {
+              "type": "string"
+            },
+            "most_loved": {
+              "type": "string"
+            },
+            "a_comment": {
+              "type": "string"
+            },
+            "reactions": {
+              "type": "string"
+            },
+            "active_weeks": {
+              "type": "string"
+            },
+            "weeks": {
+              "type": "string"
+            },
+            "streak": {
+              "type": "string"
+            },
+            "card": {
+              "type": "string"
+            },
+            "card_description": {
+              "type": "string"
+            },
+            "card_alt": {
+              "type": "string"
+            },
+            "copy_card": {
+              "type": "string"
+            },
+            "neighbors": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "connector": {
       "type": "object",
       "properties": {
@@ -4169,6 +4499,9 @@
               "type": "string"
             },
             "view_profile": {
+              "type": "string"
+            },
+            "see_all": {
               "type": "string"
             }
           },
