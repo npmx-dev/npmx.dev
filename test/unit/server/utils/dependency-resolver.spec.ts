@@ -956,6 +956,28 @@ describe('dependency-resolver', () => {
 
         expect([...result.keys()].sort()).toEqual(['core@1.0.0', 'lib@1.0.0'])
       })
+
+      it('keeps a dist-tag dependency when the tag points to a release missing from the packument', async () => {
+        const packument = (name: string, deps?: Record<string, string>) => ({
+          ...makePackument(name, [{ version: '1.0.0', deps, time: day(1) }]),
+          'dist-tags': { latest: '1.0.0', next: '1.0.0' },
+        })
+        mockRegistry(async name =>
+          name === 'core'
+            ? packument('core', { tagged: 'latest', other: 'npm:tagged@next' })
+            : packument(name),
+        )
+        // The publish times already list tagged@1.1.0, but the cached packument predates it.
+        mockVersionsMeta.mockResolvedValue({
+          versions: ['1.0.0', '1.1.0'],
+          time: { '1.0.0': day(1), '1.1.0': day(10) },
+          distTags: { latest: '1.1.0', next: '1.1.0' },
+        })
+
+        const result = await resolveDependencyTree('core', '1.0.0', { before: Date.parse(day(5)) })
+
+        expect([...result.keys()].sort()).toEqual(['core@1.0.0', 'tagged@1.0.0'])
+      })
     })
 
     it('keeps distinct versions requested through aliases of the same package', async () => {

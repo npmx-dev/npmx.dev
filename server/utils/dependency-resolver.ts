@@ -324,10 +324,16 @@ export async function resolveDependencyTree(
         const versions = Object.keys(packument.versions).filter(
           version => !snapshot || snapshot.has(version) || version === range,
         )
+        // The two sources are cached separately, so the snapshot's tags can point to a release
+        // that the packument doesn't have yet. Use the packument's own tags for those.
+        const distTags = { ...packument['dist-tags'] }
+        for (const [tag, tagged] of Object.entries(versionsMeta?.distTags ?? {})) {
+          if (versions.includes(tagged)) distTags[tag] = tagged
+        }
         const version = resolveVersion(range, versions, {
           before: options.before,
           versionsTimes: versionsMeta?.time,
-          distTags: versionsMeta?.distTags ?? packument['dist-tags'],
+          distTags,
         })
         if (!version) return
 

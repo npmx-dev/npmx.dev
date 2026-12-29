@@ -11,9 +11,9 @@ async function calculateInstallSizeUncached(
 ): Promise<InstallSizeResult> {
   const resolved = await resolveDependencyTree(name, version, { before })
 
-  // Separate self from dependencies
-  const selfKey = `${name}@${version}`
-  const selfEntry = resolved.get(selfKey)
+  // Separate self from dependencies. The tree always starts with the package itself, and
+  // `version` can be a dist-tag, so don't look it up by name and version.
+  const [selfEntry] = resolved.values()
   const selfSize = selfEntry?.size ?? 0
 
   // Build dependencies list (excluding self)
@@ -21,8 +21,8 @@ async function calculateInstallSizeUncached(
   let totalSize = selfSize
   let dependencyCount = 0
 
-  for (const [key, dep] of resolved) {
-    if (key === selfKey) continue
+  for (const dep of resolved.values()) {
+    if (dep === selfEntry) continue
 
     dependencies.push({
       name: dep.name,
@@ -40,7 +40,7 @@ async function calculateInstallSizeUncached(
 
   return {
     package: name,
-    version,
+    version: selfEntry?.version ?? version,
     selfSize,
     totalSize,
     dependencyCount,
