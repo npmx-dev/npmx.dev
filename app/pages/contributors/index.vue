@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ContributionKind } from '#shared/types/contributors'
 import { mergeActivity } from '#shared/utils/contributor-chart'
-import { CONTRIBUTION_KINDS, getWeekCount } from '#shared/utils/contributor-stats'
+import { CONTRIBUTION_KINDS, getWeekCount, hasJoined } from '#shared/utils/contributor-stats'
 import { normalizeSearchParam } from '#shared/utils/url'
 
 definePageMeta({
@@ -67,7 +67,7 @@ const matches = computed(() =>
 const newcomers = computed(() => getNewcomers(contributors.value, dayCount.value))
 
 const peopleCount = computed(
-  () => contributors.value.filter(({ joinedAt }) => joinedAt <= day.value + 1).length,
+  () => contributors.value.filter(contributor => hasJoined(contributor, day.value)).length,
 )
 
 // The page is cached without its query, so the filter is only applied in the browser.

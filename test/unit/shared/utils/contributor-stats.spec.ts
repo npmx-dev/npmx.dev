@@ -10,6 +10,7 @@ import {
   getPullRequestType,
   getTopKind,
   groupByWeek,
+  hasJoined,
   isBotLogin,
 } from '#shared/utils/contributor-stats'
 
@@ -61,6 +62,22 @@ describe('isBotLogin', () => {
     expect(isBotLogin('renovate[bot]')).toBe(true)
     expect(isBotLogin('npmx-bot')).toBe(true)
     expect(isBotLogin('talbot')).toBe(false)
+  })
+})
+
+describe('hasJoined', () => {
+  it.each([
+    ['2026-01-19T23:59:00Z', 0],
+    ['2026-01-20T00:01:00Z', 1],
+  ])('counts someone who joined at %s from day %i', (date, firstDay) => {
+    const { overview } = buildContributorStats([
+      createContribution({ date: '2026-01-19T00:00:00Z', userId: 2 }),
+      createContribution({ date }),
+    ])
+    const contributor = overview.contributors.find(({ id }) => id === 1)!
+
+    expect(hasJoined(contributor, firstDay - 1)).toBe(false)
+    expect(hasJoined(contributor, firstDay)).toBe(true)
   })
 })
 

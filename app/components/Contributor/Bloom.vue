@@ -9,7 +9,7 @@ import {
   settleBloom,
   stepBloom,
 } from '#shared/utils/contributor-bloom'
-import { getPoints, getTopKind } from '#shared/utils/contributor-stats'
+import { getPoints, getTopKind, hasJoined } from '#shared/utils/contributor-stats'
 
 const { contributors, day, kind, matches } = defineProps<{
   contributors: ContributorStats[]
@@ -86,7 +86,7 @@ const activeContributor = computed(() => {
   const contributor = activeIndex.value === null ? null : contributors[activeIndex.value]
   if (!contributor) return null
 
-  const points = getPoints(contributor.days, kind, day)
+  const points = getPointsSoFar(contributor)
   if (points === 0) return null
 
   return { ...contributor, points, topKind: kind ?? getTopKind(contributor.days, day) }
@@ -177,15 +177,17 @@ function getSize(): BloomSize {
   return { height: area.value.height, width: area.value.width }
 }
 
+function getPointsSoFar(contributor: ContributorStats): number {
+  return hasJoined(contributor, day) ? getPoints(contributor.days, kind, day) : 0
+}
+
 function updateTargets(startHeat = 1) {
   if (!isVisible.value || area.value.width === 0 || area.value.height === 0) return
 
   const size = getSize()
   if (nodes.length !== contributors.length) nodes = createBloomNodes(contributors.length, size)
 
-  const points = contributors.map(contributor =>
-    contributor.joinedAt <= day + 1 ? getPoints(contributor.days, kind, day) : 0,
-  )
+  const points = contributors.map(getPointsSoFar)
   nodeKinds = contributors.map(contributor => kind ?? getTopKind(contributor.days, day))
   setBloomTargets(nodes, points, size, finalPoints.value)
 

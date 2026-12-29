@@ -207,6 +207,11 @@ export function getPoints(
   return points / POINTS_PRECISION
 }
 
+/** Whether someone joined by a day, where a fraction means that the next day is under way. */
+export function hasJoined({ joinedAt }: ContributorStats, day: number): boolean {
+  return joinedAt < day + 1
+}
+
 export function getTopKind(entries: ActivityEntry[], until = Infinity): ContributionKind {
   let topKind: ContributionKind = 'community'
   let topPoints = 0
@@ -367,7 +372,7 @@ function toNeighbor(contributor: ContributorStats | undefined): ContributorNeigh
   return { id, login, rank, score }
 }
 
-/** Only what earns points counts as joining. */
+/** Only what earns points counts as joining. Rounded down, so it stays on the same day. */
 function getJoinedAt({ date, reactions, type }: Contribution, start: number): number | null {
   if (!COUNT_BY_TYPE[type] && reactions === 0) return null
 
