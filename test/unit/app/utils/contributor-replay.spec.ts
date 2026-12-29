@@ -55,6 +55,12 @@ describe('getReplayPosition', () => {
     expect(getReplayPosition(times, 9999)).toBe(2)
   })
 
+  it('never starts before the first day', () => {
+    expect(getReplayPosition([100, 300], 0)).toBe(0)
+    expect(getReplayPosition([100, 300], 50)).toBe(0)
+    expect(getReplayPosition([100, 300], 200)).toBe(0.5)
+  })
+
   it('can be turned back into a point in time', () => {
     for (const elapsed of [0, 50, 100, 200]) {
       expect(getReplayElapsed(times, getReplayPosition(times, elapsed))).toBeCloseTo(elapsed)

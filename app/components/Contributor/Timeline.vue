@@ -51,6 +51,7 @@ const months = computed(() => {
 })
 
 let elapsed = 0
+let firstDay = 0
 
 const {
   isActive: isPlaying,
@@ -62,7 +63,7 @@ const {
     const position = getReplayPosition(replayTimes.value, elapsed)
     day.value =
       reducedMotion.value === 'reduce' && position < lastDay.value
-        ? Math.floor(position / REDUCED_MOTION_DAYS) * REDUCED_MOTION_DAYS
+        ? Math.max(Math.floor(position / REDUCED_MOTION_DAYS) * REDUCED_MOTION_DAYS, firstDay)
         : position
     if (position >= lastDay.value) pause()
   },
@@ -81,7 +82,9 @@ function togglePlayback() {
   }
 
   emit('play')
-  elapsed = day.value >= lastDay.value ? 0 : getReplayElapsed(replayTimes.value, day.value)
+  const isRestart = day.value >= lastDay.value
+  firstDay = isRestart ? 0 : day.value
+  elapsed = isRestart ? 0 : getReplayElapsed(replayTimes.value, day.value)
   resume()
 }
 

@@ -46,7 +46,7 @@ export function getReplayPosition(times: number[], elapsed: number): number {
   if (day === -1) return times.length - 1
 
   const start = times[day - 1] ?? 0
-  return day - 1 + (elapsed - start) / (times[day]! - start)
+  return Math.max(day - 1 + (elapsed - start) / (times[day]! - start), 0)
 }
 
 export function getReplayElapsed(times: number[], position: number): number {
