@@ -6,6 +6,7 @@ import { defineCachedFunction } from 'nitro/cache'
 import { useKV } from 'nitro/kv'
 import { createError, useRuntimeConfig } from 'nuxt/server'
 import * as v from 'valibot'
+import { getSampleStats, shouldUseSampleStats } from '#server/utils/contributor-sample'
 import {
   CACHE_MAX_AGE_ONE_HOUR,
   CONTRIBUTOR_STATS_STORAGE_BASE,
@@ -90,7 +91,11 @@ const sharedStorage = {
     useKV(CONTRIBUTOR_STATS_STORAGE_BASE).setItem(key, value as StoredValue),
 }
 
-export const getContributorStats = defineCachedFunction(
+export async function getContributorStats(event: RequestEvent) {
+  return shouldUseSampleStats() ? getSampleStats() : getStoredStats(event)
+}
+
+const getStoredStats = defineCachedFunction(
   // The event keeps the server running while the stats are refreshed in the background.
   async (_event: RequestEvent) => {
     const provider = await getProvider()

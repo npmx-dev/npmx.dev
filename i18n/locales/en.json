@@ -1084,6 +1084,10 @@
       "missing": "Reviews and support on Discord are not counted yet. {issue}",
       "missing_link": "Help us include them"
     },
+    "sample": {
+      "title": "This preview shows sample data",
+      "description": "The people and numbers on this page are made up. The real page reads them from GitHub."
+    },
     "unavailable": {
       "title": "The contributor stats are not available",
       "description": "We could not load them from GitHub right now. Please try again in a few minutes."

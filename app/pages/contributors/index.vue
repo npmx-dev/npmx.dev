@@ -127,6 +127,8 @@ if (import.meta.server) {
     </section>
 
     <template v-else>
+      <ContributorSampleNotice v-if="contributors.some(isSampleContributor)" class="mb-8" />
+
       <section aria-labelledby="bloom-heading" class="mb-16">
         <h2 id="bloom-heading" class="sr-only">{{ $t('contributors.bloom.title') }}</h2>
 

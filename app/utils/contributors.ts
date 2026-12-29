@@ -48,8 +48,21 @@ export const KIND_FILL_CLASSES: Record<ContributionKind, string> = {
   upkeep: 'fill-contribution-upkeep',
 }
 
+/** Sample people have negative ids, which GitHub never uses. */
+export function isSampleContributor({ id }: Pick<ContributorStats, 'id'>): boolean {
+  return id < 0
+}
+
 export function getContributorAvatarUrl(id: number, size: number): string {
+  if (isSampleContributor({ id })) return getSampleAvatarUrl(id, size)
+
   return `https://avatars.githubusercontent.com/u/${id}?s=${size}&v=4`
+}
+
+function getSampleAvatarUrl(id: number, size: number): string {
+  const hue = (-id * 137) % 360
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64"><rect width="64" height="64" fill="hsl(${hue} 45% 78%)"/><g fill="hsl(${hue} 45% 32%)"><circle cx="32" cy="25" r="11"/><circle cx="32" cy="62" r="21"/></g></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
 /** Everyone with points of the given kind, best first. */

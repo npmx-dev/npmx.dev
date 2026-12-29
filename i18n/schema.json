@@ -3256,6 +3256,18 @@
           },
           "additionalProperties": false
         },
+        "sample": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "unavailable": {
           "type": "object",
           "properties": {

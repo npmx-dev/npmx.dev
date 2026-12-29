@@ -57,6 +57,8 @@ defineOgImage(
       {{ $t('contributors.profile.all') }}
     </LinkBase>
 
+    <ContributorSampleNotice v-if="isSampleContributor(contributor)" class="mb-10" />
+
     <header class="mb-14 flex flex-col gap-6 sm:flex-row sm:items-center">
       <ContributorAvatar :id="contributor.id" :size="112" />
       <div class="min-w-0 flex-1">

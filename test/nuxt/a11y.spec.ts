@@ -273,6 +273,7 @@ import {
   ContributorNewcomers,
   ContributorPageSkeleton,
   ContributorReadmeCard,
+  ContributorSampleNotice,
   ContributorRecords,
   ContributorScoreBreakdown,
   ContributorScoreGuide,
@@ -1162,6 +1163,7 @@ describe('component accessibility audits', () => {
       expect(
         await getViolations(await mountSuspended(ContributorReadmeCard, { props: { login } })),
       ).toEqual([])
+      expect(await getViolations(await mountSuspended(ContributorSampleNotice))).toEqual([])
       expect(
         await getViolations(
           await mountSuspended(ContributorNeighbors, { props: { next, previous } }),
