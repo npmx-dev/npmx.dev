@@ -2,11 +2,14 @@
 import type { ContributorHighlights, ActivityEntry } from '#shared/types/contributors'
 import { getLongestStreak } from '#shared/utils/contributor-stats'
 
-const { highlights, weeks } = defineProps<{
-  /** `null` while they are loading. */
+const { hasFailed, highlights, weeks } = defineProps<{
+  hasFailed: boolean
+  /** `null` while they are loading, or when that failed. */
   highlights: ContributorHighlights | null
   weeks: ActivityEntry[]
 }>()
+
+const emit = defineEmits<{ retry: [] }>()
 
 const streak = computed(() => getLongestStreak(weeks))
 </script>
@@ -22,6 +25,12 @@ const streak = computed(() => getLongestStreak(weeks))
         <p class="mt-1 text-sm text-fg-subtle">
           <DateTime :datetime="highlights.first.date" date-style="long" />
         </p>
+      </dd>
+      <dd v-else-if="hasFailed" class="m-0">
+        <p class="mb-2 text-fg" role="alert">{{ $t('contributors.profile.first_error') }}</p>
+        <ButtonBase size="sm" classicon="i-lucide:refresh-cw" @click="emit('retry')">
+          {{ $t('common.try_again') }}
+        </ButtonBase>
       </dd>
       <dd v-else class="m-0">
         <SkeletonBlock class="h-12 w-60 max-w-full" />

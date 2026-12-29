@@ -1147,7 +1147,16 @@ describe('component accessibility audits', () => {
       ).toEqual([])
       expect(
         await getViolations(
-          await mountSuspended(ContributorHighlights, { props: { highlights, weeks } }),
+          await mountSuspended(ContributorHighlights, {
+            props: { hasFailed: false, highlights, weeks },
+          }),
+        ),
+      ).toEqual([])
+      expect(
+        await getViolations(
+          await mountSuspended(ContributorHighlights, {
+            props: { hasFailed: true, highlights: null, weeks },
+          }),
         ),
       ).toEqual([])
       expect(

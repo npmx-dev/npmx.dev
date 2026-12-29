@@ -1101,6 +1101,7 @@
       "breakdown": "Where the points come from",
       "highlights": "Highlights",
       "first": "First contribution",
+      "first_error": "Failed to load the first contribution",
       "most_loved": "Most loved contribution",
       "a_comment": "A comment on GitHub",
       "reactions": "{count} reaction | {count} reactions",

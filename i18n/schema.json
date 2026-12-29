@@ -3307,6 +3307,9 @@
             "first": {
               "type": "string"
             },
+            "first_error": {
+              "type": "string"
+            },
             "most_loved": {
               "type": "string"
             },

@@ -39,4 +39,24 @@ describe('contributor profile page', () => {
     expect(wrapper.text()).toContain('25')
     expect(wrapper.text()).not.toContain('9,999')
   })
+
+  it('offers a retry when only the highlights are missing', async () => {
+    useState('contributors-overview', () => shallowRef<ContributorsOverview | null>(null)).value =
+      CONTRIBUTORS_OVERVIEW
+    let isAvailable = false
+    registerEndpoint('/api/contributor-stats/octo-ada', () => {
+      if (!isAvailable) throw createError({ statusCode: 502 })
+      return CONTRIBUTOR_PROFILE
+    })
+    wrapper = await mountSuspended(ContributorProfilePage, { route: '/contributors/octo-ada' })
+    await vi.waitFor(() =>
+      expect(wrapper!.text()).toContain('Failed to load the first contribution'),
+    )
+
+    isAvailable = true
+    const button = wrapper.findAll('button').find(element => element.text().includes('Try again'))
+    await button!.trigger('click')
+
+    await vi.waitFor(() => expect(wrapper!.text()).toContain('feat: add styling'))
+  })
 })

@@ -118,7 +118,12 @@ defineOgImage(
           <h2 id="highlights-heading" class="mb-4 text-lg uppercase tracking-wider text-fg">
             {{ $t('contributors.profile.highlights') }}
           </h2>
-          <ContributorHighlights :highlights="profile.highlights" :weeks />
+          <ContributorHighlights
+            :has-failed="request.status.value === 'error'"
+            :highlights="profile.highlights"
+            :weeks
+            @retry="request.refresh()"
+          />
         </section>
 
         <section aria-labelledby="card-heading">
