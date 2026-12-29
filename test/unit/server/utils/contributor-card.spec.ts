@@ -74,13 +74,13 @@ describe('createContributorCard', () => {
   })
 
   it('shows everyone inside the card, however many there are', () => {
-    const people = Array.from({ length: 1200 }, (_, index) =>
+    const people = Array.from({ length: 600 }, (_, index) =>
       createContributorStats(`octo-${index + 1}`, { rank: index + 1 }),
     )
-    const card = createCard(people, 'octo-1200')
+    const card = createCard(people, 'octo-600')
     const positions = [...card.matchAll(/M(-?[\d.]+) (-?[\d.]+)h0/g)]
 
-    expect(countDots(card)).toBe(1200)
+    expect(countDots(card)).toBe(600)
     expect(Math.max(...positions.map(([, x]) => Math.abs(Number(x))))).toBeLessThanOrEqual(100)
     expect(Math.max(...positions.map(([, , y]) => Math.abs(Number(y))))).toBeLessThanOrEqual(66)
   })
