@@ -432,6 +432,7 @@ type TrendTranslateKey = number | 'package.trends.y_axis_label' | (string & {})
 type TrendTranslateFunction = {
   (key: TrendTranslateKey): string
   (key: TrendTranslateKey, named: Record<string, unknown>): string
+  (key: TrendTranslateKey, named: Record<string, unknown>, plural: number): string
   (key: TrendTranslateKey, named: Record<string, unknown>, options: Record<string, unknown>): string
 }
 
@@ -1102,9 +1103,13 @@ export function createAltTextFromDownloadsHeatmap({
       : '',
     weekly_trend,
     excludedDays > 0
-      ? $t('package.trends.downloads_heatmap.copy_alt.excluded_days', {
-          count: numberFormatter.format(excludedDays),
-        })
+      ? $t(
+          'package.trends.downloads_heatmap.copy_alt.excluded_days',
+          {
+            count: numberFormatter.format(excludedDays),
+          },
+          excludedDays,
+        )
       : '',
     watermark,
   ]

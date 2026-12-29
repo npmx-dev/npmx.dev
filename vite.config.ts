@@ -87,7 +87,7 @@ export default defineConfig({
   },
   lint: {
     plugins: ['unicorn', 'typescript', 'oxc', 'vue', 'vitest'],
-    jsPlugins: ['@e18e/eslint-plugin', 'eslint-plugin-regexp'],
+    jsPlugins: ['@e18e/eslint-plugin', 'eslint-plugin-regexp', './scripts/oxlint-i18n-plural.mjs'],
     categories: {
       correctness: 'error',
       suspicious: 'warn',
@@ -117,6 +117,7 @@ export default defineConfig({
         },
       ],
       'typescript/consistent-type-imports': 'error',
+      'i18n-plural/require-numeric-plural-choice': 'error',
       'e18e/prefer-array-from-map': 'error',
       'e18e/prefer-timer-args': 'error',
       'e18e/prefer-date-now': 'error',
