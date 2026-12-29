@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { babelParse, parse } from 'vue/compiler-sfc'
 
 const LOCALES_DIR = join(import.meta.dirname, '../i18n/locales')
 const pluralKeyCache = new Map()
@@ -56,6 +57,18 @@ function unwrapExpression(node) {
   return current
 }
 
+function getStringLiteralValue(rawNode) {
+  const node = unwrapExpression(rawNode)
+  if (!node) return null
+  if (
+    (node.type === 'Literal' || node.type === 'StringLiteral') &&
+    typeof node.value === 'string'
+  ) {
+    return node.value
+  }
+  return null
+}
+
 /**
  * Statically detects expressions guaranteed to produce a string rather than a
  * number. Unknown variables and arbitrary function calls return false so we do
@@ -64,12 +77,17 @@ function unwrapExpression(node) {
 function isKnownStringExpression(rawNode) {
   const node = unwrapExpression(rawNode)
   if (!node) return false
-  if (node.type === 'Literal') return typeof node.value === 'string'
+  if (node.type === 'Literal' || node.type === 'StringLiteral') {
+    return typeof node.value === 'string'
+  }
   if (node.type === 'TemplateLiteral') return true
-  if (node.type === 'CallExpression') {
+  if (node.type === 'CallExpression' || node.type === 'OptionalCallExpression') {
     const callee = unwrapExpression(node.callee)
     if (callee.type === 'Identifier' && callee.name === 'String') return true
-    if (callee.type === 'MemberExpression' && callee.property.type === 'Identifier') {
+    if (
+      (callee.type === 'MemberExpression' || callee.type === 'OptionalMemberExpression') &&
+      callee.property.type === 'Identifier'
+    ) {
       return callee.property.name === 'format' || callee.property.name === 'toLocaleString'
     }
   }
@@ -77,24 +95,128 @@ function isKnownStringExpression(rawNode) {
 }
 
 function isTranslationCall(node) {
-  if (node.type !== 'CallExpression') return false
+  if (node.type !== 'CallExpression' && node.type !== 'OptionalCallExpression') return false
   const callee = unwrapExpression(node.callee)
   if (callee.type === 'Identifier') return callee.name === '$t' || callee.name === 't'
-  if (callee.type === 'MemberExpression' && callee.property.type === 'Identifier') {
+  if (
+    (callee.type === 'MemberExpression' || callee.type === 'OptionalMemberExpression') &&
+    callee.property.type === 'Identifier'
+  ) {
     return callee.property.name === '$t' || callee.property.name === 't'
   }
   return false
 }
 
 function getPropertyKeyName(prop) {
-  if (prop.type !== 'Property' || prop.computed) return null
+  if ((prop.type !== 'Property' && prop.type !== 'ObjectProperty') || prop.computed) return null
   if (prop.key.type === 'Identifier') return prop.key.name
-  if (prop.key.type === 'Literal' && typeof prop.key.value === 'string') return prop.key.value
+  if (
+    (prop.key.type === 'Literal' || prop.key.type === 'StringLiteral') &&
+    typeof prop.key.value === 'string'
+  ) {
+    return prop.key.value
+  }
   return null
 }
 
 function findProperty(objNode, name) {
   return objNode.properties.find(prop => getPropertyKeyName(prop) === name)
+}
+
+function collectInvalidPluralKey(node, keys) {
+  if (!isTranslationCall(node)) return null
+  const [rawKeyArg, rawSecondArg, rawThirdArg] = node.arguments
+  const key = getStringLiteralValue(rawKeyArg)
+  if (key === null || !keys.has(key)) return null
+
+  const secondArg = unwrapExpression(rawSecondArg)
+  const thirdArg = unwrapExpression(rawThirdArg)
+
+  // Explicit 3rd argument: either a plural choice or an options object.
+  if (thirdArg) {
+    if (thirdArg.type === 'ObjectExpression') {
+      const pluralProp = findProperty(thirdArg, 'plural')
+      if (pluralProp) {
+        return isKnownStringExpression(pluralProp.value) ? { target: pluralProp.value, key } : null
+      }
+      // No explicit `plural` option — fall through to inspect `secondArg`.
+    } else {
+      return isKnownStringExpression(thirdArg) ? { target: thirdArg, key } : null
+    }
+  }
+
+  if (!secondArg) return null
+
+  // Named params object: flag formatted-string `count` / `n`.
+  if (secondArg.type === 'ObjectExpression') {
+    for (const prop of secondArg.properties) {
+      const name = getPropertyKeyName(prop)
+      if ((name === 'count' || name === 'n') && isKnownStringExpression(prop.value)) {
+        return { target: prop.value, key }
+      }
+    }
+    return null
+  }
+
+  // Positional 2nd argument used directly as plural choice.
+  return isKnownStringExpression(secondArg) ? { target: secondArg, key } : null
+}
+
+function walkBabelAst(node, visit) {
+  if (!node || typeof node !== 'object') return
+  if (Array.isArray(node)) {
+    for (const item of node) walkBabelAst(item, visit)
+    return
+  }
+  if (typeof node.type === 'string') {
+    visit(node)
+  }
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'loc' || key === 'start' || key === 'end' || key === 'extra') continue
+    if (value && typeof value === 'object') walkBabelAst(value, visit)
+  }
+}
+
+function walkVueTemplateExpressions(node, expressions) {
+  if (!node || typeof node !== 'object') return
+  // NodeTypes.INTERPOLATION === 5, NodeTypes.SIMPLE_EXPRESSION === 4
+  if (node.type === 5 && node.content?.type === 4 && !node.content.isStatic) {
+    expressions.push(node.content.content)
+  }
+  if (Array.isArray(node.props)) {
+    for (const prop of node.props) {
+      // NodeTypes.DIRECTIVE === 7
+      if (prop?.type === 7 && prop.exp?.type === 4 && !prop.exp.isStatic) {
+        expressions.push(prop.exp.content)
+      }
+    }
+  }
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) walkVueTemplateExpressions(child, expressions)
+  }
+}
+
+function findVueTemplateIssues(sfcSource, keys) {
+  const { descriptor } = parse(sfcSource)
+  if (!descriptor.template?.ast) return []
+  const expressions = []
+  walkVueTemplateExpressions(descriptor.template.ast, expressions)
+
+  const issues = []
+  for (const expr of expressions) {
+    if (!expr.includes('t(')) continue
+    let ast
+    try {
+      ast = babelParse(`(${expr})`, { plugins: ['typescript'] })
+    } catch {
+      continue
+    }
+    walkBabelAst(ast, astNode => {
+      const issue = collectInvalidPluralKey(astNode, keys)
+      if (issue) issues.push(issue.key)
+    })
+  }
+  return issues
 }
 
 /**
@@ -103,6 +225,9 @@ function findProperty(objNode, name) {
  * or helper return values) are intentionally skipped to avoid false positives.
  * Matches any `t()` / `$t()` / `*.t()` / `*.$t()` call, but filtering by
  * known plural keys keeps collision risk negligible.
+ *
+ * Oxlint JS plugins only traverse `<script>` in `.vue` files, so `Program`
+ * also parses `<template>` via `vue/compiler-sfc` when linting `.vue` files.
  */
 export function createRequireNumericPluralChoiceRule(pluralKeys) {
   return {
@@ -120,67 +245,36 @@ export function createRequireNumericPluralChoiceRule(pluralKeys) {
     },
     create(context) {
       const keys = pluralKeys ?? loadPluralKeys()
+      const checkedVueFiles = new Set()
+
       return {
-        CallExpression(node) {
-          if (!isTranslationCall(node)) return
-          const [rawKeyArg, rawSecondArg, rawThirdArg] = node.arguments
-          const keyArg = unwrapExpression(rawKeyArg)
-          if (!keyArg || keyArg.type !== 'Literal' || typeof keyArg.value !== 'string') return
-          if (!keys.has(keyArg.value)) return
+        Program(programNode) {
+          const filename = context.filename ?? context.physicalFilename
+          if (!filename || !filename.endsWith('.vue') || checkedVueFiles.has(filename)) return
+          if (!existsSync(filename)) return
+          checkedVueFiles.add(filename)
 
-          const secondArg = unwrapExpression(rawSecondArg)
-          const thirdArg = unwrapExpression(rawThirdArg)
-
-          // Explicit 3rd argument: either a plural choice or an options object.
-          if (thirdArg) {
-            if (thirdArg.type === 'ObjectExpression') {
-              const pluralProp = findProperty(thirdArg, 'plural')
-              if (pluralProp) {
-                if (isKnownStringExpression(pluralProp.value)) {
-                  context.report({
-                    node: pluralProp.value,
-                    messageId: 'nonNumericChoice',
-                    data: { key: keyArg.value },
-                  })
-                }
-                return
-              }
-              // No explicit `plural` option — fall through to inspect `secondArg`.
-            } else {
-              if (isKnownStringExpression(thirdArg)) {
-                context.report({
-                  node: thirdArg,
-                  messageId: 'nonNumericChoice',
-                  data: { key: keyArg.value },
-                })
-              }
-              return
-            }
-          }
-
-          if (!secondArg) return
-
-          // Named params object: flag formatted-string `count` / `n`.
-          if (secondArg.type === 'ObjectExpression') {
-            for (const prop of secondArg.properties) {
-              const name = getPropertyKeyName(prop)
-              if ((name === 'count' || name === 'n') && isKnownStringExpression(prop.value)) {
-                context.report({
-                  node: prop.value,
-                  messageId: 'nonNumericChoice',
-                  data: { key: keyArg.value },
-                })
-              }
-            }
+          let sfcSource
+          try {
+            sfcSource = readFileSync(filename, 'utf8')
+          } catch {
             return
           }
-
-          // Positional 2nd argument used directly as plural choice.
-          if (isKnownStringExpression(secondArg)) {
+          for (const key of findVueTemplateIssues(sfcSource, keys)) {
             context.report({
-              node: secondArg,
+              node: programNode,
               messageId: 'nonNumericChoice',
-              data: { key: keyArg.value },
+              data: { key },
+            })
+          }
+        },
+        CallExpression(node) {
+          const issue = collectInvalidPluralKey(node, keys)
+          if (issue) {
+            context.report({
+              node: issue.target,
+              messageId: 'nonNumericChoice',
+              data: { key: issue.key },
             })
           }
         },

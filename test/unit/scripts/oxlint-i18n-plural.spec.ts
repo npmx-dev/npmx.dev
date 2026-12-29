@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import {
@@ -168,4 +170,69 @@ describe('i18n-plural/require-numeric-plural-choice', () => {
     expect(forms[1]).toContain('дня')
     expect(forms[2]).toContain('дней')
   })
+
+  it('applies the rule to Vue templates via vp lint', () => {
+    const repoRoot = join(import.meta.dirname, '../../..')
+    const vpBin = join(
+      repoRoot,
+      'node_modules',
+      '.bin',
+      process.platform === 'win32' ? 'vp.cmd' : 'vp',
+    )
+    const dir = mkdtempSync(join(tmpdir(), 'npmx-i18n-plural-'))
+    const badVue = join(dir, 'Bad.vue')
+    const goodVue = join(dir, 'Good.vue')
+
+    try {
+      writeFileSync(
+        badVue,
+        `<script setup lang="ts">
+const excludedDays = 2
+const numberFormatter = new Intl.NumberFormat('ru')
+</script>
+<template>
+  <p>{{ $t('package.trends.downloads_heatmap.copy_alt.excluded_days', { count: numberFormatter.format(excludedDays) }) }}</p>
+</template>
+`,
+      )
+      writeFileSync(
+        goodVue,
+        `<script setup lang="ts">
+const excludedDays = 2
+const operationCount = 5
+const numberFormatter = new Intl.NumberFormat('ru')
+</script>
+<template>
+  <p>{{ $t('account_menu.ops', { count: operationCount }) }}</p>
+  <p>{{ $t('package.trends.downloads_heatmap.copy_alt.excluded_days', { count: numberFormatter.format(excludedDays) }, excludedDays) }}</p>
+</template>
+`,
+      )
+
+      let failed = false
+      let output = ''
+      try {
+        execFileSync(vpBin, ['lint', badVue], {
+          cwd: repoRoot,
+          encoding: 'utf8',
+          shell: process.platform === 'win32',
+        })
+      } catch (error: any) {
+        failed = true
+        output = `${error.stdout ?? ''}\n${error.stderr ?? ''}`
+      }
+      expect(failed).toBe(true)
+      expect(output).toContain('require-numeric-plural-choice')
+      expect(output).toContain('excluded_days')
+
+      const goodOut = execFileSync(vpBin, ['lint', goodVue], {
+        cwd: repoRoot,
+        encoding: 'utf8',
+        shell: process.platform === 'win32',
+      })
+      expect(goodOut).not.toContain('require-numeric-plural-choice')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }, 20_000)
 })
