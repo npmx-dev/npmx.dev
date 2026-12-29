@@ -9,6 +9,7 @@ const sprites = import.meta.client ? new Map<string, AvatarSprite>() : null
 
 /** Loads avatars on demand and keeps them as round sprites, which are cheap to draw every frame. */
 export function useContributorAvatars(onLoad: () => void) {
+  let isDisposed = false
   const decoded: { image: HTMLImageElement; key: string; size: number }[] = []
 
   // Only a few sprites per frame, so avatars that arrive together don't interrupt the animation.
@@ -50,14 +51,15 @@ export function useContributorAvatars(onLoad: () => void) {
       decoded.push({ image, key, size })
       resume()
     } catch {
-      sprites?.set(key, 'failed')
+      if (!isDisposed) sprites?.set(key, 'failed')
     }
   }
 
-  // Avatars that are still on their way belong to this page, the next one has to ask again.
+  // The next page asks again for avatars that failed or are still on their way.
   onScopeDispose(() => {
+    isDisposed = true
     for (const [key, sprite] of sprites ?? []) {
-      if (sprite === 'loading') sprites?.delete(key)
+      if (typeof sprite === 'string') sprites?.delete(key)
     }
   })
 
