@@ -13,6 +13,7 @@ const formatDay = useDayFormatter(() => startDate)
 const formatWeek = (week: number) => formatDay(week * 7)
 const { kindLabels } = useContributionLabels()
 const chart = useTemplateRef('chart')
+const slider = useTemplateRef('slider')
 const selectedWeek = shallowRef<number | null>(null)
 
 const kinds = computed(() => CONTRIBUTION_KINDS.filter(kind => getPoints(weeks, kind) > 0))
@@ -50,6 +51,10 @@ function selectHoveredWeek(event: PointerEvent) {
   const week = Math.floor(((event.clientX - bounds.left) / bounds.width) * weekCount)
   selectedWeek.value = Math.min(Math.max(week, 0), weekCount - 1)
 }
+
+function clearHoveredWeek() {
+  if (document.activeElement !== slider.value) selectedWeek.value = null
+}
 </script>
 
 <template>
@@ -59,7 +64,7 @@ function selectHoveredWeek(event: PointerEvent) {
       dir="ltr"
       class="relative h-32 rounded-sm border-b border-border has-[:focus-visible]:(outline-2 outline-offset-2 outline-accent) sm:h-40"
       @pointermove="selectHoveredWeek"
-      @pointerleave="selectedWeek = null"
+      @pointerleave="clearHoveredWeek"
     >
       <span
         v-if="selectedWeek !== null"
@@ -68,6 +73,7 @@ function selectHoveredWeek(event: PointerEvent) {
       />
       <ContributorActivityChart :weeks :week-count class="relative size-full" />
       <input
+        ref="slider"
         type="range"
         min="0"
         :max="weekCount - 1"

@@ -59,4 +59,22 @@ describe('contributor profile page', () => {
 
     await vi.waitFor(() => expect(wrapper!.text()).toContain('feat: add styling'))
   })
+
+  it('keeps the week selected with the keyboard when the pointer leaves the chart', async () => {
+    registerEndpoint('/api/contributor-stats/octo-grace', () => CONTRIBUTOR_PROFILE)
+    wrapper = await mountSuspended(ContributorProfilePage, {
+      attachTo: document.body,
+      route: '/contributors/octo-grace',
+    })
+    const slider = wrapper.get<HTMLInputElement>('input[type="range"]')
+    slider.element.focus()
+    await slider.setValue(1)
+    const selected = slider.attributes('aria-valuetext')
+    expect(selected).toContain('January 26, 2026')
+
+    await slider.element.parentElement!.dispatchEvent(new PointerEvent('pointerleave'))
+    await nextTick()
+
+    expect(slider.attributes('aria-valuetext')).toBe(selected)
+  })
 })
