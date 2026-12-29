@@ -65,31 +65,31 @@ const ORDINAL_SUFFIXES: Partial<Record<Intl.LDMLPluralRule, string>> = {
 
 const TITLE_TYPE_RE = /^([a-z]+)[\s(:!]/i
 
-const TITLE_TYPES: Partial<Record<string, ContributionType>> = {
-  build: 'chore',
-  chore: 'chore',
-  ci: 'chore',
-  docs: 'docs',
-  feat: 'feature',
-  fix: 'fix',
-  perf: 'feature',
-  refactor: 'chore',
-  style: 'chore',
-  test: 'chore',
-}
+const TITLE_TYPES = new Map<string, ContributionType>([
+  ['build', 'chore'],
+  ['chore', 'chore'],
+  ['ci', 'chore'],
+  ['docs', 'docs'],
+  ['feat', 'feature'],
+  ['fix', 'fix'],
+  ['perf', 'feature'],
+  ['refactor', 'chore'],
+  ['style', 'chore'],
+  ['test', 'chore'],
+])
 
-const LABEL_TYPES: Partial<Record<string, ContributionType>> = {
-  bug: 'fix',
-  chore: 'chore',
-  dependencies: 'chore',
-  docs: 'docs',
-  documentation: 'docs',
-  enhancement: 'feature',
-  feat: 'feature',
-  feature: 'feature',
-  fix: 'fix',
-  maintenance: 'chore',
-}
+const LABEL_TYPES = new Map<string, ContributionType>([
+  ['bug', 'fix'],
+  ['chore', 'chore'],
+  ['dependencies', 'chore'],
+  ['docs', 'docs'],
+  ['documentation', 'docs'],
+  ['enhancement', 'feature'],
+  ['feat', 'feature'],
+  ['feature', 'feature'],
+  ['fix', 'fix'],
+  ['maintenance', 'chore'],
+])
 
 const COUNT_BY_TYPE: Partial<Record<ContributionType, keyof ContributionCounts>> = {
   chore: 'chores',
@@ -114,11 +114,11 @@ export function isBotLogin(login: string): boolean {
 
 export function getPullRequestType(title: string, labels: string[]): ContributionType {
   const prefix = TITLE_TYPE_RE.exec(title)?.[1]?.toLowerCase()
-  const titleType = prefix ? TITLE_TYPES[prefix] : undefined
+  const titleType = prefix ? TITLE_TYPES.get(prefix) : undefined
   if (titleType) return titleType
 
   for (const label of labels) {
-    const labelType = LABEL_TYPES[label.toLowerCase()]
+    const labelType = LABEL_TYPES.get(label.toLowerCase())
     if (labelType) return labelType
   }
 
@@ -376,7 +376,7 @@ function toNeighbor(contributor: ContributorStats | undefined): ContributorNeigh
 function getJoinedAt({ date, reactions, type }: Contribution, start: number): number | null {
   if (!COUNT_BY_TYPE[type] && reactions === 0) return null
 
-  return Math.round(((Date.parse(date) - start) / DAY_IN_MS) * 100) / 100
+  return Math.floor(((Date.parse(date) - start) / DAY_IN_MS) * 100) / 100
 }
 
 function createDraft(contribution: Contribution): ContributorDraft {

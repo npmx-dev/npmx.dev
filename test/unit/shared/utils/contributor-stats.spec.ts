@@ -55,6 +55,11 @@ describe('getPullRequestType', () => {
     expect(getPullRequestType('fixture cleanup', ['maintenance'])).toBe('chore')
     expect(getPullRequestType('Update README', [])).toBe('feature')
   })
+
+  it('does not mistake names of object properties for types', () => {
+    expect(getPullRequestType('constructor: support options', ['__proto__'])).toBe('feature')
+    expect(getPullRequestType('constructor: support options', ['bug'])).toBe('fix')
+  })
 })
 
 describe('isBotLogin', () => {
