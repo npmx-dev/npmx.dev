@@ -249,14 +249,14 @@ async function getProvider(): Promise<ForgeProvider> {
 
 async function fetchThreads(repo: string, page: number): Promise<ContributionsPage> {
   const { data, hasNext } = await requestPage(repo, 'issues', page)
-  const contributions = v.parse(GitHubThreadsSchema, data).map(threadToContribution)
+  const contributions = parsePage(GitHubThreadsSchema, data).map(threadToContribution)
 
   return { contributions: contributions.filter(item => item !== null), hasNext }
 }
 
 async function fetchComments(repo: string, page: number): Promise<ContributionsPage> {
   const { data, hasNext } = await requestPage(repo, 'issues/comments', page)
-  const contributions = v.parse(GitHubCommentsSchema, data).map(commentToContribution)
+  const contributions = parsePage(GitHubCommentsSchema, data).map(commentToContribution)
 
   return { contributions: contributions.filter(item => item !== null), hasNext }
 }
@@ -264,7 +264,7 @@ async function fetchComments(repo: string, page: number): Promise<ContributionsP
 async function fetchCommits(repo: string, page: number): Promise<ContributionsPage> {
   try {
     const { data, hasNext } = await requestPage(repo, 'commits', page)
-    const contributions = v.parse(GitHubCommitsSchema, data).map(commitToContribution)
+    const contributions = parsePage(GitHubCommitsSchema, data).map(commitToContribution)
 
     return { contributions: contributions.filter(item => item !== null), hasNext }
   } catch (error) {
@@ -273,6 +273,19 @@ async function fetchCommits(repo: string, page: number): Promise<ContributionsPa
     }
     throw error
   }
+}
+
+/** An unexpected response is GitHub's fault, while a plain validation error counts as a bad request. */
+export function parsePage<Schema extends v.GenericSchema>(
+  schema: Schema,
+  data: unknown,
+): v.InferOutput<Schema> {
+  const result = v.safeParse(schema, data)
+  if (!result.success) {
+    throw createError({ status: 502, message: ERROR_CONTRIBUTOR_STATS_FAILED })
+  }
+
+  return result.output
 }
 
 async function requestPage(repo: string, path: string, page: number) {

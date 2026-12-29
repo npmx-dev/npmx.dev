@@ -5,9 +5,10 @@ import {
   commentToContribution,
   commitToContribution,
   CONTRIBUTOR_STATS_VERSION,
-  type GitHubCommentsSchema,
+  GitHubCommentsSchema,
   type GitHubCommitsSchema,
   type GitHubThreadsSchema,
+  parsePage,
   threadToContribution,
 } from '#server/utils/contributor-stats'
 import { buildContributorStats } from '#shared/utils/contributor-stats'
@@ -50,6 +51,15 @@ function createListing(pageCount: number) {
     hasNext: page < pageCount,
   }))
 }
+
+describe('parsePage', () => {
+  it('reports an unexpected response as a server error', () => {
+    expect(parsePage(GitHubCommentsSchema, [])).toEqual([])
+    expect(() => parsePage(GitHubCommentsSchema, [{}])).toThrow(
+      expect.objectContaining({ status: 502 }),
+    )
+  })
+})
 
 describe('CONTRIBUTOR_STATS_VERSION', () => {
   it('changes together with the shape of the stored stats', () => {
