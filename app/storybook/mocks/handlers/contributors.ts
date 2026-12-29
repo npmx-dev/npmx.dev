@@ -90,6 +90,13 @@ export const contributorsOverviewHandler = http.get('/api/contributor-stats', ()
   HttpResponse.json(contributorsOverview),
 )
 
+export const contributorCardHandler = http.get('/api/contributor-stats/:username/card.svg', () =>
+  HttpResponse.text(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160"><rect width="480" height="160" rx="12" fill="#808080"/></svg>',
+    { headers: { 'Content-Type': 'image/svg+xml' } },
+  ),
+)
+
 export const contributorProfileHandler = http.get('/api/contributor-stats/:username', () =>
   HttpResponse.json(contributorProfile),
 )

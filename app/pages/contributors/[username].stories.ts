@@ -1,13 +1,16 @@
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import { pageDecorator } from '../../../.storybook/decorators'
-import { contributorProfileHandler } from '../../storybook/mocks/handlers/contributors'
+import {
+  contributorCardHandler,
+  contributorProfileHandler,
+} from '../../storybook/mocks/handlers/contributors'
 import ContributorProfile from './[username].vue'
 
 const meta = {
   component: ContributorProfile,
 
   beforeEach({ msw }) {
-    msw.use(contributorProfileHandler)
+    msw.use(contributorCardHandler, contributorProfileHandler)
   },
 
   parameters: {
