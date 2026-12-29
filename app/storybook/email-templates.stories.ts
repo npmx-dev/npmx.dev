@@ -16,9 +16,9 @@ const escapeHtml = (value: string) =>
     .replaceAll("'", '&#39;')
 
 function renderTemplate(template: string, values: { token: string; handle: string }) {
-  return template
-    .replaceAll('{{token}}', () => escapeHtml(values.token))
-    .replaceAll('{{handle}}', () => escapeHtml(values.handle))
+  return template.replaceAll(/\{\{(token|handle)\}\}/g, (_, key: 'token' | 'handle') =>
+    escapeHtml(values[key]),
+  )
 }
 
 const EmailTemplatePreview = defineComponent({
