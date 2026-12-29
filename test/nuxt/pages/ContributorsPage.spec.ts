@@ -40,6 +40,15 @@ describe('contributors page', () => {
     expect(getLogins()).toEqual(['octo-grace', 'octo-ada'])
   })
 
+  it('follows the kind in the address', async () => {
+    await mountPage()
+    await navigateTo('/contributors?kind=fixes')
+    await vi.waitFor(() => expect(getLogins()).toEqual(['octo-grace', 'octo-ada']))
+
+    await navigateTo('/contributors')
+    await vi.waitFor(() => expect(getLogins()).toHaveLength(3))
+  })
+
   it('moves focus to the first new row when showing more', async () => {
     registerEndpoint('/api/contributor-stats', () => ({
       ...CONTRIBUTORS_OVERVIEW,

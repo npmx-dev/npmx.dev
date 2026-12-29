@@ -71,10 +71,8 @@ const peopleCount = computed(
 )
 
 // The page is cached without its query, so the filter is only applied in the browser.
-onMounted(() => {
-  const queryKind = normalizeSearchParam(route.query.kind)
-  kind.value = CONTRIBUTION_KINDS.find(value => value === queryKind) ?? null
-})
+onMounted(applyQuery)
+watch(() => route.query.kind, applyQuery)
 
 onMounted(async () => {
   await statsRequest
@@ -85,6 +83,15 @@ onMounted(async () => {
 watch(kind, value => {
   router.replace({ query: { ...route.query, kind: value ?? undefined } })
 })
+
+function applyQuery() {
+  kind.value = getQueryKind()
+}
+
+function getQueryKind(): ContributionKind | null {
+  const queryKind = normalizeSearchParam(route.query.kind)
+  return CONTRIBUTION_KINDS.find(value => value === queryKind) ?? null
+}
 
 if (import.meta.server) {
   const event = useRequestEvent()
