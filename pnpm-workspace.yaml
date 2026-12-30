@@ -75,12 +75,12 @@ overrides:
   nuxt-og-image: ^7.4.1
   sharp: 0.35.6
   vue: 3.5.48
-  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.1
-  vue-router: 5.7.6
-  oxc-parser: 0.163.0
+  typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.3
+  vue-router: 5.7.7
+  oxc-parser: 0.165.1
   '@nuxtjs/i18n>@nuxt/kit': '5.0.0-alpha.0'
   '@storybook-vue/nuxt>@nuxt/vite-builder': '5.0.0-alpha.0'
-  'docus>@takumi-rs/core': 2.23.2
+  'docus>@takumi-rs/core': 2.24.2
   vite@*: catalog:vite-plus
   vitest@*: catalog:vite-plus
 
