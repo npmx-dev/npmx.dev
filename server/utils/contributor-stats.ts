@@ -31,6 +31,7 @@ const ORG = 'npmx-dev'
 const PAGE_SIZE = 100
 const PAGES_AT_ONCE = 10
 const NEXT_PAGE_RE = /rel="next"/
+const NEXT_URL_RE = /<([^<>]+)>; rel="next"/
 const PULL_REQUEST_COMMIT_RE = /^Merge pull request |\(#\d+\)$/
 const EMPTY_REPOSITORY_STATUS = 409
 
@@ -81,6 +82,17 @@ interface ContributionsPage {
   hasNext: boolean
 }
 
+type Direction = 'asc' | 'desc'
+
+interface ThreadsPage {
+  contributions: Contribution[]
+  /** Leads to the next page. */
+  cursor: string | null
+  isLast: boolean
+  /** When the last thread of the page was created. */
+  until: string
+}
+
 type StoredValue = Parameters<ReturnType<typeof useKV>['setItem']>[1]
 
 /** Every server reads the same stats, so numbers stay the same from one page to the next. */
@@ -106,11 +118,13 @@ const getStoredStats = defineCachedFunction(
       { visibility: 'public', perPage: PAGE_SIZE },
     )) {
       if (!isActiveSource(repo)) continue
-      contributions.push(
-        ...(await collectPages(page => fetchThreads(repo.ref.name, page))),
-        ...(await collectPages(page => fetchComments(repo.ref.name, page))),
-        ...(await collectPages(page => fetchCommits(repo.ref.name, page))),
-      )
+      const { name } = repo.ref
+      const lists = await Promise.all([
+        collectThreads((direction, cursor) => fetchThreads(name, direction, cursor)),
+        collectPages(page => fetchComments(name, page)),
+        collectPages(page => fetchCommits(name, page)),
+      ])
+      contributions.push(...lists.flat())
     }
 
     if (contributions.length === 0) {
@@ -143,7 +157,7 @@ export async function fetchContributorProfile(
   return { ...profile, highlights: contributorHighlights }
 }
 
-/** GitHub does not say how many pages of issues there are, so this reads ahead until one is the last. */
+/** Reads ahead until a page is the last one. */
 export async function collectPages(
   fetchPage: (page: number) => Promise<ContributionsPage>,
 ): Promise<Contribution[]> {
@@ -155,6 +169,36 @@ export async function collectPages(
   }
 
   return pages.flatMap(page => page.contributions)
+}
+
+/**
+ * GitHub only lists many issues with cursors, which can't be read ahead. So this starts at both
+ * ends and stops where they meet, which can return some threads twice.
+ */
+export async function collectThreads(
+  fetchPage: (direction: Direction, cursor: string | null) => Promise<ThreadsPage>,
+): Promise<Contribution[]> {
+  let [oldest, newest] = await Promise.all([fetchPage('asc', null), fetchPage('desc', null)])
+  const contributions = [...oldest.contributions, ...newest.contributions]
+
+  while (!oldest.isLast && !newest.isLast && oldest.until <= newest.until) {
+    if (!oldest.cursor || !newest.cursor) {
+      throw createError({ status: 502, message: ERROR_CONTRIBUTOR_STATS_FAILED })
+    }
+
+    ;[oldest, newest] = await Promise.all([
+      fetchPage('asc', oldest.cursor),
+      fetchPage('desc', newest.cursor),
+    ])
+    contributions.push(...oldest.contributions, ...newest.contributions)
+  }
+
+  return contributions
+}
+
+export function getNextCursor(link: string | null): string | null {
+  const url = link?.match(NEXT_URL_RE)?.[1]
+  return url ? new URL(url).searchParams.get('after') : null
 }
 
 export function threadToContribution(thread: GitHubThread): Contribution | null {
@@ -252,11 +296,24 @@ async function getProvider(): Promise<ForgeProvider> {
   return provider
 }
 
-async function fetchThreads(repo: string, page: number): Promise<ContributionsPage> {
-  const { data, hasNext } = await requestPage(repo, 'issues', page)
-  const contributions = parsePage(GitHubThreadsSchema, data).map(threadToContribution)
+async function fetchThreads(
+  repo: string,
+  direction: Direction,
+  cursor: string | null,
+): Promise<ThreadsPage> {
+  const { data, headers } = await request(repo, 'issues', {
+    direction,
+    ...(cursor ? { after: cursor } : {}),
+  })
+  const threads = parsePage(GitHubThreadsSchema, data)
+  const nextCursor = getNextCursor(headers.get('link'))
 
-  return { contributions: contributions.filter(item => item !== null), hasNext }
+  return {
+    contributions: threads.map(threadToContribution).filter(item => item !== null),
+    cursor: nextCursor,
+    isLast: !nextCursor && threads.length < PAGE_SIZE,
+    until: threads.at(-1)?.created_at ?? '',
+  }
 }
 
 async function fetchComments(repo: string, page: number): Promise<ContributionsPage> {
@@ -293,15 +350,15 @@ export function parsePage<Schema extends v.GenericSchema>(
   return result.output
 }
 
-async function requestPage(repo: string, path: string, page: number) {
+async function request(repo: string, path: string, query: Record<string, number | string>) {
   const provider = await getProvider()
-  const { data, headers } = await provider.request<unknown[]>(
-    'GET',
-    `/repos/${ORG}/${repo}/${path}`,
-    {
-      query: { direction: 'asc', page, per_page: PAGE_SIZE, sort: 'created', state: 'all' },
-    },
-  )
+  return provider.request<unknown[]>('GET', `/repos/${ORG}/${repo}/${path}`, {
+    query: { per_page: PAGE_SIZE, sort: 'created', state: 'all', ...query },
+  })
+}
+
+async function requestPage(repo: string, path: string, page: number) {
+  const { data, headers } = await request(repo, path, { direction: 'asc', page })
 
   // A full page is never treated as the last one, so a missing header can't cut the stats short.
   const hasNext = NEXT_PAGE_RE.test(headers.get('link') ?? '') || data.length === PAGE_SIZE

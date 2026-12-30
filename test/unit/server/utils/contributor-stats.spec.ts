@@ -2,9 +2,11 @@ import type { InferOutput } from 'valibot'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import {
   collectPages,
+  collectThreads,
   commentToContribution,
   commitToContribution,
   CONTRIBUTOR_STATS_VERSION,
+  getNextCursor,
   GitHubCommentsSchema,
   type GitHubCommitsSchema,
   type GitHubThreadsSchema,
@@ -42,6 +44,12 @@ function createComment(
     user: USER,
     ...overrides,
   }
+}
+
+function getDates(count: number) {
+  return Array.from({ length: count }, (_, index) =>
+    new Date(Date.UTC(2026, 0, index + 1)).toISOString(),
+  )
 }
 
 function createListing(pageCount: number) {
@@ -93,6 +101,75 @@ describe('collectPages', () => {
     await collectPages(listing)
 
     expect(listing).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('collectThreads', () => {
+  const PAGE_SIZE = 2
+
+  function createThreadListing(dates: string[]) {
+    return vi.fn(async (direction: 'asc' | 'desc', cursor: string | null) => {
+      const threads = dates.map((date, index) => ({ date, key: `I_${index + 1}` }))
+      if (direction === 'desc') threads.reverse()
+
+      const start = Number(cursor ?? 0)
+      const end = start + PAGE_SIZE
+      const page = threads.slice(start, end)
+      const hasNext = end < threads.length
+      return {
+        contributions: page.map(({ date, key }) =>
+          threadToContribution(createThread({ created_at: date, node_id: key }))!,
+        ),
+        cursor: hasNext ? String(end) : null,
+        isLast: !hasNext && page.length < PAGE_SIZE,
+        until: page.at(-1)?.date ?? '',
+      }
+    })
+  }
+
+  it.each([0, 1, 2, 3, 4, 5, 8, 9, 30, 31])('reads all of %i threads', async count => {
+    const contributions = await collectThreads(createThreadListing(getDates(count)))
+
+    expect(new Set(contributions.map(({ key }) => key)).size).toBe(count)
+  })
+
+  it('reads threads that were created at the same moment', async () => {
+    const [first, second, third] = getDates(3) as [string, string, string]
+    const dates = [first, second, second, second, second, second, second, third]
+    const contributions = await collectThreads(createThreadListing(dates))
+
+    expect(new Set(contributions.map(({ key }) => key)).size).toBe(dates.length)
+  })
+
+  it('reads about half of the pages from each end', async () => {
+    const listing = createThreadListing(getDates(40))
+    await collectThreads(listing)
+
+    expect(listing.mock.calls.length).toBeLessThanOrEqual(22)
+  })
+
+  it('fails when the way to the next page is missing', async () => {
+    const listing = createThreadListing(getDates(9))
+    const fetchPage = async (direction: 'asc' | 'desc', cursor: string | null) => ({
+      ...(await listing(direction, cursor)),
+      cursor: null,
+    })
+
+    await expect(collectThreads(fetchPage)).rejects.toMatchObject({ status: 502 })
+  })
+})
+
+describe('getNextCursor', () => {
+  const URL = 'https://api.github.com/repositories/1/issues?page=2&per_page=100'
+
+  it('reads the cursor of the next page', () => {
+    const link = `<${URL}&before=abc>; rel="prev", <${URL}&after=Y3Vy%3D%3D>; rel="next"`
+
+    expect(getNextCursor(link)).toBe('Y3Vy==')
+  })
+
+  it.each([null, `<${URL}&before=abc>; rel="prev"`])('has none on the last page', link => {
+    expect(getNextCursor(link)).toBeNull()
   })
 })
 
