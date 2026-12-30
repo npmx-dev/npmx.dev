@@ -30,6 +30,8 @@ export const CONTRIBUTOR_STATS_VERSION = 2
 const ORG = 'npmx-dev'
 const PAGE_SIZE = 100
 const PAGES_AT_ONCE = 10
+/** Vercel stops a function after 300 seconds. */
+const MAX_COLLECT_SECONDS = 240
 const NEXT_PAGE_RE = /rel="next"/
 const NEXT_URL_RE = /<([^<>]+)>; rel="next"/
 const PULL_REQUEST_COMMIT_RE = /^Merge pull request |\(#\d+\)$/
@@ -135,6 +137,7 @@ const getStoredStats = defineCachedFunction(
   },
   {
     maxAge: CACHE_MAX_AGE_ONE_HOUR,
+    maxResolveTime: MAX_COLLECT_SECONDS,
     swr: true,
     name: 'contributor-stats',
     getKey: () => `v${CONTRIBUTOR_STATS_VERSION}`,
