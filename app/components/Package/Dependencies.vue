@@ -274,9 +274,13 @@ const numberFormatter = useNumberFormatter()
       v-if="sortedPeerDependencies.length > 0"
       id="peer-dependencies"
       :title="
-        $t('package.peer_dependencies.title', {
-          count: numberFormatter.format(sortedPeerDependencies.length),
-        })
+        $t(
+          'package.peer_dependencies.title',
+          {
+            count: numberFormatter.format(sortedPeerDependencies.length),
+          },
+          sortedPeerDependencies.length,
+        )
       "
     >
       <ul

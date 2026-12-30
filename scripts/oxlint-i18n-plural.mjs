@@ -4,6 +4,8 @@ import { babelParse, parse } from 'vue/compiler-sfc'
 
 const LOCALES_DIR = join(import.meta.dirname, '../i18n/locales')
 const pluralKeyCache = new Map()
+const CALL_PREFILTER_RE = /(?:^|[^\w$])\$?t\s*(?:\?\.\s*)?\(/
+const V_FOR_SEP_RE = /\s+(?:in|of)\s+/
 
 /**
  * Collect every dotted translation key whose value contains `|` in any locale.
@@ -86,6 +88,7 @@ function isKnownStringExpression(rawNode) {
     if (callee.type === 'Identifier' && callee.name === 'String') return true
     if (
       (callee.type === 'MemberExpression' || callee.type === 'OptionalMemberExpression') &&
+      !callee.computed &&
       callee.property.type === 'Identifier'
     ) {
       return callee.property.name === 'format' || callee.property.name === 'toLocaleString'
@@ -100,6 +103,7 @@ function isTranslationCall(node) {
   if (callee.type === 'Identifier') return callee.name === '$t' || callee.name === 't'
   if (
     (callee.type === 'MemberExpression' || callee.type === 'OptionalMemberExpression') &&
+    !callee.computed &&
     callee.property.type === 'Identifier'
   ) {
     return callee.property.name === '$t' || callee.property.name === 't'
@@ -181,13 +185,29 @@ function walkVueTemplateExpressions(node, expressions) {
   if (!node || typeof node !== 'object') return
   // NodeTypes.INTERPOLATION === 5, NodeTypes.SIMPLE_EXPRESSION === 4
   if (node.type === 5 && node.content?.type === 4 && !node.content.isStatic) {
-    expressions.push(node.content.content)
+    expressions.push({
+      content: node.content.content,
+      loc: node.content.loc?.start,
+      kind: 'expr',
+    })
   }
   if (Array.isArray(node.props)) {
     for (const prop of node.props) {
       // NodeTypes.DIRECTIVE === 7
-      if (prop?.type === 7 && prop.exp?.type === 4 && !prop.exp.isStatic) {
-        expressions.push(prop.exp.content)
+      if (prop?.type !== 7) continue
+      if (prop.arg?.type === 4 && !prop.arg.isStatic) {
+        expressions.push({ content: prop.arg.content, loc: prop.arg.loc?.start, kind: 'expr' })
+      }
+      if (prop.exp?.type === 4 && !prop.exp.isStatic) {
+        const kind =
+          prop.name === 'for'
+            ? 'for'
+            : prop.name === 'slot'
+              ? 'slot'
+              : prop.name === 'on'
+                ? 'on'
+                : 'expr'
+        expressions.push({ content: prop.exp.content, loc: prop.exp.loc?.start, kind })
       }
     }
   }
@@ -196,38 +216,105 @@ function walkVueTemplateExpressions(node, expressions) {
   }
 }
 
-function findVueTemplateIssues(sfcSource, keys) {
+function parseTemplateExpression(entry) {
+  const { content, kind } = entry
+  if (kind === 'for') {
+    const match = V_FOR_SEP_RE.exec(content)
+    const offset = match ? match.index + match[0].length : 0
+    const rhs = match ? content.slice(offset) : content
+    return {
+      ast: babelParse(`(${rhs})`, { plugins: ['typescript'] }),
+      offset,
+      wrapCol: 1,
+    }
+  }
+  if (kind === 'slot') {
+    return {
+      ast: babelParse(`((${content}) => {})`, { plugins: ['typescript'] }),
+      offset: 0,
+      wrapCol: 2,
+    }
+  }
+  if (kind === 'on') {
+    try {
+      return { ast: babelParse(`(${content})`, { plugins: ['typescript'] }), offset: 0, wrapCol: 1 }
+    } catch {
+      return { ast: babelParse(content, { plugins: ['typescript'] }), offset: 0, wrapCol: 0 }
+    }
+  }
+  return { ast: babelParse(`(${content})`, { plugins: ['typescript'] }), offset: 0, wrapCol: 1 }
+}
+
+function resolveTemplateLocation(entry, targetLoc, offset, wrapCol) {
+  const baseLine = entry.loc?.line ?? 1
+  const baseCol = entry.loc?.column ?? 1
+  if (!targetLoc) return { line: baseLine, column: baseCol }
+
+  // Account for any stripped `v-for` prefix newlines/columns.
+  const prefix = entry.content.slice(0, offset)
+  const prefixLines = prefix.split('\n')
+  const extraLines = prefixLines.length - 1
+  const extraCols = extraLines === 0 ? prefix.length : prefixLines[prefixLines.length - 1].length
+
+  const line = baseLine + extraLines + (targetLoc.line - 1)
+  const column =
+    targetLoc.line === 1
+      ? baseCol + extraCols + Math.max(0, targetLoc.column - wrapCol)
+      : targetLoc.column + 1
+  return { line, column }
+}
+
+function findVueTemplateIssues(sfcSource, keys, sourceCodeText) {
   const { descriptor } = parse(sfcSource)
   if (!descriptor.template?.ast) return []
+  // Oxlint invokes create() once per script block; skip the second pass so
+  // dual-script SFCs (<script> + <script setup>) only report each issue once.
+  if (
+    descriptor.script &&
+    descriptor.scriptSetup &&
+    sourceCodeText?.trim() === descriptor.scriptSetup.content.trim()
+  ) {
+    return []
+  }
+
   const expressions = []
   walkVueTemplateExpressions(descriptor.template.ast, expressions)
 
   const issues = []
-  for (const expr of expressions) {
-    if (!expr.includes('t(')) continue
-    let ast
+  for (const entry of expressions) {
+    if (!CALL_PREFILTER_RE.test(entry.content)) continue
+    let parsed
     try {
-      ast = babelParse(`(${expr})`, { plugins: ['typescript'] })
+      parsed = parseTemplateExpression(entry)
     } catch {
       continue
     }
-    walkBabelAst(ast, astNode => {
+    walkBabelAst(parsed.ast, astNode => {
       const issue = collectInvalidPluralKey(astNode, keys)
-      if (issue) issues.push(issue.key)
+      if (!issue) return
+      const loc = resolveTemplateLocation(
+        entry,
+        issue.target.loc?.start,
+        parsed.offset,
+        parsed.wrapCol,
+      )
+      issues.push({ key: issue.key, line: String(loc.line), column: String(loc.column) })
     })
   }
   return issues
 }
 
 /**
- * Limitations: dynamic translation keys (non-literal first argument) and
- * values whose type cannot be determined statically (e.g. arbitrary variables
- * or helper return values) are intentionally skipped to avoid false positives.
- * Matches any `t()` / `$t()` / `*.t()` / `*.$t()` call, but filtering by
- * known plural keys keeps collision risk negligible.
- *
- * Oxlint JS plugins only traverse `<script>` in `.vue` files, so `Program`
- * also parses `<template>` via `vue/compiler-sfc` when linting `.vue` files.
+ * Limitations:
+ * - Dynamic translation keys (non-literal first argument) and values whose type
+ *   cannot be determined statically are skipped to avoid false positives.
+ * - Matches any `t()` / `$t()` / `*.t()` / `*.$t()` call, but filtering by
+ *   known plural keys keeps collision risk negligible.
+ * - Oxlint JS plugins only receive extracted `<script>` content for `.vue`
+ *   files, so `<template>` is read from disk (or from an in-memory SFC buffer
+ *   when present in tests) and checked once per SFC.
+ * - Script-less `.vue` components are never visited by Oxlint JS plugins and
+ *   therefore cannot be checked here without a separate CLI script.
  */
 export function createRequireNumericPluralChoiceRule(pluralKeys) {
   return {
@@ -241,30 +328,39 @@ export function createRequireNumericPluralChoiceRule(pluralKeys) {
       messages: {
         nonNumericChoice:
           'Plural translation key "{{key}}" needs a numeric plural choice. Pass a number as the third argument (or keep `count`/`n` numeric).',
+        nonNumericChoiceInTemplate:
+          'Plural translation key "{{key}}" (template line {{line}}, column {{column}}) needs a numeric plural choice. Pass a number as the third argument (or keep `count`/`n` numeric).',
       },
     },
     create(context) {
       const keys = pluralKeys ?? loadPluralKeys()
-      const checkedVueFiles = new Set()
 
       return {
         Program(programNode) {
           const filename = context.filename ?? context.physicalFilename
-          if (!filename || !filename.endsWith('.vue') || checkedVueFiles.has(filename)) return
-          if (!existsSync(filename)) return
-          checkedVueFiles.add(filename)
+          if (!filename || !filename.endsWith('.vue')) return
 
+          const sourceCodeText = context.sourceCode?.text
           let sfcSource
-          try {
-            sfcSource = readFileSync(filename, 'utf8')
-          } catch {
+          if (sourceCodeText?.includes('<template')) {
+            sfcSource = sourceCodeText
+          } else if (existsSync(filename)) {
+            try {
+              sfcSource = readFileSync(filename, 'utf8')
+            } catch {
+              return
+            }
+          } else {
             return
           }
-          for (const key of findVueTemplateIssues(sfcSource, keys)) {
+
+          const start = programNode.loc?.start ?? { line: 1, column: 0 }
+          const anchorLoc = { start, end: start }
+          for (const issue of findVueTemplateIssues(sfcSource, keys, sourceCodeText)) {
             context.report({
-              node: programNode,
-              messageId: 'nonNumericChoice',
-              data: { key },
+              loc: anchorLoc,
+              messageId: 'nonNumericChoiceInTemplate',
+              data: issue,
             })
           }
         },

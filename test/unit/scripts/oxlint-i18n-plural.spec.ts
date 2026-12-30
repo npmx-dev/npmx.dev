@@ -171,27 +171,58 @@ describe('i18n-plural/require-numeric-plural-choice', () => {
     expect(forms[2]).toContain('дней')
   })
 
+  it('ignores computed member expressions like obj[t](...) and obj[format](n)', () => {
+    const key = 'package.trends.downloads_heatmap.copy_alt.excluded_days'
+    const computedCallee = {
+      type: 'CallExpression',
+      callee: {
+        type: 'MemberExpression',
+        computed: true,
+        object: ident('obj'),
+        property: ident('t'),
+      },
+      arguments: [keyLit(key), paramsObj('count', formatCall('n'))],
+    }
+    expect(runRule(computedCallee, pluralKeys)).toEqual([])
+
+    const computedFormat = callT('$t', [
+      keyLit(key),
+      paramsObj('count', {
+        type: 'CallExpression',
+        callee: {
+          type: 'MemberExpression',
+          computed: true,
+          object: ident('numberFormatter'),
+          property: ident('format'),
+        },
+        arguments: [ident('n')],
+      }),
+    ])
+    expect(runRule(computedFormat, pluralKeys)).toEqual([])
+  })
+
   it('applies the rule to Vue templates via vp lint', () => {
     const repoRoot = join(import.meta.dirname, '../../..')
-    const vpBin = join(
-      repoRoot,
-      'node_modules',
-      '.bin',
-      process.platform === 'win32' ? 'vp.cmd' : 'vp',
-    )
-    const dir = mkdtempSync(join(tmpdir(), 'npmx-i18n-plural-'))
-    const badVue = join(dir, 'Bad.vue')
-    const goodVue = join(dir, 'Good.vue')
+    const vpEntry = join(repoRoot, 'node_modules', 'vite-plus', 'bin', 'vp')
+    const dir = mkdtempSync(join(tmpdir(), 'npmx-i18n-plural '))
+    const badVue = join(dir, 'Bad Template.vue')
+    const goodVue = join(dir, 'Good Template.vue')
 
     try {
       writeFileSync(
         badVue,
-        `<script setup lang="ts">
+        `<script lang="ts">
+export const meta = { name: 'Bad' }
+</script>
+<script setup lang="ts">
 const excludedDays = 2
 const numberFormatter = new Intl.NumberFormat('ru')
+const foo = () => {}
 </script>
 <template>
-  <p>{{ $t('package.trends.downloads_heatmap.copy_alt.excluded_days', { count: numberFormatter.format(excludedDays) }) }}</p>
+  <p>{{ $t?.('package.trends.downloads_heatmap.copy_alt.excluded_days', { count: numberFormatter.format(excludedDays) }) }}</p>
+  <button @click="foo(); $t ('package.trends.downloads_heatmap.copy_alt.excluded_days', { count: numberFormatter.format(excludedDays) })">x</button>
+  <span :[$t('package.trends.downloads_heatmap.copy_alt.excluded_days',{count:numberFormatter.format(excludedDays)})]="'ok'" />
 </template>
 `,
       )
@@ -212,10 +243,9 @@ const numberFormatter = new Intl.NumberFormat('ru')
       let failed = false
       let output = ''
       try {
-        execFileSync(vpBin, ['lint', badVue], {
+        execFileSync(process.execPath, [vpEntry, 'lint', badVue], {
           cwd: repoRoot,
           encoding: 'utf8',
-          shell: process.platform === 'win32',
         })
       } catch (error: any) {
         failed = true
@@ -223,12 +253,15 @@ const numberFormatter = new Intl.NumberFormat('ru')
       }
       expect(failed).toBe(true)
       expect(output).toContain('require-numeric-plural-choice')
-      expect(output).toContain('excluded_days')
+      expect(output).toContain('template line 10')
+      expect(output).toContain('template line 11')
+      expect(output).toContain('template line 12')
+      // Dual-script SFC must report each violation exactly once.
+      expect(output.match(/require-numeric-plural-choice/g)).toHaveLength(3)
 
-      const goodOut = execFileSync(vpBin, ['lint', goodVue], {
+      const goodOut = execFileSync(process.execPath, [vpEntry, 'lint', goodVue], {
         cwd: repoRoot,
         encoding: 'utf8',
-        shell: process.platform === 'win32',
       })
       expect(goodOut).not.toContain('require-numeric-plural-choice')
     } finally {
