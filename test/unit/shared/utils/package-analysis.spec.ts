@@ -5,6 +5,7 @@ import {
   detectTypesStatus,
   getCreatePackageName,
   getCreateShortName,
+  getPackageNameFromTypes,
   getTypesPackageName,
   hasBuiltInTypes,
 } from '#shared/utils/package-analysis'
@@ -358,6 +359,29 @@ describe('getTypesPackageName', () => {
 
   it('handles scoped package', () => {
     expect(getTypesPackageName('@nuxt/kit')).toBe('@types/nuxt__kit')
+  })
+})
+
+describe('getPackageNameFromTypes', () => {
+  it.each([
+    ['@types/foo', 'foo'],
+    ['@types/scope__pkg', '@scope/pkg'],
+    ['@types/scope__pkg__name', '@scope/pkg__name'],
+  ])('maps %s to %s', (types, original) => {
+    expect(getPackageNameFromTypes(types)).toBe(original)
+  })
+
+  it.each([
+    'foo',
+    '@scope/pkg',
+    '@types/',
+    '@types/__pkg',
+    '@types/scope__',
+    '@types/bad name',
+    '@types/@scope/pkg',
+    '@types/types__foo',
+  ])('does not map %s', name => {
+    expect(getPackageNameFromTypes(name)).toBeUndefined()
   })
 })
 

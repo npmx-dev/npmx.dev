@@ -1,6 +1,7 @@
 /**
  * Package analysis utilities for detecting module format and TypeScript support
  */
+import { getInvalidPackageNameError } from '#shared/utils/npm'
 
 export type ModuleFormat = 'esm' | 'cjs' | 'dual' | 'wasm' | 'unknown'
 
@@ -29,6 +30,8 @@ export interface ExtendedPackageJson {
   module?: string
   types?: string
   typings?: string
+  /** DefinitelyTyped declarations for APIs outside npm. */
+  nonNpm?: boolean | 'conflict'
   exports?: PackageExports
   engines?: Record<string, string>
   dependencies?: Record<string, string>
@@ -397,6 +400,18 @@ export function getTypesPackageName(packageName: string): string {
     return `@types/${packageName.slice(1).replace('/', '__')}`
   }
   return `@types/${packageName}`
+}
+
+/** Reverse DefinitelyTyped's @types/scope__name convention. */
+export function getPackageNameFromTypes(packageName: string): string | undefined {
+  if (!packageName.startsWith('@types/')) return
+
+  const name = packageName.slice('@types/'.length)
+  if (name.includes('/')) return
+
+  const candidate = name.includes('__') ? `@${name.replace('__', '/')}` : name
+  if (candidate.startsWith('@types/') || getInvalidPackageNameError(candidate)) return
+  return candidate
 }
 
 /**

@@ -21,7 +21,11 @@ import {
 } from '#shared/utils/dev-dependency'
 import { parseRepositoryInfo } from '#shared/utils/git-providers'
 import { encodePackageName } from '#shared/utils/npm'
-import { analyzePackage, getCreatePackageName } from '#shared/utils/package-analysis'
+import {
+  analyzePackage,
+  getCreatePackageName,
+  getPackageNameFromTypes,
+} from '#shared/utils/package-analysis'
 
 export default defineCachedHandler(
   async event => {
@@ -37,7 +41,7 @@ export default defineCachedHandler(
         version: rawVersion,
       })
       const { pkg, typesPackage, files } = await fetchPackageWithTypesAndFiles(packageName, version)
-      const createPackage = await findAssociatedCreatePackage(packageName, pkg)
+      const { createPackage, originalPackageName } = await findAssociatedPackages(packageName, pkg)
       const analysis = analyzePackage(pkg, {
         typesPackage,
         createPackage,
@@ -49,6 +53,7 @@ export default defineCachedHandler(
         package: packageName,
         version: pkg.version ?? version ?? 'latest',
         devDependencySuggestion,
+        originalPackageName,
         ...analysis,
       } satisfies PackageAnalysisResponse
     } catch (error: unknown) {
@@ -85,20 +90,41 @@ function getCreatePackageNameCandidates(packageName: string): string[] {
   return [baseName, `${baseName}-app`]
 }
 
-/**
- * Find an associated create-* package by trying multiple naming patterns using batch API.
- * Returns the first associated package found (preferring create-{name} over create-{name}-app).
- */
-async function findAssociatedCreatePackage(
+// DefinitelyTyped omits nonNpm: 'conflict' from published manifests (e.g. @types/node).
+// Check the source before linking to an unrelated npm package with the same name.
+async function isNpmTypesPackage(packageName: string): Promise<boolean> {
+  const directory = packageName.slice('@types/'.length)
+  const manifest = await $fetch<ExtendedPackageJson>(
+    `https://raw.githubusercontent.com/DefinitelyTyped/DefinitelyTyped/HEAD/types/${encodeURIComponent(directory)}/package.json`,
+    { responseType: 'json', timeout: 2000, retry: 0 },
+  ).catch(() => null)
+  return manifest?.name === packageName && !manifest.nonNpm
+}
+
+async function findAssociatedPackages(
   packageName: string,
   basePkg: ExtendedPackageJson,
-): Promise<CreatePackageInfo | undefined> {
+): Promise<{ createPackage?: CreatePackageInfo; originalPackageName?: string }> {
   const candidates = getCreatePackageNameCandidates(packageName)
+  const original = basePkg.nonNpm ? undefined : getPackageNameFromTypes(packageName)
+  const results = await getLatestVersionBatch(original ? [...candidates, original] : candidates, {
+    metadata: true,
+    throw: false,
+  })
 
-  // Use batch API to fetch all candidates in a single request
-  const results = await getLatestVersionBatch(candidates, { metadata: true, throw: false })
+  const target = results[candidates.length]
+  // Deprecated @types stubs depend directly on the package that now ships its own types.
+  const originalPackageName =
+    original &&
+    target?.name === original &&
+    !('error' in target) &&
+    target.version &&
+    ((basePkg.dependencies && Object.hasOwn(basePkg.dependencies, original)) ||
+      (await isNpmTypesPackage(packageName)))
+      ? original
+      : undefined
 
-  // Process results in order (first valid match wins)
+  // Process create-* results in order (first valid match wins)
   for (let i = 0; i < candidates.length; i++) {
     const result = results[i]
     const candidateName = candidates[i]
@@ -111,11 +137,11 @@ async function findAssociatedCreatePackage(
       result.deprecated,
     )
     if (createPkgInfo) {
-      return createPkgInfo
+      return { createPackage: createPkgInfo, originalPackageName }
     }
   }
 
-  return undefined
+  return { originalPackageName }
 }
 
 /**
@@ -182,5 +208,6 @@ function hasSameRepositoryOwner(
 export interface PackageAnalysisResponse extends PackageAnalysis {
   package: string
   version: string
+  originalPackageName?: string
   devDependencySuggestion: DevDependencySuggestion
 }

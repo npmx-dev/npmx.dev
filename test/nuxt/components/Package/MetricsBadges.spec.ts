@@ -32,6 +32,50 @@ describe('PackageMetricsBadges', () => {
     expect(text).not.toContain('WASM')
   })
 
+  it('links to the separate types package', async () => {
+    mockUsePackageAnalysis.mockReturnValue({
+      data: ref({ package: 'foo', types: { kind: '@types', packageName: '@types/foo' } }),
+      status: ref('success'),
+    })
+
+    wrapper = await mountSuspended(PackageMetricsBadges, { props: { packageName: 'foo' } })
+
+    expect(wrapper.get('a[href="/package/@types/foo"]').text()).toBe('Types')
+  })
+
+  it.each([
+    ['@types/foo', 'foo'],
+    ['@types/scope__pkg', '@scope/pkg'],
+  ])('links %s to the unversioned original package', async (name, original) => {
+    mockUsePackageAnalysis.mockReturnValue({
+      data: ref({ package: name, types: { kind: 'included' }, originalPackageName: original }),
+      status: ref('success'),
+    })
+
+    wrapper = await mountSuspended(PackageMetricsBadges, {
+      props: { packageName: name, version: '1.2.3' },
+    })
+
+    expect(wrapper.get(`a[href="/package/${original}"]`).text()).toBe(`View ${original}`)
+    expect(wrapper.text()).toContain('Types')
+  })
+
+  it.each([{ package: '@types/node' }, { package: '@types/foo', originalPackageName: 'foo' }])(
+    'does not show an unconfirmed or stale link for @types/node with $package data',
+    async data => {
+      mockUsePackageAnalysis.mockReturnValue({
+        data: ref({ ...data, types: { kind: 'included' } }),
+        status: ref('success'),
+      })
+
+      wrapper = await mountSuspended(PackageMetricsBadges, {
+        props: { packageName: '@types/node' },
+      })
+
+      expect(wrapper.find('a').exists()).toBe(false)
+    },
+  )
+
   it('renders the wasm label', async () => {
     mockUsePackageAnalysis.mockReturnValue({
       data: ref({ moduleFormat: 'wasm' }),

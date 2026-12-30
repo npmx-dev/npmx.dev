@@ -12,6 +12,7 @@ export interface PackageAnalysisResponse {
     npm?: string
   }
   createPackage?: CreatePackageInfo
+  originalPackageName?: string
 }
 
 /**
