@@ -126,7 +126,7 @@ onKeyStroke('Escape', event => {
     >
       <div
         v-if="isFullScreen"
-        class="stage-backdrop pointer-events-none absolute inset-0 bg-bg"
+        class="stage-backdrop pointer-events-none absolute inset-0 -z-1 bg-bg"
         :class="{ 'opacity-0': isLeaving }"
         aria-hidden="true"
       />
