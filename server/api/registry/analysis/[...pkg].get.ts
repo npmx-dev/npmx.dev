@@ -6,7 +6,7 @@ import type {
 import { getLatestVersionBatch } from 'fast-npm-meta'
 import { defineCachedHandler } from 'nitro/cache'
 import { getRouterParam } from 'nitro/h3'
-import { $fetch } from 'ofetch'
+import { $fetch, FetchError } from 'ofetch'
 import * as v from 'valibot'
 import { fetchPackageWithTypesAndFiles } from '#server/utils/file-tree'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
@@ -41,7 +41,10 @@ export default defineCachedHandler(
         version: rawVersion,
       })
       const { pkg, typesPackage, files } = await fetchPackageWithTypesAndFiles(packageName, version)
-      const { createPackage, originalPackageName } = await findAssociatedPackages(packageName, pkg)
+      const { createPackage, originalPackageName, verificationFailed } =
+        await findAssociatedPackages(packageName, pkg)
+      // Nitro and the CDN must both retry a failed verification on the next request.
+      if (verificationFailed) event.res.headers.set('Cache-Control', 'no-store')
       const analysis = analyzePackage(pkg, {
         typesPackage,
         createPackage,
@@ -92,19 +95,31 @@ function getCreatePackageNameCandidates(packageName: string): string[] {
 
 // DefinitelyTyped omits nonNpm: 'conflict' from published manifests (e.g. @types/node).
 // Check the source before linking to an unrelated npm package with the same name.
-async function isNpmTypesPackage(packageName: string): Promise<boolean> {
+async function isNpmTypesPackage(packageName: string): Promise<boolean | undefined> {
   const directory = packageName.slice('@types/'.length)
-  const manifest = await $fetch<ExtendedPackageJson>(
-    `https://raw.githubusercontent.com/DefinitelyTyped/DefinitelyTyped/HEAD/types/${encodeURIComponent(directory)}/package.json`,
-    { responseType: 'json', timeout: 2000, retry: 0 },
-  ).catch(() => null)
-  return manifest?.name === packageName && !manifest.nonNpm
+  try {
+    const manifest = await $fetch<ExtendedPackageJson>(
+      `https://raw.githubusercontent.com/DefinitelyTyped/DefinitelyTyped/HEAD/types/${encodeURIComponent(directory)}/package.json`,
+      { responseType: 'json', timeout: 2000, retry: 0 },
+    )
+    if (manifest?.name !== packageName) return undefined
+    return !manifest.nonNpm
+  } catch (error) {
+    if (error instanceof FetchError && error.statusCode === 404) return false
+    return undefined
+  }
+}
+
+interface AssociatedPackages {
+  createPackage?: CreatePackageInfo
+  originalPackageName?: string
+  verificationFailed?: boolean
 }
 
 async function findAssociatedPackages(
   packageName: string,
   basePkg: ExtendedPackageJson,
-): Promise<{ createPackage?: CreatePackageInfo; originalPackageName?: string }> {
+): Promise<AssociatedPackages> {
   const candidates = getCreatePackageNameCandidates(packageName)
   const original = basePkg.nonNpm ? undefined : getPackageNameFromTypes(packageName)
   const results = await getLatestVersionBatch(original ? [...candidates, original] : candidates, {
@@ -112,17 +127,22 @@ async function findAssociatedPackages(
     throw: false,
   })
 
-  const target = results[candidates.length]
-  // Deprecated @types stubs depend directly on the package that now ships its own types.
-  const originalPackageName =
-    original &&
-    target?.name === original &&
-    !('error' in target) &&
-    target.version &&
-    ((basePkg.dependencies && Object.hasOwn(basePkg.dependencies, original)) ||
-      (await isNpmTypesPackage(packageName)))
-      ? original
-      : undefined
+  const associated: AssociatedPackages = {}
+  if (original) {
+    const target = results[candidates.length]
+    if (target?.name !== original) {
+      associated.verificationFailed = true
+    } else if ('error' in target) {
+      associated.verificationFailed = target.status !== 404
+    } else if (target.version) {
+      // Deprecated @types stubs depend directly on the package that now ships its own types.
+      const verified =
+        (basePkg.dependencies && Object.hasOwn(basePkg.dependencies, original)) ||
+        (await isNpmTypesPackage(packageName))
+      if (verified) associated.originalPackageName = original
+      else if (verified === undefined) associated.verificationFailed = true
+    }
+  }
 
   // Process create-* results in order (first valid match wins)
   for (let i = 0; i < candidates.length; i++) {
@@ -137,11 +157,12 @@ async function findAssociatedPackages(
       result.deprecated,
     )
     if (createPkgInfo) {
-      return { createPackage: createPkgInfo, originalPackageName }
+      associated.createPackage = createPkgInfo
+      break
     }
   }
 
-  return { originalPackageName }
+  return associated
 }
 
 /**

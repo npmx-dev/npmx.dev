@@ -177,7 +177,8 @@ export default defineNuxtConfig({
         allowQuery: ['version'],
       },
     },
-    '/api/registry/analysis/**': getISRConfig(60 * 60 * 24 /* one day */, { allowQuery: [] }),
+    // Analysis sets its own CDN lifetime so temporary verification failures are not cached.
+    '/api/registry/analysis/**': { isr: false },
     '/api/registry/vulnerabilities/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
     '/api/registry/readme/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),
     '/api/registry/org/**': getISRConfig(60 * 60 /* one hour */, { allowQuery: [] }),

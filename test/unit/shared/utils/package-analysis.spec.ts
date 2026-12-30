@@ -367,6 +367,7 @@ describe('getPackageNameFromTypes', () => {
     ['@types/foo', 'foo'],
     ['@types/scope__pkg', '@scope/pkg'],
     ['@types/scope__pkg__name', '@scope/pkg__name'],
+    ['@types/my-scope__pkg.name', '@my-scope/pkg.name'],
   ])('maps %s to %s', (types, original) => {
     expect(getPackageNameFromTypes(types)).toBe(original)
   })
@@ -378,6 +379,9 @@ describe('getPackageNameFromTypes', () => {
     '@types/__pkg',
     '@types/scope__',
     '@types/bad name',
+    '@types/scope__..',
+    '@types/scope%2Fpkg',
+    '@types/foo/v/1.0.0',
     '@types/@scope/pkg',
     '@types/types__foo',
   ])('does not map %s', name => {
