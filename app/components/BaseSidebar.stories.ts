@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import BaseSidebar from './BaseSidebar.vue'
 
+/**
+ * a basic sidebar component that is a normal `<aside>` on larger screens but on smaller screens hidden by default can be made visible by the popover api/exposed functions
+ *
+ * for smaller screens this component teleports to the body tag and is build on the popover api for better build in functionality & accessibility
+ */
 const meta = {
   component: BaseSidebar,
   tags: ['autodocs'],

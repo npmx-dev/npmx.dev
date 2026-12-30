@@ -1,46 +1,114 @@
 <script setup lang="ts">
 import { breakpointsTailwind } from '@vueuse/core'
-import { args } from 'valibot'
 
-const { align: alignment = 'start', breakpoint = 'md' } = defineProps<{
+const {
+  align = 'start',
+  breakpoint = 'md',
+  id,
+  popoverClass = '',
+  staticClass = '',
+} = defineProps<{
   /** at which side is the sidebar aligned, start (left) or end (right) in left to right reading mode */
   align?: 'start' | 'end'
   /**
    * the breakpoint at which the sidebar will always be visible
    */
   breakpoint?: keyof typeof breakpointsTailwind
+
+  /**
+   * the id for the sidebar to use the native popover api, use `useId` to create the id to avoid conflicts
+   */
+  id?: string
+  /**
+   * css classes that will be applied when the sidebar is in popover mode
+   */
+  popoverClass?: string
+  /**
+   * css classes that will be applied when the sidebar isn't in popover mode
+   */
+  staticClass?: string
 }>()
 
 const { smaller } = useBreakpoints(breakpointsTailwind)
 
-const isPopover = smaller(breakpoint)
+/**
+ * whether the sidebar is in popover mode, this can be used to determine whether to show a toggle button, it's not whether it's open or not
+ */
+const isPopover = smaller(() => breakpoint)
+
+const sidebar = useTemplateRef('aside')
+
+/**
+ * toggle showing the sidebar when in popover mode
+ */
+function toggle() {
+  if (isPopover.value) {
+    return sidebar.value?.togglePopover()
+  }
+}
+
+/**
+ * show the sidebar when in popover mode
+ */
+function show() {
+  if (isPopover.value) {
+    return sidebar.value?.showPopover()
+  }
+}
+/**
+ * hide the sidebar when in popover mode
+ */
+function hide() {
+  if (isPopover.value) {
+    return sidebar.value?.hidePopover()
+  }
+}
+defineExpose({
+  /**
+   * whether the sidebar is in popover mode, this can be used to determine whether to show a toggle button, it's not whether it's open or not
+   */
+  isPopover,
+  /**
+   * toggle showing the sidebar when in popover mode
+   */
+  toggle,
+  /**
+   * show the sidebar when in popover mode
+   */
+  show,
+  /**
+   * hide the sidebar when in popover mode
+   */
+  hide,
+})
 </script>
 <template>
-  <!-- hidden lg:block  -->
-  <aside
-    ref="aside"
-    class="w-64 xl:w-72 shrink-0 border-border bg-inherit text-inherit"
-    :class="{
-      'border-is popover-end': alignment == 'end',
-      'border-ie popover-start ': alignment == 'start',
-      'ms-auto': alignment == 'end' && isPopover,
-      'h-dvh popover-anim': isPopover,
-    }"
-    :popover="isPopover ? 'auto' : undefined"
-  >
-    <slot />
-  </aside>
+  <Teleport to="body" :disabled="!isPopover">
+    <aside
+      ref="aside"
+      class="w-64 xl:w-72 shrink-0 border-border bg-bg text-fg"
+      :class="{
+        'border-ie popover-start': align == 'start',
+        'border-is popover-end': align == 'end',
+        'ms-auto': align == 'end' && isPopover,
+        'h-dvh popover-anim': isPopover,
+        [popoverClass]: isPopover,
+        [staticClass]: !isPopover,
+      }"
+      :id
+      :popover="isPopover ? 'auto' : undefined"
+    >
+      <slot :isPopover :toggle :hide :show :id />
+    </aside>
+  </Teleport>
 </template>
 <style scoped>
 [popover] {
   &.popover-anim {
     @apply block invisible opacity-0 z-50 open:visible open:opacity-100 motion-reduce:transition-none;
     transition-property: opacity, translate, visibility, overlay;
-    transition-duration: 150ms;
+    transition-duration: 200ms;
     transition-behavior: allow-discrete;
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
   }
 
   &.popover-start {
