@@ -29,6 +29,10 @@ const {
   staticClass?: string
 }>()
 
+defineOptions({
+  inheritAttrs: false,
+})
+
 const { smaller } = useBreakpoints(breakpointsTailwind)
 
 /**
@@ -97,6 +101,7 @@ defineExpose({
       }"
       :id
       :popover="isPopover ? 'auto' : undefined"
+      v-bind="$attrs"
     >
       <slot :isPopover :toggle :hide :show :id />
     </aside>
