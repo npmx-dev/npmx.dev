@@ -1,0 +1,17 @@
+{
+  "status": "success",
+  "data": {
+    "image": {
+      "url": "https://astro.build/og/astro.jpg",
+      "width": 1200,
+      "height": 630
+    },
+    "logo": {
+      "url": "https://astro.build/assets/integrations/react.svg",
+      "width": 256,
+      "height": 228
+    },
+    "icon": "https://astro.build/favicon.svg",
+    "touchIcon": null
+  }
+}

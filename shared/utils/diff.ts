@@ -1,4 +1,3 @@
-import { createTwoFilesPatch } from 'diff'
 import type {
   DiffLine,
   DiffLineSegment,
@@ -6,6 +5,7 @@ import type {
   DiffSkipBlock,
   FileDiff,
 } from '#shared/types/compare'
+import { createTwoFilesPatch } from 'diff'
 
 /** Options for parsing diffs */
 export interface ParseOptions {
@@ -20,6 +20,22 @@ const defaultOptions: ParseOptions = {
   maxChangeRatio: 0.45,
   mergeModifiedLines: true,
   inlineMaxCharEdits: 2,
+}
+
+/**
+ * Read diff options from a request query. The change ratio is rounded to whole percent so that
+ * every value that shares a cache key produces the same diff.
+ */
+export function parseDiffOptionsQuery(query: Record<string, unknown>): ParseOptions {
+  const ratio = parseFloat(query.maxChangeRatio as string) || defaultOptions.maxChangeRatio
+  return {
+    mergeModifiedLines: query.mergeModifiedLines !== 'false',
+    maxChangeRatio: Math.round(ratio * 100) / 100,
+    maxDiffDistance:
+      parseInt(query.maxDiffDistance as string, 10) || defaultOptions.maxDiffDistance,
+    inlineMaxCharEdits:
+      parseInt(query.inlineMaxCharEdits as string, 10) || defaultOptions.inlineMaxCharEdits,
+  }
 }
 
 interface RawChange {

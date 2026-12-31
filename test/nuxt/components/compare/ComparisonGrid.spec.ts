@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it } from 'vite-plus/test'
 import ComparisonGrid from '~/components/Compare/ComparisonGrid.vue'
 
 function cols(...headers: string[]) {

@@ -2,8 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 import { parsePackageParams } from '#server/utils/parse-package-params'
 import { NPM_MISSING_README_SENTINEL } from '#shared/utils/constants'
 
-// Mock Nitro globals before importing the module
-vi.stubGlobal('defineCachedFunction', (fn: Function) => fn)
+vi.mock('nitro/cache', () => ({ defineCachedFunction: (fn: Function) => fn }))
 const $fetchMock = vi.fn()
 vi.stubGlobal('$fetch', $fetchMock)
 vi.stubGlobal('parsePackageParams', parsePackageParams)

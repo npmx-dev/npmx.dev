@@ -1,5 +1,5 @@
-import { OAuthStateStore } from './oauth-state-store'
 import { OAuthSessionStore } from './oauth-session-store'
+import { OAuthStateStore } from './oauth-state-store'
 
 export const OAUTH_CACHE_STORAGE_BASE = 'atproto:oauth'
 

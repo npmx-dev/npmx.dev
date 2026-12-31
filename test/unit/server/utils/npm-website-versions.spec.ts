@@ -1,11 +1,9 @@
 import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { createError } from 'h3'
 
 vi.stubGlobal('encodePackageName', (name: string) => {
   if (name.startsWith('@')) return `@${encodeURIComponent(name.slice(1))}`
   return encodeURIComponent(name)
 })
-vi.stubGlobal('createError', createError)
 
 const { fetchNpmVersionDownloadsFromApi } = await import('#server/utils/npm-website-versions')
 
@@ -48,7 +46,7 @@ describe('fetchNpmVersionDownloadsFromApi', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(fetchNpmVersionDownloadsFromApi('missing-package')).rejects.toMatchObject({
-      statusCode: 404,
+      status: 404,
       message: 'Package not found',
     })
   })

@@ -31,12 +31,8 @@ export default defineNuxtModule({
         for (const path of [
           'package',
           'package/[name]',
-          'package/[name]/v',
-          'package/[name]/v/[version]',
           'package/[org]',
           'package/[org]/[name]',
-          'package/[org]/[name]/v',
-          'package/[org]/[name]/v/[version]',
           '',
         ]) {
           const outputPath = resolve(nitro.options.output.serverDir, '..', path, htmlFallback)
@@ -59,7 +55,7 @@ export function addCrawlerFunction(outputDir: string) {
     resolve(functionsDir, `${CRAWLER_FUNCTION}.prerender-config.json`),
     JSON.stringify(prerenderConfig, null, 2),
   )
-  symlinkSync('./../__fallback.func', resolve(functionsDir, `${CRAWLER_FUNCTION}.func`))
+  symlinkSync('./../__server.func', resolve(functionsDir, `${CRAWLER_FUNCTION}.func`))
 
   const configPath = resolve(outputDir, 'config.json')
   const config = JSON.parse(readFileSync(configPath, 'utf-8')) as { routes: VercelRoute[] }

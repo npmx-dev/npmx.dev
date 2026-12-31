@@ -1,15 +1,6 @@
-import { describe, expect, it, vi } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it } from 'vite-plus/test'
 import FacetCard from '~/components/Compare/FacetCard.vue'
-
-vi.mock('~/composables/useSettings', () => ({
-  useRelativeDates: () => ref(false),
-  useSettings: () => ({
-    settings: ref({ relativeDates: false }),
-  }),
-  useAccentColor: () => ({}),
-  initAccentOnPrehydrate: () => {},
-}))
 
 describe('FacetCard', () => {
   it('makes values with tooltips keyboard focusable', async () => {

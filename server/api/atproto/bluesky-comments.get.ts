@@ -1,6 +1,9 @@
 import type { $Typed, AtUriString, Unknown$TypedObject } from '@atproto/lex'
-import { Client, isAtUriString } from '@atproto/lex'
 import type { Comment, CommentEmbed } from '#shared/types/blog-post'
+import { Client, isAtUriString } from '@atproto/lex'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as app from '#shared/types/lexicons/app'
 import {
   CACHE_MAX_AGE_ONE_MINUTE,
@@ -15,7 +18,7 @@ const blueskyClient = new Client({ service: BLUESKY_API })
  * During build, cache aggressively to avoid rate limits
  * During runtime, refresh cache once every minute
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const { uri } = getQuery(event)
 
@@ -73,6 +76,8 @@ export default defineCachedEventHandler(
   {
     name: 'bluesky-comments',
     maxAge: CACHE_MAX_AGE_ONE_MINUTE,
+    swr: true,
+    allowQuery: ['uri'],
     getKey: event => {
       const { uri } = getQuery(event)
       return `bluesky:${uri}`

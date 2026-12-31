@@ -100,6 +100,13 @@ const PROVIDERS: readonly ProviderConfig[] = [
   { id: 'gitea', hosts: GITEA_HOSTS, web: gitea, selfHostable: true, baseUrl: instanceUrl },
 ]
 
+/** Every provider npmx knows, for validating a `ProviderId` from a route or query. */
+const PROVIDER_IDS: readonly ProviderId[] = PROVIDERS.map(provider => provider.id)
+
+export function isProviderId(value: unknown): value is ProviderId {
+  return typeof value === 'string' && (PROVIDER_IDS as readonly string[]).includes(value)
+}
+
 function configFor(provider: ProviderId) {
   return PROVIDERS.find(providerConfig => providerConfig.id === provider)
 }

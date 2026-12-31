@@ -273,10 +273,7 @@
     "skills": {
       "title": "एजेंट स्किल्स",
       "skills_available": "{count} स्किल उपलब्ध है | {count} स्किल्स उपलब्ध हैं",
-      "compatible_with": "{tool} के साथ संगत",
       "install": "इंस्टॉल करें",
-      "installation_method": "इंस्टॉलेशन विधि",
-      "learn_more": "और जानें",
       "available_skills": "उपलब्ध स्किल्स",
       "click_to_expand": "विस्तृत करने के लिए क्लिक करें",
       "no_description": "कोई विवरण नहीं",
@@ -285,8 +282,7 @@
         "refs": "{count} रेफ | {count} रेफ्स",
         "assets": "{count} एसेट | {count} एसेट्स"
       },
-      "view_source": "स्रोत देखें",
-      "skills_cli": "skills CLI"
+      "view_source": "स्रोत देखें"
     },
     "links": {
       "main": "मुख्य",
@@ -357,13 +353,8 @@
     },
     "security_downgrade": {
       "title": "विश्वास में कमी",
-      "description_to_none_provenance": "यह संस्करण {provenance} के बिना प्रकाशित किया गया था।",
-      "description_to_none_trustedPublisher": "यह संस्करण {trustedPublishing} के बिना प्रकाशित किया गया था।",
-      "description_to_provenance_trustedPublisher": "यह संस्करण {provenance} का उपयोग करता है लेकिन {trustedPublishing} का नहीं।",
       "fallback_install_provenance": "इंस्टॉल कमांड्स {version} पर pin किए गए हैं, जो provenance वाला अंतिम संस्करण है।",
-      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} पर pin किए गए हैं, जो trusted publishing वाला अंतिम संस्करण है।",
-      "provenance_link_text": "provenance",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} पर pin किए गए हैं, जो trusted publishing वाला अंतिम संस्करण है।"
     },
     "keywords_title": "कीवर्ड्स",
     "compatibility": "संगतता",
@@ -1084,7 +1075,6 @@
       "search_label": "पैकेज खोजें",
       "search_first": "पैकेज खोजें...",
       "search_add": "एक और पैकेज जोड़ें...",
-      "searching": "खोज रहे हैं...",
       "remove_package": "{package} हटाएं",
       "packages_selected": "{count}/{max} पैकेज चुने गए।",
       "add_hint": "तुलना करने के लिए कम से कम 2 पैकेज जोड़ें।"

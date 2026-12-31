@@ -1,5 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 import type { AbbreviatedPackument, AbbreviatedPackumentVersion } from '#shared/types'
+import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 
 // Mock Nitro globals before importing the module
 vi.stubGlobal('defineCachedFunction', (fn: Function) => fn)

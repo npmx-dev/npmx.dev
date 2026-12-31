@@ -1,4 +1,5 @@
 import type { Redis } from '@upstash/redis'
+import type { CacheAdapter } from '#server/utils/cache/shared'
 
 /**
  * Redis cache storage with TTL handled by redis for use in production
@@ -19,7 +20,7 @@ export class RedisCacheAdapter implements CacheAdapter {
   async get<T>(key: string): Promise<T | undefined> {
     const formattedKey = this.formatKey(key)
     const value = await this.redis.get<T>(formattedKey)
-    if (!value) return
+    if (value === null || value === undefined) return
     return value
   }
 

@@ -137,10 +137,9 @@ const numberFormatter = useNumberFormatter()
           {{ keyword }}
         </ButtonBase>
       </li>
-      <li>
+      <li v-if="result.package.keywords.length > 5">
         <span
-          v-if="result.package.keywords.length > 5"
-          class="text-fg-subtle text-xs pointer-events-auto"
+          class="text-xs text-fg-subtle pointer-events-auto"
           :title="result.package.keywords.slice(5).join(', ')"
         >
           +{{ numberFormatter.format(result.package.keywords.length - 5) }}

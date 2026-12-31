@@ -449,10 +449,7 @@
     "skills": {
       "title": "Competenze dell'agente",
       "skills_available": "{count} competenza disponibile | {count} competenze disponibili",
-      "compatible_with": "Compatibile con {tool}",
       "install": "Installa",
-      "installation_method": "Metodo di installazione",
-      "learn_more": "Scopri di più",
       "available_skills": "Competenze disponibili",
       "click_to_expand": "Fare clic per espandere",
       "no_description": "Nessuna descrizione",
@@ -461,8 +458,7 @@
         "refs": "{count} ref | {count} ref",
         "assets": "{count} risorsa | {count} risorse"
       },
-      "view_source": "Visualizza sorgente",
-      "skills_cli": "skills CLI"
+      "view_source": "Visualizza sorgente"
     },
     "links": {
       "main": "main",
@@ -540,13 +536,8 @@
     },
     "security_downgrade": {
       "title": "Trust downgrade",
-      "description_to_none_provenance": "Question versione è stata publicata senza {provenance}.",
-      "description_to_none_trustedPublisher": "Question versione è stata publicata senza {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Questa versione usa {provenance} ma senza {trustedPublishing}.",
       "fallback_install_provenance": "Comandi di installazione fissi a {version}, l'ultima versione con provenienza.",
-      "fallback_install_trustedPublisher": "Comandi di installazione fissi a {version}, l'ultima versione con pubblicazione attendibile.",
-      "provenance_link_text": "provenienza",
-      "trusted_publishing_link_text": "pubblicazione attendibile"
+      "fallback_install_trustedPublisher": "Comandi di installazione fissi a {version}, l'ultima versione con pubblicazione attendibile."
     },
     "keywords_title": "Keywords",
     "compatibility": "Compatibilità",
@@ -610,8 +601,6 @@
     "timeline": {
       "load_more": "Carica altri",
       "load_error": "Impossibile caricare la cronologia. Riprova più tardi.",
-      "size_increase": "Dimensione di installazione aumentata del {percent}% ({size})",
-      "size_decrease": "Dimensione di installazione diminuita del {percent}% ({size})",
       "dep_increase": "{count} dipendenza aggiunta | {count} dipendenze aggiunte",
       "dep_decrease": "{count} dipendenza rimossa | {count} dipendenze rimosse",
       "license_change": "Licenza cambiata da {from} a {to}",
@@ -1328,7 +1317,6 @@
       "search_label": "Cerca pacchetti",
       "search_first": "Cerca un pacchetto...",
       "search_add": "Aggiungi un altro pacchetto...",
-      "searching": "Cercando...",
       "remove_package": "Rimuovi {package}",
       "packages_selected": "{count}/{max} pacchetti selezionati.",
       "add_hint": "Aggiungi almeno 2 pacchetti da confrontare."
@@ -1422,18 +1410,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilità",
           "description": "Vulnerabilità di sicurezza note"
-        },
-        "githubStars": {
-          "label": "Stelle GitHub",
-          "description": "Numero di stelle sul repository GitHub"
-        },
-        "githubForks": {
-          "label": "Fork GitHub",
-          "description": "Numero di fork sul repository GitHub"
-        },
-        "githubIssues": {
-          "label": "Issue GitHub",
-          "description": "Numero di issue sul repository GitHub"
         },
         "createdAt": {
           "label": "Creato il",

@@ -1,3 +1,8 @@
+import type {
+  AltCopyArgs,
+  VueUiHorizontalBarDatapoint,
+  VueUiStackbarFormattedDatasetItem,
+} from 'vue-data-ui'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import {
   sum,
@@ -28,11 +33,6 @@ import {
   type DownloadsHeatmapAltConfig,
   type EnrichedTimelineSizeCacheEntry,
 } from '~/utils/charts'
-import type {
-  AltCopyArgs,
-  VueUiHorizontalBarDatapoint,
-  VueUiStackbarFormattedDatasetItem,
-} from 'vue-data-ui'
 
 type TranslateCall = { key: string | number; named?: Record<string, unknown> }
 

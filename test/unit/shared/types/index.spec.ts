@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test'
 import type { Packument, NpmSearchResponse } from '#shared/types'
+import { describe, expect, it } from 'vite-plus/test'
 
 describe('npm registry types', () => {
   it('should correctly type a package response', () => {

@@ -46,10 +46,10 @@ function getCodeRoute(nodePath?: string): RouteLocationRaw {
   return {
     name: 'code',
     params: {
-      org: props.baseRoute.params.org,
+      org: props.baseRoute.params.org || null,
       packageName: props.baseRoute.params.packageName,
       version: props.baseRoute.params.version,
-      filePath: nodePath ?? '',
+      filePath: nodePath ?? null,
     },
   }
 }

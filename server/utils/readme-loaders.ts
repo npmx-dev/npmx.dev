@@ -1,3 +1,4 @@
+import { defineCachedFunction } from 'nitro/cache'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import {

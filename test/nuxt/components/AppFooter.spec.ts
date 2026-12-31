@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it } from 'vite-plus/test'
 import AppFooter from '~/components/AppFooter.vue'
 
 /* check nuxt module at modules/build-env.ts */

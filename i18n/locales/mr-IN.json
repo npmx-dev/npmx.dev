@@ -253,10 +253,7 @@
     "skills": {
       "title": "एजंट कौशल्ये",
       "skills_available": "{count} कौशल्य उपलब्ध | {count} कौशल्ये उपलब्ध",
-      "compatible_with": "{tool} शी सुसंगत",
       "install": "स्थापित करा",
-      "installation_method": "स्थापना पद्धत",
-      "learn_more": "अधिक जाणून घ्या",
       "available_skills": "उपलब्ध कौशल्ये",
       "click_to_expand": "विस्तारित करण्यासाठी क्लिक करा",
       "no_description": "कोणतेही वर्णन नाही",
@@ -265,8 +262,7 @@
         "refs": "{count} संदर्भ | {count} संदर्भ",
         "assets": "{count} मालमत्ता | {count} मालमत्ता"
       },
-      "view_source": "स्रोत पहा",
-      "skills_cli": "Skills CLI"
+      "view_source": "स्रोत पहा"
     },
     "links": {
       "main": "मुख्य",
@@ -337,13 +333,8 @@
     },
     "security_downgrade": {
       "title": "विश्वास पातळी घट",
-      "description_to_none_provenance": "ही आवृत्ती {provenance} शिवाय प्रकाशित झाली.",
-      "description_to_none_trustedPublisher": "ही आवृत्ती {trustedPublishing} शिवाय प्रकाशित झाली.",
-      "description_to_provenance_trustedPublisher": "ही आवृत्ती {provenance} वापरते पण {trustedPublishing} नाही.",
       "fallback_install_provenance": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी प्रोव्हनन्स असलेली शेवटची आवृत्ती आहे.",
-      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी trusted publishing असलेली शेवटची आवृत्ती आहे.",
-      "provenance_link_text": "प्रोव्हनन्स",
-      "trusted_publishing_link_text": "trusted publishing"
+      "fallback_install_trustedPublisher": "इंस्टॉल कमांड्स {version} वर पिन केल्या आहेत, जी trusted publishing असलेली शेवटची आवृत्ती आहे."
     },
     "keywords_title": "कीवर्ड",
     "compatibility": "सुसंगतता",
@@ -1055,7 +1046,6 @@
       "search_label": "पॅकेजेस शोधा",
       "search_first": "एखादे पॅकेज शोधा...",
       "search_add": "आणखी एक पॅकेज जोडा...",
-      "searching": "शोधत आहे...",
       "remove_package": "{package} काढा",
       "packages_selected": "{count}/{max} पॅकेजेस निवडली.",
       "add_hint": "तुलनेसाठी किमान 2 पॅकेजेस जोडा."

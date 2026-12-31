@@ -66,7 +66,8 @@ function getCodeUrl(args: {
 }
 
 // Fetch package data for version list
-const { data: pkg } = usePackage(packageName)
+const packageRequest = usePackage(packageName, null, { lazy: false, server: false })
+const { data: pkg } = packageRequest
 const { versions: commandPaletteVersions, ensureLoaded: ensureCommandPaletteVersionsLoaded } =
   useCommandPalettePackageVersions(packageName)
 
@@ -109,40 +110,217 @@ function codeVersionRoute(nextVersion: string): RouteLocationRaw {
 useCommandPaletteVersionCommands(commandPalettePackageContext, codeVersionRoute)
 
 // Fetch file tree
-const { data: fileTree, status: treeStatus } = useFetch<PackageFileTreeResponse>(
-  () => `/api/registry/files/${packageName.value}/v/${version.value}`,
-  {
-    immediate: !!version.value,
-  },
-)
+const filesBaseUrl = computed(() => `/api/registry/files/${packageName.value}/v/${version.value}`)
+const initialExpandDir = getInitialExpandDir(filePathOrig.value)
 
-// Determine what to show based on the current path
-// Note: This needs fileTree to be loaded first
-const currentNode = computed(() => {
-  if (!fileTree.value?.tree || !filePathOrig.value) return null
+const loadingDirs = shallowRef(new Set<string>())
+const inFlightDirRequests = new Map<string, Promise<void>>()
+const failedPathLoads = new Map<string, 'not-found' | 'error'>()
+const isLoadingPath = shallowRef(false)
+const pathLoadError = shallowRef(false)
 
-  // We use original file path to correctly handle trailing slashes for file tree navigation
-  // - /src/index.ts - correct file path
-  // - /src/index.ts/ - incorrect file path (but formally can exist as a directory)
-  // - /src/index and /src/index/ - correct directory paths
-  const parts = filePathOrig.value.split('/')
-  let current: PackageFileTree[] | undefined = fileTree.value.tree
-  let lastFound: PackageFileTree | null = null
-  const partsLength = parts.length
+function getErrorStatus(error: unknown): number | undefined {
+  if (typeof error !== 'object' || error === null) return undefined
+  return (
+    (error as { statusCode?: number; status?: number }).statusCode ??
+    (error as { status?: number }).status
+  )
+}
 
-  for (let i = 0; i < partsLength; i++) {
-    const part = parts[i]
-    const isLast = i === partsLength - 1
-    // If the previous part is a directory and the last one is empty (like /lib/) then return the previous directory
-    if (!part && isLast && lastFound?.type === 'directory') return lastFound
-    const found: PackageFileTree | undefined = current?.find(n => n.name === part)
-    if (!found) return null
-    lastFound = found
-    if (found.type === 'file' && isLast) return found
-    current = found.children
+async function fetchInitialFileTree(): Promise<PackageFileTreeResponse> {
+  let response: PackageFileTreeWireResponse
+
+  try {
+    response = await $fetch<PackageFileTreeWireResponse>(
+      filesBaseUrl.value,
+      initialExpandDir ? { query: { expand: initialExpandDir } } : {},
+    )
+  } catch (error: unknown) {
+    if (!initialExpandDir || getErrorStatus(error) !== 404) {
+      throw error
+    }
+    failedPathLoads.set(`expand:${initialExpandDir}`, 'not-found')
+    response = await $fetch<PackageFileTreeWireResponse>(filesBaseUrl.value)
   }
 
-  return lastFound
+  return {
+    package: response.package,
+    version: response.version,
+    default: response.default,
+    tree: hydrateFileTree(response.tree),
+  }
+}
+
+const treeRequest = useAsyncData<PackageFileTreeResponse>(
+  `file-tree:${packageName.value}@${version.value}:${initialExpandDir ?? ''}`,
+  fetchInitialFileTree,
+  {
+    immediate: !!version.value,
+    server: false,
+  },
+)
+const { data: fileTree, status: treeStatus } = treeRequest
+
+// The page is rendered client-side only: wait for data on the first render to avoid layout shift.
+if (useNuxtApp().isHydrating) {
+  await Promise.all([packageRequest, treeRequest])
+}
+
+function setDirLoading(dirPath: string, loading: boolean) {
+  const next = new Set(loadingDirs.value)
+  if (loading) {
+    next.add(dirPath)
+  } else {
+    next.delete(dirPath)
+  }
+  loadingDirs.value = next
+}
+
+async function loadDirectory(dirPath: string): Promise<void> {
+  if (!fileTree.value) return
+  const key = `dir:${dirPath}`
+  const existing = inFlightDirRequests.get(key)
+  if (existing) return existing
+
+  setDirLoading(dirPath, true)
+  const request = $fetch<PackageFileTreeWireResponse>(filesBaseUrl.value, {
+    query: { dir: dirPath },
+  })
+    .then(res => {
+      if (!fileTree.value) return
+      const children = hydrateFileTree(res.tree, dirPath)
+      fileTree.value = {
+        ...fileTree.value,
+        tree: attachDirectoryChildren(fileTree.value.tree, dirPath, children),
+      }
+    })
+    .finally(() => {
+      inFlightDirRequests.delete(key)
+      setDirLoading(dirPath, false)
+    })
+
+  inFlightDirRequests.set(key, request)
+  return request
+}
+
+async function expandDirectory(dirPath: string): Promise<void> {
+  if (!fileTree.value) return
+  const key = `expand:${dirPath}`
+  const existing = inFlightDirRequests.get(key)
+  if (existing) return existing
+
+  const request = $fetch<PackageFileTreeWireResponse>(filesBaseUrl.value, {
+    query: { expand: dirPath },
+  })
+    .then(res => {
+      if (!fileTree.value) return
+      const incoming = hydrateFileTree(res.tree)
+      fileTree.value = {
+        ...fileTree.value,
+        tree: mergeFileTrees(fileTree.value.tree, incoming),
+      }
+    })
+    .finally(() => {
+      inFlightDirRequests.delete(key)
+    })
+
+  inFlightDirRequests.set(key, request)
+  return request
+}
+
+function handleExpandDir(dirPath: string) {
+  failedPathLoads.delete(`dir:${dirPath}`)
+  void loadDirectory(dirPath).catch(() => {
+    useFileTreeState(getCurrentCodeUrlWithPath()).collapseDir(dirPath)
+  })
+}
+
+function sliceKey(missing: MissingDirectoryFetch): string {
+  return `${missing.mode}:${missing.dirPath}`
+}
+
+function nextMissingSlice(pathOrig: string): MissingDirectoryFetch | null {
+  const tree = fileTree.value?.tree
+  if (!tree) return null
+  const missing = resolveMissingDirectoryFetch(tree, pathOrig)
+  return missing && !failedPathLoads.has(sliceKey(missing)) ? missing : null
+}
+
+async function loadMissingPath(pathOrig: string): Promise<void> {
+  isLoadingPath.value = true
+  pathLoadError.value = false
+  const attempted = new Set<string>()
+  let attemptKey: string | null = null
+
+  try {
+    let missing = nextMissingSlice(pathOrig)
+    while (missing && !attempted.has(sliceKey(missing))) {
+      attemptKey = sliceKey(missing)
+      attempted.add(attemptKey)
+      await (missing.mode === 'dir'
+        ? loadDirectory(missing.dirPath)
+        : expandDirectory(missing.dirPath))
+      missing = nextMissingSlice(pathOrig)
+    }
+  } catch (error: unknown) {
+    const kind = getErrorStatus(error) === 404 ? 'not-found' : 'error'
+    if (attemptKey) failedPathLoads.set(attemptKey, kind)
+    if (filePathOrig.value === pathOrig) pathLoadError.value = kind === 'error'
+  } finally {
+    if (filePathOrig.value === pathOrig) isLoadingPath.value = false
+  }
+}
+
+function retryPathLoad() {
+  const pathOrig = filePathOrig.value
+  const tree = fileTree.value?.tree
+  if (!pathOrig || !tree) return
+
+  const missing = resolveMissingDirectoryFetch(tree, pathOrig)
+  if (!missing) {
+    pathLoadError.value = false
+    return
+  }
+  failedPathLoads.delete(sliceKey(missing))
+  void loadMissingPath(pathOrig)
+}
+
+watch(
+  () => [filePathOrig.value, fileTree.value?.tree] as const,
+  ([pathOrig, tree], previous) => {
+    if (!pathOrig || !tree) {
+      isLoadingPath.value = false
+      pathLoadError.value = false
+      return
+    }
+
+    const missing = resolveMissingDirectoryFetch(tree, pathOrig)
+    if (!missing) {
+      isLoadingPath.value = false
+      pathLoadError.value = false
+      return
+    }
+
+    const attemptKey = sliceKey(missing)
+    if (previous?.[0] !== pathOrig && failedPathLoads.get(attemptKey) === 'error') {
+      failedPathLoads.delete(attemptKey)
+    }
+
+    const priorFailure = failedPathLoads.get(attemptKey)
+    if (priorFailure) {
+      isLoadingPath.value = false
+      pathLoadError.value = priorFailure === 'error'
+      return
+    }
+
+    void loadMissingPath(pathOrig)
+  },
+  { immediate: true },
+)
+
+const currentNode = computed(() => {
+  if (!fileTree.value?.tree || !filePathOrig.value) return null
+  return findTreeNode(fileTree.value.tree, filePathOrig.value)
 })
 
 const isViewingFile = computed<boolean>(() => currentNode.value?.type === 'file')
@@ -185,7 +363,7 @@ const {
 // Loading skeleton state
 const isLoading = computed<boolean>(() => {
   if (!isViewingFile.value) {
-    return treeStatus.value !== 'success' && treeStatus.value !== 'error'
+    return isLoadingPath.value || (treeStatus.value !== 'success' && treeStatus.value !== 'error')
   }
 
   if (isFileTooLarge.value) return false
@@ -208,17 +386,23 @@ watch(
 
 // Track hash manually since we update it via history API to avoid scroll
 const currentHash = shallowRef('')
+const anchorLine = shallowRef<number | null>(null)
 
 onMounted(() => {
   currentHash.value = window.location.hash
 })
 
-useEventListener('popstate', () => (currentHash.value = window.location.hash))
+// External navigation (back/forward) replaces the selection, so the old anchor no longer applies
+useEventListener('popstate', () => {
+  anchorLine.value = null
+  currentHash.value = window.location.hash
+})
 
 // Also sync when route changes (e.g., navigating to a different file)
 watch(
   () => route.hash,
   hash => {
+    anchorLine.value = null
     currentHash.value = hash
   },
 )
@@ -269,11 +453,13 @@ function handleLineClick(lineNum: number, event: MouseEvent) {
   let newHash: string
   if (event.shiftKey && selectedLines.value) {
     // Shift+click: select range
-    const start = Math.min(selectedLines.value.start, lineNum)
-    const end = Math.max(selectedLines.value.end, lineNum)
+    const anchor = anchorLine.value ?? selectedLines.value.start
+    const start = Math.min(anchor, lineNum)
+    const end = Math.max(anchor, lineNum)
     newHash = `#L${start}-L${end}`
   } else {
     // Single click: select line
+    anchorLine.value = lineNum
     newHash = `#L${lineNum}`
   }
 
@@ -333,26 +519,17 @@ useSeoMeta({
     }
     return `Code - ${packageName.value}@${version.value} - npmx`
   },
-  twitterTitle: () => {
-    if (filePath.value) {
-      return `${filePath.value} - ${packageName.value}@${version.value} - npmx`
-    }
-    return `Code - ${packageName.value}@${version.value} - npmx`
-  },
   description: () => `Browse source code for ${packageName.value}@${version.value}`,
   ogDescription: () => `Browse source code for ${packageName.value}@${version.value}`,
-  twitterDescription: () => `Browse source code for ${packageName.value}@${version.value}`,
 })
 
-defineOgImage(
-  'Package.takumi',
-  {
-    name: () => packageName.value,
-    version: () => version.value,
-    variant: 'code-tree',
-  },
-  { alt: () => `Source code file tree for ${packageName.value}@${version.value}` },
-)
+if (import.meta.server) {
+  defineOgImage(
+    'Package.takumi',
+    { name: () => packageName.value, version: () => version.value, variant: 'download-chart' },
+    { alt: () => `npm package ${packageName.value} download chart and stats` },
+  )
+}
 
 useCommandPaletteContextCommands(
   computed((): CommandPaletteContextCommandInput[] => {
@@ -426,15 +603,6 @@ useCommandPaletteContextCommands(
     return commands
   }),
 )
-
-onPrehydrate(el => {
-  const settingsSaved = JSON.parse(localStorage.getItem('npmx-settings') || '{}')
-  const container = el.querySelector('#code-page-container')
-
-  if (settingsSaved?.codeContainerFull === true && container) {
-    container.classList.add('container-full')
-  }
-})
 </script>
 
 <template>
@@ -457,7 +625,10 @@ onPrehydrate(el => {
     </div>
 
     <!-- Loading state -->
-    <div v-else-if="treeStatus === 'pending'" class="container py-20 text-center">
+    <div
+      v-else-if="treeStatus === 'pending'"
+      class="container py-20 text-center md:min-h-[calc(100vh-10.5rem)]"
+    >
       <div class="i-svg-spinners:ring-resize w-8 h-8 mx-auto text-fg-muted" />
       <p class="mt-4 text-fg-muted">{{ $t('code.loading_tree') }}</p>
     </div>
@@ -488,6 +659,8 @@ onPrehydrate(el => {
             :current-path="filePath ?? ''"
             :base-url="getCurrentCodeUrlWithPath()"
             :base-route="route"
+            :loading-dirs="loadingDirs"
+            @expand-dir="handleExpandDir"
           />
         </div>
       </aside>
@@ -590,6 +763,13 @@ onPrehydrate(el => {
           </LinkBase>
         </div>
 
+        <!-- Error loading directory slice -->
+        <div v-else-if="pathLoadError" class="py-20 text-center" role="alert">
+          <div class="i-lucide:circle-alert w-8 h-8 mx-auto text-fg-subtle mb-4" />
+          <p class="text-fg-muted mb-4">{{ $t('code.failed_to_load_tree') }}</p>
+          <ButtonBase @click="retryPathLoad">{{ $t('common.retry') }}</ButtonBase>
+        </div>
+
         <!-- Directory listing (when no file selected or viewing a directory) -->
         <template v-else>
           <CodeDirectoryListing
@@ -612,6 +792,8 @@ onPrehydrate(el => {
           :current-path="filePath ?? ''"
           :base-url="getCurrentCodeUrlWithPath()"
           :base-route="route"
+          :loading-dirs="loadingDirs"
+          @expand-dir="handleExpandDir"
         />
       </Teleport>
     </ClientOnly>

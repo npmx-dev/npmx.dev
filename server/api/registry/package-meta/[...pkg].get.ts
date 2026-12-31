@@ -1,3 +1,7 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
+import { $fetch } from 'ofetch'
 import { normalizeLicense } from '#shared/utils/npm'
 
 /**
@@ -11,7 +15,7 @@ import { normalizeLicense } from '#shared/utils/npm'
  * - /api/registry/package-meta/packageName
  * - /api/registry/package-meta/@scope/packageName
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const pkgParam = getRouterParam(event, 'pkg')
     if (!pkgParam) {

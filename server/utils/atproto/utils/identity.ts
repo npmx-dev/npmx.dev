@@ -1,4 +1,7 @@
+import type { CacheAdapter } from '#server/utils/cache/shared'
 import { Client, isAtIdentifierString } from '@atproto/lex'
+import { createError } from 'nuxt/server'
+import { getCacheAdapter } from '#server/utils/cache/adapter'
 import * as blue from '#shared/types/lexicons/blue'
 
 const HEADERS = { 'User-Agent': 'npmx' }

@@ -1,7 +1,12 @@
-import process from 'node:process'
+import type { H3Event } from 'nitro/h3'
 import type { CachedFetchResult } from '#shared/utils/fetch-cache-config'
-import { parsePackageSpec } from '#shared/utils/parse-package-param'
+import process from 'node:process'
+import { definePlugin } from 'nitro'
+import { useKV } from 'nitro/kv'
+import { createError } from 'nuxt/server'
 import { createFetch } from 'ofetch'
+import { isExactVersion } from '#shared/utils/npm'
+import { parsePackageSpec } from '#shared/utils/parse-package-param'
 
 /**
  * Test fixtures plugin for CI environments.
@@ -19,6 +24,8 @@ import { createFetch } from 'ofetch'
 
 const VERBOSE = process.env.NUXT_TEST_FIXTURES_VERBOSE === 'true'
 
+const BLUESKY_EMBED_DID = 'did:plc:2gkh62xvzokhlf6li4ol3b3d'
+
 const FIXTURE_PATHS = {
   packument: 'npm-registry:packuments',
   search: 'npm-registry:search',
@@ -30,6 +37,8 @@ const FIXTURE_PATHS = {
   githubContributors: 'github:contributors.json',
   githubContributorsStats: 'github:contributors-stats.json',
   jsdelivr: 'jsdelivr',
+  jsdelivrCdn: 'jsdelivr-cdn',
+  unghReleases: 'ungh:releases',
 } as const
 
 type FixtureType = keyof typeof FIXTURE_PATHS
@@ -66,19 +75,75 @@ function getFixturePath(type: FixtureType, name: string): string {
   return `${dir}:${filename.replace(/\//g, ':')}`
 }
 
-function getMockForUrl(url: string): MockResult | null {
+/**
+ * Package with fabricated security findings in fixture mode, so e2e tests can
+ * exercise non-empty vulnerability states (batch -> detail -> severity/fixedIn
+ * -> tree banner/stat -> badge count). Keyed by name only to be robust to
+ * version drift. No other fixture package depends on it.
+ */
+const SECURITY_FIXTURE_PACKAGE = 'is-odd'
+
+/** Fabricated advisory reported by OSV for the security fixture package */
+const SECURITY_FIXTURE_SHARED_GHSA = 'GHSA-npmx-test-0001'
+
+function parseJsonBody(body: unknown): unknown {
+  if (typeof body !== 'string') return body ?? null
+  try {
+    return JSON.parse(body)
+  } catch {
+    return null
+  }
+}
+
+function mockOsvBatchResults(body: unknown): { results: Array<{ vulns?: unknown[] }> } {
+  const parsed = parseJsonBody(body) as {
+    queries?: Array<{ package?: { name?: string } }>
+  } | null
+  const queries = parsed?.queries ?? []
+  return {
+    results: queries.map(query =>
+      query?.package?.name === SECURITY_FIXTURE_PACKAGE
+        ? { vulns: [{ id: SECURITY_FIXTURE_SHARED_GHSA, modified: '2024-01-01T00:00:00Z' }] }
+        : {},
+    ),
+  }
+}
+
+function mockOsvQueryResult(body: unknown): { vulns: unknown[] } {
+  const parsed = parseJsonBody(body) as { package?: { name?: string } } | null
+  if (parsed?.package?.name !== SECURITY_FIXTURE_PACKAGE) return { vulns: [] }
+  return {
+    vulns: [
+      {
+        id: SECURITY_FIXTURE_SHARED_GHSA,
+        summary: 'Test fixture vulnerability',
+        modified: '2024-01-01T00:00:00Z',
+        aliases: ['CVE-2024-00001'],
+        database_specific: { severity: 'HIGH' },
+        affected: [
+          {
+            package: { ecosystem: 'npm', name: SECURITY_FIXTURE_PACKAGE },
+            ranges: [{ type: 'SEMVER', events: [{ introduced: '0' }, { fixed: '99.0.0' }] }],
+          },
+        ],
+      },
+    ],
+  }
+}
+
+function getMockForUrl(url: string, requestBody?: unknown): MockResult | null {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
 
   const { host, pathname, searchParams } = urlObj
 
-  // OSV API - return empty vulnerability results
+  // OSV API - empty results except for the designated security fixture package
   if (host === 'api.osv.dev') {
     if (pathname === '/v1/querybatch') {
-      return { data: { results: [] } }
+      return { data: mockOsvBatchResults(requestBody) }
     }
     if (pathname.startsWith('/v1/query')) {
-      return { data: { vulns: [] } }
+      return { data: mockOsvQueryResult(requestBody) }
     }
   }
 
@@ -124,6 +189,60 @@ function getMockForUrl(url: string): MockResult | null {
       return { data: { total: 0, records: [], cursor: undefined } }
     }
     return { data: null }
+  }
+
+  if (host === 'public.api.bsky.app') {
+    if (pathname === '/xrpc/com.atproto.identity.resolveHandle') {
+      return { data: { did: BLUESKY_EMBED_DID } }
+    }
+    if (pathname === '/xrpc/app.bsky.actor.getProfiles') {
+      return {
+        data: {
+          profiles: searchParams.getAll('actors').map(handle => ({
+            did: BLUESKY_EMBED_DID,
+            handle,
+            avatar: `https://cdn.bsky.app/img/avatar/plain/${BLUESKY_EMBED_DID}/mock-avatar`,
+          })),
+        },
+      }
+    }
+    if (pathname === '/xrpc/app.bsky.feed.getPosts') {
+      return {
+        data: {
+          posts: [
+            {
+              uri:
+                searchParams.get('uris') ||
+                `at://${BLUESKY_EMBED_DID}/app.bsky.feed.post/3md3cmrg56k2r`,
+              author: {
+                did: BLUESKY_EMBED_DID,
+                handle: 'danielroe.dev',
+                displayName: 'Daniel Roe',
+                avatar: `https://cdn.bsky.app/img/avatar/plain/${BLUESKY_EMBED_DID}/mock-avatar@jpeg`,
+              },
+              record: {
+                text: 'Mock Bluesky post for CSP coverage.',
+                createdAt: '2026-03-03T12:00:00.000Z',
+              },
+              embed: {
+                $type: 'app.bsky.embed.images#view',
+                images: [
+                  {
+                    thumb: `https://cdn.bsky.app/img/feed_thumbnail/plain/${BLUESKY_EMBED_DID}/mock-image@jpeg`,
+                    fullsize: `https://cdn.bsky.app/img/feed_fullsize/plain/${BLUESKY_EMBED_DID}/mock-image@jpeg`,
+                    alt: 'Mock Bluesky image',
+                    aspectRatio: { width: 1200, height: 630 },
+                  },
+                ],
+              },
+              likeCount: 42,
+              replyCount: 7,
+              repostCount: 3,
+            },
+          ],
+        },
+      }
+    }
   }
 
   // UNGH (GitHub proxy) - return mock repo metadata
@@ -195,6 +314,14 @@ function getMockForUrl(url: string): MockResult | null {
       }
       return { data: { downloads, start: startDate, end: endDate, package: packageName } }
     }
+
+    // Registry-wide downloads point, used for the latest published day
+    if (/^\/downloads\/point\/[^/]+$/.test(pathname)) {
+      const yesterday = new Date()
+      yesterday.setUTCDate(yesterday.getUTCDate() - 1)
+      const day = yesterday.toISOString().slice(0, 10)
+      return { data: { downloads: 0, start: day, end: day } }
+    }
   }
 
   // esm.sh is handled specially via $fetch.raw override, not here
@@ -209,7 +336,7 @@ function getMockForUrl(url: string): MockResult | null {
  */
 async function processSingleFastNpmMeta(
   packageQuery: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
   metadata: boolean,
 ): Promise<Record<string, unknown>> {
   let packageName = packageQuery
@@ -283,7 +410,7 @@ async function processSingleFastNpmMeta(
  */
 async function processSingleVersionsMeta(
   packageQuery: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
   metadata: boolean,
 ): Promise<Record<string, unknown>> {
   let packageName = packageQuery
@@ -340,7 +467,7 @@ async function processSingleVersionsMeta(
 
 async function handleFastNpmMeta(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -381,7 +508,7 @@ async function handleFastNpmMeta(
  */
 async function handleGitHubApi(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -428,6 +555,47 @@ async function handleGitHubApi(
 
   // Other GitHub API endpoints can be added here as needed
   return null
+}
+
+async function handleNpmVersionDownloads(
+  url: string,
+  storage: ReturnType<typeof useKV>,
+): Promise<MockResult | null> {
+  const urlObj = URL.parse(url)
+  if (urlObj?.host !== 'api.npmjs.org') return null
+
+  const packageName = decodeURIComponent(urlObj.pathname).match(
+    /^\/versions\/(.+)\/last-week$/,
+  )?.[1]
+  if (!packageName) return null
+
+  const packument = await storage.getItem<{ versions: Record<string, unknown> }>(
+    getFixturePath('packument', packageName),
+  )
+  if (!packument) return null
+
+  const downloads = Object.fromEntries(
+    Object.keys(packument.versions).map((version, index) => [version, 100_000 >> index]),
+  )
+  return { data: { package: packageName, downloads } }
+}
+
+async function handleUnghReleases(
+  url: string,
+  storage: ReturnType<typeof useKV>,
+): Promise<MockResult | null> {
+  const urlObj = URL.parse(url)
+  if (urlObj?.host !== 'ungh.cc') return null
+
+  const match = urlObj.pathname.match(/^\/repos\/([^/]+)\/([^/]+)\/releases(\/latest)?$/)
+  if (!match) return null
+
+  const fixture = await storage.getItem<{ releases: unknown[] }>(
+    `${FIXTURE_PATHS.unghReleases}:${match[1]}:${match[2]}.json`,
+  )
+  if (!fixture) return null
+
+  return { data: match[3] ? { release: fixture.releases[0] } : fixture }
 }
 
 interface FixtureMatchWithVersion extends FixtureMatch {
@@ -518,7 +686,7 @@ function logUnmockedRequest(type: string, detail: string, url: string): void {
 
 async function handleJsdelivrDataApi(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<MockResult | null> {
   const urlObj = URL.parse(url)
   if (!urlObj) return null
@@ -530,9 +698,12 @@ async function handleJsdelivrDataApi(
 
   const parsed = parsePackageSpec(packageMatch[1])
 
-  // Try per-package fixture first
-  const fixturePath = getFixturePath('jsdelivr', parsed.name)
-  const fixture = await storage.getItem<unknown>(fixturePath)
+  const fixture =
+    (parsed.version &&
+      (await storage.getItem<unknown>(
+        getFixturePath('jsdelivr', `${parsed.name}@${parsed.version}`),
+      ))) ||
+    (await storage.getItem<unknown>(getFixturePath('jsdelivr', parsed.name)))
   if (fixture) {
     return { data: fixture }
   }
@@ -553,15 +724,74 @@ async function handleJsdelivrDataApi(
 }
 
 /**
- * Shared fixture-backed fetch implementation.
- * This is used by both cachedFetch and the global $fetch override.
+ * File contents are served from `test/fixtures/jsdelivr-cdn/<name>@<version>/<path>`.
+ * A dist-tag or partial version resolves to the version of the jsDelivr data fixture,
+ * and anything without a fixture is a 404 so tests can cover the missing-file path.
  */
+async function handleJsdelivrCdnFile(
+  url: string,
+  storage: ReturnType<typeof useKV>,
+): Promise<Response | null> {
+  const urlObj = URL.parse(url)
+  if (urlObj?.host !== 'cdn.jsdelivr.net') return null
+
+  const specMatch = decodeURIComponent(urlObj.pathname).match(
+    /^\/npm\/((?:@[^/]+\/)?[^/@]+)@([^/]+)\/(.+)$/,
+  )
+  if (!specMatch?.[1] || !specMatch[2] || !specMatch[3]) {
+    return new Response(null, { status: 404 })
+  }
+
+  const [, name, requestedVersion, filePath] = specMatch
+
+  const read = (version: string) =>
+    storage
+      .getItemRaw<string>(
+        `${FIXTURE_PATHS.jsdelivrCdn}:${name}@${version}/${filePath}`.replace(/\//g, ':'),
+      )
+      .catch(() => null)
+
+  let content = await read(requestedVersion)
+  if (content === null && !isExactVersion(requestedVersion)) {
+    const published = await storage
+      .getItem<{ version?: string }>(getFixturePath('jsdelivr', name))
+      .catch(() => null)
+    if (published?.version) {
+      content = await read(published.version)
+    }
+  }
+
+  if (content === null) {
+    if (VERBOSE) process.stdout.write(`[test-fixtures] jsDelivr CDN (missing): ${url}\n`)
+    return new Response(null, { status: 404 })
+  }
+
+  if (VERBOSE) process.stdout.write(`[test-fixtures] jsDelivr CDN: ${url}\n`)
+  return new Response(content, {
+    status: 200,
+    headers: { 'content-type': filePath.endsWith('.json') ? 'application/json' : 'text/plain' },
+  })
+}
+
 async function fetchFromFixtures<T>(
   url: string,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
+  requestBody?: unknown,
 ): Promise<CachedFetchResult<T>> {
+  const npmVersionDownloadsResult = await handleNpmVersionDownloads(url, storage)
+  if (npmVersionDownloadsResult) {
+    if (VERBOSE) process.stdout.write(`[test-fixtures] npm version downloads: ${url}\n`)
+    return { data: npmVersionDownloadsResult.data as T, isStale: false, cachedAt: Date.now() }
+  }
+
+  const unghReleasesResult = await handleUnghReleases(url, storage)
+  if (unghReleasesResult) {
+    if (VERBOSE) process.stdout.write(`[test-fixtures] UNGH releases: ${url}\n`)
+    return { data: unghReleasesResult.data as T, isStale: false, cachedAt: Date.now() }
+  }
+
   // Check for mock responses (OSV, JSR)
-  const mockResult = getMockForUrl(url)
+  const mockResult = getMockForUrl(url, requestBody)
   if (mockResult) {
     if (VERBOSE) process.stdout.write(`[test-fixtures] Mock: ${url}\n`)
     return { data: mockResult.data as T, isStale: false, cachedAt: Date.now() }
@@ -741,7 +971,7 @@ async function fetchFromFixtures<T>(
 async function handleEsmShFetch(
   urlStr: string,
   init: RequestInit | undefined,
-  storage: ReturnType<typeof useStorage>,
+  storage: ReturnType<typeof useKV>,
 ): Promise<Response> {
   const method = init?.method?.toUpperCase() || 'GET'
   const urlObj = new URL(urlStr)
@@ -817,15 +1047,14 @@ export interface StubInterface {
   return new Response(null, { status: 200 })
 }
 
-export default defineNitroPlugin(nitroApp => {
-  const storage = useStorage('fixtures')
+export default definePlugin(nitroApp => {
+  const storage = useKV('fixtures')
 
   if (VERBOSE) {
     process.stdout.write('[test-fixtures] Test mode active (verbose logging enabled)\n')
   }
 
   const originalFetch = globalThis.fetch
-  const original$fetch = globalThis.$fetch
 
   // Override native fetch for esm.sh requests and to inject test fixture responses
   globalThis.fetch = async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
@@ -845,8 +1074,13 @@ export default defineNitroPlugin(nitroApp => {
       return await handleEsmShFetch(urlStr, init, storage)
     }
 
+    const jsdelivrCdnFile = await handleJsdelivrCdnFile(urlStr, storage)
+    if (jsdelivrCdnFile) {
+      return jsdelivrCdnFile
+    }
+
     try {
-      const res = await fetchFromFixtures(urlStr, storage)
+      const res = await fetchFromFixtures(urlStr, storage, init?.body)
       if (res.data) {
         return new Response(JSON.stringify(res.data), {
           status: 200,
@@ -872,32 +1106,11 @@ export default defineNitroPlugin(nitroApp => {
     fetch: globalThis.fetch,
   })
 
-  // Create the wrapper function for globalThis.$fetch
-  const fetchWrapper = async <T = unknown>(
-    url: string,
-    options?: Parameters<typeof $fetch>[1],
-  ): Promise<T> => {
-    if (typeof url === 'string' && !url.startsWith('/')) {
-      return $fetch<T>(url, options as any)
-    }
-    return original$fetch<T>(url, options as any) as any
-  }
-
-  // Copy .raw and .create from the created $fetch instance to the wrapper
-  Object.assign(fetchWrapper, {
-    raw: $fetch.raw,
-    create: $fetch.create,
-  })
-
-  // Replace globalThis.$fetch with our wrapper (must be done AFTER setting .raw/.create)
-  // @ts-expect-error - wrapper function types don't fully match Nitro's $fetch types
-  globalThis.$fetch = fetchWrapper
-
   // Per-request: set up cachedFetch on the event context
   nitroApp.hooks.hook('request', event => {
-    event.context.cachedFetch = async (url: string, options?: any) => {
+    ;(event as H3Event).context.cachedFetch = async (url: string, options?: any) => {
       return {
-        data: await fetchWrapper(url, options),
+        data: await $fetch(url, options),
         isStale: false,
         cachedAt: null,
       }

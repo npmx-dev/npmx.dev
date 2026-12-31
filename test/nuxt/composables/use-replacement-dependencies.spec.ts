@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vite-plus/test'
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { ModuleReplacement } from 'module-replacements'
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { replacementsBaseURL } from '#module-replacements'
 
 const SIMPLE_REPLACEMENT: ModuleReplacement = {

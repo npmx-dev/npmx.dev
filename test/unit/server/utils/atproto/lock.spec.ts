@@ -18,13 +18,16 @@ vi.mock('@atproto/oauth-client-node', () => ({
   requestLocalLock: mockLocalLock,
 }))
 
-const mockConfig = {
+const mockConfig = vi.hoisted(() => ({
   upstash: {
     redisRestUrl: '',
     redisRestToken: '',
   },
-}
-vi.stubGlobal('useRuntimeConfig', () => mockConfig)
+}))
+vi.mock('nuxt/server', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useRuntimeConfig: () => mockConfig,
+}))
 
 const LOCK_UUID = '00000000-0000-0000-0000-000000000000'
 vi.spyOn(crypto, 'randomUUID').mockReturnValue(LOCK_UUID)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
 import type { Placement, Strategy } from '@floating-ui/vue'
+import type { HTMLAttributes } from 'vue'
 import { autoUpdate, flip, offset as offsetMiddleware, shift, useFloating } from '@floating-ui/vue'
 
 const props = withDefaults(

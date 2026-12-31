@@ -4,15 +4,23 @@ import type {
   OAuthSession,
   WebUri,
 } from '@atproto/oauth-client-node'
-import { JoseKey, Keyset, oauthRedirectUriSchema, webUriSchema } from '@atproto/oauth-client-node'
-import type { EventHandlerRequest, H3Event, SessionManager } from 'h3'
-import { NodeOAuthClient, AtprotoDohHandleResolver } from '@atproto/oauth-client-node'
-import { getOAuthLock } from '#server/utils/atproto/lock'
-import { useOAuthStorage } from '#server/utils/atproto/storage'
-import { LIKES_SCOPE, PROFILE_SCOPE } from '#shared/utils/constants'
+import type { SessionManager } from 'nitro/h3'
+import type { RequestEvent } from 'nuxt/server'
 import type { UserServerSession } from '#shared/types/userSession'
+import { JoseKey, Keyset, oauthRedirectUriSchema, webUriSchema } from '@atproto/oauth-client-node'
+import { NodeOAuthClient, AtprotoDohHandleResolver } from '@atproto/oauth-client-node'
+import { createError, defineHandler, useRuntimeConfig } from 'nuxt/server'
 // @ts-expect-error virtual file from oauth module
 import { clientUri } from '#oauth/config'
+import { getOAuthLock } from '#server/utils/atproto/lock'
+import { oauthFetch, pdsFetch } from '#server/utils/atproto/pds-fetch'
+import { useOAuthStorage } from '#server/utils/atproto/storage'
+import {
+  clearSessionHintCookie,
+  hasServerSessionCookie,
+  useServerSession,
+} from '#server/utils/server-session'
+import { LIKES_SCOPE, PROFILE_SCOPE } from '#shared/utils/constants'
 
 // TODO: If you add writing a new record you will need to add a scope for it
 export const scope = `atproto ${LIKES_SCOPE} ${PROFILE_SCOPE}`
@@ -22,6 +30,8 @@ export const scope = `atproto ${LIKES_SCOPE} ${PROFILE_SCOPE}`
  */
 const handleResolver = new AtprotoDohHandleResolver({
   dohEndpoint: 'https://cloudflare-dns.com/dns-query',
+  // Well-known handle resolution fetches https://<handle>/.well-known/atproto-did.
+  fetch: pdsFetch,
 })
 
 /**
@@ -61,10 +71,10 @@ export function getOauthClientMetadata(pkAlg: string | undefined = undefined): O
   }
 }
 
-type EventHandlerWithOAuthSession<T extends EventHandlerRequest, D> = (
-  event: H3Event<T>,
+type EventHandlerWithOAuthSession<D> = (
+  event: RequestEvent,
   session: OAuthSession | undefined,
-  serverSession: SessionManager,
+  serverSession: SessionManager<UserServerSession> | undefined,
 ) => Promise<D>
 
 export async function getNodeOAuthClient(): Promise<NodeOAuthClient> {
@@ -82,6 +92,11 @@ export async function getNodeOAuthClient(): Promise<NodeOAuthClient> {
     requestLock: getOAuthLock(),
     handleResolver,
     keyset,
+    // Resolves user-supplied identifiers (e.g. `did:web:internal-host`) and
+    // fetches their OAuth metadata, so it must be SSRF-safe.
+    fetch: oauthFetch,
+    // Local dev may run an http PDS.
+    allowHttp: !!import.meta.dev,
   })
 }
 
@@ -98,10 +113,14 @@ export async function loadJWKs(): Promise<Keyset | undefined> {
   return new Keyset([keys])
 }
 
-async function getOAuthSession(event: H3Event): Promise<{
+async function getOAuthSession(event: RequestEvent): Promise<{
   oauthSession: OAuthSession | undefined
-  serverSession: SessionManager<UserServerSession>
+  serverSession: SessionManager<UserServerSession> | undefined
 }> {
+  if (!hasServerSessionCookie(event)) {
+    return { oauthSession: undefined, serverSession: undefined }
+  }
+
   const serverSession = await useServerSession(event)
 
   try {
@@ -111,7 +130,7 @@ async function getOAuthSession(event: H3Event): Promise<{
       return { oauthSession: undefined, serverSession }
     }
 
-    const oauthSession = await event.context.oauthClient.restore(currentSession.public.did)
+    const oauthSession = await event.context.oauthClient!.restore(currentSession.public.did)
     return { oauthSession, serverSession }
   } catch (error) {
     // Log error safely without using util.inspect on potentially problematic objects
@@ -142,17 +161,16 @@ export async function throwOnMissingOAuthScope(oAuthSession: OAuthSession, requi
   }
 }
 
-export function eventHandlerWithOAuthSession<T extends EventHandlerRequest, D>(
-  handler: EventHandlerWithOAuthSession<T, D>,
-) {
-  return defineEventHandler(async event => {
+export function eventHandlerWithOAuthSession<D>(handler: EventHandlerWithOAuthSession<D>) {
+  return defineHandler(async event => {
     const { oauthSession, serverSession } = await getOAuthSession(event)
-    const publicData = serverSession.data.public
+    const publicData = serverSession?.data.public
     // User was authenticated at one point, but was not able to restore
     // the session to the PDS
     if (!oauthSession && publicData) {
       // cleans up our server side session store
-      await serverSession.clear()
+      await serverSession?.clear()
+      clearSessionHintCookie(event)
       throw createError({
         status: 401,
         message: 'User needs to re authenticate',

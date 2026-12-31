@@ -1,8 +1,9 @@
-import type { H3Event } from 'h3'
-import { ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
+import type { RequestEvent } from 'nuxt/server'
+import { defineHandler, getRouterParam } from 'nuxt/server'
 import { resolvePackageReadmeSource } from '#server/utils/readme-loaders'
+import { ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
 
-export default async function getMarkdownReadme(event: H3Event) {
+export default defineHandler(async function getMarkdownReadme(event: RequestEvent) {
   try {
     const packagePath = getRouterParam(event, 'pkg') ?? ''
     return await resolvePackageReadmeSource(packagePath)
@@ -12,4 +13,4 @@ export default async function getMarkdownReadme(event: H3Event) {
       message: ERROR_NPM_FETCH_FAILED,
     })
   }
-}
+})

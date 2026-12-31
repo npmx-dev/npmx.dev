@@ -1,9 +1,18 @@
+import type { DiffHunk, DiffSkipBlock } from '#shared/types/compare'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageFileDiffQuerySchema } from '#shared/schemas/package'
-import { countDiffStats, createDiff, insertSkipBlocks, truncateDiffHunks } from '#shared/utils/diff'
-import type { DiffHunk, DiffSkipBlock } from '#shared/types/compare'
+import {
+  countDiffStats,
+  createDiff,
+  insertSkipBlocks,
+  parseDiffOptionsQuery,
+  truncateDiffHunks,
+} from '#shared/utils/diff'
 
-const CACHE_VERSION = 3
+const CACHE_VERSION = 4
 const DIFF_TIMEOUT = 15000 // 15 sec
 
 /** Files above this size use a cheaper plain-text diff renderer. */
@@ -121,7 +130,7 @@ async function fetchFileContentForDiff(
  * - /api/registry/compare-file/packageName/v/1.0.0...2.0.0/path/to/file.ts
  * - /api/registry/compare-file/@scope/packageName/v/1.0.0...2.0.0/path/to/file.ts
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const startTime = Date.now()
 
@@ -170,14 +179,7 @@ export default defineCachedEventHandler(
       const timeoutId = setTimeout(() => controller.abort(), DIFF_TIMEOUT)
 
       try {
-        // Get diff options from query params
-        const query = getQuery(event)
-        const diffOptions = {
-          mergeModifiedLines: query.mergeModifiedLines !== 'false',
-          maxChangeRatio: parseFloat(query.maxChangeRatio as string) || 0.45,
-          maxDiffDistance: parseInt(query.maxDiffDistance as string, 10) || 30,
-          inlineMaxCharEdits: parseInt(query.inlineMaxCharEdits as string, 10) || 2,
-        }
+        const diffOptions = parseDiffOptionsQuery(getQuery(event))
 
         // Fetch file contents in parallel
         const [fromContent, toContent] = await Promise.all([
@@ -326,16 +328,16 @@ export default defineCachedEventHandler(
     // Diff between specific versions never changes - cache permanently
     maxAge: CACHE_MAX_AGE_ONE_YEAR,
     swr: true,
+    allowQuery: ['mergeModifiedLines', 'maxChangeRatio', 'maxDiffDistance', 'inlineMaxCharEdits'],
     getKey: event => {
       const pkg = getRouterParam(event, 'pkg') ?? ''
-      const query = getQuery(event)
-      // Normalize option values to prevent cache pollution from arbitrary floats.
-      // These match the parsing logic used in the handler body.
-      const merge = query.mergeModifiedLines !== 'false'
-      const ratio = Math.round((parseFloat(query.maxChangeRatio as string) || 0.45) * 100)
-      const distance = parseInt(query.maxDiffDistance as string, 10) || 30
-      const charEdits = parseInt(query.inlineMaxCharEdits as string, 10) || 2
-      const optionsKey = `${merge}:${ratio}:${distance}:${charEdits}`
+      const options = parseDiffOptionsQuery(getQuery(event))
+      const optionsKey = [
+        options.mergeModifiedLines,
+        Math.round(options.maxChangeRatio * 100),
+        options.maxDiffDistance,
+        options.inlineMaxCharEdits,
+      ].join(':')
       return `compare-file:v${CACHE_VERSION}:${pkg.replace(/\/+$/, '').trim()}:${optionsKey}`
     },
   },

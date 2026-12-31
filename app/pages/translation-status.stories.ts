@@ -1,7 +1,7 @@
-import TranslationStatus from './translation-status.vue'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import { pageDecorator } from '../../.storybook/decorators'
 import { i18nStatusHandler } from '../storybook/mocks/handlers/lunaria-status'
+import TranslationStatus from './translation-status.vue'
 
 const meta = {
   component: TranslationStatus,
@@ -12,6 +12,7 @@ const meta = {
 
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/translation-status' },
   },
 
   decorators: [pageDecorator],

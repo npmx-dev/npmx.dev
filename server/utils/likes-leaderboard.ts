@@ -1,18 +1,18 @@
-import type { H3Event } from 'h3'
-import * as v from 'valibot'
+import type { RequestEvent } from 'nuxt/server'
 import type { LikesLeaderboardEntry } from '#shared/types/social'
 import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
-import { getRepositoryStars } from '#shared/utils/repository-meta'
-import { getHomepageMetadata } from '#server/utils/npm-homepage'
+import * as v from 'valibot'
 import { fetchNpmPackage } from '#server/utils/npm'
-import { parseRepoUrl, type RepoRef } from '#shared/utils/git-providers'
-import { encodePackageName } from '#shared/utils/npm'
+import { getHomepageMetadata } from '#server/utils/npm-homepage'
 import {
   CACHE_MAX_AGE_FIVE_MINUTES,
   CACHE_MAX_AGE_ONE_HOUR,
   LIKES_LEADERBOARD_API_URL,
   NPM_API,
 } from '#shared/utils/constants'
+import { parseRepoUrl, type RepoRef } from '#shared/utils/git-providers'
+import { encodePackageName } from '#shared/utils/npm'
+import { getRepositoryStars } from '#shared/utils/repository-meta'
 
 const UpstreamLikesLeaderboardEntrySchema = v.object({
   subjectRef: v.string(),
@@ -148,7 +148,9 @@ async function getLeaderboardEntryMetadata(
   }
 }
 
-export async function getLikesLeaderboard(event: H3Event): Promise<LikesLeaderboardEntry[] | null> {
+export async function getLikesLeaderboard(
+  event: RequestEvent,
+): Promise<LikesLeaderboardEntry[] | null> {
   const cachedFetch = event.context.cachedFetch as CachedFetchFunction | undefined
   if (!cachedFetch) {
     console.error('[likes-leaderboard] Missing cachedFetch in request context')
@@ -182,7 +184,7 @@ export async function getLikesLeaderboard(event: H3Event): Promise<LikesLeaderbo
 }
 
 export async function enrichLikesLeaderboardEntries(
-  event: H3Event,
+  event: RequestEvent,
   leaderboardEntries: LikesLeaderboardEntry[],
 ): Promise<LikesLeaderboardEntry[]> {
   const cachedFetch = event.context.cachedFetch as CachedFetchFunction | undefined
@@ -215,7 +217,10 @@ export async function enrichLikesLeaderboardEntries(
   )
 }
 
-export async function getTopLikedRank(event: H3Event, subjectRef: string): Promise<number | null> {
+export async function getTopLikedRank(
+  event: RequestEvent,
+  subjectRef: string,
+): Promise<number | null> {
   const leaderboard = await getLikesLeaderboard(event)
   return leaderboard?.find(entry => entry.subjectRef === subjectRef)?.rank ?? null
 }

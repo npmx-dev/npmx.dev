@@ -15,24 +15,18 @@ const config = {
   ],
   framework: {
     name: '@storybook-vue/nuxt',
-    options: { docgen: { plugin: 'vue-component-meta', tsconfig: '.nuxt/tsconfig.app.json' } },
+    options: { docgen: 'vue-component-meta' },
   },
-  staticDirs: ['./.public', { from: '../public', to: '/' }],
+  typescript: {
+    docgenTsconfig: '../.nuxt/tsconfig.app.json',
+  },
+  staticDirs: [
+    './.public',
+    { from: '../public', to: '/' },
+    { from: '../assets/fonts', to: '/fonts' },
+  ],
   features: {
     backgrounds: false,
-  },
-  async viteFinal(newConfig) {
-    newConfig.plugins ??= []
-
-    newConfig.plugins.push({
-      name: 'ignore-internals',
-      transform(_, id) {
-        if (id.includes('/app/pages/blog/') && id.endsWith('.md')) {
-          return 'export default {}'
-        }
-      },
-    })
-    return newConfig
   },
 } satisfies StorybookConfig
 

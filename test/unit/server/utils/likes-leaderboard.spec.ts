@@ -1,7 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { fetchNpmPackage } from '#server/utils/npm'
-import { getHomepageMetadata } from '#server/utils/npm-homepage'
-import { NPM_API } from '#shared/utils/constants'
 import { createLikesLeaderboardEntry } from '~~/test/fixtures/likes-leaderboard'
 import {
   enrichLikesLeaderboardEntries,
@@ -10,6 +7,9 @@ import {
   getTopLikedRank,
   normalizeLikesLeaderboardPayload,
 } from '#server/utils/likes-leaderboard'
+import { fetchNpmPackage } from '#server/utils/npm'
+import { getHomepageMetadata } from '#server/utils/npm-homepage'
+import { NPM_API } from '#shared/utils/constants'
 
 vi.mock('#server/utils/npm', () => ({
   fetchNpmPackage: vi.fn(),

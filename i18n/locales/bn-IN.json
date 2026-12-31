@@ -457,10 +457,7 @@
     "skills": {
       "title": "এজেন্ট স্কিল",
       "skills_available": "{count}টি স্কিল উপলব্ধ | {count}টি স্কিল উপলব্ধ",
-      "compatible_with": "{tool} এর সাথে সামঞ্জস্যপূর্ণ",
       "install": "ইনস্টল করুন",
-      "installation_method": "ইনস্টলেশন পদ্ধতি",
-      "learn_more": "আরো জানুন",
       "available_skills": "উপলব্ধ স্কিলগুলি",
       "click_to_expand": "প্রসারিত করতে ক্লিক করুন",
       "no_description": "কোনো বিবরণ নেই",
@@ -469,8 +466,7 @@
         "refs": "{count}টি রেফ | {count}টি রেফ",
         "assets": "{count}টি অ্যাসেট | {count}টি অ্যাসেট"
       },
-      "view_source": "সোর্স দেখুন",
-      "skills_cli": "দক্ষতা CLI"
+      "view_source": "সোর্স দেখুন"
     },
     "links": {
       "main": "প্রধান",
@@ -548,13 +544,8 @@
     },
     "security_downgrade": {
       "title": "বিশ্বাসমান হ্রাস",
-      "description_to_none_provenance": "এই সংস্করণটি {provenance} ছাড়াই প্রকাশিত হয়েছিল৷",
-      "description_to_none_trustedPublisher": "এই সংস্করণটি {trustedPublishing} ছাড়াই প্রকাশিত হয়েছিল৷",
-      "description_to_provenance_trustedPublisher": "এই সংস্করণটি {provenance} ব্যবহার করে কিন্তু {trustedPublishing} ব্যবহার করে না।",
       "fallback_install_provenance": "ইনস্টল কমান্ডগুলি {version}-এ পিন করা হয়, মূল সংস্করণ সহ শেষ সংস্করণ৷ ইনস্টল কমান্ডগুলি {version}-এ পিন করা হয়, মূল সংস্করণ সহ শেষ সংস্করণ৷",
-      "fallback_install_trustedPublisher": "ইনস্টল কমান্ডগুলি {version}-এ পিন করা হয়, মূল সংস্করণ সহ শেষ সংস্করণ৷",
-      "provenance_link_text": "প্রোভেন্যান্স",
-      "trusted_publishing_link_text": "বিশ্বস্ত প্রকাশনা"
+      "fallback_install_trustedPublisher": "ইনস্টল কমান্ডগুলি {version}-এ পিন করা হয়, মূল সংস্করণ সহ শেষ সংস্করণ৷"
     },
     "keywords_title": "কীওয়ার্ড",
     "compatibility": "সামঞ্জস্য",
@@ -618,8 +609,6 @@
     "timeline": {
       "load_more": "আরো লোড করুন",
       "load_error": "টাইমলাইন লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
-      "size_increase": "ইনস্টল সাইজ {percent}% বৃদ্ধি পেয়েছে ({size})",
-      "size_decrease": "ইনস্টল সাইজ {percent}% কমেছে ({size})",
       "dep_increase": "{count}টি ডিপেনডেন্সি যোগ হয়েছে",
       "dep_decrease": "{count}টি ডিপেনডেন্সি সরানো হয়েছে",
       "license_change": "লাইসেন্স {from} থেকে {to} এ পরিবর্তিত হয়েছে",
@@ -1403,7 +1392,6 @@
       "search_label": "প্যাকেজ অনুসন্ধান করুন",
       "search_first": "প্যাকেজ অনুসন্ধান করুন...",
       "search_add": "আরেকটি প্যাকেজ যোগ করুন...",
-      "searching": "অনুসন্ধান করা হচ্ছে...",
       "remove_package": "{package} সরান",
       "packages_selected": "{count}/{max}টি প্যাকেজ নির্বাচিত।",
       "add_hint": "তুলনা করার জন্য কমপক্ষে ২টি প্যাকেজ যোগ করুন।"
@@ -1497,18 +1485,6 @@
         "vulnerabilities": {
           "label": "নিরাপত্তা ঝুঁকি",
           "description": "পরিচিত নিরাপত্তা দুর্বলতা"
-        },
-        "githubStars": {
-          "label": "GitHub স্টার",
-          "description": "GitHub রিপোজিটরিতে স্টারের সংখ্যা"
-        },
-        "githubForks": {
-          "label": "GitHub ফর্ক",
-          "description": "GitHub রিপোজিটরিতে ফর্কের সংখ্যা"
-        },
-        "githubIssues": {
-          "label": "GitHub ইস্যু",
-          "description": "GitHub রিপোজিটরিতে ইস্যুর সংখ্যা"
         },
         "createdAt": {
           "label": "তৈরি হয়েছে",

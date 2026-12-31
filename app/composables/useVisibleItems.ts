@@ -1,5 +1,5 @@
-import { computed, shallowRef, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
+import { computed, shallowRef, toValue } from 'vue'
 
 export function useVisibleItems<T>(items: MaybeRefOrGetter<T[]>, limit: number) {
   const showAll = shallowRef(false)

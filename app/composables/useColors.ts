@@ -1,4 +1,10 @@
 import {
+  useMutationObserver,
+  useResizeObserver,
+  useSupported,
+  usePreferredDark,
+} from '@vueuse/core'
+import {
   computed,
   shallowRef,
   type ComputedRef,
@@ -7,12 +13,6 @@ import {
   unref,
   watch,
 } from 'vue'
-import {
-  useMutationObserver,
-  useResizeObserver,
-  useSupported,
-  usePreferredDark,
-} from '@vueuse/core'
 
 type CssVariableSource = HTMLElement | null | undefined | Ref<HTMLElement | null | undefined>
 

@@ -2,7 +2,8 @@
 import type { LocaleObject } from '@nuxtjs/i18n'
 
 const router = useRouter()
-const { settings, resetSettings, areSettingsDefault } = useSettings()
+const { settings, resetSettings, areSettingsDefault, resetChartFilter, areChartFilterDefault } =
+  useSettings()
 const { locale, locales, setLocale: setNuxti18nLocale } = useI18n()
 const colorMode = useColorMode()
 const { currentLocaleStatus, isSourceLocale } = useI18nStatus()
@@ -38,6 +39,7 @@ const isMounted = useMounted()
 const isResetDisabled = computed(
   () => isMounted.value && colorMode.preference === 'system' && areSettingsDefault(),
 )
+const isChartFilterResetDisabled = computed(() => isMounted.value && areChartFilterDefault())
 
 async function startResetConfirmation() {
   isConfirmingReset.value = true
@@ -83,11 +85,18 @@ onKeyStroke(
 useSeoMeta({
   title: () => `${$t('settings.title')} - npmx`,
   ogTitle: () => `${$t('settings.title')} - npmx`,
-  twitterTitle: () => `${$t('settings.title')} - npmx`,
   description: () => $t('settings.meta_description'),
   ogDescription: () => $t('settings.meta_description'),
-  twitterDescription: () => $t('settings.meta_description'),
 })
+
+defineOgImage(
+  'Page.takumi',
+  {
+    title: () => $t('settings.title'),
+    description: () => $t('settings.meta_description'),
+  },
+  { alt: () => `${$t('settings.title')} - npmx` },
+)
 </script>
 
 <template>
@@ -369,6 +378,25 @@ useSeoMeta({
               :description="$t('settings.keyboard_shortcuts_enabled_description')"
               v-model="settings.keyboardShortcuts"
             />
+          </div>
+        </section>
+
+        <!-- DATA CORRECTION Section -->
+        <section>
+          <h2 class="text-xs text-fg-muted uppercase tracking-wider mb-4">
+            {{ $t('settings.sections.data_correction') }}
+          </h2>
+          <div class="bg-bg-subtle border border-border rounded-lg p-4 sm:p-6 space-y-3">
+            <p class="text-xs text-fg-muted">
+              {{ $t('settings.data_correction_description') }}
+            </p>
+            <ButtonBase
+              classicon="i-lucide:rotate-ccw"
+              :disabled="isChartFilterResetDisabled"
+              @click="resetChartFilter"
+            >
+              {{ $t('settings.reset_data_correction') }}
+            </ButtonBase>
           </div>
         </section>
 

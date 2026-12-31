@@ -1,4 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+
+const { $fetchMock, $fetchRawMock } = vi.hoisted(() => ({
+  $fetchMock: vi.fn(),
+  $fetchRawMock: vi.fn(),
+}))
+
+vi.mock('ofetch', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  $fetch: Object.assign($fetchMock, { raw: $fetchRawMock }),
+}))
+
 import { createLoader, createResolver, getModules } from '#server/utils/docs/client'
 
 describe('createResolver', () => {
@@ -59,13 +70,12 @@ describe('createLoader', () => {
   })
 
   it('fetches and returns module content for valid URLs', async () => {
-    const mockFetch = vi.fn().mockResolvedValue({
+    $fetchRawMock.mockResolvedValue({
       status: 200,
       url: 'https://esm.sh/foo@1.0.0/index.d.ts',
       headers: new Headers({ 'content-type': 'application/typescript' }),
       _data: { text: async () => 'export const foo = 1;' },
     })
-    vi.stubGlobal('$fetch', { raw: mockFetch })
 
     const result = await load('https://esm.sh/foo@1.0.0/index.d.ts')
 
@@ -75,23 +85,19 @@ describe('createLoader', () => {
       headers: { 'content-type': 'application/typescript' },
       content: 'export const foo = 1;',
     })
-    expect(mockFetch).toHaveBeenCalledTimes(1)
+    expect($fetchRawMock).toHaveBeenCalledTimes(1)
   })
 
   it('returns undefined if the fetch fails (non-200 status)', async () => {
-    const mockFetch = vi.fn().mockResolvedValue({ status: 404 })
-    vi.stubGlobal('$fetch', { raw: mockFetch })
+    $fetchRawMock.mockResolvedValue({ status: 404 })
 
     expect(await load('https://esm.sh/foo@1.0.0/missing.d.ts')).toBeUndefined()
   })
 })
 
 describe('getModules', () => {
-  const $fetchMock = vi.fn()
-
   beforeEach(() => {
     $fetchMock.mockReset()
-    vi.stubGlobal('$fetch', $fetchMock)
   })
 
   it('falls back to root when esm.sh resolves an empty body', async () => {

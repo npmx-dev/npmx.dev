@@ -398,10 +398,7 @@
     "skills": {
       "title": "代理技能",
       "skills_available": "{count} 個技能可用 | {count} 個技能可用",
-      "compatible_with": "相容 {tool}",
       "install": "安裝",
-      "installation_method": "安裝方式",
-      "learn_more": "了解更多",
       "available_skills": "可用技能",
       "click_to_expand": "點擊展開",
       "no_description": "無描述",
@@ -410,8 +407,7 @@
         "refs": "{count} 個參考 | {count} 個參考",
         "assets": "{count} 個資源 | {count} 個資源"
       },
-      "view_source": "檢視原始碼",
-      "skills_cli": "技能 CLI"
+      "view_source": "檢視原始碼"
     },
     "links": {
       "main": "main",
@@ -482,13 +478,8 @@
     },
     "security_downgrade": {
       "title": "信任等級調降",
-      "description_to_none_provenance": "此版本發佈時未包含 {provenance}。",
-      "description_to_none_trustedPublisher": "此版本發佈時未包含 {trustedPublishing}。",
-      "description_to_provenance_trustedPublisher": "此版本使用了 {provenance}，但未使用 {trustedPublishing}。",
       "fallback_install_provenance": "安裝指令已固定在 {version}，這是最後一個具有來源證明 (provenance) 的版本。",
-      "fallback_install_trustedPublisher": "安裝指令已固定在 {version}，這是最後一個具有信任發佈 (trusted publishing) 的版本。",
-      "provenance_link_text": "來源證明 (provenance)",
-      "trusted_publishing_link_text": "信任發佈 (trusted publishing)"
+      "fallback_install_trustedPublisher": "安裝指令已固定在 {version}，這是最後一個具有信任發佈 (trusted publishing) 的版本。"
     },
     "keywords_title": "關鍵字",
     "compatibility": "相容性",
@@ -1221,7 +1212,6 @@
       "search_label": "搜尋套件",
       "search_first": "搜尋套件…",
       "search_add": "新增另一個套件…",
-      "searching": "搜尋中…",
       "remove_package": "移除 {package}",
       "packages_selected": "已選擇 {count}/{max} 個套件。",
       "add_hint": "至少新增 2 個套件以進行比較。"

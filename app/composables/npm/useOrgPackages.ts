@@ -1,6 +1,6 @@
 import type { NpmSearchResponse, NpmSearchResult, PackageMetaResponse } from '#shared/types'
-import { emptySearchResponse, metaToSearchResult } from './search-utils'
 import { mapWithConcurrency } from '#shared/utils/async'
+import { emptySearchResponse, metaToSearchResult } from './search-utils'
 
 /**
  * Fetch all packages for an npm organization.

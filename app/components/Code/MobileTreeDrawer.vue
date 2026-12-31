@@ -6,6 +6,11 @@ defineProps<{
   currentPath: string
   baseUrl: string
   baseRoute: Pick<RouteNamedMap['code'], 'params'>
+  loadingDirs?: ReadonlySet<string>
+}>()
+
+const emit = defineEmits<{
+  expandDir: [path: string]
 }>()
 
 const isOpen = shallowRef(false)
@@ -74,6 +79,8 @@ defineExpose({
         :current-path="currentPath"
         :base-url="baseUrl"
         :base-route="baseRoute"
+        :loading-dirs="loadingDirs"
+        @expand-dir="emit('expandDir', $event)"
       />
     </aside>
   </Transition>

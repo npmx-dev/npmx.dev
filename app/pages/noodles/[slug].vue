@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AtIdentifierString } from '@atproto/lex'
-import { findNoodle } from '~/noodles'
 import { resolveNoodleLogo } from '~/components/Noodle'
+import { findNoodle } from '~/noodles'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))

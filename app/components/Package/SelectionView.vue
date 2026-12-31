@@ -9,7 +9,7 @@ const { data, pending } = useAsyncData(
   async () => {
     const results = await Promise.all(
       selectedPackages.value.map(name =>
-        $fetch(`/api/registry/package-meta/${encodeURIComponent(name)}`)
+        $fetch<NpmSearchResult['package']>(`/api/registry/package-meta/${encodeURIComponent(name)}`)
           .then(response => ({ package: response }))
           .catch(() => null),
       ),

@@ -53,13 +53,36 @@ export const PackageRouteParamsSchema = v.object({
   version: v.optional(VersionSchema),
 })
 
+export const MAX_DIRECTORY_PATH_LENGTH = 512
+export const MAX_DIRECTORY_PATH_SEGMENTS = 32
+
+const DirectoryPathSchema = v.pipe(
+  FilePathSchema,
+  v.maxLength(MAX_DIRECTORY_PATH_LENGTH, 'Directory path is too long'),
+  v.check(input => {
+    const segments = input.split('/')
+    return (
+      segments.length <= MAX_DIRECTORY_PATH_SEGMENTS &&
+      segments.every(segment => segment.length > 0 && segment !== '.')
+    )
+  }, 'Invalid directory path'),
+)
+
 /**
- * Schema for package fetching where packageName and version are required
+ * Schema for file tree slice query parameters (`dir` and `expand` are mutually exclusive)
  */
-export const PackageVersionQuerySchema = v.object({
-  packageName: PackageNameSchema,
-  version: VersionSchema,
-})
+export const PackageFileTreeQuerySchema = v.pipe(
+  v.object({
+    packageName: PackageNameSchema,
+    version: VersionSchema,
+    dir: v.optional(DirectoryPathSchema),
+    expand: v.optional(DirectoryPathSchema),
+  }),
+  v.check(
+    input => !(input.dir && input.expand),
+    'Query parameters "dir" and "expand" cannot be used together',
+  ),
+)
 
 /**
  * Schema for file fetching where version and filePath are required

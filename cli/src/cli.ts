@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-import process from 'node:process'
 import { spawn } from 'node:child_process'
+import process from 'node:process'
 import { styleText } from 'node:util'
 import * as p from '@clack/prompts'
 import { defineCommand, runMain } from 'citty'
 import { serve } from 'srvx'
-import { createConnectorApp, generateToken, CONNECTOR_VERSION } from './server.ts'
-import { getNpmUser, NPM_REGISTRY_URL } from './npm-client.ts'
 import { initLogger, showToken, logInfo, logWarning, logError } from './logger.ts'
+import { getNpmUser, NPM_REGISTRY_URL } from './npm-client.ts'
 import { resolveNpmProcessCommand } from './npm-process.ts'
+import { createConnectorApp, generateToken, CONNECTOR_VERSION } from './server.ts'
 
 const DEFAULT_PORT = 31415
 const DEFAULT_FRONTEND_URL = 'https://npmx.dev/'
@@ -43,6 +43,12 @@ const main = defineCommand({
       description: 'Port to listen on',
       default: String(DEFAULT_PORT),
     },
+    yes: {
+      type: 'boolean',
+      description: 'Skip warning message and accept prompt',
+      default: false,
+      alias: ['y'],
+    },
   },
   async run({ args }) {
     const port = Number.parseInt(args.port as string, 10) || DEFAULT_PORT
@@ -51,18 +57,20 @@ const main = defineCommand({
 
     initLogger()
 
-    // Warning message and accept prompt
-    logWarning(
-      `This allows ${styleText('underline', 'npmx.dev')} to access your npm cli and any authenticated contexts.`,
-    )
-    const accept = await p.confirm({
-      message: 'Do you accept?',
-      initialValue: true,
-    })
+    if (!args.yes) {
+      // Warning message and accept prompt
+      logWarning(
+        `This allows ${styleText('underline', 'npmx.dev')} to access your npm cli and any authenticated contexts.`,
+      )
+      const accept = await p.confirm({
+        message: 'Do you accept?',
+        initialValue: true,
+      })
 
-    if (!accept || p.isCancel(accept)) {
-      logError('Connector setup cancelled.')
-      process.exit(0)
+      if (!accept || p.isCancel(accept)) {
+        logError('Connector setup cancelled.')
+        process.exit(0)
+      }
     }
 
     // Check npm authentication before starting

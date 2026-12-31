@@ -1,8 +1,8 @@
-import { defineNuxtModule, useNuxt } from 'nuxt/kit'
-import process from 'node:process'
-import { join } from 'node:path'
-import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import process from 'node:process'
+import { defineNuxtModule, useNuxt } from 'nuxt/kit'
 
 /**
  * Auto-generates `NUXT_IMAGE_PROXY_SECRET` for local development if it is not

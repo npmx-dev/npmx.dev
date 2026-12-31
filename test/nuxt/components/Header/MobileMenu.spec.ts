@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vite-plus/test'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, it, expect, vi } from 'vite-plus/test'
 import { computed, nextTick } from 'vue'
 import { HeaderMobileMenu } from '#components'
 

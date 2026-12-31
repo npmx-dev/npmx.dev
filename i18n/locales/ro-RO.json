@@ -414,10 +414,7 @@
     "skills": {
       "title": "Competențele agentului",
       "skills_available": "{count} competență disponibilă | {count} competențe disponibile",
-      "compatible_with": "Compatibil cu {tool}",
       "install": "Instalează",
-      "installation_method": "Metoda de instalare",
-      "learn_more": "Află mai mult",
       "available_skills": "Competențe Disponibile",
       "click_to_expand": "Dă clic pentru a extinde",
       "no_description": "Fără descriere",
@@ -426,8 +423,7 @@
         "refs": "{count} ref | {count} referințe",
         "assets": "{count} resursă | {count} resurse"
       },
-      "view_source": "Vizualizează sursa",
-      "skills_cli": "skills CLI"
+      "view_source": "Vizualizează sursa"
     },
     "links": {
       "main": "principal",
@@ -503,13 +499,8 @@
     },
     "security_downgrade": {
       "title": "Retrogradarea ratingului de încredere",
-      "description_to_none_provenance": "Această versiune a fost publicată fără {provenance}.",
-      "description_to_none_trustedPublisher": "Această versiune a fost publicată fără {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Această versiune utilizează {provenance}, dar nu și {trustedPublishing}.",
       "fallback_install_provenance": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu informații privind proveniența.",
-      "fallback_install_trustedPublisher": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu publicare verificată.",
-      "provenance_link_text": "proveniență",
-      "trusted_publishing_link_text": "publicare verificată"
+      "fallback_install_trustedPublisher": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu publicare verificată."
     },
     "keywords_title": "Cuvinte cheie",
     "compatibility": "Compatibilitate",
@@ -569,8 +560,6 @@
     "timeline": {
       "load_more": "Încarcă mai multe",
       "load_error": "Nu s-a putut încărca cronologia. Încearcă din nou mai târziu.",
-      "size_increase": "Dimensiunea instalării a crescut cu {percent}% ({size})",
-      "size_decrease": "Dimensiunea instalării a scăzut cu {percent}% ({size})",
       "dep_increase": "{count} dependențe adăugate",
       "dep_decrease": "{count} dependențe retrase",
       "license_change": "Licența a fost modificată de la {from} la {to}",
@@ -1276,7 +1265,6 @@
       "search_label": "Căută pachete",
       "search_first": "Căută pachetul...",
       "search_add": "Adaugă alt pachet...",
-      "searching": "Căutare...",
       "remove_package": "Șterge {package}",
       "packages_selected": "{count}/{max} pachete selectate.",
       "add_hint": "Adaugă cel puțin 2 pachete pentru a le compara."
@@ -1370,14 +1358,6 @@
         "vulnerabilities": {
           "label": "Vulnerabilități",
           "description": "Vulnerabilități de securitate cunoscute"
-        },
-        "githubStars": {
-          "label": "Stele GitHub",
-          "description": "Numărul de stele din repository-ul GitHub"
-        },
-        "githubIssues": {
-          "label": "Probleme GitHub",
-          "description": "Numărul de probleme din repository-ul GitHub"
         },
         "createdAt": {
           "label": "Creat la",

@@ -11,8 +11,8 @@ import type {
   PackumentVersion as PackumentVersionWithoutAttestations,
   Contact,
 } from '@npm/types'
-import type { ReadmeResponse } from './readme'
 import type { TrustLevelName, TrustStatus } from 'packumeta'
+import type { ReadmeResponse } from './readme'
 
 // Re-export official npm types for packument/manifest
 
@@ -132,6 +132,12 @@ export interface SlimPackument {
    * Computed server-side so the payload only carries the small result, not the full version history.
    */
   'publishSecurityDowngrade'?: PublishSecurityDowngrade | null
+  /**
+   * Version the install size warning compares against for the requested version,
+   * or `null` when there is no baseline. Computed server-side from the full
+   * version history so the selected baseline is preserved in the slim payload.
+   */
+  'installSizeComparisonVersion'?: string | null
 }
 
 /**
@@ -377,8 +383,25 @@ export interface PackageFileTree {
   hash?: string
   /** Node size in bytes (file size or recursive directory total) */
   size?: number
-  /** Child nodes (only for directories) */
+  /** Child nodes (only for directories; undefined when not yet loaded) */
   children?: PackageFileTree[]
+}
+
+/**
+ * Compact tree node returned by `/api/registry/files/**`.
+ * `path` is omitted on the wire and reconstructed from tree position on the client.
+ */
+export interface PackageFileTreeWireNode {
+  /** File or directory name */
+  name: string
+  /** Optional full path; omitted on the wire by `/api/registry/files/**` */
+  path?: string
+  /** Node type */
+  type: 'file' | 'directory'
+  /** Node size in bytes (file size or recursive directory total) */
+  size?: number
+  /** Child nodes (only for directories; omitted when not yet loaded) */
+  children?: PackageFileTreeWireNode[]
 }
 
 /**
@@ -389,6 +412,16 @@ export interface PackageFileTreeResponse {
   version: string
   default?: string
   tree: PackageFileTree[]
+}
+
+/**
+ * Wire response from `/api/registry/files/**`
+ */
+export interface PackageFileTreeWireResponse {
+  package: string
+  version: string
+  default?: string
+  tree: PackageFileTreeWireNode[]
 }
 
 /**

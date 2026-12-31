@@ -1,3 +1,6 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { CACHE_MAX_AGE_ONE_HOUR, ERROR_CALC_INSTALL_SIZE_FAILED } from '#shared/utils/constants'
@@ -8,7 +11,7 @@ import { CACHE_MAX_AGE_ONE_HOUR, ERROR_CALC_INSTALL_SIZE_FAILED } from '#shared/
  * Calculate total install size for a package including all dependencies.
  * Handles platform-specific optional dependencies by counting only one representative per group.
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     // Parse package name and optional version from path segments
     // Supports: /install-size/lodash, /install-size/lodash/v/4.17.21, /install-size/@scope/name, /install-size/@scope/name/v/1.0.0
@@ -51,6 +54,7 @@ export default defineCachedEventHandler(
   {
     maxAge: CACHE_MAX_AGE_ONE_HOUR,
     swr: true,
+    allowQuery: ['frozen-history'],
     getKey: event => {
       const pkg = getRouterParam(event, 'pkg') ?? ''
       const frozenHistory = parseFrozenHistory(getQuery(event)['frozen-history'])

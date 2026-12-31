@@ -1,18 +1,19 @@
-import * as v from 'valibot'
 import { createCanvas, type SKRSContext2D } from '@napi-rs/canvas'
+import { defineCachedHandler } from 'nitro/cache'
+import { getQuery, getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import { hash } from 'ohash'
-import { createError, getRouterParam, getQuery, setHeader } from 'h3'
+import * as v from 'valibot'
+import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
+import { handleApiError } from '#server/utils/error-handler'
+import { fetchPackageWithTypesAndFiles } from '#server/utils/file-tree'
+import { assertValidPackageName, fetchNpmPackage } from '#server/utils/npm'
+import { fetchOsvVulnerabilityCount } from '#server/utils/osv'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 import { CACHE_MAX_AGE_ONE_HOUR, ERROR_NPM_FETCH_FAILED } from '#shared/utils/constants'
-import { fetchNpmPackage } from '#server/utils/npm'
-import { assertValidPackageName, normalizeLicense } from '#shared/utils/npm'
-import { fetchPackageWithTypesAndFiles } from '#server/utils/file-tree'
-import { handleApiError } from '#server/utils/error-handler'
-import { isExcludedByLastKnownAffectedRange } from '#server/utils/osv'
-import type { OsvQueryResponse } from '#shared/types/dependency-analysis'
+import { normalizeLicense } from '#shared/utils/npm'
 
 const NPM_DOWNLOADS_API = 'https://api.npmjs.org/downloads/point'
-const OSV_QUERY_API = 'https://api.osv.dev/v1/query'
 const BUNDLEPHOBIA_API = 'https://bundlephobia.com/api/size'
 
 const SafeStringSchema = v.pipe(v.string(), v.regex(/^[^<>"&]*$/, 'Invalid characters'))
@@ -515,25 +516,6 @@ async function fetchDownloads(
   }
 }
 
-async function fetchVulnerabilities(packageName: string, version: string): Promise<number> {
-  try {
-    const response = await fetch(OSV_QUERY_API, {
-      method: 'POST',
-      body: JSON.stringify({
-        version,
-        package: { name: packageName, ecosystem: 'npm' },
-      }),
-    })
-    const data: OsvQueryResponse = await response.json()
-    return (
-      data.vulns?.filter(vuln => !isExcludedByLastKnownAffectedRange(vuln, packageName, version))
-        .length ?? 0
-    )
-  } catch {
-    return 0
-  }
-}
-
 async function fetchInstallSize(packageName: string, version: string): Promise<number | null> {
   try {
     const response = await fetch(`${BUNDLEPHOBIA_API}?package=${packageName}@${version}`)
@@ -603,7 +585,12 @@ const badgeStrategies = {
 
   'vulnerabilities': async (pkgData: globalThis.Packument) => {
     const latest = getLatestVersion(pkgData)
-    const count = latest ? await fetchVulnerabilities(pkgData.name, latest) : 0
+    const count = latest ? await fetchOsvVulnerabilityCount(pkgData.name, latest) : 0
+    // Distinguish "could not check" from "no known vulnerabilities" - a failed
+    // scan must not render the reassuring green zero badge
+    if (count === null) {
+      return { label: 'vulns', value: 'unknown', color: COLORS.slate }
+    }
     const isSafe = count === 0
     const color = isSafe ? COLORS.green : COLORS.red
     return { label: 'vulns', value: String(count), color }
@@ -717,7 +704,7 @@ const COMPACT_LABEL_MAP: Record<string, string> = {
   'maintainers': 'maint',
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const query = getQuery(event)
     const typeParam = getRouterParam(event, 'type')
@@ -781,9 +768,8 @@ export default defineCachedEventHandler(
         valueTextColor,
       })
 
-      setHeader(event, 'Content-Type', 'image/svg+xml')
-      setHeader(
-        event,
+      event.res.headers.set('Content-Type', 'image/svg+xml')
+      event.res.headers.set(
         'Cache-Control',
         `public, max-age=${CACHE_MAX_AGE_ONE_HOUR}, s-maxage=${CACHE_MAX_AGE_ONE_HOUR}`,
       )
@@ -799,6 +785,7 @@ export default defineCachedEventHandler(
   {
     maxAge: CACHE_MAX_AGE_ONE_HOUR,
     swr: true,
+    allowQuery: ['color', 'labelColor', 'label', 'name', 'style', 'value'],
     getKey: event => {
       const type = getRouterParam(event, 'type') ?? 'version'
       const pkg = getRouterParam(event, 'pkg') ?? ''

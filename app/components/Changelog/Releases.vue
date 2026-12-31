@@ -14,10 +14,12 @@ const {
   data: releases,
   error,
   pending,
+  status,
 } = useLazyFetch<ReleaseData[]>(url, {
   query: {
     host: computed(() => info.host),
   },
+  server: false,
 })
 
 const route = useRoute()
@@ -69,12 +71,16 @@ if (import.meta.client) {
             match.tag.toLowerCase().includes(goToVersion) ||
             match.title.toLowerCase().includes(goToVersion)
           ) {
-            navigateTo(`#release-${slugify(match.title)}`, { replace: true })
+            if (match !== uReleases[0]) {
+              navigateTo(`#release-${slugify(match.title)}`, { replace: true })
+            }
             return
           }
         }
       }
-      navigateTo(`#date-${date}`, { replace: true })
+      if (uReleases[0]?.publishedAt?.slice(0, 10) !== date) {
+        navigateTo(`#date-${date}`, { replace: true })
+      }
     },
     { flush: 'post' },
   )
@@ -86,7 +92,7 @@ prefetchComponents('ChangelogCard')
 </script>
 
 <template>
-  <ChangelogSkeleton v-if="pending" />
+  <ChangelogSkeleton v-if="pending || status === 'idle'" />
   <div class="flex flex-col gap-2 py-3" v-else-if="releases">
     <ChangelogCard
       v-for="release of releases"

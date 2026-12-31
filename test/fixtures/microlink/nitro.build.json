@@ -1,0 +1,9 @@
+{
+  "status": "success",
+  "data": {
+    "image": null,
+    "logo": null,
+    "icon": "data:image/svg+xml,%3csvg%20width='40'%20height='40'%20viewBox='0%200%2040%2040'%20xmlns='http://www.w3.org/2000/svg'%3e%3ccircle%20cx='20'%20cy='20'%20r='20'%20fill='%2331B2F3'/%3e%3c/svg%3e",
+    "touchIcon": null
+  }
+}

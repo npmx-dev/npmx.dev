@@ -1,6 +1,6 @@
 import type { PackageVersionsInfo } from 'fast-npm-meta'
 import { getVersionsBatch } from 'fast-npm-meta'
-import { difference, findMaxSatisfying, getMajor, getMinor, isGreater, isStable } from 'verkit'
+import { difference, findMaxSatisfying, getMajor, getMinor, isGreaterThan, isStable } from 'verkit'
 import { parseDependencyVersion } from '#shared/utils/npm'
 import {
   type OutdatedDependencyInfo,
@@ -35,7 +35,7 @@ function resolveOutdated(
   if (resolved === latestTag) return null
 
   // Resolved is newer than latest (e.g. ^2.0.0-rc when latest is 1.x)
-  if (isGreater(resolved, latestTag)) {
+  if (isGreaterThan(resolved, latestTag)) {
     return null
   }
 

@@ -28,12 +28,8 @@ const sizePercent = computed(() => percentFormatter.value.format(Math.abs(props.
     </h2>
     <p class="text-sm m-0 mt-1">
       <i18n-t v-if="diff.sizeThresholdExceeded" keypath="package.size_increase.size" scope="global">
-        <template #percent
-          ><strong>{{ sizePercent }}</strong></template
-        >
-        <template #size
-          ><strong>{{ bytesFormatter.format(diff.sizeIncrease) }}</strong></template
-        >
+        <template #percent><strong>{{ sizePercent }}</strong></template>
+        <template #size><strong>{{ bytesFormatter.format(diff.sizeIncrease) }}</strong></template>
       </i18n-t>
       <template v-if="diff.sizeThresholdExceeded && diff.depThresholdExceeded"> · </template>
       <i18n-t
@@ -42,9 +38,7 @@ const sizePercent = computed(() => percentFormatter.value.format(Math.abs(props.
         scope="global"
         :plural="diff.depDiff"
       >
-        <template #count
-          ><strong>{{ numberFormatter.format(diff.depDiff) }}</strong></template
-        >
+        <template #count><strong>{{ numberFormatter.format(diff.depDiff) }}</strong></template>
       </i18n-t>
     </p>
   </div>

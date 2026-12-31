@@ -1,3 +1,6 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageCompareQuerySchema } from '#shared/schemas/package'
 
@@ -29,7 +32,7 @@ async function fetchPackageJson(
  * - /api/registry/compare/packageName/v/1.0.0...2.0.0
  * - /api/registry/compare/@scope/packageName/v/1.0.0...2.0.0
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const startTime = Date.now()
 

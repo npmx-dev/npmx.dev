@@ -1,3 +1,5 @@
+import { createError } from 'nuxt/server'
+
 export interface NpmWebsiteVersionDownload {
   version: string
   downloads: number

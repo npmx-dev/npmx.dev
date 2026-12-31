@@ -1,7 +1,7 @@
-import { defineNuxtModule, useNuxt } from 'nuxt/kit'
 import { execSync } from 'node:child_process'
-import { join } from 'node:path'
 import { existsSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { defineNuxtModule, useNuxt } from 'nuxt/kit'
 import { isCI, isTest } from 'std-env'
 
 export default defineNuxtModule({
@@ -28,7 +28,7 @@ export default defineNuxtModule({
     if (!isCI || !existsSync(lunariaDistPath)) {
       mkdirSync(lunariaDistPath, { recursive: true })
       nuxt.hook('nitro:build:before', () => {
-        execSync('node --experimental-transform-types ./lunaria/lunaria.ts', {
+        execSync('node ./lunaria/lunaria.ts', {
           cwd: nuxt.options.rootDir,
           stdio: 'inherit',
         })

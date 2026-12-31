@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
-import LogoList from './LogoList.vue'
-import { SPONSORS } from '~/assets/logos/sponsors'
 import { OSS_PARTNERS } from '~/assets/logos/oss-partners'
+import { SPONSORS } from '~/assets/logos/sponsors'
+import LogoList from './LogoList.vue'
 
 const meta = {
   component: LogoList,

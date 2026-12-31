@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vite-plus/test'
 import type { CachedFetchFunction } from '#shared/utils/fetch-cache-config'
 import type { RepoRef } from '#shared/utils/git-providers'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { getRepoMeta } from '#shared/utils/repository-meta'
 
 function createCachedFetch(response: () => unknown) {

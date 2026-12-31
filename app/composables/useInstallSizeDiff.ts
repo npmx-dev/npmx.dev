@@ -1,4 +1,4 @@
-import { compare, isPrerelease, isStable } from 'verkit'
+import { getInstallSizeComparisonVersion } from '#shared/utils/npm'
 
 export interface InstallSizeDiff {
   direction: 'increase' | 'decrease'
@@ -20,21 +20,11 @@ const SIZE_DECREASE_THRESHOLD = 0.2
 const DEP_DECREASE_THRESHOLD = 3
 
 function getComparisonVersion(pkg: SlimPackument, resolvedVersion: string): string | null {
-  const stableVersions = Object.keys(pkg.time)
-    .filter(v => isStable(v))
-    .sort(compare)
-
-  if (isPrerelease(resolvedVersion)) {
-    // Find the highest stable version before this prerelease in semver order
-    return stableVersions.findLast(v => compare(v, resolvedVersion) < 0) ?? null
+  if (pkg.requestedVersion && pkg.requestedVersion.version !== resolvedVersion) return null
+  if (pkg.installSizeComparisonVersion !== undefined) {
+    return pkg.installSizeComparisonVersion
   }
-
-  const currentIdx = stableVersions.indexOf(resolvedVersion)
-  // Don't compare the second version against the first as the first
-  // has no baseline so a large size difference is expected
-  if (currentIdx <= 1) return null
-
-  return stableVersions[currentIdx - 1]!
+  return getInstallSizeComparisonVersion(Object.keys(pkg.time), resolvedVersion)
 }
 
 export function useInstallSizeDiff(

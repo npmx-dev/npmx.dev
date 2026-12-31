@@ -27,10 +27,8 @@ function formatTierPrice(amount: number) {
 useSeoMeta({
   title: () => `${$t('sponsors_page.title')} - npmx`,
   ogTitle: () => `${$t('sponsors_page.title')} - npmx`,
-  twitterTitle: () => `${$t('sponsors_page.title')} - npmx`,
   description: () => $t('sponsors_page.meta_description'),
   ogDescription: () => $t('sponsors_page.meta_description'),
-  twitterDescription: () => $t('sponsors_page.meta_description'),
 })
 
 defineOgImage(

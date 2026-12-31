@@ -1,5 +1,5 @@
-import { expect, it, vi } from 'vite-plus/test'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { expect, it, vi } from 'vite-plus/test'
 import { replacementsBaseURL } from '#module-replacements'
 
 it('only requests packages that have a module replacement', async () => {

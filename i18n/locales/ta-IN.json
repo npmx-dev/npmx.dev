@@ -185,10 +185,7 @@
     "skills": {
       "title": "Agent திறன்கள்",
       "skills_available": "{count} திறன் கிடைக்கிறது | {count} திறன்கள் கிடைக்கின்றன",
-      "compatible_with": "{tool} உடன் இணக்கமானது",
       "install": "நிறுவு",
-      "installation_method": "நிறுவல் முறை",
-      "learn_more": "மேலும் அறிக",
       "available_skills": "கிடைக்கும் திறன்கள்",
       "click_to_expand": "விரிவாக்க கிளிக் செய்யவும்",
       "no_description": "விளக்கம் இல்லை",
@@ -258,13 +255,8 @@
     },
     "security_downgrade": {
       "title": "நம்பகத்தன்மை தரமிறக்கம்",
-      "description_to_none_provenance": "இந்தப் பதிப்பு {provenance} இல்லாமல் வெளியிடப்பட்டது.",
-      "description_to_none_trustedPublisher": "இந்தப் பதிப்பு {trustedPublishing} இல்லாமல் வெளியிடப்பட்டது.",
-      "description_to_provenance_trustedPublisher": "இந்தப் பதிப்பு {provenance} ஐப் பயன்படுத்துகிறது ஆனால் {trustedPublishing} இல்லை.",
       "fallback_install_provenance": "நிறுவல் கட்டளைகள் {version}-க்கு நிலைநிறுத்தப்பட்டுள்ளன, மூலநிலை கொண்ட கடைசி பதிப்பு.",
-      "fallback_install_trustedPublisher": "நிறுவல் கட்டளைகள் {version}-க்கு நிலைநிறுத்தப்பட்டுள்ளன, நம்பகமான வெளியீட்டுடன் கூடிய கடைசி பதிப்பு.",
-      "provenance_link_text": "மூலநிலை",
-      "trusted_publishing_link_text": "நம்பகமான வெளியீடு"
+      "fallback_install_trustedPublisher": "நிறுவல் கட்டளைகள் {version}-க்கு நிலைநிறுத்தப்பட்டுள்ளன, நம்பகமான வெளியீட்டுடன் கூடிய கடைசி பதிப்பு."
     },
     "keywords_title": "முக்கிய வார்த்தைகள்",
     "compatibility": "இணக்கத்தன்மை",
@@ -867,7 +859,6 @@
       "search_label": "தொகுப்புகளைத் தேடு",
       "search_first": "ஒரு தொகுப்பைத் தேடு...",
       "search_add": "மற்றொரு தொகுப்பைச் சேர்...",
-      "searching": "தேடுகிறது...",
       "remove_package": "{package} ஐ நீக்கு",
       "packages_selected": "{count}/{max} தொகுப்புகள் தேர்ந்தெடுக்கப்பட்டன.",
       "add_hint": "ஒப்பிட குறைந்தது 2 தொகுப்புகளைச் சேர்க்கவும்."
