@@ -116,9 +116,14 @@ function vulnerabilityResult(
     version: '1.0.0',
     vulnerablePackages: [],
     deprecatedPackages: [],
+    supplyChainPackages: [],
     totalPackages,
     failedQueries,
     totalCounts,
+    sourceStatus: {
+      osv: failedQueries >= totalPackages ? 'failed' : failedQueries > 0 ? 'partial' : 'ok',
+      socket: 'unconfigured',
+    },
   }
 }
 
