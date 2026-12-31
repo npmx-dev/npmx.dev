@@ -265,6 +265,7 @@ import {
   HeaderAccountMenu,
   HeaderConnectorModal,
   HeaderSearchBox,
+  HoverPill,
   InstantSearch,
   InputBase,
   LicenseDisplay,
@@ -3617,6 +3618,32 @@ describe('component accessibility audits', () => {
       const component = await mountSuspended(CopyToClipboardButton, {
         props: { copied: true },
         slots: { default: '<code>npm install vue</code>' },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('HoverPill', () => {
+    it('should have no accessibility violations as an interactive button', async () => {
+      const component = await mountSuspended(HoverPill, {
+        props: { as: 'button', interactive: true, label: 'Copy package name' },
+        attrs: { 'type': 'button', 'aria-label': 'Copy package name' },
+        slots: { default: 'Copy' },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations as an interactive link', async () => {
+      const component = await mountSuspended(HoverPill, {
+        props: {
+          to: { name: 'org', params: { org: 'nuxt' } },
+          interactive: true,
+          label: 'Go to @nuxt org',
+        },
+        attrs: { 'tabindex': '-1', 'aria-hidden': 'true' },
+        slots: { default: '<span aria-hidden="true" />' },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
