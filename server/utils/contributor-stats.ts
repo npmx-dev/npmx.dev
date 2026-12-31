@@ -91,8 +91,8 @@ interface ThreadsPage {
   /** Leads to the next page. */
   cursor: string | null
   isLast: boolean
-  /** When the last thread of the page was created. */
-  until: string
+  /** Identifies every thread of the page, also those that are not counted. */
+  keys: string[]
 }
 
 type StoredValue = Parameters<ReturnType<typeof useKV>['setItem']>[1]
@@ -183,8 +183,9 @@ export async function collectThreads(
 ): Promise<Contribution[]> {
   let [oldest, newest] = await Promise.all([fetchPage('asc', null), fetchPage('desc', null)])
   const contributions = [...oldest.contributions, ...newest.contributions]
+  const newestKeys = new Set(newest.keys)
 
-  while (!oldest.isLast && !newest.isLast && oldest.until <= newest.until) {
+  while (!oldest.isLast && !newest.isLast && !newestKeys.has(oldest.keys.at(-1) ?? '')) {
     if (!oldest.cursor || !newest.cursor) {
       throw createError({ status: 502, message: ERROR_CONTRIBUTOR_STATS_FAILED })
     }
@@ -194,6 +195,7 @@ export async function collectThreads(
       fetchPage('desc', newest.cursor),
     ])
     contributions.push(...oldest.contributions, ...newest.contributions)
+    for (const key of newest.keys) newestKeys.add(key)
   }
 
   return contributions
@@ -315,7 +317,7 @@ async function fetchThreads(
     contributions: threads.map(threadToContribution).filter(item => item !== null),
     cursor: nextCursor,
     isLast: !nextCursor && threads.length < PAGE_SIZE,
-    until: threads.at(-1)?.created_at ?? '',
+    keys: threads.map(thread => thread.node_id),
   }
 }
 

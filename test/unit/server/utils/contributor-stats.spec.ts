@@ -122,7 +122,7 @@ describe('collectThreads', () => {
         ),
         cursor: hasNext ? String(end) : null,
         isLast: !hasNext && page.length < PAGE_SIZE,
-        until: page.at(-1)?.date ?? '',
+        keys: page.map(({ key }) => key),
       }
     })
   }
@@ -139,6 +139,15 @@ describe('collectThreads', () => {
     const contributions = await collectThreads(createThreadListing(dates))
 
     expect(new Set(contributions.map(({ key }) => key)).size).toBe(dates.length)
+  })
+
+  it('stops after a single full page of threads from the same moment', async () => {
+    const [date] = getDates(1) as [string]
+    const listing = createThreadListing([date, date])
+    const contributions = await collectThreads(listing)
+
+    expect(new Set(contributions.map(({ key }) => key)).size).toBe(2)
+    expect(listing).toHaveBeenCalledTimes(2)
   })
 
   it('reads about half of the pages from each end', async () => {
