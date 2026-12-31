@@ -51,6 +51,7 @@ if (import.meta.server) {
 const keyboardShortcuts = useKeyboardShortcuts()
 useCodeLigatures()
 const { settings } = useSettings()
+const searchFocus = provideSearchFocus()
 
 initKeyShortcuts()
 
@@ -66,12 +67,7 @@ onKeyDown(
     if (!keyboardShortcuts.value || isEditableElement(e.target)) return
     e.preventDefault()
 
-    const searchInput = document.querySelector<HTMLInputElement>(
-      'input[type="search"], input[name="q"]',
-    )
-
-    if (searchInput) {
-      searchInput.focus()
+    if (searchFocus.focus()) {
       return
     }
 
