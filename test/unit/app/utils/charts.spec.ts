@@ -34,13 +34,13 @@ import {
   type EnrichedTimelineSizeCacheEntry,
 } from '~/utils/charts'
 
-type TranslateCall = { key: string | number; named?: Record<string, unknown> }
+type TranslateCall = { key: string | number; named?: Record<string, unknown>; plural?: unknown }
 
 function createTranslateMock() {
   const calls: TranslateCall[] = []
 
-  const translate = ((key: string | number, named?: Record<string, unknown>) => {
-    calls.push({ key, named })
+  const translate = ((key: string | number, named?: Record<string, unknown>, plural?: unknown) => {
+    calls.push({ key, named, plural })
     return typeof key === 'string' ? `t:${key}` : `t:${String(key)}`
   }) as TrendLineConfig['$t']
 
@@ -1679,6 +1679,8 @@ describe('createAltTextFromDownloadsHeatmap', () => {
       downloads: '80',
     })
     expect(findHeatmapTranslation(calls, 'excluded_days')?.named).toEqual({ count: '6' })
+    // the number picks the plural form; the formatted string is only for display
+    expect(findHeatmapTranslation(calls, 'excluded_days')?.plural).toBe(6)
     expect(findHeatmapTranslation(calls, 'weekly_trend')).toBeUndefined()
   })
 
