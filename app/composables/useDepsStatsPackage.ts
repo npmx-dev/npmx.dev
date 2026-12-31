@@ -5,6 +5,7 @@ export function useDepsStatsPackage() {
   const { t } = useI18n()
 
   const fileName = useState<string | null>('deps-stats:file-name', () => null)
+  const packageName = useState<string | null>('deps-stats:package-name', () => null)
   const parseError = useState<string | null>('deps-stats:parse-error', () => null)
   const dependencies = useState<PackageJsonDependency[]>('deps-stats:dependencies', () => [])
 
@@ -13,6 +14,7 @@ export function useDepsStatsPackage() {
 
   function clear() {
     fileName.value = null
+    packageName.value = null
     dependencies.value = []
     parseError.value = null
   }
@@ -22,6 +24,7 @@ export function useDepsStatsPackage() {
       const parsed = parsePackageJsonText(text)
       fileName.value = file.name
       parseError.value = null
+      packageName.value = parsed.name ?? null
       dependencies.value = parsed.dependencies
       return defaultDependency.value ?? null
     } catch (error) {
@@ -35,6 +38,7 @@ export function useDepsStatsPackage() {
 
   return {
     fileName,
+    packageName,
     parseError,
     dependencies,
     hasParsedFile,

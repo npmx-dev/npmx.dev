@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test'
 import { computed, nextTick, shallowRef, ref, type Ref } from 'vue'
-import { useColors } from '~/composables/useColors'
+import { useColors, useResolvedColors } from '~/composables/useColors'
 
 const useSupportedMock = vi.hoisted(() => vi.fn())
 const useMutationObserverMock = vi.hoisted(() => vi.fn())
@@ -137,5 +137,70 @@ describe('useColors', () => {
     const elementReference = shallowRef<HTMLElement | null>(null)
     const { colors } = useColors(elementReference)
     expect(colors.value.accent).toBe('red')
+  })
+})
+
+function createStubbedElement() {
+  const element = { style: { color: 'own' } } as unknown as HTMLElement
+  vi.stubGlobal('window', {})
+  // Stands in for the browser resolving the color set on the element
+  vi.stubGlobal('getComputedStyle', (target: HTMLElement) => ({
+    color: `resolved(${target.style.color})`,
+  }))
+  return element
+}
+
+describe('useResolvedColors', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vueUseMockState.preferredDark.value = false
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('returns null until the element is available', () => {
+    const elementReference = shallowRef<HTMLElement | null>(null)
+    const { colors } = useResolvedColors(elementReference, { fg: 'var(--fg)' })
+    expect(colors.value).toBeNull()
+  })
+
+  it('resolves every source on the element and restores its own color', () => {
+    const element = createStubbedElement()
+    const { colors } = useResolvedColors(shallowRef<HTMLElement | null>(element), {
+      fg: 'var(--fg)',
+      mixed: 'color-mix(in oklab, var(--fg-error) 75%, var(--fg))',
+    })
+    expect(colors.value).toEqual({
+      fg: 'resolved(var(--fg))',
+      mixed: 'resolved(color-mix(in oklab, var(--fg-error) 75%, var(--fg)))',
+    })
+    expect(element.style.color).toBe('own')
+  })
+
+  it('recomputes colors when preferred dark mode changes', async () => {
+    const element = createStubbedElement()
+    const getComputedStyleSpy = vi.fn(() => ({ color: 'red' }))
+    vi.stubGlobal('getComputedStyle', getComputedStyleSpy)
+    const { colors } = useResolvedColors(shallowRef<HTMLElement | null>(element), {
+      fg: 'var(--fg)',
+    })
+
+    void colors.value
+    vueUseMockState.preferredDark.value = true
+    await nextTick()
+    void colors.value
+    expect(getComputedStyleSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('attaches an html mutation observer when enabled', () => {
+    vi.stubGlobal('document', { documentElement: {} })
+    useResolvedColors(shallowRef<HTMLElement | null>(null), {}, { watchHtmlAttributes: true })
+    expect(useMutationObserverMock).toHaveBeenCalledWith(
+      document.documentElement,
+      expect.any(Function),
+      expect.objectContaining({ attributes: true }),
+    )
   })
 })

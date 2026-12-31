@@ -243,6 +243,8 @@ export interface ResolvedPackage {
   depth?: DependencyDepth
   /** Dependency path from root (only when trackDepth is enabled) */
   path?: string[]
+  /** `name@version` of every resolved direct dependency (only when trackDepth is enabled) */
+  dependencies?: string[]
   /** Deprecation message if the version is deprecated */
   deprecated?: string
 }
@@ -280,6 +282,9 @@ export async function resolveDependencyTree(
 ): Promise<Map<string, ResolvedPackage>> {
   const resolved = new Map<string, ResolvedPackage>()
   const seen = new Set<string>()
+  // Requests are deduplicated, so edges are kept as request keys until every request is resolved
+  const resolvedRequests = new Map<string, string>()
+  const requestsByPackage = new Map<string, string[]>()
 
   // Process level by level for correct depth tracking
   // Each entry includes the path of package names leading to this dependency
@@ -300,10 +305,10 @@ export async function resolveDependencyTree(
     }
 
     // Process current level with concurrency limit
-    const entries = [...currentLevel.values()]
+    const entries = [...currentLevel]
     await mapWithConcurrency(
       entries,
-      async ({ name, range, optional, path }) => {
+      async ([currentReqKey, { name, range, optional, path }]) => {
         const [packument, versionsMeta] = await Promise.all([
           fetchPackument(name),
           // Let a failure reject the whole tree, so that it isn't cached as frozen history.
@@ -353,6 +358,10 @@ export async function resolveDependencyTree(
         // Build path for this package (path to parent + this package with version)
         const currentPath = [...path, key]
 
+        resolvedRequests.set(currentReqKey, key)
+        const requests: string[] = []
+        requestsByPackage.set(key, requests)
+
         const existing = resolved.get(key)
         if (existing) {
           if (!optional) existing.optional = false
@@ -374,6 +383,7 @@ export async function resolveDependencyTree(
           for (const [depKey, depRange] of Object.entries(versionData.dependencies)) {
             const depName = parseDependencyVersion(depRange).name ?? depKey
             const reqKey = requestKey(depName, depRange)
+            requests.push(reqKey)
             const queued = nextLevel.get(reqKey)
 
             if (queued) {
@@ -395,6 +405,7 @@ export async function resolveDependencyTree(
           for (const [depKey, depRange] of Object.entries(versionData.optionalDependencies)) {
             const depName = parseDependencyVersion(depRange).name ?? depKey
             const reqKey = requestKey(depName, depRange)
+            requests.push(reqKey)
 
             if (!seen.has(reqKey) && !nextLevel.has(reqKey)) {
               nextLevel.set(reqKey, {
@@ -412,6 +423,17 @@ export async function resolveDependencyTree(
 
     currentLevel = nextLevel
     level++
+  }
+
+  if (options.trackDepth) {
+    for (const [key, pkg] of resolved) {
+      const dependencies = new Set<string>()
+      for (const reqKey of requestsByPackage.get(key) ?? []) {
+        const dependency = resolvedRequests.get(reqKey)
+        if (dependency) dependencies.add(dependency)
+      }
+      pkg.dependencies = [...dependencies]
+    }
   }
 
   return resolved

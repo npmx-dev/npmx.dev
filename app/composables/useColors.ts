@@ -86,3 +86,47 @@ export function useColors(
 
   return { colors }
 }
+
+/**
+ * Resolve a map of CSS colors (variables, `color-mix()`, any color syntax) against an element,
+ * for consumers like canvas that cannot resolve them themselves.
+ * Returns `null` until the element is available.
+ */
+export function useResolvedColors<T extends Record<string, string>>(
+  element: ShallowRef<HTMLElement | null, HTMLElement | null>,
+  sources: T,
+  options: { watchHtmlAttributes?: boolean } = {},
+): { colors: ComputedRef<Record<keyof T, string> | null> } {
+  const recomputeToken = shallowRef(0)
+  const isPreferredDark = usePreferredDark()
+  const invalidateColors = () => {
+    recomputeToken.value += 1
+  }
+
+  watch(isPreferredDark, invalidateColors)
+
+  if (options.watchHtmlAttributes && typeof document !== 'undefined') {
+    useMutationObserver(document.documentElement, invalidateColors, {
+      attributes: true,
+      attributeFilter: ['class', 'style', 'data-theme', 'data-bg-theme'],
+    })
+  }
+
+  const colors = computed(() => {
+    void recomputeToken.value
+    const resolvedElement = unref(element)
+    if (!resolvedElement || typeof window === 'undefined') return null
+
+    // Let the browser compute each color on the element itself, then restore its own color
+    const ownColor = resolvedElement.style.color
+    const result = {} as Record<keyof T, string>
+    for (const key of Object.keys(sources) as (keyof T)[]) {
+      resolvedElement.style.color = sources[key]!
+      result[key] = getComputedStyle(resolvedElement).color
+    }
+    resolvedElement.style.color = ownColor
+    return result
+  })
+
+  return { colors }
+}

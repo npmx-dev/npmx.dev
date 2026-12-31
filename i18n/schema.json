@@ -672,6 +672,18 @@
             }
           },
           "additionalProperties": false
+        },
+        "deps_tree": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -758,6 +770,81 @@
               "type": "string"
             },
             "open_full_stats": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "deps_tree": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "meta_title": {
+          "type": "string"
+        },
+        "meta_description": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "analyzing": {
+              "type": "string"
+            },
+            "packages": {
+              "type": "string"
+            },
+            "vulnerable": {
+              "type": "string"
+            },
+            "failed": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "canvas": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            },
+            "zoom_in": {
+              "type": "string"
+            },
+            "zoom_out": {
+              "type": "string"
+            },
+            "fit": {
+              "type": "string"
+            },
+            "vulnerable_only": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "card": {
+          "type": "object",
+          "properties": {
+            "unpacked_size": {
+              "type": "string"
+            },
+            "failed": {
+              "type": "string"
+            },
+            "repeated": {
+              "type": "string"
+            },
+            "show_dependencies": {
               "type": "string"
             }
           },

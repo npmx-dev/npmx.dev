@@ -320,6 +320,7 @@ export default defineNuxtConfig({
     '/sponsors': { prerender: true },
     '/tools': { prerender: true },
     '/tools/deps-stats': { prerender: true },
+    '/tools/deps-tree': { prerender: true },
     // lunaria status.json
     '/lunaria/status.json': {
       headers: {

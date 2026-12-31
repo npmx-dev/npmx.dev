@@ -243,6 +243,11 @@ export function useCommandPaletteGlobalCommands() {
   })
 
   const globalCommands = computed<CommandPaletteCommand[]>(() => {
+    const isToolsRoute =
+      route.name === 'tools' ||
+      route.name === 'tools-deps-stats' ||
+      route.name === 'tools-deps-tree'
+
     const items: CommandPaletteCommand[] = [
       {
         id: 'search',
@@ -320,11 +325,8 @@ export function useCommandPaletteGlobalCommands() {
         label: t('nav.tools'),
         keywords: [t('footer.tools'), t('shortcuts.deps_stats')],
         iconClass: 'i-lucide:wrench',
-        active: route.name === 'tools' || route.name === 'tools-deps-stats',
-        activeLabel: activeLabel(
-          route.name === 'tools' || route.name === 'tools-deps-stats',
-          t('command_palette.here'),
-        ),
+        active: isToolsRoute,
+        activeLabel: activeLabel(isToolsRoute, t('command_palette.here')),
         to: { name: 'tools' },
       },
       {
@@ -336,6 +338,16 @@ export function useCommandPaletteGlobalCommands() {
         active: route.name === 'tools-deps-stats',
         activeLabel: activeLabel(route.name === 'tools-deps-stats', t('command_palette.here')),
         to: { name: 'tools-deps-stats' },
+      },
+      {
+        id: 'deps-tree',
+        group: 'navigation',
+        label: t('tools.deps_tree.name'),
+        keywords: ['package.json', 'deps', t('compare.facets.items.vulnerabilities.label')],
+        iconClass: 'i-lucide:network',
+        active: route.name === 'tools-deps-tree',
+        activeLabel: activeLabel(route.name === 'tools-deps-tree', t('command_palette.here')),
+        to: { name: 'tools-deps-tree' },
       },
       {
         id: 'settings',
