@@ -13,6 +13,7 @@
   "trademark_disclaimer": "npm 是 npm, Inc. 的註冊商標。本網站與 npm, Inc. 無任何隸屬關係。",
   "footer": {
     "about": "關於",
+    "sponsors": "贊助者",
     "blog": "部落格",
     "docs": "文件",
     "source": "原始碼",
@@ -20,7 +21,12 @@
     "chat": "聊天",
     "builders_chat": "開發者聊天",
     "keyboard_shortcuts": "鍵盤快捷鍵",
-    "brand": "品牌"
+    "brand": "品牌",
+    "resources": "資源",
+    "features": "功能",
+    "tools": "工具",
+    "other": "其他",
+    "sponsored_by": "由 {list} 贊助"
   },
   "shortcuts": {
     "section": {
@@ -35,14 +41,18 @@
     "show_kbd_hints": "顯示鍵盤快速鍵提示",
     "settings": "開啟設定",
     "compare": "開啟比較",
+    "deps_stats": "開啟相依套件統計工具",
     "compare_from_package": "開啟比較（預填目前套件）",
+    "changelog": "開啟變更紀錄",
     "navigate_results": "瀏覽搜尋結果",
     "go_to_result": "前往搜尋結果",
     "open_code_view": "開啟程式碼檢視",
     "open_docs": "開啟文件",
     "disable_shortcuts": "你可以在 {settings} 中停用鍵盤快速鍵。",
     "open_main": "開啟主要資訊",
-    "open_diff": "開啟版本差異"
+    "open_diff": "開啟版本差異",
+    "open_timeline": "開啟時間軸",
+    "open_stats": "開啟統計資料"
   },
   "search": {
     "label": "搜尋 npm 套件",
@@ -94,6 +104,11 @@
     "current": "目前",
     "here": "你所在的位置",
     "connected": "已連線",
+    "keyboard_shortcuts": {
+      "navigate": "移動",
+      "select": "選取",
+      "close": "關閉"
+    },
     "state": {
       "on": "開",
       "off": "關"
@@ -149,7 +164,9 @@
       "code": "程式碼",
       "diff": "差異",
       "compare": "比較這個套件",
-      "download": "下載 tarball"
+      "download": "下載 tarball",
+      "changelog": "變更紀錄",
+      "stats": "統計資料"
     },
     "code": {
       "copy_file": "複製檔案內容"
@@ -173,6 +190,7 @@
       "theme_changed": "主題已設為 {theme}。",
       "accent_color_changed": "強調色已設為 {color}。",
       "background_theme_changed": "背景色調已設為 {theme}。",
+      "foreground_theme_changed": "前景色調已設為 {theme}。",
       "download_started": "正在下載 {package} tarball。",
       "copied_to_clipboard": "已複製到剪貼簿。",
       "npm_disconnected": "npm CLI 已中斷連線。",
@@ -188,12 +206,53 @@
     "popular_packages": "熱門套件",
     "settings": "設定",
     "compare": "比較",
+    "tools": "工具",
     "back": "返回",
     "menu": "選單",
     "mobile_menu": "導覽選單",
     "open_menu": "開啟選單",
     "links": "連結",
     "tap_to_search": "點擊以搜尋"
+  },
+  "tools": {
+    "title": "工具",
+    "tagline": "探索套件與專案相依關係的實用工具",
+    "meta_title": "工具 - npmx",
+    "meta_description": "瀏覽 npmx 提供的工具，探索套件與專案相依關係",
+    "deps_stats": {
+      "name": "相依套件統計",
+      "description": "上傳 package.json，查看每個相依套件的統計資料"
+    }
+  },
+  "deps_stats": {
+    "title": "相依套件統計",
+    "meta_title": "相依套件統計 - npmx",
+    "meta_description": "上傳 package.json，探索每個相依套件的統計資料",
+    "upload": {
+      "section": "Package.json",
+      "label": "上傳 package.json",
+      "hint": "將 package.json 拖放到這裡，或選擇檔案。檔案本身絕不會被上傳——只有相依套件名稱會傳送給 npm，相依套件名稱與版本範圍會傳送給 npmx，GitHub 儲存庫的擁有者與名稱則會傳送給 UNGH 以查詢統計資料",
+      "clear": "清除",
+      "invalid_package_json": "package.json 無效"
+    },
+    "dependencies": {
+      "title": "相依套件",
+      "count": "沒有相依套件 | 1 個相依套件 | {count} 個相依套件",
+      "filter_label": "篩選相依套件",
+      "filter_placeholder": "篩選相依套件…",
+      "empty": "這個 package.json 中找不到相依套件",
+      "no_matches": "沒有符合篩選條件的相依套件",
+      "non_registry": "不是 npm 註冊表中的套件"
+    },
+    "stats": {
+      "empty_title": "選取一個相依套件",
+      "empty_description": "從清單中選擇一個套件，查看下載量、大小、弱點、趨勢等資訊",
+      "non_registry_title": "本機或遠端相依套件",
+      "non_registry_description": "這個項目指向檔案、工作區、git 或 URL 相依套件，因此沒有註冊表統計資料",
+      "declared_range": "宣告版本",
+      "resolved_version": "最新版本",
+      "open_full_stats": "開啟完整統計資料"
+    }
   },
   "blog": {
     "title": "部落格",
@@ -221,6 +280,32 @@
       "more_replies": "還有 {count} 則回覆⋯⋯ | 還有 {count} 則回覆⋯⋯"
     }
   },
+  "noodles": {
+    "title": "noodles",
+    "meta_description": "我們在 npmx 展示過的每一款 noodle——季節限定標誌、彩蛋，以及它們背後的故事。",
+    "latest": "最新 noodles",
+    "what_is": "什麼是 noodles",
+    "what_is_body": "Noodles 是我們在首頁推出的 npmx 標誌趣味變化版，用來紀念版本發布、節日、活動與其他值得慶祝的時刻。可以把它想成 Google Doodles，只不過是為 npm 套件而作。",
+    "empty": "目前還沒有 noodles。",
+    "load_more": "再載入 {count} 款",
+    "dates": "上線日期",
+    "shipped_in": "隨附於",
+    "credits": "製作人員",
+    "learn_more": "了解更多",
+    "carousel_prev": "上一張圖片",
+    "carousel_next": "下一張圖片",
+    "carousel_dots": "變化版圖片導覽",
+    "carousel_jump": "前往第 {index} 張圖片",
+    "lens_label": "{title} — 圖片捲軸",
+    "lens_slide": "圖片 {index}",
+    "lens_slide_position": "第 {index} 張，共 {total} 張",
+    "back_to_archive": "返回所有 noodles",
+    "missing": {
+      "title": "這款 noodle 從未離開碗裡。",
+      "body": "我們的菜單上沒有「{slug}」這款 noodle。它可能還在擺盤，也可能從未被寫出來。無論如何——回到典藏頁吧。",
+      "empty_bowl": "空碗"
+    }
+  },
   "settings": {
     "title": "設定",
     "tagline": "自訂你的 npmx 體驗",
@@ -230,7 +315,9 @@
       "display": "顯示",
       "search": "搜尋套件庫",
       "language": "語言",
-      "keyboard_shortcuts": "鍵盤快速鍵"
+      "keyboard_shortcuts": "鍵盤快速鍵",
+      "data_correction": "資料修正",
+      "reset": "重設"
     },
     "data_source": {
       "label": "搜尋套件庫",
@@ -276,8 +363,22 @@
       "slate": "板岩灰",
       "black": "黑色"
     },
+    "foreground_themes": {
+      "label": "前景色調",
+      "contrast": "對比",
+      "standard": "標準",
+      "muted": "柔和"
+    },
     "keyboard_shortcuts_enabled": "啟用鍵盤快速鍵",
-    "keyboard_shortcuts_enabled_description": "若與其他瀏覽器或系統快捷鍵衝突，可停用鍵盤快速鍵"
+    "keyboard_shortcuts_enabled_description": "若與其他瀏覽器或系統快捷鍵衝突，可停用鍵盤快速鍵",
+    "enable_code_ligatures": "在程式碼中啟用連字",
+    "enable_changelog_autoscroll": "自動捲動到指定版本",
+    "enable_changelog_autoscroll_description": "在套件變更紀錄中自動捲動到指定版本或其附近",
+    "reset_settings": "重設所有設定",
+    "reset_settings_description": "將所有設定還原為預設值。您的語言設定會保留。",
+    "reset_settings_confirm": "要將所有設定重設為預設值嗎？",
+    "reset_data_correction": "重設資料修正",
+    "data_correction_description": "下載圖表資料修正設定（平滑化、異常修正與預測）可在套件下載圖表視窗或比較頁面中調整。"
   },
   "i18n": {
     "missing_keys": "{count} 項缺少翻譯",
@@ -309,6 +410,7 @@
     "warnings": "警告：",
     "go_back_home": "回到首頁",
     "per_week": "/ 週",
+    "per_week_short": "/週",
     "vanity_downloads_hint": "顯示下載量：未顯示套件 | 顯示下載量：顯示的套件 | 顯示下載量：顯示的 {count} 個套件總和",
     "sort": {
       "name": "名稱",
@@ -330,12 +432,17 @@
       "forgejo": "在 Forgejo 上檢視",
       "gitea": "在 Gitea 上檢視",
       "gitee": "在 Gitee 上檢視",
+      "pushin": "在 Pushin 上檢視",
       "radicle": "在 Radicle 上檢視",
+      "socket_dev": "在 socket.dev 上檢視",
       "sourcehut": "在 SourceHut 上檢視",
       "tangled": "在 Tangled 上檢視"
     },
     "collapse": "收合",
-    "expand": "展開"
+    "expand": "展開",
+    "copy_section_link": "複製 {name} 的連結",
+    "section_link_copied": "連結已複製",
+    "copyMdError": "載入 Markdown 失敗，請稍後再試"
   },
   "profile": {
     "display_name": "顯示名稱",
@@ -361,6 +468,7 @@
     "verified_provenance": "已驗證的來源",
     "navigation": "套件導覽",
     "copy_name": "複製套件名稱",
+    "copy_version": "複製套件版本",
     "deprecation": {
       "package": "此套件已被棄用。",
       "version": "此版本已被棄用。",
@@ -373,9 +481,20 @@
       "size": "安裝大小增加了 {percent}（多出 {size}）",
       "deps": "增加了 {count} 個相依套件"
     },
+    "size_decrease": {
+      "title_size": "套件大小自 v{version} 以來已縮小！",
+      "title_deps": "相依套件數量自 v{version} 以來已減少！",
+      "title_both": "套件大小與相依套件數量自 v{version} 以來都已減少！",
+      "size": "安裝大小減少了 {percent}（小了 {size}）",
+      "deps": "少了 {count} 個相依套件 | 少了 {count} 個相依套件"
+    },
     "replacement": {
       "title": "你可能不需要這個相依套件。",
+      "example": "範例：",
       "native": "此功能自 Node.js {nodeVersion} 起已內建，可直接使用 {replacement} 取代。",
+      "native_no_version": "這個套件可以用 {replacement} 取代。",
+      "simple": "這個套件已被標記為多餘，建議：{replacement}",
+      "documented": "這個套件已被標記為有更高效的替代方案。",
       "none": "此套件已被標記為不再需要，其功能很可能已由所有引擎原生提供。",
       "learn_more": "了解更多",
       "learn_more_above": "參閱上方說明",
@@ -392,8 +511,15 @@
       "inspect_dependency_tree": "檢視相依樹",
       "size_tooltip": {
         "unpacked": "未壓縮大小（此套件）：{size}",
-        "total": "總未壓縮大小（包含 {count} 個相依套件）：{size}"
-      }
+        "total": "總未壓縮大小（包含 {count} 個相依套件）：{size}",
+        "frozen": "{size}，即下一個版本發布前的未封裝總大小"
+      },
+      "main_information": "主要資訊",
+      "version_unavailable": "找不到 {package} 的「{version}」版本或標籤。",
+      "view_latest": "檢視最新統計資料",
+      "trends": "趨勢",
+      "version_distribution": "版本分布",
+      "daily_downloads_heatmap": "每日下載量熱圖"
     },
     "skills": {
       "title": "代理技能",
@@ -418,11 +544,21 @@
       "code": "程式碼",
       "docs": "文件",
       "fund": "贊助",
-      "compare": "比較"
+      "compare": "比較",
+      "timeline": "時間軸",
+      "stats": "統計資料",
+      "changelog": "變更紀錄"
     },
     "likes": {
       "like": "喜歡這個套件",
-      "unlike": "取消喜歡這個套件"
+      "unlike": "取消喜歡這個套件",
+      "top_rank_tooltip": "這是 npmx 上最受喜愛的 10 個套件之一！（第 {rank} 名）",
+      "top_rank_label": "#{rank}",
+      "top_rank_link_label": "檢視按讚排行榜。這個套件排名第 {rank}。"
+    },
+    "social_mentions": {
+      "link_label": "在 Bluesky 上被提及 {count} 次 | 在 Bluesky 上被提及 {count} 次 | 在 Bluesky 上被提及 {count} 次",
+      "tooltip": "檢視在 Bluesky 上的提及"
     },
     "docs": {
       "contents": "目錄",
@@ -438,10 +574,15 @@
     "get_started": {
       "title": "開始使用",
       "pm_label": "套件管理器",
+      "pm_trigger_label": "{pm}，套件管理器",
       "copy_command": "複製安裝指令",
       "copy_dev_command": "複製安裝指令 (Dev)",
+      "copy_types_command": "複製型別安裝指令",
       "dev_dependency_hint": "通常安裝為開發相依套件",
-      "view_types": "檢視 {package}"
+      "view_types": "檢視 {package}",
+      "types_label": "型別",
+      "collapse_commands": "收合其他指令",
+      "expand_commands": "顯示其他指令"
     },
     "create": {
       "title": "建立新專案",
@@ -450,7 +591,16 @@
     },
     "run": {
       "title": "執行",
-      "locally": "在本機執行"
+      "locally": "在本機執行",
+      "copy_command": "複製在本機執行的指令"
+    },
+    "command": {
+      "copied_install": "安裝指令已複製",
+      "copied_dev_install": "開發安裝指令已複製",
+      "copied_run": "執行指令已複製",
+      "copied_create": "建立指令已複製",
+      "copied_execute": "執行指令已複製",
+      "copied_skills": "Skills 指令已複製"
     },
     "readme": {
       "title": "README",
@@ -463,7 +613,8 @@
         "warning": "警告",
         "caution": "小心"
       },
-      "copy_as_markdown": "複製 README 為 Markdown 格式"
+      "copy_as_markdown": "複製 README 為 Markdown 格式",
+      "error_loading": "載入 README 詳細資料失敗"
     },
     "provenance_section": {
       "title": "來源",
@@ -478,6 +629,24 @@
     },
     "security_downgrade": {
       "title": "信任等級調降",
+      "to_none_provenance": {
+        "description": "這個版本發布時沒有 {provenance}。",
+        "provenance_link_text": "來源證明"
+      },
+      "to_none_trustedPublisher": {
+        "description": "這個版本發布時沒有使用 {trustedPublishing}。",
+        "trusted_publishing_link_text": "受信任發布"
+      },
+      "to_provenance_trustedPublisher": {
+        "description": "這個版本使用了 {provenance}，但沒有使用 {trustedPublishing}。",
+        "provenance_link_text": "來源證明",
+        "trusted_publishing_link_text": "受信任發布"
+      },
+      "to_trustedPublisher_without_provenance": {
+        "description": "這個版本使用了 {trustedPublishing}，但發布時沒有 {provenance}。",
+        "trusted_publishing_link_text": "受信任發布",
+        "provenance_link_text": "來源證明"
+      },
       "fallback_install_provenance": "安裝指令已固定在 {version}，這是最後一個具有來源證明 (provenance) 的版本。",
       "fallback_install_trustedPublisher": "安裝指令已固定在 {version}，這是最後一個具有信任發佈 (trusted publishing) 的版本。"
     },
@@ -489,6 +658,7 @@
       "weekly_downloads": "每週下載量",
       "keywords": "關鍵字",
       "license": "授權",
+      "version": "版本",
       "select": "選擇套件",
       "select_maximum": "最多 {count} 個套件可以選擇"
     },
@@ -506,6 +676,7 @@
       "deprecated_title": "{version}（已棄用）",
       "view_all": "檢視全部 {count} 個版本",
       "view_all_versions": "檢視全部版本",
+      "preview_releases": "預覽版本",
       "distribution_title": "語義化版本群組",
       "distribution_range_date_same_year": "從 {from} 至 {to}, {endYear}",
       "distribution_range_date_multiple_years": "從 {from}, {startYear} 至 {to}, {endYear}",
@@ -519,6 +690,7 @@
       "grouping_usage_about": "關於使用量分組",
       "grouping_usage_all": "全部",
       "grouping_usage_most_used": "最常使用版本",
+      "order_by_downloads": "依下載量排序",
       "recent_versions_only_tooltip": "僅顯示過去一年內發布的版本。",
       "show_low_usage_tooltip": "包含總下載量低於 1% 的版本群組。",
       "y_axis_label": "下載量",
@@ -527,6 +699,9 @@
       "filter_help": "語義化版本範圍篩選說明",
       "filter_tooltip": "使用 {link} 篩選版本。例如：^3.0.0 會顯示所有 3.x 版本。",
       "filter_tooltip_link": "語義化版本範圍",
+      "license_change_help": "授權變更詳細資料",
+      "license_change_warning": "授權自上一個版本以來已變更。",
+      "license_change_record": "這個套件的授權已從「{from}」變更為「{to}」。",
       "no_matches": "沒有符合此範圍的版本",
       "copy_alt": {
         "per_version_analysis": "{version} 版本下載了 {downloads} 次",
@@ -537,7 +712,46 @@
       "no_match_filter": "沒有版本符合 {filter}"
     },
     "timeline": {
-      "deprecated": "已棄用"
+      "load_newer": "載入較新的版本",
+      "load_more": "載入更多",
+      "load_error": "載入時間軸失敗，請稍後再試。",
+      "no_stable_versions": "沒有可顯示的穩定版本。關閉「僅穩定版」即可包含預覽版本。",
+      "dep_increase": "新增了 {count} 個相依套件 | 新增了 {count} 個相依套件",
+      "dep_decrease": "移除了 {count} 個相依套件 | 移除了 {count} 個相依套件",
+      "license_change": "授權已從 {from} 變更為 {to}",
+      "esm_added": "模組類型已變更為 ESM",
+      "esm_removed": "模組類型已從 ESM 變更為 CJS",
+      "types_added": "已新增 TypeScript 型別",
+      "types_removed": "已移除 TypeScript 型別",
+      "install_scripts_added": "已新增安裝指令碼",
+      "install_scripts_removed": "已移除安裝指令碼",
+      "trusted_publisher_added": "已啟用受信任發布",
+      "trusted_publisher_removed": "已移除受信任發布",
+      "provenance_added": "已啟用來源證明",
+      "provenance_removed": "已移除來源證明",
+      "deprecated": "已棄用",
+      "chart": {
+        "tab_aria_label": "指標選擇",
+        "dependency_size": "相依套件大小",
+        "other_dependencies": "其他",
+        "base_scale": "y 軸從零開始",
+        "zoom": "縮放",
+        "reset_minimap": "重設迷你地圖",
+        "ordered_versions": "僅穩定版",
+        "frozen_history": "凍結歷史紀錄",
+        "sort_label": "排序方式",
+        "sort_time": "發布時間",
+        "sort_semver": "Semver",
+        "copy_alt": {
+          "key_changes": "主要變更：{version_events}。",
+          "version_events": "版本 {version}：{events}",
+          "general_description": "折線圖顯示 {package} 套件的{metric}，從版本 {first} 到 {last}。版本 {first} 的{metric}為 {first_value}，版本 {last} 為 {last_value}（整體 {overall_progress_percentage}%）。{key_changes} {watermark}。",
+          "stackbar_segment_share": "{segment}：{value}（{percentage}）",
+          "stackbar_top_segments": "在 {version} 中，最大的區段為 {segments}。",
+          "stackbar_largest_increase": "增幅最大的是 {segment}，增加了 {delta}。",
+          "stackbar_largest_decrease": "減幅最大的是 {segment}，減少了 {delta}。"
+        }
+      }
     },
     "dependencies": {
       "title": "相依（{count} 個）",
@@ -549,7 +763,8 @@
       "outdated_minor": "落後 {count} 個次要版本（最新：{latest}）",
       "outdated_patch": "有可用的修補更新（最新：{latest}）",
       "has_replacement": "此相依套件有建議的替代方案",
-      "vulnerabilities_count": "{count} 個漏洞"
+      "vulnerabilities_count": "{count} 個漏洞",
+      "aliased_to": "別名為 {name}"
     },
     "peer_dependencies": {
       "title": "peer 相依（{count} 個）",
@@ -583,9 +798,11 @@
         "table_available": "下方提供此圖表的資料表格。",
         "table_caption": "圖表資料表格"
       },
+      "table_view": "表格檢視",
       "chart_view_toggle": "切換檢視模式",
       "chart_view_combined": "合併檢視",
       "chart_view_split": "分割檢視",
+      "date": "日期",
       "granularity": "週期",
       "granularity_daily": "每日",
       "granularity_weekly": "每週",
@@ -593,16 +810,20 @@
       "granularity_yearly": "每年",
       "start_date": "開始",
       "end_date": "結束",
+      "last_recorded_value": "* 上次記錄的值",
       "loading": "載入中…",
       "date_range": "{start} 到 {end}",
       "date_range_multiline": "{start}\n到 {end}",
       "download_file": "下載 {fileType}",
+      "copy_file": "複製 {fileType}",
       "toggle_annotator": "切換標註工具",
+      "toggle_fullscreen": "切換全螢幕",
       "toggle_stack_mode": "切換堆疊模式",
       "open_options": "開啟選項",
       "close_options": "關閉選項",
       "legend_estimation": "估計值",
       "no_data": "無可用資料",
+      "no_data_short": "沒有資料",
       "y_axis_label": "{granularity} {facet}",
       "facet": "指標",
       "title": "趨勢",
@@ -631,6 +852,7 @@
         "trend_undefined": "未定義（數據不足）",
         "button_label": "複製替代文字",
         "watermark": "底部附有「./npmx a fast, modern browser for the npm registry」浮水印",
+        "watermark_top": "頂部有浮水印，寫著「./npmx 一個快速、現代化的 npm 註冊表瀏覽工具」",
         "analysis": "{package_name} 的起始數值為 {start_value}，到 {end_value} 為止， 呈現 {trend} 趨勢，平均每個時間間隔的增減率為 {downloads_slope} 次下載",
         "estimation": "最終數值是根據當前週期的部分數據所做的預估值。",
         "estimations": "最終數值是根據當前週期的部分數據所做的預估值。",
@@ -639,6 +861,35 @@
         "general_description": "Y 軸代表下載次數。X 軸代表日期範圍，從 {start_date} 至 {end_date}，以 {granularity} 為時間單位。 {estimation_notice} {packages_analysis}. {watermark}.",
         "facet_bar_general_description": "水平長條圖: {packages} 的 {facet} 對比({description}). {facet_analysis} {watermark}.",
         "facet_bar_analysis": "{package_name} 值為 {value}."
+      },
+      "embedding": {
+        "chart": "嵌入此圖表",
+        "copy_url": "複製此 URL，將圖表嵌入您的網站",
+        "preview": "預覽",
+        "tip": "如果 URL 中未提供 startDate 和 endDate，圖表預設會顯示最近 12 個月。"
+      },
+      "sparkline_zoom_reset": {
+        "title": "重設縮放 · 按兩下圖表或按 Esc",
+        "aria_label": "重設縮放"
+      },
+      "downloads_heatmap": {
+        "title": "每日下載量：最近 52 週，從 {from} 到 {to}",
+        "legend": {
+          "anomalies": "下載量缺失或異常的日期",
+          "max": "最高：{date} 有 {value} 次下載",
+          "min": "最低：{date} 有 {value} 次下載"
+        },
+        "nav_hint": "使用 ← → ↑ ↓",
+        "copy_alt": {
+          "introduction": "{package_name} 套件的每日下載量熱圖。{date_range}。",
+          "no_data": "此期間沒有可靠的下載資料。",
+          "summary": "{days} 天內共記錄了 {total} 次下載，平均每天 {average} 次。",
+          "peak": "單日活動量最高的是 {date}，有 {downloads} 次下載。",
+          "busiest_weekday": "一週中最忙碌的是{weekday}，平均有 {average} 次下載。",
+          "weekday_comparison": "平均而言，平日每天記錄 {weekdays} 次下載，週末則為 {weekends} 次。",
+          "weekly_trend": "在有可靠資料的第一個與最後一個完整週之間，每週下載量變化了 {change}，從 {first} 到 {last}。",
+          "excluded_days": "由於資料缺失、異常或尚未提供，有 {count} 個日曆日未納入這些統計。"
+        }
       }
     },
     "downloads": {
@@ -683,7 +934,8 @@
         "critical": "嚴重",
         "high": "高",
         "moderate": "中等",
-        "low": "低"
+        "low": "低",
+        "unknown": "未知"
       },
       "fixed_in_title": "已於 {version} 版本修復"
     },
@@ -740,6 +992,16 @@
     "download": {
       "button": "下載",
       "tarball": "下載 Tarball（.tar.gz）"
+    }
+  },
+  "leaderboard": {
+    "likes": {
+      "title": "按讚排行榜",
+      "description": "目前 npmx 上最受喜愛的 10 個套件。",
+      "rank": "排名",
+      "likes": "按讚數",
+      "unavailable_title": "目前還沒有按讚排行榜",
+      "unavailable_description": "我們目前沒有可顯示的按讚排行榜。"
     }
   },
   "connector": {
@@ -948,12 +1210,22 @@
     },
     "file_path": "檔案路徑",
     "binary_file": "二進位檔案",
-    "binary_rendering_warning": "檔案類型 \"{contentType}\" 不支援預覽。"
+    "binary_rendering_warning": "檔案類型 \"{contentType}\" 不支援預覽。",
+    "possibly_unnecessary": "在已發布的套件中可能沒有必要"
   },
   "badges": {
     "provenance": {
       "verified": "已驗證",
       "verified_title": "已驗證來源"
+    },
+    "staged_publish": {
+      "label": "分階段發布",
+      "title": "透過分階段發布並經 2FA 核准後發布"
+    },
+    "trusted_publishing": {
+      "label": "受信任發布",
+      "title": "使用受信任發布方式發布",
+      "title_via": "透過 {provider} 使用受信任發布方式發布"
     },
     "jsr": {
       "title": "也適用於 JSR"
@@ -1094,13 +1366,18 @@
       }
     },
     "sponsors": {
-      "title": "贊助者"
+      "title": "贊助者",
+      "gold": "金級贊助者",
+      "silver": "銀級贊助者"
     },
     "oss_partners": {
       "title": "開源軟體夥伴"
     },
     "team": {
       "title": "團隊",
+      "core": "核心團隊",
+      "maintainers": "維護者",
+      "role_core": "核心成員",
       "role_steward": "管理者",
       "role_maintainer": "維護者",
       "sponsor": "贊助",
@@ -1134,6 +1411,64 @@
         "title": "保持更新",
         "description": "掌握 npmx 的最新動態。",
         "cta": "在 Bluesky 上關注"
+      }
+    }
+  },
+  "sponsors_page": {
+    "title": "贊助者",
+    "heading": "贊助者",
+    "meta_description": "支持 npmx，協助我們加速生態系統在安全性、信任、最佳化與研究方面的工作。",
+    "intro": "支持 npmx，協助我們擴展為開發者與維護者所做的生態系統工作。",
+    "what_we_do": {
+      "title": "我們做什麼",
+      "description": "我們正在建立一個生態系統，以快速、方便且高品質的方式，解決日常開發所用工具在安全性、信任、最佳化與研究方面的問題。這個專案由開發者為開發者打造。身為廣泛使用之函式庫的作者，我們了解團隊的需求，也積極研究維護者與專案最需要什麼。"
+    },
+    "what_support_means": {
+      "title": "支持的意義",
+      "description": "我們的計畫與人脈不斷成長，分享所打造的成果並向他人學習的意願也隨之增強。您的支持有助於資助這個專案、外部演講、研討會與更廣泛的生態系統，最重要的是，讓我們能持續壯大社群。"
+    },
+    "cta": "查看贊助等級",
+    "community_growth_footnote": "* 根據 {link} 2026 年第一季的研究。",
+    "what_this_means_for_you": {
+      "title": "這對您有什麼意義",
+      "description": "npmx 不僅改善開發者體驗、填補日常關鍵缺口。在最初的六個月裡，我們已經成為數千個團隊與大量開發者的預設來源。您不僅能為團隊獲得更穩定的工具，還能在不斷成長的頂尖工程師受眾面前提升曝光度。",
+      "cards": {
+        "people": {
+          "contributors": "貢獻者",
+          "community_members": "社群成員"
+        },
+        "visitors": {
+          "description": "每月不重複訪客"
+        },
+        "stars": {
+          "title": "星星"
+        },
+        "community": {
+          "title": "快速成長",
+          "description": "我們是生態系統中成長最快的社群之一"
+        },
+        "adoption": {
+          "title": "採用情況",
+          "description": "研討會、演講與文章中的圖表都仰賴我們的資料"
+        },
+        "default_source": {
+          "title": "預設來源",
+          "description": "pnpm 已將 npmx 設為預設來源，許多套件也已設定連結到 npmx"
+        }
+      }
+    },
+    "tiers": {
+      "title": "贊助等級",
+      "per_month": "/月",
+      "custom": "自訂",
+      "silver": {
+        "name": "銀級"
+      },
+      "gold": {
+        "name": "金級"
+      },
+      "platinum": {
+        "name": "白金級"
       }
     }
   },
@@ -1214,7 +1549,8 @@
       "search_add": "新增另一個套件…",
       "remove_package": "移除 {package}",
       "packages_selected": "已選擇 {count}/{max} 個套件。",
-      "add_hint": "至少新增 2 個套件以進行比較。"
+      "add_hint": "至少新增 2 個套件以進行比較。",
+      "version_hint": "使用 {syntax} 比較特定版本。例如，輸入 {first} 並按 Enter，然後加入 {second}。"
     },
     "scatter_chart": {
       "title": "比較 {x} 與 {y}",
@@ -1305,6 +1641,22 @@
         "vulnerabilities": {
           "label": "漏洞",
           "description": "已知安全漏洞"
+        },
+        "createdAt": {
+          "label": "建立時間",
+          "description": "套件的建立時間"
+        },
+        "stars": {
+          "label": "星星",
+          "description": "儲存庫的星星數量"
+        },
+        "forks": {
+          "label": "Fork",
+          "description": "儲存庫的 fork 數量"
+        },
+        "issues": {
+          "label": "Issues",
+          "description": "儲存庫的 issue 數量"
         }
       },
       "values": {
@@ -1365,6 +1717,9 @@
     "change_ratio": "變更比例",
     "char_edits": "字元編輯數",
     "diff_distance": "差異距離",
+    "diff_truncated": "為了效能，差異內容已截斷。僅顯示前幾行變更。",
+    "large_diff_mode": "大型檔案差異已顯示，為了效能已停用行內編輯合併。",
+    "large_diff_options_disabled": "大型檔案模式為了效能會停用行內編輯合併。",
     "loading_diff": "載入差異中…",
     "loading_diff_error": "載入差異失敗",
     "merge_modified_lines": "合併修改過的行",
@@ -1570,7 +1925,8 @@
   "logo_menu": {
     "copy_svg": "複製 SVG 格式的標誌",
     "copied": "已複製！",
-    "browse_brand": "瀏覽品牌素材包"
+    "browse_brand": "瀏覽品牌素材包",
+    "open_new_tab": "在新分頁開啟 npmx"
   },
   "brand": {
     "title": "品牌",
@@ -1617,5 +1973,23 @@
       "discord_link_text": "chat.npmx.dev"
     }
   },
-  "alt_logo_kawaii": "一個可愛、圓潤且色彩繽紛的 npmx 標誌版本。"
+  "alt_logo_kawaii": "一個可愛、圓潤且色彩繽紛的 npmx 標誌版本。",
+  "changelog": {
+    "page_title": "變更紀錄 - {name} - npmx",
+    "meta_description": "{name} 的變更紀錄",
+    "pre_release": "預覽版本",
+    "draft": "草稿",
+    "no_logs": "抱歉，這個套件沒有發布變更紀錄，或其變更紀錄格式不受支援。",
+    "error": {
+      "p1": "抱歉，無法載入 {package} 的變更紀錄",
+      "p2": "請稍後再試，或 {viewon}"
+    },
+    "version_unavailable": "要求的版本無法取得。",
+    "copy_as_markdown": "將變更紀錄複製為 Markdown",
+    "ungh": {
+      "rate_limit": "抱歉，已達到 GitHub 的速率限制，請稍後再試",
+      "hint": "您可以安裝 UNGH GitHub 應用程式，協助提高速率限制配額",
+      "install": "安裝 UNGH GitHub 應用程式"
+    }
+  }
 }
