@@ -1,3 +1,4 @@
+import type { TrustedPublisher } from './types.ts'
 import { execFile } from 'node:child_process'
 import crypto from 'node:crypto'
 import { mkdtempDisposable, writeFile } from 'node:fs/promises'
@@ -8,7 +9,17 @@ import { promisify } from 'node:util'
 import * as v from 'valibot'
 import { logCommand, logSuccess, logError, logDebug } from './logger.ts'
 import { resolveNpmProcessCommand } from './npm-process.ts'
-import { PackageNameSchema, UsernameSchema, OrgNameSchema, ScopeTeamSchema } from './schemas.ts'
+import {
+  PackageNameSchema,
+  UsernameSchema,
+  OrgNameSchema,
+  ScopeTeamSchema,
+  TrustGithubParamsSchema,
+  TrustGitlabParamsSchema,
+  TrustCircleciParamsSchema,
+  TrustRevokeParamsSchema,
+  parseContextIds,
+} from './schemas.ts'
 
 const execFileAsync = promisify(execFile)
 export const NPM_REGISTRY_URL = 'https://registry.npmjs.org/'
@@ -556,6 +567,373 @@ export async function accessListCollaborators(pkg: string): Promise<NpmExecResul
 export async function listUserPackages(user: string): Promise<NpmExecResult> {
   validateUsername(user)
   return execNpm(['access', 'list', 'packages', `@${user}`, '--json'], { silent: true })
+}
+
+export interface TrustGithubOptions {
+  repository: string
+  file: string
+  environment?: string
+  allowPublish: boolean
+  allowStagePublish: boolean
+}
+
+export interface TrustGitlabOptions {
+  project: string
+  file: string
+  environment?: string
+  allowPublish: boolean
+  allowStagePublish: boolean
+}
+
+export interface TrustCircleciOptions {
+  orgId: string
+  projectId: string
+  pipelineDefinitionId: string
+  vcsOrigin: string
+  contextIds?: string
+  allowPublish: boolean
+  allowStagePublish: boolean
+}
+
+function parseTrustParams<TSchema extends v.GenericSchema>(
+  schema: TSchema,
+  input: unknown,
+  label: string,
+): v.InferOutput<TSchema> {
+  const result = v.safeParse(schema, input)
+  if (!result.success) {
+    const message = result.issues[0]?.message ?? 'Invalid params'
+    throw new Error(`Invalid ${label} trust params: ${message}`)
+  }
+  return result.output
+}
+
+function trustPermissionArgs(params: {
+  allowPublish: string
+  allowStagePublish: string
+}): string[] {
+  return [
+    ...(params.allowPublish === 'true' ? ['--allow-publish'] : []),
+    ...(params.allowStagePublish === 'true' ? ['--allow-stage-publish'] : []),
+  ]
+}
+
+export async function trustGithub(
+  pkg: string,
+  options: TrustGithubOptions,
+  execOptions?: ExecNpmOptions,
+): Promise<NpmExecResult> {
+  const params = parseTrustParams(
+    TrustGithubParamsSchema,
+    {
+      pkg,
+      repository: options.repository,
+      file: options.file,
+      ...(options.environment !== undefined ? { environment: options.environment } : {}),
+      allowPublish: String(options.allowPublish),
+      allowStagePublish: String(options.allowStagePublish),
+    },
+    'GitHub',
+  )
+
+  const args = [
+    'trust',
+    'github',
+    params.pkg,
+    '--file',
+    params.file,
+    '--repo',
+    params.repository,
+    ...(params.environment !== undefined ? ['--env', params.environment] : []),
+    ...trustPermissionArgs(params),
+    '--yes',
+  ]
+  return execNpm(args, execOptions)
+}
+
+export async function trustGitlab(
+  pkg: string,
+  options: TrustGitlabOptions,
+  execOptions?: ExecNpmOptions,
+): Promise<NpmExecResult> {
+  const params = parseTrustParams(
+    TrustGitlabParamsSchema,
+    {
+      pkg,
+      project: options.project,
+      file: options.file,
+      ...(options.environment !== undefined ? { environment: options.environment } : {}),
+      allowPublish: String(options.allowPublish),
+      allowStagePublish: String(options.allowStagePublish),
+    },
+    'GitLab',
+  )
+
+  const args = [
+    'trust',
+    'gitlab',
+    params.pkg,
+    '--file',
+    params.file,
+    '--project',
+    params.project,
+    ...(params.environment !== undefined ? ['--env', params.environment] : []),
+    ...trustPermissionArgs(params),
+    '--yes',
+  ]
+  return execNpm(args, execOptions)
+}
+
+export async function trustCircleci(
+  pkg: string,
+  options: TrustCircleciOptions,
+  execOptions?: ExecNpmOptions,
+): Promise<NpmExecResult> {
+  const params = parseTrustParams(
+    TrustCircleciParamsSchema,
+    {
+      pkg,
+      orgId: options.orgId,
+      projectId: options.projectId,
+      pipelineDefinitionId: options.pipelineDefinitionId,
+      vcsOrigin: options.vcsOrigin,
+      contextIds: options.contextIds,
+      allowPublish: String(options.allowPublish),
+      allowStagePublish: String(options.allowStagePublish),
+    },
+    'CircleCI',
+  )
+
+  const args = [
+    'trust',
+    'circleci',
+    params.pkg,
+    '--org-id',
+    params.orgId,
+    '--project-id',
+    params.projectId,
+    '--pipeline-definition-id',
+    params.pipelineDefinitionId,
+    '--vcs-origin',
+    params.vcsOrigin,
+    ...(params.contextIds
+      ? parseContextIds(params.contextIds).flatMap(id => ['--context-id', id])
+      : []),
+    ...trustPermissionArgs(params),
+    '--yes',
+  ]
+  return execNpm(args, execOptions)
+}
+
+export interface TrustListOptions extends ExecNpmOptions {
+  json?: boolean
+}
+
+export async function trustList(
+  pkg: string,
+  options: TrustListOptions = {},
+): Promise<NpmExecResult> {
+  validatePackageName(pkg)
+  const { json = true, ...execOptions } = options
+  return execNpm(['trust', 'list', pkg, ...(json ? ['--json'] : [])], {
+    ...execOptions,
+    silent: execOptions.silent ?? true,
+  })
+}
+
+export async function trustRevoke(
+  pkg: string,
+  id: string,
+  options?: ExecNpmOptions,
+): Promise<NpmExecResult> {
+  const params = parseTrustParams(TrustRevokeParamsSchema, { pkg, id }, 'revoke')
+  return execNpm(['trust', 'revoke', params.pkg, '--id', params.id], options)
+}
+
+const NonEmptyStringSchema = v.pipe(v.string(), v.nonEmpty())
+
+const TrustedPublisherBaseSchema = v.object({
+  id: v.optional(v.string(), ''),
+  type: v.optional(v.string(), 'unknown'),
+  permissions: v.optional(v.array(v.string()), []),
+})
+
+const TrustGithubFieldsSchema = v.object({
+  repository: NonEmptyStringSchema,
+  file: NonEmptyStringSchema,
+  environment: v.optional(v.string()),
+})
+
+const TrustGitlabFieldsSchema = v.object({
+  project: NonEmptyStringSchema,
+  file: NonEmptyStringSchema,
+  environment: v.optional(v.string()),
+})
+
+const TrustCircleciFieldsSchema = v.object({
+  orgId: NonEmptyStringSchema,
+  projectId: NonEmptyStringSchema,
+  pipelineDefinitionId: NonEmptyStringSchema,
+  vcsOrigin: NonEmptyStringSchema,
+  contextIds: v.optional(v.array(v.string())),
+})
+
+function normalizeTrustedPublisher(raw: unknown): TrustedPublisher | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+
+  const base = v.safeParse(TrustedPublisherBaseSchema, raw)
+  if (!base.success) return null
+  const { id, type, permissions } = base.output
+
+  if (type === 'github') {
+    const fields = v.safeParse(TrustGithubFieldsSchema, raw)
+    if (fields.success) {
+      const { repository, file, environment } = fields.output
+      return {
+        id,
+        permissions,
+        type,
+        repository,
+        file,
+        ...(environment ? { environment } : {}),
+      }
+    }
+  } else if (type === 'gitlab') {
+    const fields = v.safeParse(TrustGitlabFieldsSchema, raw)
+    if (fields.success) {
+      const { project, file, environment } = fields.output
+      return {
+        id,
+        permissions,
+        type,
+        project,
+        file,
+        ...(environment ? { environment } : {}),
+      }
+    }
+  } else if (type === 'circleci') {
+    const fields = v.safeParse(TrustCircleciFieldsSchema, raw)
+    if (fields.success) {
+      const { orgId, projectId, pipelineDefinitionId, vcsOrigin, contextIds } = fields.output
+      return {
+        id,
+        permissions,
+        type,
+        orgId,
+        projectId,
+        pipelineDefinitionId,
+        vcsOrigin,
+        ...(contextIds?.length ? { contextIds } : {}),
+      }
+    }
+  }
+
+  return { id, permissions, type: 'unknown', rawType: type }
+}
+
+function parseJsonStream(text: string): unknown[] {
+  const values: unknown[] = []
+  let index = 0
+  while (index < text.length) {
+    while (index < text.length && /\s/.test(text.charAt(index))) index++
+    if (index >= text.length) break
+    const first = text.charAt(index)
+    if (first !== '{' && first !== '[') {
+      throw new Error('Invalid JSON in npm trust output')
+    }
+    let depth = 0
+    let inString = false
+    let escaped = false
+    let end = -1
+    for (let i = index; i < text.length; i++) {
+      const char = text.charAt(i)
+      if (inString) {
+        if (escaped) escaped = false
+        else if (char === '\\') escaped = true
+        else if (char === '"') inString = false
+        continue
+      }
+      if (char === '"') {
+        inString = true
+        continue
+      }
+      if (char === '{' || char === '[') depth++
+      else if (char === '}' || char === ']') {
+        depth--
+        if (depth === 0) {
+          end = i + 1
+          break
+        }
+        if (depth < 0) throw new Error('Invalid JSON in npm trust output')
+      }
+    }
+    if (end === -1) throw new Error('Unterminated JSON in npm trust output')
+    values.push(JSON.parse(text.slice(index, end)))
+    index = end
+  }
+  return values
+}
+
+const TEXT_PERMISSION_MAP: Record<string, string> = {
+  'publish': 'createPackage',
+  'stage publish': 'createStagedPackage',
+}
+
+export function parseTrustedPublishersText(stdout: string): TrustedPublisher[] {
+  const publishers: TrustedPublisher[] = []
+  let current: Record<string, unknown> | null = null
+  const flush = () => {
+    if (!current) return
+    const publisher = normalizeTrustedPublisher(current)
+    if (publisher) publishers.push(publisher)
+    current = null
+  }
+
+  for (const rawLine of stdout.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line) {
+      flush()
+      continue
+    }
+    const colon = line.indexOf(':')
+    if (colon === -1) continue
+    const key = line.slice(0, colon).trim()
+    const value = line.slice(colon + 1).trim()
+    if (!/^[A-Z][A-Z0-9]*$/i.test(key)) continue
+    if (key === 'type') {
+      flush()
+      current = { type: value }
+      continue
+    }
+    if (!current) continue
+    if (key === 'contextIds') {
+      current[key] = value
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean)
+      continue
+    }
+    if (key === 'permissions') {
+      current[key] = value.split(',').map(permission => {
+        const label = permission.trim()
+        return TEXT_PERMISSION_MAP[label] ?? label
+      })
+      continue
+    }
+    current[key] = value
+  }
+  flush()
+  return publishers
+}
+
+export function parseTrustedPublishers(stdout: string): TrustedPublisher[] {
+  const trimmed = stdout.trim()
+  if (!trimmed) return []
+  const values = parseJsonStream(trimmed)
+  const rawList = values.flatMap(value => (Array.isArray(value) ? value : [value]))
+  return rawList
+    .map(normalizeTrustedPublisher)
+    .filter((publisher): publisher is TrustedPublisher => publisher !== null)
 }
 
 /**

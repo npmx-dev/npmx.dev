@@ -2,6 +2,7 @@ import type { AxeResults, RunOptions } from 'axe-core'
 import { mountSuspended, registerEndpoint, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vite-plus/test'
+import { computed, ref } from 'vue'
 import 'axe-core'
 import { createLikesLeaderboardEntry } from '~~/test/fixtures/likes-leaderboard'
 import { DEFAULT_FILTERS, type ColumnConfig, type FilterChip } from '#shared/types/preferences'
@@ -13,6 +14,32 @@ declare const axe: {
 }
 
 mockNuxtImport('useCharts', original => vi.fn(original))
+
+const a11yConnectorConnected = ref(false)
+const a11yTrustedPublisher = {
+  id: 'trust-1',
+  type: 'github' as const,
+  repository: 'nuxt/nuxt',
+  file: 'release.yml',
+  environment: 'npm',
+  permissions: ['createPackage', 'createStagedPackage'],
+}
+
+mockNuxtImport('useConnector', original => {
+  return () => {
+    const connector = original()
+    return {
+      ...connector,
+      isConnected: computed(() => a11yConnectorConnected.value || connector.isConnected.value),
+      addOperation: vi.fn().mockResolvedValue({ id: 'op-1' }),
+      listPackageTrustedPublishers: vi.fn().mockResolvedValue({
+        publishers: [a11yTrustedPublisher],
+        authRequired: false,
+        error: null,
+      }),
+    }
+  }
+})
 
 // Track mounted containers for cleanup
 const mountedContainers: HTMLElement[] = []
@@ -262,6 +289,7 @@ import {
   DepsStatsPackageJsonUpload,
   FilterChips,
   FilterPanel,
+  FormBase,
   HeaderAccountMenu,
   HeaderConnectorModal,
   HeaderSearchBox,
@@ -292,6 +320,7 @@ import {
   PackageInstallAdditionalCommands,
   PackageSecurityDowngradeAlert,
   PackageTrendsDataTable,
+  PackageTrustedPublishing,
   PackageManagerSelect,
   PackageMetricsBadges,
   PackagePlaygrounds,
@@ -2554,6 +2583,42 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('PackageTrustedPublishing', () => {
+    it('should have no accessibility violations', async () => {
+      a11yConnectorConnected.value = true
+      try {
+        const component = await mountSuspended(PackageTrustedPublishing, {
+          props: { packageName: '@nuxt/kit' },
+        })
+        await vi.waitFor(() => {
+          expect(component.text()).toContain('nuxt/nuxt')
+        })
+        expect(component.find('section').exists()).toBe(true)
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        a11yConnectorConnected.value = false
+      }
+    })
+
+    it('should have no accessibility violations for unscoped package', async () => {
+      a11yConnectorConnected.value = true
+      try {
+        const component = await mountSuspended(PackageTrustedPublishing, {
+          props: { packageName: 'vue' },
+        })
+        await vi.waitFor(() => {
+          expect(component.text()).toContain('nuxt/nuxt')
+        })
+        expect(component.find('section').exists()).toBe(true)
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        a11yConnectorConnected.value = false
+      }
+    })
+  })
+
   describe('OrgMembersPanel', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(OrgMembersPanel, {
@@ -4231,6 +4296,16 @@ describe('component accessibility audits', () => {
   describe('HeaderSearchBox', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(HeaderSearchBox)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('FormBase', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(FormBase, {
+        props: { id: 'a11y-form-field', label: 'Repository' },
+      })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
