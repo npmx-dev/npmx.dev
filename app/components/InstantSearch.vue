@@ -3,6 +3,21 @@ import { useSettings } from '~/composables/useSettings'
 
 const { settings } = useSettings()
 
+const onButtonRef = useTemplateRef<HTMLButtonElement>('onButtonRef')
+const offButtonRef = useTemplateRef<HTMLButtonElement>('offButtonRef')
+const announcement = shallowRef('')
+
+async function setInstantSearch(enabled: boolean) {
+  settings.value.instantSearch = enabled
+  announcement.value = $t('search.instant_search_advisory', {
+    label: $t('search.instant_search'),
+    state: enabled ? $t('search.instant_search_on') : $t('search.instant_search_off'),
+    action: enabled ? $t('search.instant_search_turn_off') : $t('search.instant_search_turn_on'),
+  })
+  await nextTick()
+  ;(enabled ? onButtonRef.value : offButtonRef.value)?.focus()
+}
+
 onPrehydrate(el => {
   const settingsSaved = JSON.parse(localStorage.getItem('npmx-settings') || '{}')
   const enabled = settingsSaved.instantSearch
@@ -30,9 +45,10 @@ onPrehydrate(el => {
         </template>
         <template #action>
           <button
+            ref="onButtonRef"
             type="button"
             class="underline cursor-pointer"
-            @click="settings.instantSearch = false"
+            @click="setInstantSearch(false)"
           >
             {{ $t('search.instant_search_turn_off') }}
           </button>
@@ -49,14 +65,18 @@ onPrehydrate(el => {
         </template>
         <template #action>
           <button
+            ref="offButtonRef"
             type="button"
             class="underline cursor-pointer"
-            @click="settings.instantSearch = true"
+            @click="setInstantSearch(true)"
           >
             {{ $t('search.instant_search_turn_on') }}
           </button>
         </template>
       </i18n-t>
+    </span>
+    <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      {{ announcement }}
     </span>
   </p>
 </template>
