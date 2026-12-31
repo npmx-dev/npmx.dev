@@ -79,9 +79,10 @@ function getStatusBarClass(status?: FacetValue['status']): string {
   }
 }
 
-// Check if a specific cell is loading
+// Check if a specific cell is loading. A facet-wide loading flag only applies
+// to cells that have no value yet, so loaded columns keep showing their data
 function isCellLoading(index: number): boolean {
-  return props.facetLoading || (props.columnLoading?.[index] ?? false)
+  return (props.facetLoading && !props.values[index]) || (props.columnLoading?.[index] ?? false)
 }
 </script>
 
