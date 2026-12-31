@@ -12,6 +12,7 @@ export interface PackageAnalysisResponse {
     npm?: string
   }
   createPackage?: CreatePackageInfo
+  originalPackageName?: string
 }
 
 /**
@@ -21,10 +22,21 @@ export function usePackageAnalysis(
   packageName: MaybeRefOrGetter<string>,
   version?: MaybeRefOrGetter<string | null | undefined>,
 ) {
-  return useLazyFetch<PackageAnalysisResponse>(() => {
-    const name = toValue(packageName)
-    const ver = toValue(version)
-    const base = `/api/registry/analysis/${name}`
-    return ver ? `${base}/v/${ver}` : base
-  })
+  const pageCacheControl = import.meta.server ? useResponseHeader('cache-control') : undefined
+  return useLazyFetch<PackageAnalysisResponse>(
+    () => {
+      const name = toValue(packageName)
+      const ver = toValue(version)
+      const base = `/api/registry/analysis/${name}`
+      return ver ? `${base}/v/${ver}` : base
+    },
+    {
+      onResponse({ response }) {
+        // Versioned pages embed this result and can themselves be cached for a day.
+        if (pageCacheControl && response.headers.get('cache-control') === 'no-store') {
+          pageCacheControl.value = 'no-store'
+        }
+      },
+    },
+  )
 }

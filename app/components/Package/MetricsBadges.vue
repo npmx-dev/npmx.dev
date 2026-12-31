@@ -49,25 +49,25 @@ const typesTooltip = computed(() => {
   }
 })
 
-const typesHref = computed(() => {
-  if (!analysis.value) return null
-  if (analysis.value.types?.kind === '@types') {
-    return `/package/${analysis.value.types.packageName}`
-  }
-  return null
-})
+const typesPackageName = computed(() =>
+  analysis.value?.types?.kind === '@types' ? analysis.value.types.packageName : undefined,
+)
+
+const originalPackageName = computed(() =>
+  analysis.value?.package === props.packageName ? analysis.value.originalPackageName : undefined,
+)
 </script>
 
 <template>
-  <ul class="flex items-center gap-1.5 list-none m-0 p-0">
+  <ul class="flex flex-wrap items-center gap-1.5 list-none m-0 p-0">
     <!-- TypeScript types badge -->
     <li v-if="!props.isBinary" class="contents">
       <TooltipApp :text="typesTooltip" strategy="fixed">
         <LinkBase
-          v-if="typesHref"
+          v-if="typesPackageName"
           variant="button-secondary"
           size="sm"
-          :to="typesHref"
+          :to="packageRoute(typesPackageName)"
           classicon="i-lucide:check"
         >
           {{ $t('package.metrics.types_label') }}
@@ -83,6 +83,20 @@ const typesHref = computed(() => {
           {{ $t('package.metrics.types_label') }}
         </TagStatic>
       </TooltipApp>
+    </li>
+
+    <li v-if="originalPackageName" class="contents">
+      <LinkBase
+        variant="button-secondary"
+        size="sm"
+        :to="packageRoute(originalPackageName)"
+        classicon="i-lucide:package"
+        class="max-w-full"
+      >
+        <span class="truncate">
+          {{ $t('package.get_started.view_types', { package: originalPackageName }) }}
+        </span>
+      </LinkBase>
     </li>
 
     <template v-if="isWasm && !isLoading">

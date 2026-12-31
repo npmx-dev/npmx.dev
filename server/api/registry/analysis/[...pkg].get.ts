@@ -6,7 +6,7 @@ import type {
 import { getLatestVersionBatch } from 'fast-npm-meta'
 import { defineCachedHandler } from 'nitro/cache'
 import { getRouterParam } from 'nitro/h3'
-import { $fetch } from 'ofetch'
+import { $fetch, FetchError } from 'ofetch'
 import * as v from 'valibot'
 import { fetchPackageWithTypesAndFiles } from '#server/utils/file-tree'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
@@ -21,7 +21,11 @@ import {
 } from '#shared/utils/dev-dependency'
 import { parseRepositoryInfo } from '#shared/utils/git-providers'
 import { encodePackageName } from '#shared/utils/npm'
-import { analyzePackage, getCreatePackageName } from '#shared/utils/package-analysis'
+import {
+  analyzePackage,
+  getCreatePackageName,
+  getPackageNameFromTypes,
+} from '#shared/utils/package-analysis'
 
 export default defineCachedHandler(
   async event => {
@@ -37,7 +41,10 @@ export default defineCachedHandler(
         version: rawVersion,
       })
       const { pkg, typesPackage, files } = await fetchPackageWithTypesAndFiles(packageName, version)
-      const createPackage = await findAssociatedCreatePackage(packageName, pkg)
+      const { createPackage, originalPackageName, verificationFailed } =
+        await findAssociatedPackages(packageName, pkg)
+      // Nitro and the CDN must both retry a failed verification on the next request.
+      if (verificationFailed) event.res.headers.set('Cache-Control', 'no-store')
       const analysis = analyzePackage(pkg, {
         typesPackage,
         createPackage,
@@ -49,6 +56,7 @@ export default defineCachedHandler(
         package: packageName,
         version: pkg.version ?? version ?? 'latest',
         devDependencySuggestion,
+        originalPackageName,
         ...analysis,
       } satisfies PackageAnalysisResponse
     } catch (error: unknown) {
@@ -85,20 +93,58 @@ function getCreatePackageNameCandidates(packageName: string): string[] {
   return [baseName, `${baseName}-app`]
 }
 
-/**
- * Find an associated create-* package by trying multiple naming patterns using batch API.
- * Returns the first associated package found (preferring create-{name} over create-{name}-app).
- */
-async function findAssociatedCreatePackage(
+// DefinitelyTyped omits nonNpm: 'conflict' from published manifests (e.g. @types/node).
+// Check the source before linking to an unrelated npm package with the same name.
+async function isNpmTypesPackage(packageName: string): Promise<boolean | undefined> {
+  const directory = packageName.slice('@types/'.length)
+  try {
+    const manifest = await $fetch<ExtendedPackageJson>(
+      `https://raw.githubusercontent.com/DefinitelyTyped/DefinitelyTyped/HEAD/types/${encodeURIComponent(directory)}/package.json`,
+      { responseType: 'json', timeout: 2000, retry: 0 },
+    )
+    if (manifest?.name !== packageName) return undefined
+    return !manifest.nonNpm
+  } catch (error) {
+    if (error instanceof FetchError && error.statusCode === 404) return false
+    return undefined
+  }
+}
+
+interface AssociatedPackages {
+  createPackage?: CreatePackageInfo
+  originalPackageName?: string
+  verificationFailed?: boolean
+}
+
+async function findAssociatedPackages(
   packageName: string,
   basePkg: ExtendedPackageJson,
-): Promise<CreatePackageInfo | undefined> {
+): Promise<AssociatedPackages> {
   const candidates = getCreatePackageNameCandidates(packageName)
+  const original = basePkg.nonNpm ? undefined : getPackageNameFromTypes(packageName)
+  const results = await getLatestVersionBatch(original ? [...candidates, original] : candidates, {
+    metadata: true,
+    throw: false,
+  })
 
-  // Use batch API to fetch all candidates in a single request
-  const results = await getLatestVersionBatch(candidates, { metadata: true, throw: false })
+  const associated: AssociatedPackages = {}
+  if (original) {
+    const target = results[candidates.length]
+    if (target?.name !== original) {
+      associated.verificationFailed = true
+    } else if ('error' in target) {
+      associated.verificationFailed = target.status !== 404
+    } else if (target.version) {
+      // Deprecated @types stubs depend directly on the package that now ships its own types.
+      const verified =
+        (basePkg.dependencies && Object.hasOwn(basePkg.dependencies, original)) ||
+        (await isNpmTypesPackage(packageName))
+      if (verified) associated.originalPackageName = original
+      else if (verified === undefined) associated.verificationFailed = true
+    }
+  }
 
-  // Process results in order (first valid match wins)
+  // Process create-* results in order (first valid match wins)
   for (let i = 0; i < candidates.length; i++) {
     const result = results[i]
     const candidateName = candidates[i]
@@ -111,11 +157,12 @@ async function findAssociatedCreatePackage(
       result.deprecated,
     )
     if (createPkgInfo) {
-      return createPkgInfo
+      associated.createPackage = createPkgInfo
+      break
     }
   }
 
-  return undefined
+  return associated
 }
 
 /**
@@ -182,5 +229,6 @@ function hasSameRepositoryOwner(
 export interface PackageAnalysisResponse extends PackageAnalysis {
   package: string
   version: string
+  originalPackageName?: string
   devDependencySuggestion: DevDependencySuggestion
 }
