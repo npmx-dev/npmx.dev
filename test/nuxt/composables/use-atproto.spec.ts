@@ -1,6 +1,5 @@
 import type { VueWrapper } from '@vue/test-utils'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import { createError } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h } from 'vue'
 import { SESSION_HINT_COOKIE, SESSION_HINT_VALUE } from '#shared/utils/constants'

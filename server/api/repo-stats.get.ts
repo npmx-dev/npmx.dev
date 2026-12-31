@@ -1,5 +1,7 @@
-import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
+import { defineCachedHandler } from 'nitro/cache'
+import { createError } from 'nuxt/server'
 import { createForgeProvider, toForgeRepoRef } from '~~/shared/utils/forges'
+import { CACHE_MAX_AGE_ONE_HOUR } from '#shared/utils/constants'
 
 const REPO = 'npmx-dev/npmx.dev'
 
@@ -9,7 +11,7 @@ export interface RepoStats {
   pullRequests: number
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async (): Promise<RepoStats> => {
     const ref = { provider: 'github' as const, owner: 'npmx-dev', repo: 'npmx.dev' }
     const provider = await createForgeProvider(ref)

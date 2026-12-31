@@ -1,9 +1,9 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 /* eslint-disable no-console */
 import process from 'node:process'
-import { join } from 'node:path'
 import { createI18NReport, type I18NItem } from 'vue-i18n-extract'
 import { colors } from './utils/colors.ts'
-import { readdir, readFile, writeFile } from 'node:fs/promises'
 
 const LOCALES_DIRECTORY = join(import.meta.dirname, '../i18n/locales')
 const REFERENCE_FILE_NAME = 'en.json'

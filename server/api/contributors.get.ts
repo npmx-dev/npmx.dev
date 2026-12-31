@@ -1,5 +1,7 @@
 import type { ForgeProvider, RepoRef as ForgeRepoRef } from 'forges'
 import type { RepoRef } from '~~/shared/utils/git-providers'
+import { defineCachedHandler } from 'nitro/cache'
+import { createError, useRuntimeConfig } from 'nuxt/server'
 import { createForgeProvider, toForgeRepoRef } from '~~/shared/utils/forges'
 
 export type Role = 'steward' | 'maintainer' | 'contributor' | 'core'
@@ -89,7 +91,7 @@ function getRoleInfo(login: string, teams: TeamMembers): { role: Role; order: nu
   return { role: 'contributor', order: 3 }
 }
 
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async (): Promise<GitHubContributor[]> => {
     const githubToken = useRuntimeConfig().github.orgToken
     const provider = await createForgeProvider(repoRef, { token: githubToken })
@@ -144,6 +146,7 @@ export default defineCachedEventHandler(
   },
   {
     maxAge: 3600, // Cache for 1 hour
+    swr: true,
     name: 'github-contributors',
     getKey: () => 'contributors',
   },

@@ -1,4 +1,7 @@
 import type { ComparisonFacet } from '#shared/types/comparison'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { computed, ref } from 'vue'
 import {
   CATEGORY_ORDER,
   FACET_INFO,
@@ -7,9 +10,6 @@ import {
   hasComingSoonFacets,
 } from '#shared/types/comparison'
 import FacetSelector from '~/components/Compare/FacetSelector.vue'
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { computed, ref } from 'vue'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 
 // Create facet label/description lookup
 const facetLabels: Record<ComparisonFacet, { label: string; description: string }> = {
@@ -143,8 +143,8 @@ describe('FacetSelector', () => {
       const component = await mountSuspended(FacetSelector)
 
       // Each category has all/none buttons
-      const allButtons = component.findAll('button').filter(b => b.text() === 'all')
-      const noneButtons = component.findAll('button').filter(b => b.text() === 'none')
+      const allButtons = component.findAll('button[data-facet-category-action="all"]')
+      const noneButtons = component.findAll('button[data-facet-category-action="none"]')
 
       // 4 categories = 4 all buttons + 4 none buttons
       expect(allButtons.length).toBe(4)

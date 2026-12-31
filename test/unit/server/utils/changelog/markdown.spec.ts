@@ -1,5 +1,5 @@
-import type { ProviderId } from '~~/shared/utils/git-providers'
 import type { MarkdownRepoInfo } from '~~/server/utils/changelog/markdown'
+import type { ProviderId } from '~~/shared/utils/git-providers'
 import { describe, expect, it, vi, beforeAll, test } from 'vite-plus/test'
 import { createRepoInfo } from '~~/server/utils/changelog/mdRepoInfo'
 
@@ -538,7 +538,7 @@ describe('Turn plaintext #isssue/#pr, !pr, @account & commmit into links', () =>
 
       const result = renderer(markdown)
       expect(result.html).toBe(
-        '<p><a href="https://github.com/test-owner/test-repo/issues/2869" rel="nofollow noreferrer noopener" target="_blank">#2869</a> hello</p>\n<p>  <a href="https://github.com/test-owner/test-repo/issues/2717" rel="nofollow noreferrer noopener" target="_blank">#2717</a> world</p>\n',
+        '<p><a href="https://github.com/test-owner/test-repo/issues/2869" rel="nofollow noreferrer noopener" target="_blank">#2869</a> hello</p>\n<p><a href="https://github.com/test-owner/test-repo/issues/2717" rel="nofollow noreferrer noopener" target="_blank">#2717</a> world</p>\n',
       )
     })
 

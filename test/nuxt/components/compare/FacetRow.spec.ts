@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it } from 'vite-plus/test'
 import FacetRow from '~/components/Compare/FacetRow.vue'
 
 describe('FacetRow', () => {

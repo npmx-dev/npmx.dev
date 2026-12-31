@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { JsDelivrFileNode, PackageFileTree } from '#shared/types'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import {
   buildFileTreeSlice,
   clearFileTreeCache,

@@ -1,6 +1,6 @@
+import type { VueWrapper } from '@vue/test-utils'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import type { VueWrapper } from '@vue/test-utils'
 import ReadmeTocDropdown from '~/components/ReadmeTocDropdown.vue'
 
 const toc = [

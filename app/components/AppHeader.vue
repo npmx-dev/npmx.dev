@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { LinkBase } from '#components'
 import type { NavigationConfig, NavigationConfigWithGroups } from '~/types'
+import { LinkBase } from '#components'
 import { NPMX_DOCS_SITE } from '#shared/utils/constants'
 
 const discord = useDiscordLink()

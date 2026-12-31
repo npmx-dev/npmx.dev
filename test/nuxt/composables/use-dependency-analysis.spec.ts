@@ -1,5 +1,5 @@
-import { expect, it, vi } from 'vite-plus/test'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { expect, it, vi } from 'vite-plus/test'
 import { PackageDeprecatedTree } from '#components'
 
 it('sends one request when several components use the same analysis', async () => {

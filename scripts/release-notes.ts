@@ -11,8 +11,8 @@
  */
 
 import process from 'node:process'
-import { $fetch } from 'ofetch'
 import { getGitDiff, loadChangelogConfig, parseCommits, generateMarkDown } from 'changelogen'
+import { $fetch } from 'ofetch'
 
 const REPO = 'npmx-dev/npmx.dev'
 const MAX_RELEASE_BODY_LENGTH = 120_000

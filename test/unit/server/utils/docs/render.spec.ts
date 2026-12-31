@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vite-plus/test'
-import { renderDocNodes, renderEntries, renderEntriesToc } from '#server/utils/docs/render'
-import { buildSymbolLookup, mergeOverloads } from '#server/utils/docs/processing'
-import { entrySlug } from '#server/utils/docs/text'
-import type { DenoDocNode } from '#shared/types/deno-doc'
 import type { MergedSymbol, ProcessedEntry } from '#server/utils/docs/types'
+import type { DenoDocNode } from '#shared/types/deno-doc'
+import { describe, expect, it } from 'vite-plus/test'
+import { buildSymbolLookup, mergeOverloads } from '#server/utils/docs/processing'
+import { renderDocNodes, renderEntries, renderEntriesToc } from '#server/utils/docs/render'
+import { entrySlug } from '#server/utils/docs/text'
 
 // =============================================================================
 // Issue #1943: class getters shown as methods

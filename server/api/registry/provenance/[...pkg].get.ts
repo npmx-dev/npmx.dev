@@ -1,3 +1,7 @@
+import { defineCachedHandler } from 'nitro/cache'
+import { getRouterParam } from 'nitro/h3'
+import { createError } from 'nuxt/server'
+import { $fetch } from 'ofetch'
 import * as v from 'valibot'
 import { PackageRouteParamsSchema } from '#shared/schemas/package'
 
@@ -7,7 +11,7 @@ import { PackageRouteParamsSchema } from '#shared/schemas/package'
  * Returns parsed provenance details for a package version (build summary, source commit, build file, public ledger).
  * Version is required. Returns null when the version has no attestations or parsing fails.
  */
-export default defineCachedEventHandler(
+export default defineCachedHandler(
   async event => {
     const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
 

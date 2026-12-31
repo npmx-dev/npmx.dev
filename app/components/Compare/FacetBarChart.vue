@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { createPatternDef } from 'vue-data-ui/utils'
 import {
   VueUiHorizontalBar,
   type VueUiHorizontalBarConfig,
   type VueUiHorizontalBarDatasetItem,
 } from 'vue-data-ui/vue-ui-horizontal-bar'
 import { VueUiPatternSeed } from 'vue-data-ui/vue-ui-pattern-seed'
-import { getFrameworkColor, isListedFramework } from '~/utils/frameworks'
-import { createPatternDef } from 'vue-data-ui/utils'
 import { drawSmallNpmxLogoAndTaglineWatermark } from '~/composables/useChartWatermark'
 import { useColors } from '~/composables/useColors'
-import { downloadFileLink } from '~/utils/download'
 import { useCopyChartPng } from '~/composables/useCopyChartPng'
-
 import {
   insertLineBreaks,
   sanitise,
@@ -20,6 +17,8 @@ import {
   copyAltTextForCompareFacetBarChart,
   CHART_PATTERN_CONFIG,
 } from '~/utils/charts'
+import { downloadFileLink } from '~/utils/download'
+import { getFrameworkColor, isListedFramework } from '~/utils/frameworks'
 
 import('vue-data-ui/style.css')
 

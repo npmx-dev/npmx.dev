@@ -28,7 +28,15 @@ const config: KnipConfig = {
       msw: {
         entry: ['.storybook/.public/mockServiceWorker.js'],
       },
-      ignoreDependencies: ['puppeteer', 'vite-plugin-pwa', '@vueuse/shared', '@nuxt/devtools'],
+      ignoreDependencies: [
+        'puppeteer',
+        'vite-plugin-pwa',
+        '@vueuse/shared',
+        '@nuxt/devtools',
+        'lru-cache',
+        // Imported by nuxt-og-image's virtual Nitro modules from the project root.
+        'mocked-exports',
+      ],
       ignoreUnresolved: ['#oauth/config'],
       ignoreFiles: ['app/components/UserCombobox.vue'],
     },

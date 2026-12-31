@@ -1,5 +1,5 @@
-import { http, HttpResponse } from 'msw'
 import type { LikesLeaderboardEntry } from '#shared/types/social'
+import { http, HttpResponse } from 'msw'
 
 export const likesLeaderboardEntries = [
   {

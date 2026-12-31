@@ -1,4 +1,4 @@
-import { expect, test } from './test-utils'
+import { expect, test } from './test-utils.ts'
 
 test.describe('Public package likes caching', () => {
   test('returns cacheable public likes regardless of request credentials', async ({

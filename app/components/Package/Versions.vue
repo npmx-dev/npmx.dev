@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { compare, normalizeRange } from 'verkit'
-import type { RouteLocationRaw } from 'vue-router'
 import type { TrustStatus } from 'packumeta'
+import type { RouteLocationRaw } from 'vue-router'
+import { compare, normalizeRange } from 'verkit'
 import { fetchAllPackageVersions } from '~/utils/npm/api'
 
 const props = defineProps<{

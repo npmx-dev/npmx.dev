@@ -1,8 +1,11 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { MerryChristmasPresent } from '#shared/schemas/christmas'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const fetchMock = vi.hoisted(() => vi.fn())
-vi.stubGlobal('$fetch', fetchMock)
+vi.mock('ofetch', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  $fetch: fetchMock,
+}))
 
 const { CHRISTMAS_PRESENT_COUNT, fetchChristmasPresents, pickVariedPresents } =
   await import('#server/utils/christmas-presents')

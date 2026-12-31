@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createResolver, defineNuxtModule } from 'nuxt/kit'
 import { provider } from 'std-env'
-import { OG_INVALID_CACHE_CONTROL } from './runtime/server/og-image-error-handler'
+import { OG_INVALID_CACHE_CONTROL } from './runtime/server/og-image-error-handler.ts'
 
 interface VercelRoute {
   handle?: string
@@ -46,11 +46,14 @@ export default defineNuxtModule({
         ...existing,
       ]
 
-      // Remove the unused /_og/r resolver handlers so they cannot be used as an
-      // unsigned same-origin SSR proxy.
+      // Replace the unused /_og/r resolver handlers with a cheap 404 handler so they cannot
+      // be used as an unsigned same-origin SSR proxy or fall through to the Nuxt HTML error page.
       if (disableResolver && nitroConfig.handlers) {
-        nitroConfig.handlers = nitroConfig.handlers.filter(
-          h => !h?.route || !DISABLED_OG_RESOLVER_ROUTES.has(h.route),
+        const disabledHandler = resolver.resolve('./runtime/server/og-image-disabled-resolver')
+        nitroConfig.handlers = nitroConfig.handlers.map(h =>
+          h?.route && DISABLED_OG_RESOLVER_ROUTES.has(h.route)
+            ? { route: h.route, handler: disabledHandler }
+            : h,
         )
       }
 

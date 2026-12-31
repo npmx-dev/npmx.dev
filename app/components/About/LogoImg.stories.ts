@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
-import LogoImg from './LogoImg.vue'
-import LogoVercel from '~/assets/logos/sponsors/vercel.svg'
-import LogoVercelLight from '~/assets/logos/sponsors/vercel-light.svg'
 import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
+import LogoVercelLight from '~/assets/logos/sponsors/vercel-light.svg'
+import LogoVercel from '~/assets/logos/sponsors/vercel.svg'
+import LogoImg from './LogoImg.vue'
 
 const meta = {
   component: LogoImg,

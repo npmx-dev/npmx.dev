@@ -1,3 +1,4 @@
+import { createError, defineHandler, getQuery, getRouterParam } from 'nuxt/server'
 import * as v from 'valibot'
 import { PackageFileTreeQuerySchema } from '#shared/schemas/package'
 import { isExactVersion } from '#shared/utils/npm'
@@ -23,7 +24,7 @@ function normalizeDirParam(value: unknown): unknown {
  * - dir: return immediate children of a specific directory
  * - expand: return the root tree with ancestor directories expanded down to this directory
  */
-export default defineEventHandler(async event => {
+export default defineHandler(async event => {
   const pkgParamSegments = getRouterParam(event, 'pkg')?.split('/') ?? []
   const { rawPackageName, rawVersion } = parsePackageParams(pkgParamSegments)
   const query = getQuery(event)
@@ -43,8 +44,7 @@ export default defineEventHandler(async event => {
       throw createError({ statusCode: 404, message: 'Directory not found' })
     }
 
-    setHeader(
-      event,
+    event.res.headers.set(
       'Cache-Control',
       isExactVersion(version) ? CACHE_CONTROL_IMMUTABLE : CACHE_CONTROL_MUTABLE_VERSION,
     )
@@ -56,7 +56,7 @@ export default defineEventHandler(async event => {
       tree,
     } satisfies PackageFileTreeWireResponse
   } catch (error: unknown) {
-    setHeader(event, 'Cache-Control', 'no-cache')
+    event.res.headers.set('Cache-Control', 'no-cache')
     handleApiError(error, {
       statusCode: 502,
       message: ERROR_FILE_LIST_FETCH_FAILED,

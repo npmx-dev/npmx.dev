@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { SPONSORS } from '~/assets/logos/sponsors'
 import { OSS_PARTNERS } from '~/assets/logos/oss-partners'
+import { SPONSORS } from '~/assets/logos/sponsors'
 
 useSeoMeta({
   title: () => `${$t('about.title')} - npmx`,

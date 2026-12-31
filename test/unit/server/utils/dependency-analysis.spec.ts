@@ -1,9 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from 'vite-plus/test'
 
-// Mock Nitro globals before importing the module
-vi.stubGlobal('defineCachedFunction', (fn: Function) => fn)
-const $fetchMock = vi.fn()
-vi.stubGlobal('$fetch', $fetchMock)
+const { $fetchMock } = vi.hoisted(() => ({ $fetchMock: vi.fn() }))
+vi.mock('nitro/cache', () => ({ defineCachedFunction: (fn: Function) => fn }))
+vi.mock('ofetch', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  $fetch: $fetchMock,
+}))
 const fetchNpmPackageAbbreviatedMock = vi.fn()
 vi.stubGlobal('fetchNpmPackageAbbreviated', fetchNpmPackageAbbreviatedMock)
 

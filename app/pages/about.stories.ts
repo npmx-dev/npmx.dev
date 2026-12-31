@@ -1,7 +1,7 @@
-import About from './about.vue'
 import type { Meta, StoryObj } from '@storybook-vue/nuxt'
 import { pageDecorator } from '../../.storybook/decorators'
 import { contributorsHandler } from '../storybook/mocks/handlers'
+import About from './about.vue'
 
 const meta = {
   component: About,
@@ -12,6 +12,7 @@ const meta = {
 
   parameters: {
     layout: 'fullscreen',
+    nuxt: { route: '/about' },
   },
 
   decorators: [pageDecorator],

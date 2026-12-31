@@ -499,13 +499,8 @@
     },
     "security_downgrade": {
       "title": "Retrogradarea ratingului de încredere",
-      "description_to_none_provenance": "Această versiune a fost publicată fără {provenance}.",
-      "description_to_none_trustedPublisher": "Această versiune a fost publicată fără {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Această versiune utilizează {provenance}, dar nu și {trustedPublishing}.",
       "fallback_install_provenance": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu informații privind proveniența.",
-      "fallback_install_trustedPublisher": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu publicare verificată.",
-      "provenance_link_text": "proveniență",
-      "trusted_publishing_link_text": "publicare verificată"
+      "fallback_install_trustedPublisher": "Comenzile de instalare sunt asociate cu {version}, ultima versiune cu publicare verificată."
     },
     "keywords_title": "Cuvinte cheie",
     "compatibility": "Compatibilitate",
@@ -565,8 +560,6 @@
     "timeline": {
       "load_more": "Încarcă mai multe",
       "load_error": "Nu s-a putut încărca cronologia. Încearcă din nou mai târziu.",
-      "size_increase": "Dimensiunea instalării a crescut cu {percent}% ({size})",
-      "size_decrease": "Dimensiunea instalării a scăzut cu {percent}% ({size})",
       "dep_increase": "{count} dependențe adăugate",
       "dep_decrease": "{count} dependențe retrase",
       "license_change": "Licența a fost modificată de la {from} la {to}",

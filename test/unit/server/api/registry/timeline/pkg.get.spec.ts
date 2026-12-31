@@ -1,10 +1,21 @@
-import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
-import { createError, type H3Event } from 'h3'
+import type { H3Event } from 'nitro/h3'
 import type { Packument, PackumentVersion } from '#shared/types/npm-registry'
+import { createError } from 'nuxt/server'
+import { describe, expect, it, vi, beforeEach, afterAll } from 'vite-plus/test'
+
+let routerParam: string | undefined
+let queryParams: Record<string, string | number> = {}
+
+vi.mock('nitro/cache', () => ({
+  defineCachedHandler: (fn: Function) => fn,
+}))
+vi.mock('nitro/h3', () => ({
+  getRouterParam: () => routerParam,
+  getQuery: () => queryParams,
+}))
 
 const fetchNpmPackageMock = vi.fn()
 vi.stubGlobal('fetchNpmPackage', fetchNpmPackageMock)
-vi.stubGlobal('defineCachedEventHandler', (fn: Function) => fn)
 vi.stubGlobal('CACHE_MAX_AGE_FIVE_MINUTES', 300)
 
 const handleApiErrorMock = vi.fn(
@@ -14,14 +25,14 @@ const handleApiErrorMock = vi.fn(
 ) as unknown as typeof handleApiError
 vi.stubGlobal('handleApiError', handleApiErrorMock)
 
-let routerParam: string | undefined
-let queryParams: Record<string, string | number> = {}
-
-vi.stubGlobal('getRouterParam', (_event: unknown, _name: string) => routerParam)
-vi.stubGlobal('getQuery', () => queryParams)
-vi.stubGlobal('createError', createError)
-
-const handler = (await import('#server/api/registry/timeline/[...pkg].get')).default
+const handler = (await import('#server/api/registry/timeline/[...pkg].get')).default as unknown as (
+  event: H3Event,
+) => Promise<{
+  total: number
+  offset: number
+  limit: number
+  versions: Array<Record<string, any>>
+}>
 
 function makePackument(opts: {
   versions: Record<string, Partial<PackumentVersion>>
@@ -53,14 +64,14 @@ describe('timeline API', () => {
   it('throws 404 when package name param is missing', async () => {
     routerParam = undefined
     await expect(handler(fakeEvent)).rejects.toMatchObject({
-      statusCode: 404,
+      status: 404,
     })
   })
 
   it('throws 400 for invalid URI encoding', async () => {
     routerParam = '%E0%A4%A'
     await expect(handler(fakeEvent)).rejects.toMatchObject({
-      statusCode: 400,
+      status: 400,
     })
   })
 

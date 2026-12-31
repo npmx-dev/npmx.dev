@@ -89,7 +89,7 @@ function getVueFiles(dir: string, baseDir: string = dir): string[] {
 }
 
 /**
- * Parse .nuxt/components.d.ts to get the mapping from component names to file paths.
+ * Parse .nuxt/types/components.d.ts to get the mapping from component names to file paths.
  * This uses Nuxt's actual component resolution, so we don't have to guess the naming convention.
  *
  * Returns a Map of component name -> array of file paths (relative to app/components/)
@@ -98,10 +98,8 @@ function parseComponentsDeclaration(dtsPath: string): Map<string, string[]> {
   const content = fs.readFileSync(dtsPath, 'utf-8')
   const componentMap = new Map<string, string[]>()
 
-  // Match lines like:
-  // export const ComponentName: typeof import("../app/components/Path/File.vue").default
   const exportRegex =
-    /export const (\w+): typeof import\("\.\.\/app\/components\/([^"]+\.vue)"\)\.default/g
+    /^\s*(\w+): typeof import\("\.\.\/\.\.\/app\/components\/([^"]+\.vue)"\)\.default/gm
 
   let match
   while ((match = exportRegex.exec(content)) !== null) {
@@ -163,7 +161,7 @@ function getTestedComponents(
 
 describe('a11y component test coverage', () => {
   const componentsDir = path.join(import.meta.dirname, '../../app/components')
-  const componentsDtsPath = path.join(import.meta.dirname, '../../.nuxt/components.d.ts')
+  const componentsDtsPath = path.join(import.meta.dirname, '../../.nuxt/types/components.d.ts')
   const testFilePath = path.join(import.meta.dirname, '../nuxt/a11y.spec.ts')
 
   it('should have accessibility tests for all components (or be explicitly skipped)', () => {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { SelectField } from '#components'
 import { ref, computed } from 'vue'
 import {
   VueUiScatter,
@@ -7,11 +6,12 @@ import {
   type VueUiScatterDatasetItem,
   type VueUiScatterSeries,
 } from 'vue-data-ui/vue-ui-scatter'
-import { buildCompareScatterChartDataset } from '~/utils/compare-scatter-chart'
-import { CHART_ANNOTATOR_SLOTS, copyAltTextForCompareScatterChart } from '~/utils/charts'
+import { SelectField } from '#components'
 import { useColors } from '~/composables/useColors'
-import { downloadFileLink } from '~/utils/download'
 import { useCopyChartPng } from '~/composables/useCopyChartPng'
+import { CHART_ANNOTATOR_SLOTS, copyAltTextForCompareScatterChart } from '~/utils/charts'
+import { buildCompareScatterChartDataset } from '~/utils/compare-scatter-chart'
+import { downloadFileLink } from '~/utils/download'
 
 import('vue-data-ui/style.css')
 

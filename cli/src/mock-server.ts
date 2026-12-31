@@ -4,17 +4,17 @@
  * authenticated features without a real npm account.
  */
 
-import process from 'node:process'
 import crypto from 'node:crypto'
+import process from 'node:process'
 import { styleText } from 'node:util'
 import * as p from '@clack/prompts'
 import { defineCommand, runMain } from 'citty'
+import { MockConnectorServer } from './mock-app.ts'
 import {
   MockConnectorStateManager,
   createMockConnectorState,
   type MockConnectorConfig,
 } from './mock-state.ts'
-import { MockConnectorServer } from './mock-app.ts'
 
 const DEFAULT_PORT = 31415
 const DEV_FRONTEND_URL = 'http://127.0.0.1:3000/'

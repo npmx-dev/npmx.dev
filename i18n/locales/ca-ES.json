@@ -619,14 +619,8 @@
     },
     "security_downgrade": {
       "title": "Pèrdua de confiança",
-      "description_to_none_provenance": "Aquesta versió s'ha publicat sense {provenance}.",
-      "description_to_none_trustedPublisher": "Aquesta versió s'ha publicat sense {trustedPublishing}.",
-      "description_to_provenance_trustedPublisher": "Aquesta versió fa servir {provenance} però no {trustedPublishing}.",
-      "description_to_trustedPublisher_without_provenance": "Aquesta versió fa servir {trustedPublishing} però s'ha publicat sense {provenance}.",
       "fallback_install_provenance": "Les ordres d'instal·lació estan fixades a {version}, la darrera versió amb procedència.",
-      "fallback_install_trustedPublisher": "Les ordres d'instal·lació estan fixades a {version}, la darrera versió amb publicació de confiança.",
-      "provenance_link_text": "procedència",
-      "trusted_publishing_link_text": "publicació de confiança"
+      "fallback_install_trustedPublisher": "Les ordres d'instal·lació estan fixades a {version}, la darrera versió amb publicació de confiança."
     },
     "keywords_title": "Paraules clau",
     "compatibility": "Compatibilitat",
@@ -693,8 +687,6 @@
       "load_more": "Carrega'n més",
       "load_error": "No s'ha pogut carregar la cronologia. Torna-ho a provar més tard.",
       "no_stable_versions": "No hi ha versions estables per mostrar. Desactiva “només estables” per incloure les prellançaments.",
-      "size_increase": "La mida d'instal·lació ha augmentat un {percent}% ({size})",
-      "size_decrease": "La mida d'instal·lació s'ha reduït un {percent}% ({size})",
       "dep_increase": "{count} dependència afegida | {count} dependències afegides",
       "dep_decrease": "{count} dependència eliminada | {count} dependències eliminades",
       "license_change": "La llicència ha canviat de {from} a {to}",

@@ -1,8 +1,7 @@
-import type { H3Event } from 'h3'
+import type { RequestEvent } from 'nuxt/server'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { parsePackageParams } from '#server/utils/parse-package-params'
 
-const setResponseHeaderMock = vi.hoisted(() => vi.fn())
 const getCookieMock = vi.hoisted(() => vi.fn())
 const getHeaderMock = vi.hoisted(() => vi.fn())
 const setCookieMock = vi.hoisted(() => vi.fn())
@@ -15,13 +14,22 @@ const getTopLikedRankMock = vi.hoisted(() => vi.fn())
 
 let routerParam: string | undefined
 
-vi.mock('h3', () => ({
-  setResponseHeader: setResponseHeaderMock,
+vi.mock('nitro/h3', () => ({
+  useSession: useSessionMock,
+}))
+
+vi.mock('nuxt/server', () => ({
+  defineHandler: (fn: Function) => fn,
+  getRouterParam: () => routerParam,
+  useRuntimeConfig: () => ({
+    sessionPassword: 'test-session-password-32-chars-long',
+  }),
+  createError: (options: { status?: number; statusCode?: number; message?: string }) =>
+    Object.assign(new Error(options.message ?? 'error'), options),
   getCookie: getCookieMock,
-  getHeader: getHeaderMock,
+  getRequestHeader: getHeaderMock,
   setCookie: setCookieMock,
   deleteCookie: deleteCookieMock,
-  useSession: useSessionMock,
 }))
 
 vi.mock('#oauth/config', () => ({
@@ -36,21 +44,18 @@ vi.mock('#server/utils/atproto/storage', () => ({
   useOAuthStorage: vi.fn(() => ({ stateStore: {}, sessionStore: {} })),
 }))
 
+vi.mock('#server/utils/atproto/utils/likes', () => ({
+  PackageLikesUtils: class {
+    getTotalLikes = getTotalLikesMock
+    getLikes = getLikesMock
+  },
+}))
+
 vi.mock('#server/utils/likes-leaderboard', () => ({
   getTopLikedRank: getTopLikedRankMock,
 }))
 
-vi.stubGlobal('defineEventHandler', (fn: Function) => fn)
-vi.stubGlobal('getRouterParam', () => routerParam)
 vi.stubGlobal('parsePackageParams', parsePackageParams)
-vi.stubGlobal('useRuntimeConfig', () => ({
-  sessionPassword: 'test-session-password-32-chars-long',
-}))
-vi.stubGlobal(
-  'createError',
-  (options: { status?: number; statusCode?: number; message?: string }) =>
-    Object.assign(new Error(options.message ?? 'error'), options),
-)
 vi.stubGlobal(
   'handleApiError',
   (error: unknown, fallback: { statusCode: number; message: string }) => {
@@ -78,12 +83,13 @@ function createEvent(cookies: Record<string, string> = {}, did?: string) {
   getCookieMock.mockImplementation((_event: unknown, name: string) => cookies[name])
   getHeaderMock.mockReturnValue(undefined)
   return {
+    res: { headers: new Headers() },
     context: {
       oauthClient: {
         restore: vi.fn(async () => (did ? { did } : undefined)),
       },
     },
-  } as unknown as H3Event
+  } as unknown as RequestEvent
 }
 
 afterAll(() => {
@@ -114,10 +120,7 @@ describe('GET /api/social/likes/[...pkg]', () => {
     expect(getCookieMock).not.toHaveBeenCalled()
     expect(useSessionMock).not.toHaveBeenCalled()
     expect(setCookieMock).not.toHaveBeenCalled()
-    expect(setResponseHeaderMock).toHaveBeenCalledTimes(1)
-    expect(setResponseHeaderMock).toHaveBeenCalledWith(
-      event,
-      'Cache-Control',
+    expect(event.res.headers.get('Cache-Control')).toBe(
       'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
     )
   })
@@ -137,7 +140,7 @@ describe('GET /api/social/likes/[...pkg]', () => {
     const event = createEvent()
 
     await expect(publicLikesHandler(event)).rejects.toMatchObject({ status: 400 })
-    expect(setResponseHeaderMock).not.toHaveBeenCalled()
+    expect(event.res.headers.get('Cache-Control')).toBeNull()
   })
 
   it('does not set cache headers when upstream fails', async () => {
@@ -146,7 +149,7 @@ describe('GET /api/social/likes/[...pkg]', () => {
     const event = createEvent()
 
     await expect(publicLikesHandler(event)).rejects.toMatchObject({ statusCode: 502 })
-    expect(setResponseHeaderMock).not.toHaveBeenCalled()
+    expect(event.res.headers.get('Cache-Control')).toBeNull()
   })
 })
 
@@ -170,7 +173,7 @@ describe('GET /api/social/like-status/[...pkg]', () => {
     expect(result).toEqual({ userHasLiked: false })
     expect(getLikesMock).not.toHaveBeenCalled()
     expect(useSessionMock).not.toHaveBeenCalled()
-    expect(setResponseHeaderMock).toHaveBeenCalledWith(event, 'Cache-Control', 'private, no-store')
+    expect(event.res.headers.get('Cache-Control')).toBe('private, no-store')
   })
 
   it('returns userHasLiked and fresh totalLikes for an authenticated user', async () => {
@@ -189,7 +192,7 @@ describe('GET /api/social/like-status/[...pkg]', () => {
       userHasLiked: true,
       totalLikes: 43,
     })
-    expect(setResponseHeaderMock).toHaveBeenCalledWith(event, 'Cache-Control', 'private, no-store')
+    expect(event.res.headers.get('Cache-Control')).toBe('private, no-store')
   })
 
   it('throws 400 when package name is missing', async () => {
@@ -197,6 +200,6 @@ describe('GET /api/social/like-status/[...pkg]', () => {
     const event = createEvent()
 
     await expect(likeStatusHandler(event)).rejects.toMatchObject({ status: 400 })
-    expect(setResponseHeaderMock).toHaveBeenCalledWith(event, 'Cache-Control', 'private, no-store')
+    expect(event.res.headers.get('Cache-Control')).toBe('private, no-store')
   })
 })

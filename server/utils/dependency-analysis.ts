@@ -6,9 +6,10 @@ import type {
   DeprecatedPackageInfo,
   DirectDependencyHealthResult,
 } from '#shared/types/dependency-analysis'
+import { defineCachedFunction } from 'nitro/cache'
 import { mapWithConcurrency } from '#shared/utils/async'
-import { hasTransientSourceFailure } from '#shared/utils/security-sources'
 import { CACHE_MAX_AGE_FIVE_MINUTES } from '#shared/utils/constants'
+import { hasTransientSourceFailure } from '#shared/utils/security-sources'
 import { resolveDependencyTree, resolveVersion } from './dependency-resolver'
 import { queryOsvBatch, queryOsvDetails, type PackageQueryInfo } from './osv'
 

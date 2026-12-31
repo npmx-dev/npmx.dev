@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 
 interface FetchOptions {
   baseURL?: string
-  params?: Record<string, unknown>
+  query?: Record<string, unknown>
 }
 
 interface PackumentFixture {
@@ -93,7 +93,7 @@ function stubVulnerabilities(name: string, vulnerabilities: () => Promise<unknow
                 '1.0.0': { dependencies: { dep: '^1.0.0' }, dist: { unpackedSize: 1000 } },
               },
             },
-            options?.params?.version,
+            options?.query?.version,
           ),
         )
       }
@@ -148,7 +148,7 @@ describe('usePackageComparison', () => {
         vi.fn().mockImplementation((url: string, options?: FetchOptions) => {
           const fullUrl = options?.baseURL ? `${options.baseURL}${url}` : url
           if (fullUrl.startsWith('/api/registry/packument/')) {
-            return Promise.resolve(trimmedPackument(registryData, options?.params?.version))
+            return Promise.resolve(trimmedPackument(registryData, options?.query?.version))
           }
           return Promise.resolve(null)
         }),
@@ -193,7 +193,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 10000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -233,7 +233,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 5000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -270,7 +270,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 5000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -307,7 +307,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 1000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -352,7 +352,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 1000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -393,7 +393,7 @@ describe('usePackageComparison', () => {
                   '1.0.0': { dist: { unpackedSize: 1000 } },
                 },
               },
-              options?.params?.version,
+              options?.query?.version,
             ),
           )
         }
@@ -444,7 +444,7 @@ describe('usePackageComparison', () => {
                   '1.0.0': { dist: { unpackedSize: 1000 } },
                 },
               },
-              options?.params?.version,
+              options?.query?.version,
             ),
           )
         }
@@ -491,7 +491,7 @@ describe('usePackageComparison', () => {
                     '2.0.0': { dist: { unpackedSize: 20000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -554,7 +554,7 @@ describe('usePackageComparison', () => {
                     '2.0.0': { dist: { unpackedSize: 20000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -608,7 +608,7 @@ describe('usePackageComparison', () => {
                     '2.0.0-beta.1': { dist: { unpackedSize: 20000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -645,7 +645,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 10000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }
@@ -767,7 +767,7 @@ describe('usePackageComparison', () => {
                     '1.0.0': { dist: { unpackedSize: 1000 } },
                   },
                 },
-                options?.params?.version,
+                options?.query?.version,
               ),
             )
           }

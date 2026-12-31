@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { FederatedArticleInput } from '#shared/types/blog-post'
-import type { Author } from '#shared/schemas/blog'
 import type { AtIdentifierString } from '@atproto/lex'
+import type { Author } from '#shared/schemas/blog'
+import type { FederatedArticleInput } from '#shared/types/blog-post'
 
 const props = defineProps<{
   headline: string

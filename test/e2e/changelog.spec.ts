@@ -1,4 +1,4 @@
-import { expect, test } from './test-utils'
+import { expect, test } from './test-utils.ts'
 
 const MOCK_RELEASE_INFO = {
   type: 'release',

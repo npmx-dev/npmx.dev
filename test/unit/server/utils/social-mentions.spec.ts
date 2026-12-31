@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi, type Mocked } from 'vite-plus/test'
 import type { ConstellationMentions } from '#server/utils/atproto/utils/social-mentions'
 import type { CacheAdapter } from '#server/utils/cache/shared'
+import { beforeEach, describe, expect, it, vi, type Mocked } from 'vite-plus/test'
 
 vi.stubGlobal('$fetch', vi.fn())
 vi.stubGlobal('Constellation', vi.fn())

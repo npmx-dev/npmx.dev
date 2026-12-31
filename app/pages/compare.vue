@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { useRouteQuery } from '@vueuse/router'
-import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
 import type { CommandPaletteContextCommandInput } from '~/types/command-palette'
-import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
+import { useRouteQuery } from '@vueuse/router'
 import { CACHE_CONTROL_PAGE_HOUR } from '#shared/utils/constants'
+import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
+import FacetScatterChart from '~/components/Compare/FacetScatterChart.vue'
 
 definePageMeta({
   name: 'compare',

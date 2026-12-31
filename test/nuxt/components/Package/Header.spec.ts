@@ -1,6 +1,6 @@
+import type { VueWrapper } from '@vue/test-utils'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import type { VueWrapper } from '@vue/test-utils'
 import PackageHeader from '~/components/Package/Header.vue'
 
 const { mockUsePackageRoute } = vi.hoisted(() => ({

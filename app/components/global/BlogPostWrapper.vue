@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { defineLink } from '@unhead/vue'
 import type { RawBlogPostFrontmatter } from '#shared/schemas/blog'
-import { generateBlogTID } from '#shared/utils/atproto'
+import { defineLink } from '@unhead/vue'
 import { posts } from '#blog/posts'
+import { generateBlogTID } from '#shared/utils/atproto'
 
 const props = defineProps<{
   frontmatter: RawBlogPostFrontmatter

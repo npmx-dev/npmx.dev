@@ -1,5 +1,5 @@
-import type { H3Event } from 'h3'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import type { RequestEvent } from 'nuxt/server'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { SESSION_HINT_COOKIE, SESSION_HINT_VALUE } from '#shared/utils/constants'
 
 const getCookieMock = vi.hoisted(() => vi.fn())
@@ -8,12 +8,21 @@ const setCookieMock = vi.hoisted(() => vi.fn())
 const deleteCookieMock = vi.hoisted(() => vi.fn())
 const useSessionMock = vi.hoisted(() => vi.fn())
 
-vi.mock('h3', () => ({
+vi.mock('nitro/h3', () => ({
+  useSession: useSessionMock,
+}))
+
+vi.mock('nuxt/server', () => ({
+  defineHandler: (fn: Function) => fn,
+  useRuntimeConfig: () => ({
+    sessionPassword: 'test-session-password-32-chars-long',
+  }),
+  createError: (options: { status?: number; statusCode?: number; message?: string }) =>
+    Object.assign(new Error(options.message ?? 'error'), options),
   getCookie: getCookieMock,
-  getHeader: getHeaderMock,
+  getRequestHeader: getHeaderMock,
   setCookie: setCookieMock,
   deleteCookie: deleteCookieMock,
-  useSession: useSessionMock,
 }))
 
 vi.mock('#oauth/config', () => ({
@@ -27,16 +36,6 @@ vi.mock('#server/utils/atproto/lock', () => ({
 vi.mock('#server/utils/atproto/storage', () => ({
   useOAuthStorage: vi.fn(() => ({ stateStore: {}, sessionStore: {} })),
 }))
-
-vi.stubGlobal('defineEventHandler', (fn: Function) => fn)
-vi.stubGlobal('useRuntimeConfig', () => ({
-  sessionPassword: 'test-session-password-32-chars-long',
-}))
-vi.stubGlobal(
-  'createError',
-  (options: { status?: number; statusCode?: number; message?: string }) =>
-    Object.assign(new Error(options.message ?? 'error'), options),
-)
 
 const sessionGetHandler = (await import('#server/api/auth/session.get')).default
 const sessionDeleteHandler = (await import('#server/api/auth/session.delete')).default
@@ -58,12 +57,8 @@ function createEvent(cookies: Record<string, string> = {}, oauthRestore?: () => 
         ),
       },
     },
-  } as unknown as H3Event
+  } as unknown as RequestEvent
 }
-
-afterAll(() => {
-  vi.unstubAllGlobals()
-})
 
 describe('auth session endpoints', () => {
   beforeEach(() => {

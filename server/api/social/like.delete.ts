@@ -1,8 +1,10 @@
-import * as v from 'valibot'
 import { Client } from '@atproto/lex'
-import * as dev from '#shared/types/lexicons/dev'
+import { createError, readBody } from 'nuxt/server'
+import * as v from 'valibot'
+import { eventHandlerWithOAuthSession, throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
+import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
 import { PackageLikeBodySchema } from '#shared/schemas/social'
-import { throwOnMissingOAuthScope } from '#server/utils/atproto/oauth'
+import * as dev from '#shared/types/lexicons/dev'
 
 export default eventHandlerWithOAuthSession(async (event, oAuthSession) => {
   const loggedInUsersDid = oAuthSession?.did.toString()

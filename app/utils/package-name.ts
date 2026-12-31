@@ -1,3 +1,4 @@
+import type { FetchOptions } from 'nuxt/app'
 import validatePackageName from 'validate-npm-package-name'
 import { NPM_REGISTRY } from '#shared/utils/constants'
 import { encodePackageName } from '#shared/utils/npm'
@@ -81,7 +82,7 @@ export interface CheckNameResult {
 
 export async function checkPackageExists(
   name: string,
-  options: Parameters<typeof $fetch>[1] = {},
+  options: FetchOptions = {},
 ): Promise<boolean> {
   try {
     await $fetch(`${NPM_REGISTRY}/${encodePackageName(name)}`, {
@@ -96,7 +97,7 @@ export async function checkPackageExists(
 
 export async function findSimilarPackages(
   name: string,
-  options: Parameters<typeof $fetch>[1] = {},
+  options: FetchOptions = {},
 ): Promise<SimilarPackage[]> {
   const normalized = normalizePackageName(name)
   const similar: SimilarPackage[] = []
@@ -165,7 +166,7 @@ export async function findSimilarPackages(
 
 export async function checkPackageName(
   name: string,
-  options: Parameters<typeof $fetch>[1] = {},
+  options: FetchOptions = {},
 ): Promise<CheckNameResult> {
   const validation = validatePackageName(name)
   const valid = validation.validForNewPackages === true

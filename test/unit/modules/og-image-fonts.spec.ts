@@ -86,7 +86,7 @@ describe('og-image-fonts module', () => {
       { dir: join(publicDir, 'missing'), baseURL: '/_og-static-fonts' },
       { dir: publicDir, baseURL: '/' },
     ])
-    await nitroHooks['rollup:before']!()
+    await nitroHooks['build:before']!()
 
     expect(nitro.options.serverAssets).toEqual([
       {
@@ -103,6 +103,6 @@ describe('og-image-fonts module', () => {
     const { nuxtHooks } = setupModule()
     const { nitroHooks } = initNitro(nuxtHooks, [{ dir: publicDir, baseURL: '/' }])
 
-    await expect(nitroHooks['rollup:before']!()).rejects.toThrow('No font files found')
+    await expect(nitroHooks['build:before']!()).rejects.toThrow('No font files found')
   })
 })

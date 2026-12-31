@@ -2,10 +2,6 @@
 
 import type { TextAlign, Theme as VueDataUiTheme } from 'vue-data-ui'
 import type { VueUiXyConfig, VueUiXyDatasetItem } from 'vue-data-ui/vue-ui-xy'
-import { OKLCH_NEUTRAL_FALLBACK, lightenOklch } from '~/utils/colors'
-import { getFrameworkColor, isListedFramework } from '~/utils/frameworks'
-import { applyEllipsis } from '~/utils/charts'
-import { applyDataPipeline, DEFAULT_PREDICTION_POINTS } from '~/utils/chart-data-prediction'
 import type {
   ChartTimeGranularity,
   DailyDataPoint,
@@ -14,6 +10,10 @@ import type {
   WeeklyDataPoint,
   YearlyDataPoint,
 } from '~/types/chart'
+import { applyDataPipeline, DEFAULT_PREDICTION_POINTS } from '~/utils/chart-data-prediction'
+import { applyEllipsis } from '~/utils/charts'
+import { OKLCH_NEUTRAL_FALLBACK, lightenOklch } from '~/utils/colors'
+import { getFrameworkColor, isListedFramework } from '~/utils/frameworks'
 
 type TrendMetricId = 'downloads' | 'likes' | 'contributors'
 
@@ -453,6 +453,9 @@ export function buildTrendsChartConfig(
               options: getTrendsDatetimeFormatterOptions(options.selectedGranularity),
             },
             showOnlyFirstAndLast: options.compactXAxisLabels,
+            avoidOverlap: { enable: true },
+            rotation: -30,
+            autoRotate: { enable: false },
             showOnlyAtModulo: options.dates.length > XAXIS_LABELS_MOD_THRESHOLD,
             modulo: Math.max(1, Math.round(options.dates.length / XAXIS_LABELS_MOD_THRESHOLD)),
           },

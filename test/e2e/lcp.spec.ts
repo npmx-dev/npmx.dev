@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './test-utils'
+import { expect, test } from './test-utils.ts'
 
 interface LargestContentfulPaintEntry extends PerformanceEntry {
   element: Element | null

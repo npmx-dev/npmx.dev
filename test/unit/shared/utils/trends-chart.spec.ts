@@ -1,5 +1,5 @@
-import { createStaticVueUiXy } from 'vue-data-ui/ssr/vue-ui-xy'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { createStaticVueUiXy } from 'vue-data-ui/ssr/vue-ui-xy'
 import {
   buildNormalisedTrendsDataset,
   buildTrendsChartConfig,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ChristmasPresent } from '#shared/schemas/christmas'
-import { PRESENT_SLOTS, SCENE_HEIGHT, SCENE_WIDTH } from './scene'
 import type { PresentSlot } from './scene'
+import { PRESENT_SLOTS, SCENE_HEIGHT, SCENE_WIDTH } from './scene'
 
 const LANDING_DELAY_MS = 13_600
 

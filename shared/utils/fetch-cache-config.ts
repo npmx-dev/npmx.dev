@@ -5,7 +5,7 @@
  * using Nitro's storage layer (backed by Vercel's runtime cache in production).
  */
 
-import type { FetchOptions } from 'ofetch'
+import type { $fetch, FetchOptions } from 'ofetch'
 import { withBase, withQuery } from 'ufo'
 import {
   CONSTELLATION_HOST,

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test'
 import * as v from 'valibot'
+import { describe, expect, it } from 'vite-plus/test'
 import {
   PackageNameSchema,
   NewPackageNameSchema,

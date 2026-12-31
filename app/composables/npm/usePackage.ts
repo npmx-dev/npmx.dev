@@ -12,7 +12,7 @@ export function usePackage(
       // full (often multi-MB) document is never sent to or parsed by the client.
       const pkg = await $fetch<SlimPackument>(`/api/registry/packument/${encodedName}`, {
         signal,
-        params: reqVer ? { version: reqVer } : undefined,
+        query: reqVer ? { version: reqVer } : undefined,
       })
       // Staleness is handled server-side by the route's SWR cache, so the
       // response is always considered fresh from the client's perspective.

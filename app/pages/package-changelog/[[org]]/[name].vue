@@ -28,7 +28,10 @@ const requestedVersion = computed(() => parsedRoute.value.version)
 const nuxtApp = useNuxtApp()
 
 if (import.meta.server && packageName.value) {
-  assertValidPackageName(packageName.value)
+  const invalidPackageNameError = getInvalidPackageNameError(packageName.value)
+  if (invalidPackageNameError) {
+    throw createError({ status: 404, message: invalidPackageNameError })
+  }
 }
 
 const {

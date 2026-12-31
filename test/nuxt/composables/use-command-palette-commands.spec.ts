@@ -1,9 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
-import { computed, defineComponent, h, ref, watchEffect, type Ref } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
-import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import { SESSION_HINT_COOKIE, SESSION_HINT_VALUE } from '#shared/utils/constants'
-import { downloadPackageTarball } from '~/utils/package-download'
 import type {
   CommandPaletteCommand,
   CommandPaletteCommandGroup,
@@ -11,6 +6,11 @@ import type {
   CommandPalettePackageContext,
   CommandPaletteView,
 } from '~/types/command-palette'
+import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { computed, defineComponent, h, ref, watchEffect, type Ref } from 'vue'
+import { SESSION_HINT_COOKIE, SESSION_HINT_VALUE } from '#shared/utils/constants'
+import { downloadPackageTarball } from '~/utils/package-download'
 
 vi.mock('~/utils/package-download', () => ({
   downloadPackageTarball: vi.fn(),
