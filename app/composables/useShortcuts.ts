@@ -10,7 +10,12 @@ export function initKeyShortcuts() {
   const keyboardShortcuts = useKeyboardShortcuts()
 
   onKeyStroke(
-    e => !e.repeat && keyboardShortcuts.value && !isEditableElement(e.target),
+    e =>
+      !e.repeat &&
+      keyboardShortcuts.value &&
+      !isEditableElement(e.target) &&
+      // Selects use letter keys to jump to an option
+      !(e.target instanceof HTMLSelectElement),
     e => {
       for (const [key, stack] of registry) {
         if (!isKeyWithoutModifiers(e, key)) continue

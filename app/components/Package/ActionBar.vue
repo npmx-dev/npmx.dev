@@ -1,11 +1,14 @@
 <script setup lang="ts">
 const { selectedPackages, selectedPackagesParam, clearSelectedPackages } = usePackageSelection()
 
+const keyboardShortcuts = useKeyboardShortcuts()
 const shortcutKey = 'b'
 const actionBar = useTemplateRef('actionBarRef')
 onKeyStroke(
   e => {
     const target = e.target as HTMLElement
+    // Selects use letter keys to jump to an option
+    if (!keyboardShortcuts.value || target instanceof HTMLSelectElement) return false
     const isCheckbox = target.hasAttribute('data-package-card-checkbox')
     return isKeyWithoutModifiers(e, shortcutKey) && (!isEditableElement(target) || isCheckbox)
   },
@@ -27,7 +30,7 @@ onKeyStroke(
       aria-labelledby="action-bar-title"
       class="group fixed bottom-10 inset-is-0 w-full flex items-center justify-center z-36 pointer-events-none focus:outline-none"
       tabindex="-1"
-      aria-keyshortcuts="b"
+      :aria-keyshortcuts="keyboardShortcuts ? shortcutKey : undefined"
       ref="actionBarRef"
     >
       <h3 id="action-bar-title" class="sr-only">
@@ -38,7 +41,9 @@ onKeyStroke(
       >
         <div aria-live="polite" aria-atomic="true" class="sr-only">
           {{ $t('action_bar.selection', selectedPackages.length) }}.
-          {{ $t('action_bar.shortcut', { key: shortcutKey }) }}.
+          <template v-if="keyboardShortcuts">
+            {{ $t('action_bar.shortcut', { key: shortcutKey }) }}.
+          </template>
         </div>
 
         <div class="flex items-center gap-2">

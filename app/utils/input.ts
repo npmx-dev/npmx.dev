@@ -28,12 +28,29 @@ export function isFormControl(target: EventTarget | null): boolean {
   return Boolean(target.closest('select, [role="combobox"], [role="listbox"], [role="radiogroup"]'))
 }
 
+/** Matches values without any Latin, Common (most symbols and digits) or Inherited characters. */
+const NON_LATIN_KEY_RE = /^[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]+$/u
+
+/**
+ * Check if a keyboard event matches a specific key, ignoring modifier keys.
+ * Non-Latin layouts can't type Latin letters, so those fall back to the physical key. Latin
+ * layouts (Dvorak, AZERTY, Turkish F) don't, as their letters sit on different physical keys.
+ */
+export function isShortcutKey(event: KeyboardEvent, key: string): boolean {
+  // `event.key` can be undefined
+  const pressed = event.key ?? ''
+  if (pressed.toLowerCase() === key.toLowerCase()) return true
+  return (
+    !event.isComposing && NON_LATIN_KEY_RE.test(pressed) && event.code === `Key${key.toUpperCase()}`
+  )
+}
+
 /**
  * Check if a keyboard event matches a specific key without any modifier keys.
  */
 export function isKeyWithoutModifiers(event: KeyboardEvent, key: string): boolean {
   return (
-    event.key?.toLowerCase() === key.toLowerCase() &&
+    isShortcutKey(event, key) &&
     !event.altKey &&
     !event.ctrlKey &&
     !event.metaKey &&

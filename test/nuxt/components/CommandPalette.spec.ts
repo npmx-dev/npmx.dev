@@ -228,6 +228,21 @@ describe('CommandPalette', () => {
     expect(commandPalette?.isOpen.value).toBe(false)
   })
 
+  it.each([
+    { layout: 'Russian', key: 'л', code: 'KeyK', opens: true },
+    { layout: 'Dvorak', key: 'k', code: 'KeyV', opens: true },
+    { layout: 'Dvorak', key: 't', code: 'KeyK', opens: false },
+  ])('handles Ctrl+$key ($code) on a $layout layout', async ({ key, code, opens }) => {
+    await mountPalette({ autoOpen: false })
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, ctrlKey: true, key, code }),
+    )
+    await flushPalette()
+
+    expect(commandPalette?.isOpen.value).toBe(opens)
+  })
+
   it('moves focus through commands with the arrow keys', async () => {
     await mountPalette()
 
