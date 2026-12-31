@@ -23,7 +23,7 @@ function getTitleFormatter(locale: string, timeZone?: 'UTC') {
 <script setup lang="ts">
 /**
  * DateTime component that wraps NuxtTime with settings-aware relative date support.
- * Uses the global settings to determine whether to show relative or absolute dates.
+ * Uses global settings to determine whether to show relative or absolute dates.
  *
  * Note: When relativeDates setting is enabled, the component switches between
  * relative and absolute display based on user preference. The title attribute
@@ -56,9 +56,9 @@ const { locale } = useI18n()
 const relativeDates = useRelativeDates()
 const isMounted = useMounted()
 
-// Compute the title - always show full date for accessibility
 const titleValue = computed(() => {
   if (props.title) return props.title
+
   const date = typeof props.datetime === 'string' ? new Date(props.datetime) : props.datetime
   // Formatted in UTC until mounted so the hydrated title matches the server-rendered one
   return getTitleFormatter(locale.value, isMounted.value ? undefined : 'UTC').format(date)

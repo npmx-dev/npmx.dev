@@ -430,8 +430,6 @@
     },
     "dependencies": {
       "title": "Zavisnost ({count}) | Zavisnosti ({count})",
-      "list_label": "Zavisnosti paketa",
-      "show_all": "prikažite {count} zavisnost | prikažite {count} zavisnosti | prikažite svih {count} zavisnosti",
       "optional": "opciono",
       "view_vulnerabilities": "Pogledajte ranljivosti",
       "outdated_major": "{count} glavna verzija kasni (najnovija: {latest}) | {count} glavne verzije kasne (najnovija: {latest}) | {count} glavnih verzija kasni (najnovija: {latest})",
@@ -439,16 +437,6 @@
       "outdated_patch": "Dostupno je ažuriranje zakrpe (najnovija: {latest})",
       "has_replacement": "Ova zavisnost ima predložene zamene",
       "vulnerabilities_count": "{count} ranjivost | {count} ranjivosti | {count} ranjivosti"
-    },
-    "peer_dependencies": {
-      "title": "Peer zavisnost ({count}) | Peer zavisnosti ({count})",
-      "list_label": "Peer zavisnosti",
-      "show_all": "prikažite {count} peer zavisnost | prikažite {count} peer zavisnosti | prikažite svih {count} peer zavisnosti"
-    },
-    "optional_dependencies": {
-      "title": "Opciona zavisnost ({count}) | Opcione zavisnosti ({count})",
-      "list_label": "Opcione zavisnosti paketa",
-      "show_all": "prikažite {count} opcionu zavisnost | prikažite {count} opcione zavisnosti | prikažite svih {count} opcionih zavisnosti"
     },
     "maintainers": {
       "title": "Održavaoci",

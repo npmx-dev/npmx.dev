@@ -724,8 +724,6 @@
     },
     "dependencies": {
       "title": "Asılılıq ({count}) | Asılılıqlar ({count})",
-      "list_label": "Paket asılılıqları",
-      "show_all": "{count} asılılığı göstər | bütün {count} asılılığı göstər",
       "optional": "əlavə",
       "view_vulnerabilities": "Zəiflikləri göstər",
       "outdated_major": "{count} major versiya geridə (son: {latest}) | {count} major versiya geridə (son: {latest})",
@@ -734,16 +732,6 @@
       "has_replacement": "Bu asılılığın tövsiyə olunan əvəzləyiciləri var",
       "vulnerabilities_count": "{count} zəiflik | {count} zəiflik",
       "aliased_to": "Əsl paket adı: {name}"
-    },
-    "peer_dependencies": {
-      "title": "Peer Asılılıq ({count}) | Peer Asılılıqlar ({count})",
-      "list_label": "Paket peer asılılıqları",
-      "show_all": "{count} peer asılılığı göstər | bütün {count} peer asılılığı göstər"
-    },
-    "optional_dependencies": {
-      "title": "Əlavə Asılılıq ({count}) | Əlavə Asılılıqlar ({count})",
-      "list_label": "Paket əlavə asılılıqları",
-      "show_all": "{count} əlavə asılılığı göstər | bütün {count} əlavə asılılığı göstər"
     },
     "maintainers": {
       "title": "Dəstəkçilər",

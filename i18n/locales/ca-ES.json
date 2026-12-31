@@ -724,8 +724,6 @@
     },
     "dependencies": {
       "title": "Dependència ({count}) | Dependències ({count})",
-      "list_label": "Dependències del paquet",
-      "show_all": "mostra {count} dependència | mostra les {count} dependències",
       "optional": "opcional",
       "view_vulnerabilities": "Veure les vulnerabilitats",
       "outdated_major": "{count} versió major per darrere (darrera: {latest}) | {count} versions majors per darrere (darrera: {latest})",
@@ -734,16 +732,6 @@
       "has_replacement": "Aquesta dependència té substituts suggerits",
       "vulnerabilities_count": "{count} vulnerabilitat | {count} vulnerabilitats",
       "aliased_to": "Àlies de {name}"
-    },
-    "peer_dependencies": {
-      "title": "Dependència peer ({count}) | Dependències peer ({count})",
-      "list_label": "Dependències peer del paquet",
-      "show_all": "mostra {count} dependència peer | mostra les {count} dependències peer"
-    },
-    "optional_dependencies": {
-      "title": "Dependència opcional ({count}) | Dependències opcionals ({count})",
-      "list_label": "Dependències opcionals del paquet",
-      "show_all": "mostra {count} dependència opcional | mostra les {count} dependències opcionals"
     },
     "maintainers": {
       "title": "Mantenidors",

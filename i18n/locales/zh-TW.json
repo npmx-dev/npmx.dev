@@ -541,8 +541,6 @@
     },
     "dependencies": {
       "title": "相依（{count} 個）",
-      "list_label": "套件相依",
-      "show_all": "顯示全部 {count} 個相依套件",
       "optional": "選用",
       "view_vulnerabilities": "檢視漏洞",
       "outdated_major": "落後 {count} 個主要版本（最新：{latest}）",
@@ -550,16 +548,6 @@
       "outdated_patch": "有可用的修補更新（最新：{latest}）",
       "has_replacement": "此相依套件有建議的替代方案",
       "vulnerabilities_count": "{count} 個漏洞"
-    },
-    "peer_dependencies": {
-      "title": "peer 相依（{count} 個）",
-      "list_label": "套件 peer 相依",
-      "show_all": "顯示全部 {count} 個 peer 相依"
-    },
-    "optional_dependencies": {
-      "title": "選用相依（{count} 個）",
-      "list_label": "套件選用相依",
-      "show_all": "顯示全部 {count} 個選用相依"
     },
     "maintainers": {
       "title": "維護者",

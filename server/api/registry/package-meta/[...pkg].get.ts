@@ -73,6 +73,7 @@ export default defineCachedHandler(
       }
 
       const license = normalizeLicense(packument.license)
+      const deprecated = packument.versions?.[latestVersion]?.deprecated
 
       return {
         name: packument.name,
@@ -90,6 +91,7 @@ export default defineCachedHandler(
         author,
         maintainers: packument.maintainers,
         weeklyDownloads: downloads?.downloads,
+        deprecated,
       }
     } catch (error: unknown) {
       handleApiError(error, {

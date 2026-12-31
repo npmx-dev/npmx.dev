@@ -585,8 +585,6 @@
     },
     "dependencies": {
       "title": "Dependență ({count}) | Dependențe ({count})",
-      "list_label": "Dependențele pachetului",
-      "show_all": "Afișează {count} dependențe | Afișează toate {count} dependențele",
       "optional": "opțional",
       "view_vulnerabilities": "Afișează vulnerabilitățile",
       "outdated_major": "{count} versiuni majore în urmă (ultima: {latest}) | {count} versiuni majore în urmă (ultima: {latest})",
@@ -594,16 +592,6 @@
       "outdated_patch": "Patch de actualizare disponibil (ultima versiune: {latest})",
       "has_replacement": "Această dependență are propuneri de înlocuire",
       "vulnerabilities_count": "{count} vulnerabilitate | {count} vulnerabilități"
-    },
-    "peer_dependencies": {
-      "title": "Dependență Pereche ({count}) | Dependențe Pereche ({count})",
-      "list_label": "Dependențe Pereche la Pachet",
-      "show_all": "afișează {count} dependențe pereche | afișează toate {count} dependențe pereche"
-    },
-    "optional_dependencies": {
-      "title": "Dependență Opțională ({count}) | Dependențe Opționale ({count})",
-      "list_label": "Dependențe Opționale la Pachet",
-      "show_all": "afișează {count} dependențe opționale | afișează toate {count} dependențe opționale"
     },
     "maintainers": {
       "title": "Menținători",

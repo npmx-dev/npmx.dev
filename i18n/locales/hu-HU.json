@@ -341,24 +341,12 @@
     },
     "dependencies": {
       "title": "Függőség ({count}) | Függőségek ({count})",
-      "list_label": "Csomag függőségei",
-      "show_all": "{count} függ mutatása | az összes {count} függ mutatása",
       "optional": "opcionális",
       "view_vulnerabilities": "Sebezhetőségek megtekintése",
       "outdated_major": "{count} major verzió lemaradva (legutóbbi: {latest}) | {count} major verzió lemaradva (legutóbbi: {latest})",
       "outdated_minor": "{count} minor verzió lemaradva (legutóbbi: {latest}) | {count} minor verzió lemaradva (legutóbbi: {latest})",
       "outdated_patch": "Patch frissítés elérhető (legutóbbi: {latest})",
       "has_replacement": "Ennek a függőségnek vannak javasolt helyettesítései"
-    },
-    "peer_dependencies": {
-      "title": "Peer függőség ({count}) | Peer függőségek ({count})",
-      "list_label": "Csomag peer függőségei",
-      "show_all": "{count} peer függ mutatása | az összes {count} peer függ mutatása"
-    },
-    "optional_dependencies": {
-      "title": "Opcionális függőség ({count}) | Opcionális függőségek ({count})",
-      "list_label": "Csomag opcionális függőségei",
-      "show_all": "{count} opt. függ mutatása | az összes {count} opt. függ mutatása"
     },
     "maintainers": {
       "title": "Karbantartók",

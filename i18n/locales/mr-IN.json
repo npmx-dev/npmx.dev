@@ -393,8 +393,6 @@
     },
     "dependencies": {
       "title": "{count} निर्भरता | {count} निर्भरता",
-      "list_label": "पॅकेज निर्भरता",
-      "show_all": "{count} निर्भरता दाखवा | सर्व {count} निर्भरता दाखवा",
       "optional": "ऐच्छिक",
       "view_vulnerabilities": "असुरक्षा पहा",
       "outdated_major": "{count} प्रमुख आवृत्ती मागे (नवीनतम: {latest}) | {count} प्रमुख आवृत्त्या मागे (नवीनतम: {latest})",
@@ -402,16 +400,6 @@
       "outdated_patch": "पॅच अद्यतन उपलब्ध (नवीनतम: {latest})",
       "has_replacement": "या निर्भरतेसाठी पर्यायी सूचना आहेत",
       "vulnerabilities_count": "{count} असुरक्षा | {count} असुरक्षा"
-    },
-    "peer_dependencies": {
-      "title": "{count} पीअर निर्भरता | {count} पीअर निर्भरता",
-      "list_label": "पॅकेज पीअर निर्भरता",
-      "show_all": "{count} पीअर निर्भरता दाखवा | सर्व {count} पीअर निर्भरता दाखवा"
-    },
-    "optional_dependencies": {
-      "title": "{count} ऐच्छिक निर्भरता | {count} ऐच्छिक निर्भरता",
-      "list_label": "पॅकेज ऐच्छिक निर्भरता",
-      "show_all": "{count} ऐच्छिक निर्भरता दाखवा | सर्व {count} ऐच्छिक निर्भरता दाखवा"
     },
     "maintainers": {
       "title": "देखभालकर्ते",

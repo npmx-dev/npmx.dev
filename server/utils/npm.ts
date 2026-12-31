@@ -2,7 +2,7 @@ import { getVersions } from 'fast-npm-meta'
 import { defineCachedFunction } from 'nitro/cache'
 import { createError } from 'nuxt/server'
 import { $fetch } from 'ofetch'
-import { findMaxSatisfying } from 'verkit'
+import { findMaxSatisfying, isValidRange } from 'verkit'
 import { getInvalidPackageNameError } from '#shared/utils/npm'
 
 export function assertValidPackageName(name: string): void {
@@ -125,6 +125,12 @@ async function resolveVersionConstraint(
 ): Promise<string | null> {
   try {
     const packument = await fetchNpmPackageAbbreviated(packageName)
+    if (packument['dist-tags']?.[constraint]) {
+      return packument['dist-tags'][constraint]
+    }
+    if (!isValidRange(constraint)) {
+      return null
+    }
     const versions = Object.keys(packument.versions)
     return findMaxSatisfying(versions, constraint)
   } catch {

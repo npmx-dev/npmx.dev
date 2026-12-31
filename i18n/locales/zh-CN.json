@@ -724,8 +724,6 @@
     },
     "dependencies": {
       "title": "依赖（{count} 个）",
-      "list_label": "包依赖",
-      "show_all": "显示全部 {count} 个依赖",
       "optional": "可选",
       "view_vulnerabilities": "查看漏洞",
       "outdated_major": "落后 {count} 个主要版本（最新：{latest}）",
@@ -734,16 +732,6 @@
       "has_replacement": "该依赖有推荐的替代包。",
       "vulnerabilities_count": "{count} 个漏洞",
       "aliased_to": "别名指向 {name}"
-    },
-    "peer_dependencies": {
-      "title": "对等依赖（{count} 个）",
-      "list_label": "包对等依赖",
-      "show_all": "显示全部 {count} 个对等依赖"
-    },
-    "optional_dependencies": {
-      "title": "可选依赖（{count} 个）",
-      "list_label": "包可选依赖",
-      "show_all": "显示全部 {count} 个可选依赖"
     },
     "maintainers": {
       "title": "维护者",

@@ -430,8 +430,6 @@
     },
     "dependencies": {
       "title": "Dependensi ({count})",
-      "list_label": "Dependensi paket",
-      "show_all": "tampilkan {count} dep | tampilkan semua {count} dep",
       "optional": "opsional",
       "view_vulnerabilities": "Lihat kerentanan",
       "outdated_major": "Tertinggal {count} versi major (terbaru: {latest}) | Tertinggal {count} versi major (terbaru: {latest})",
@@ -439,16 +437,6 @@
       "outdated_patch": "Pembaruan patch tersedia (terbaru: {latest})",
       "has_replacement": "Ketergantungan ini telah menyarankan beberapa alternatif",
       "vulnerabilities_count": "{count} kerentanan | {count} kerentanan"
-    },
-    "peer_dependencies": {
-      "title": "Peer Dependencies ({count})",
-      "list_label": "Peer dependencies paket",
-      "show_all": "tampilkan {count} peer dep | tampilkan semua {count} peer dep"
-    },
-    "optional_dependencies": {
-      "title": "Optional Dependencies ({count})",
-      "list_label": "Optional dependencies paket",
-      "show_all": "tampilkan {count} optional dep | tampilkan semua {count} optional dep"
     },
     "maintainers": {
       "title": "Pemelihara",

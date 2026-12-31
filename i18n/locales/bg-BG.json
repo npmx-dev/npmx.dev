@@ -341,24 +341,12 @@
     },
     "dependencies": {
       "title": "Зависимост ({count}) | Зависимости ({count})",
-      "list_label": "Зависимости на пакета",
-      "show_all": "показване на {count} зависимост | показване на всички {count} зависимости",
       "optional": "опционална",
       "view_vulnerabilities": "Преглед на уязвимости",
       "outdated_major": "{count} major версия назад (последна: {latest}) | {count} major версии назад (последна: {latest})",
       "outdated_minor": "{count} minor версия назад (последна: {latest}) | {count} minor версии назад (последна: {latest})",
       "outdated_patch": "Налична patch актуализация (последна: {latest})",
       "has_replacement": "Тази зависимост има предложени замени"
-    },
-    "peer_dependencies": {
-      "title": "Peer зависимост ({count}) | Peer зависимости ({count})",
-      "list_label": "Peer зависимости на пакета",
-      "show_all": "показване на {count} peer зависимост | показване на всички {count} peer зависимости"
-    },
-    "optional_dependencies": {
-      "title": "Опционална зависимост ({count}) | Опционални зависимости ({count})",
-      "list_label": "Опционални зависимости на пакета",
-      "show_all": "показване на {count} опционална зависимост | показване на всички {count} опционални зависимости"
     },
     "maintainers": {
       "title": "Поддържащи",

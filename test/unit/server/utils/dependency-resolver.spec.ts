@@ -70,6 +70,7 @@ function makePackument(
     cpu?: string[]
     libc?: string[]
     unpackedSize?: number
+    omitTarball?: boolean
     deprecated?: string
     time?: string
   }>,
@@ -85,7 +86,12 @@ function makePackument(
       os: v.os,
       cpu: v.cpu,
       libc: v.libc,
-      dist: { unpackedSize: v.unpackedSize },
+      dist: {
+        unpackedSize: v.unpackedSize,
+        ...(!v.omitTarball && {
+          tarball: `https://registry.npmjs.org/${name}/-/${name}-${v.version}.tgz`,
+        }),
+      },
       ...(v.deprecated ? { deprecated: v.deprecated } : {}),
     }
   }
@@ -231,6 +237,22 @@ describe('dependency-resolver', () => {
       expect(resolveVersion('2.0.0-beta.1', versions)).toBe('2.0.0-beta.1')
       // Range with prerelease - semver correctly prefers stable 2.0.0 over 2.0.0-beta.1
       expect(resolveVersion('^2.0.0-beta.0', versions)).toBe('2.0.0')
+    })
+
+    it('resolves dist-tags when provided in distTags map', () => {
+      const distTags = { latest: '3.0.0', next: '2.0.0-beta.1' }
+      expect(resolveVersion('latest', versions, distTags)).toBe('3.0.0')
+      expect(resolveVersion('next', versions, distTags)).toBe('2.0.0-beta.1')
+    })
+
+    it('returns null without throwing error for invalid comparator or unknown dist-tag', () => {
+      expect(resolveVersion('latest', versions)).toBe(null)
+      expect(resolveVersion('invalid-comparator-123', versions)).toBe(null)
+    })
+
+    it('resolves npm: protocol aliases with dist-tags', () => {
+      const distTags = { latest: '3.0.0' }
+      expect(resolveVersion('npm:some-pkg@latest', versions, distTags)).toBe('3.0.0')
     })
 
     describe('with a `before` timestamp', () => {
@@ -462,7 +484,7 @@ describe('dependency-resolver', () => {
         name: 'root',
         version: '1.0.0',
         size: 5000,
-        tarballUrl: '',
+        tarballUrl: 'https://registry.npmjs.org/root/-/root-1.0.0.tgz',
         optional: false,
       })
     })
@@ -771,6 +793,16 @@ describe('dependency-resolver', () => {
       const result = await resolveDependencyTree('root', '1.0.0')
 
       expect(result.get('root@1.0.0')!.size).toBe(0)
+    })
+
+    it('skips versions without tarball metadata', async () => {
+      mockAbbreviatedPackument.mockResolvedValue(
+        makePackument('root', [{ version: '1.0.0', omitTarball: true }]),
+      )
+
+      const result = await resolveDependencyTree('root', '1.0.0')
+
+      expect(result.size).toBe(0)
     })
 
     it('deduplicates the same name@version appearing via multiple paths', async () => {

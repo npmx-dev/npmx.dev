@@ -413,8 +413,6 @@
     },
     "dependencies": {
       "title": "निर्भरताएँ ({count})",
-      "list_label": "पैकेज निर्भरताएँ",
-      "show_all": "{count} निर्भरता दिखाएं | सभी {count} निर्भरताएँ दिखाएं",
       "optional": "वैकल्पिक",
       "view_vulnerabilities": "कमजोरियाँ देखें",
       "outdated_major": "{count} मेजर संस्करण पीछे (नवीनतम: {latest}) | {count} मेजर संस्करण पीछे (नवीनतम: {latest})",
@@ -422,16 +420,6 @@
       "outdated_patch": "पैच अद्यतन उपलब्ध (नवीनतम: {latest})",
       "has_replacement": "इस निर्भरता के सुझाए गए विकल्प हैं",
       "vulnerabilities_count": "{count} कमजोरी | {count} कमजोरियाँ"
-    },
-    "peer_dependencies": {
-      "title": "पीयर निर्भरताएँ ({count})",
-      "list_label": "पैकेज पीयर निर्भरताएँ",
-      "show_all": "{count} पीयर निर्भरता दिखाएं | सभी {count} पीयर निर्भरताएँ दिखाएं"
-    },
-    "optional_dependencies": {
-      "title": "वैकल्पिक निर्भरताएँ ({count})",
-      "list_label": "पैकेज वैकल्पिक निर्भरता",
-      "show_all": "{count} वैकल्पिक निर्भरता दिखाएं | सभी {count} वैकल्पिक निर्भरताएँ दिखाएं"
     },
     "maintainers": {
       "title": "अनुरक्षक",

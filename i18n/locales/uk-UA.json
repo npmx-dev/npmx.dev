@@ -714,8 +714,6 @@
     },
     "dependencies": {
       "title": "Залежності ({count})",
-      "list_label": "Залежності пакета",
-      "show_all": "показати {count} залежність | показати {count} залежності | показати {count} залежностей",
       "optional": "опціонально",
       "view_vulnerabilities": "Переглянути вразливості",
       "outdated_major": "{count} мажорна версія позаду (остання: {latest}) | {count} мажорні версії позаду (остання: {latest}) | {count} мажорних версій позаду (остання: {latest})",
@@ -724,16 +722,6 @@
       "has_replacement": "Ця залежність має рекомендовані заміни",
       "vulnerabilities_count": "{count} вразливість | {count} вразливості | {count} вразливостей",
       "aliased_to": "Псевдонім до {name}"
-    },
-    "peer_dependencies": {
-      "title": "Peer-залежності ({count})",
-      "list_label": "Peer-залежності пакета",
-      "show_all": "показати {count} peer-залежність | показати {count} peer-залежності | показати {count} peer-залежностей"
-    },
-    "optional_dependencies": {
-      "title": "Опціональні залежності ({count})",
-      "list_label": "Опціональні залежності пакета",
-      "show_all": "показати {count} опціональну залежність | показати {count} опціональні залежності | показати {count} опціональних залежностей"
     },
     "maintainers": {
       "title": "Супровідники",

@@ -594,8 +594,6 @@
     },
     "dependencies": {
       "title": "Abhängigkeit ({count}) | Abhängigkeiten ({count})",
-      "list_label": "Paketabhängigkeiten",
-      "show_all": "{count} Abhängigkeit anzeigen | alle {count} Abhängigkeiten anzeigen",
       "optional": "optional",
       "view_vulnerabilities": "Sicherheitslücken anzeigen",
       "outdated_major": "{count} Hauptversion zurück (neueste: {latest}) | {count} Hauptversionen zurück (neueste: {latest})",
@@ -604,16 +602,6 @@
       "has_replacement": "Für diese Abhängigkeit gibt es empfohlene Alternativen",
       "vulnerabilities_count": "{count} Sicherheitslücke | {count} Sicherheitslücken",
       "aliased_to": "Alias für {name}"
-    },
-    "peer_dependencies": {
-      "title": "Peer-Abhängigkeit ({count}) | Peer-Abhängigkeiten ({count})",
-      "list_label": "Peer-Abhängigkeiten des Pakets",
-      "show_all": "{count} Peer-Abhängigkeit anzeigen | alle {count} Peer-Abhängigkeiten anzeigen"
-    },
-    "optional_dependencies": {
-      "title": "Optionale Abhängigkeit ({count}) | Optionale Abhängigkeiten ({count})",
-      "list_label": "Optionale Abhängigkeiten des Pakets",
-      "show_all": "{count} optionale Abhängigkeit anzeigen | alle {count} optionalen Abhängigkeiten anzeigen"
     },
     "maintainers": {
       "title": "Maintainer",

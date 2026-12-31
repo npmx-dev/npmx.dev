@@ -593,8 +593,6 @@
     },
     "dependencies": {
       "title": "Bağımlılık ({count}) | Bağımlılıklar ({count})",
-      "list_label": "Paket bağımlılıkları",
-      "show_all": "{count} bağımlılığı göster | tüm {count} bağımlılığı göster",
       "optional": "isteğe bağlı",
       "view_vulnerabilities": "Güvenlik açıklarını göster",
       "outdated_major": "{count} major sürüm geride (son: {latest}) | {count} major sürüm geride (son: {latest})",
@@ -602,16 +600,6 @@
       "outdated_patch": "Patch güncellemesi mevcut (son: {latest})",
       "has_replacement": "Bu bağımlılığın önerilen alternatifleri var",
       "vulnerabilities_count": "{count} güvenlik açığı | {count} güvenlik açığı"
-    },
-    "peer_dependencies": {
-      "title": "Peer Bağımlılık ({count}) | Peer Bağımlılıklar ({count})",
-      "list_label": "Paket peer bağımlılıkları",
-      "show_all": "{count} peer bağımlılığı göster | tüm {count} peer bağımlılığı göster"
-    },
-    "optional_dependencies": {
-      "title": "İsteğe Bağlı Bağımlılık ({count}) | İsteğe Bağlı Bağımlılıklar ({count})",
-      "list_label": "Paket isteğe bağlı bağımlılıkları",
-      "show_all": "{count} isteğe bağlı bağımlılığı göster | tüm {count} isteğe bağlı bağımlılığı göster"
     },
     "maintainers": {
       "title": "Geliştiriciler",
