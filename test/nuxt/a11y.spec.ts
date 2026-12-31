@@ -307,6 +307,7 @@ import {
   PackageTimelineChartXyTooltip,
   PackageTimelineChartXySvgSlot,
   PackageVersions,
+  PackageSupplyChainAlerts,
   PackageVulnerabilityTree,
   PaginationControls,
   ProgressBar,
@@ -316,6 +317,9 @@ import {
   Readme,
   ReadmeTocDropdown,
   SearchProviderToggle,
+  SecuritySourceToggle,
+  SecuritySourcesWarning,
+  SecuritySourceLogo,
   SearchSuggestionCard,
   SelectBase,
   SelectField,
@@ -372,6 +376,7 @@ import PackageTimelineChart from '~/components/Package/TimelineChart.vue'
 import PackageTrendsChart from '~/components/Package/TrendsChart.vue'
 import PackageTypeahead from '~/components/Package/Typeahead.vue'
 import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
+import SecuritySourceToggleServer from '~/components/SecuritySourceToggle.server.vue'
 import ToggleServer from '~/components/Settings/Toggle.server.vue'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
 
@@ -3041,6 +3046,19 @@ describe('component accessibility audits', () => {
     })
   })
 
+  describe('PackageSupplyChainAlerts', () => {
+    it('should have no accessibility violations in idle state', async () => {
+      const component = await mountSuspended(PackageSupplyChainAlerts, {
+        props: {
+          packageName: 'vue',
+          version: '3.5.0',
+        },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
   describe('DependencyPathPopup', () => {
     it('should have no accessibility violations with short path', async () => {
       const component = await mountSuspended(DependencyPathPopup, {
@@ -3137,6 +3155,31 @@ describe('component accessibility audits', () => {
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations with the OSV source disabled', async () => {
+      const { settings } = useSettings()
+      settings.value.securitySources.osv = false
+      try {
+        const component = await mountSuspended(DepsStatsDependencyList, {
+          props: {
+            dependencies: [
+              {
+                name: 'vue',
+                range: '^3.5.0',
+                packageName: 'vue',
+                category: 'dependencies',
+                nonRegistry: false,
+              },
+            ],
+            selectedName: null,
+          },
+        })
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        settings.value.securitySources = { osv: true, socket: true }
+      }
     })
   })
 
@@ -4424,6 +4467,38 @@ describe('component accessibility audits', () => {
   describe('SearchProviderToggle.server', () => {
     it('should have no accessibility violations', async () => {
       const component = await mountSuspended(SearchProviderToggleServer)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SecuritySourceToggle', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SecuritySourceToggle)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SecuritySourceToggle.server', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SecuritySourceToggleServer)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SecuritySourcesWarning', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SecuritySourcesWarning)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('SecuritySourceLogo', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(SecuritySourceLogo, { props: { source: 'socket' } })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
