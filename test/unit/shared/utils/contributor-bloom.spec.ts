@@ -1,3 +1,4 @@
+import type { BloomNode } from '#shared/utils/contributor-bloom'
 import { describe, expect, it } from 'vite-plus/test'
 import {
   createBloomNodes,
@@ -18,6 +19,17 @@ function createSettledBloom(points = POINTS, scalePoints = points) {
   return nodes
 }
 
+function getLargestOverlap(nodes: BloomNode[]) {
+  const overlaps = nodes.flatMap((first, index) =>
+    nodes
+      .slice(index + 1)
+      .map(
+        second => first.radius + second.radius - Math.hypot(first.x - second.x, first.y - second.y),
+      ),
+  )
+  return Math.max(...overlaps)
+}
+
 describe('contributor bloom', () => {
   it.each([
     ['a few large nodes', Array.from({ length: 60 }, (_, index) => 300 / (index + 1))],
@@ -31,17 +43,23 @@ describe('contributor bloom', () => {
   })
 
   it('leaves no visible overlap', () => {
-    const nodes = createSettledBloom()
-    const overlaps = nodes.flatMap((first, index) =>
-      nodes
-        .slice(index + 1)
-        .map(
-          second =>
-            first.radius + second.radius - Math.hypot(first.x - second.x, first.y - second.y),
-        ),
-    )
+    expect(getLargestOverlap(createSettledBloom())).toBeLessThan(1)
+  })
 
-    expect(Math.max(...overlaps)).toBeLessThan(1)
+  it('leaves no visible overlap after the space grew', () => {
+    const points = Array.from({ length: 400 }, (_, index) =>
+      index < 60 ? 1400 / (index + 1) ** 0.8 : 1 + (index % 7),
+    )
+    const nodes = createBloomNodes(points.length, SIZE)
+    for (const size of [
+      { height: 600, width: 1100 },
+      { height: 740, width: 1872 },
+    ]) {
+      setBloomTargets(nodes, points, size)
+      settleBloom(nodes, size)
+    }
+
+    expect(getLargestOverlap(nodes)).toBeLessThan(2)
   })
 
   it('leaves no wide gaps between large nodes', () => {

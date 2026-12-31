@@ -27,6 +27,8 @@ const MAX_STEPS_PER_FRAME = 3
 const MAX_PIXEL_RATIO = 2
 const REPLAY_HEAT = 0.5
 const QUICK_COOLING = 0.9
+const FLIGHT_SLOWDOWN = 0.9
+const MIN_FLIGHT = 0.5
 const TOOLTIP_MARGIN = 110
 const TOOLTIP_ROOM_ABOVE = 72
 
@@ -56,17 +58,21 @@ let nodes: BloomNode[] = []
 let nodeKinds: ContributionKind[] = []
 let heat = 0
 let pendingTime = 0
+/** How far the bubbles still are from their place while they fly there together. */
+let flight = { x: 0, y: 0 }
+let previousFlight = flight
 
 const { isActive, pause, resume } = useRafFn(
   ({ delta }) => {
     // Slow frames catch up a little, but a long pause doesn't make the bubbles jump.
     pendingTime = Math.min(pendingTime + (delta || STEP_MS), MAX_STEPS_PER_FRAME * STEP_MS)
-    while (pendingTime >= STEP_MS && heat > 0) {
-      heat = stepBloom(nodes, getSize(), heat)
+    while (pendingTime >= STEP_MS && (heat > 0 || isFlying())) {
+      if (heat > 0) heat = stepBloom(nodes, getSize(), heat)
+      stepFlight()
       pendingTime -= STEP_MS
     }
     draw()
-    if (heat === 0) pause()
+    if (heat === 0 && !isFlying()) pause()
   },
   { immediate: false },
 )
@@ -159,12 +165,8 @@ async function moveTo(change: () => Promise<void> | void, bounds: DOMRect | null
   const after = getBounds()
   const x = before.left + before.width / 2 - after.left - after.width / 2
   const y = before.top + before.height / 2 - after.top - after.height / 2
-  for (const node of nodes) {
-    node.x += x
-    node.y += y
-    node.previous.x += x
-    node.previous.y += y
-  }
+  flight = { x: flight.x + x, y: flight.y + y }
+  previousFlight = { x: previousFlight.x + x, y: previousFlight.y + y }
 
   measure()
   updateTargets()
@@ -172,6 +174,28 @@ async function moveTo(change: () => Promise<void> | void, bounds: DOMRect | null
 }
 
 defineExpose({ getBounds, moveTo })
+
+function isFlying(): boolean {
+  return flight.x !== 0 || flight.y !== 0
+}
+
+function stepFlight() {
+  previousFlight = flight
+  flight =
+    Math.hypot(flight.x, flight.y) < MIN_FLIGHT
+      ? { x: 0, y: 0 }
+      : { x: flight.x * FLIGHT_SLOWDOWN, y: flight.y * FLIGHT_SLOWDOWN }
+}
+
+function getFlightOffset() {
+  if (!isActive.value || !isFlying()) return flight
+
+  const progress = pendingTime / STEP_MS
+  return {
+    x: previousFlight.x + (flight.x - previousFlight.x) * progress,
+    y: previousFlight.y + (flight.y - previousFlight.y) * progress,
+  }
+}
 
 function getSize(): BloomSize {
   return { height: area.value.height, width: area.value.width }
@@ -194,6 +218,8 @@ function updateTargets(startHeat = 1) {
   if (reducedMotion.value === 'reduce') {
     pause()
     settleBloom(nodes, size, QUICK_COOLING)
+    flight = { x: 0, y: 0 }
+    previousFlight = flight
     draw()
     return
   }
@@ -235,7 +261,8 @@ function draw() {
 
 function getCenter() {
   const { height, left, top, width } = area.value
-  return { x: left + width / 2, y: top + height / 2 }
+  const offset = getFlightOffset()
+  return { x: left + width / 2 + offset.x, y: top + height / 2 + offset.y }
 }
 
 /** How far the frame is into the next step, so motion stays smooth on any refresh rate. */
@@ -298,10 +325,11 @@ function updateHoveredNode(event: PointerEvent) {
   const bounds = box.value?.getBoundingClientRect()
   if (!bounds) return
 
+  const offset = getFlightOffset()
   hoveredIndex.value = findBloomNode(
     nodes,
-    event.clientX - bounds.left - bounds.width / 2,
-    event.clientY - bounds.top - bounds.height / 2,
+    event.clientX - bounds.left - bounds.width / 2 - offset.x,
+    event.clientY - bounds.top - bounds.height / 2 - offset.y,
   )
 }
 
