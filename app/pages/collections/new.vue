@@ -66,6 +66,7 @@ async function save(body: CollectionBody) {
       identifier: accountIdentifier({ did: created.did, handle: user.value?.handle }),
       rkey: created.rkey,
     },
+    query: { created: '1' },
   })
 }
 
@@ -73,7 +74,7 @@ const router = useRouter()
 const canGoBack = useCanGoBack()
 function cancel() {
   if (canGoBack.value) router.back()
-  else navigateTo('/')
+  else navigateTo({ name: 'collections' })
 }
 
 useSeoMeta({

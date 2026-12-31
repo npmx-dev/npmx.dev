@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { CollectionSummary } from '#shared/types/social'
+import type { BrowseCollection, CollectionSummary } from '#shared/types/social'
 
 const {
   items,
   loading,
   skeletons = 6,
 } = defineProps<{
-  items: CollectionSummary[]
+  items: (CollectionSummary | BrowseCollection)[]
   /** Skeletons while there are no items yet, otherwise a busy Load more */
   loading: boolean
   error: boolean
