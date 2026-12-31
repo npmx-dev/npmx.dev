@@ -1891,6 +1891,18 @@
             "title": {
               "type": "string"
             },
+            "from_stagedPublish": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "staged_publishing_link_text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
             "to_none_provenance": {
               "type": "object",
               "properties": {
@@ -1944,6 +1956,9 @@
                 }
               },
               "additionalProperties": false
+            },
+            "fallback_install_stagedPublish": {
+              "type": "string"
             },
             "fallback_install_provenance": {
               "type": "string"
