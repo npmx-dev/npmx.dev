@@ -44,6 +44,26 @@ describe('contributor bloom', () => {
     expect(Math.max(...overlaps)).toBeLessThan(1)
   })
 
+  it('leaves no wide gaps between large nodes', () => {
+    const nodes = createSettledBloom()
+    const gaps: number[] = []
+    for (let x = -120; x <= 120; x += 4) {
+      for (let y = -60; y <= 60; y += 4) {
+        gaps.push(Math.min(...nodes.map(node => Math.hypot(node.x - x, node.y - y) - node.radius)))
+      }
+    }
+
+    expect(Math.max(...gaps)).toBeLessThan(nodes[0]!.radius * 0.25)
+  })
+
+  it('leads nodes that will be large to the middle early on', () => {
+    const nodes = createBloomNodes(3, SIZE)
+    setBloomTargets(nodes, [10, 12, 12], SIZE, [1000, 12, 12])
+
+    expect(nodes[0]!.distance).toBeLessThan(nodes[1]!.distance)
+    expect(nodes[0]!.distance).toBeLessThan(nodes[2]!.distance)
+  })
+
   it('sizes nodes by points and hides the ones without any', () => {
     const [large, small, none] = createSettledBloom([400, 100, 0])
 
