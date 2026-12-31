@@ -163,6 +163,18 @@ describe('dependency-resolver', () => {
       expect(matchesPlatform(excluded)).toBe(false)
     })
 
+    it('excludes the target when it is one of several negated values', () => {
+      expect(matchesPlatform({ os: ['!win32', '!linux'] })).toBe(false)
+      expect(matchesPlatform({ cpu: ['!arm', '!x64'] })).toBe(false)
+      expect(matchesPlatform({ libc: ['!musl', '!glibc'] })).toBe(false)
+      expect(matchesPlatform({ cpu: ['!arm', '!ia32'] })).toBe(true)
+    })
+
+    it('requires the target to be listed when negated and plain values are mixed', () => {
+      expect(matchesPlatform({ os: ['!win32', 'darwin'] })).toBe(false)
+      expect(matchesPlatform({ os: ['!win32', 'linux'] })).toBe(true)
+    })
+
     it('requires all platform constraints to match', () => {
       const version = {
         os: ['linux'],
@@ -224,6 +236,31 @@ describe('dependency-resolver', () => {
     it('returns null for GitHub shorthand (contains /)', () => {
       expect(resolveVersion('user/repo', versions)).toBe(null)
       expect(resolveVersion('user/repo#branch', versions)).toBe(null)
+    })
+
+    it('resolves dist-tags, also through npm: aliases', () => {
+      const options = { distTags: { latest: '1.1.0', next: '3.0.0-rc.1' } }
+      const available = ['1.0.0', '1.1.0', '2.0.0', '3.0.0-rc.1']
+      expect(resolveVersion('latest', available, options)).toBe('1.1.0')
+      expect(resolveVersion('next', available, options)).toBe('3.0.0-rc.1')
+      expect(resolveVersion('npm:other@next', available, options)).toBe('3.0.0-rc.1')
+      expect(resolveVersion('unknown', available, options)).toBeNull()
+    })
+
+    it('resolves dist-tags as of a `before` timestamp', () => {
+      const options = {
+        before: Date.parse(day(15)),
+        versionsTimes: { '1.0.0': day(1), '1.1.0': day(10), '2.0.0': day(20) },
+      }
+      const available = ['1.0.0', '1.1.0', '2.0.0']
+      const resolve = (tag: string, version: string) =>
+        resolveVersion(tag, available, { ...options, distTags: { [tag]: version } })
+      // published by then
+      expect(resolve('latest', '1.0.0')).toBe('1.0.0')
+      // published later, so use what was the highest version back then
+      expect(resolve('latest', '2.0.0')).toBe('1.1.0')
+      // nothing tells where other tags pointed, so keep the dependency at today's version
+      expect(resolve('next', '2.0.0')).toBe('2.0.0')
     })
 
     it('handles prerelease versions when explicitly requested', () => {
@@ -532,6 +569,38 @@ describe('dependency-resolver', () => {
       expect(result.get('fsevents-fork@2.0.0')).toMatchObject({ optional: true })
       expect(mockAbbreviatedPackument).not.toHaveBeenCalledWith('vite')
       expect(mockAbbreviatedPackument).not.toHaveBeenCalledWith('fsevents')
+    })
+
+    it('resolves dist-tag dependencies and what they depend on', async () => {
+      mockRegistry(async name => {
+        if (name === 'root')
+          return makePackument('root', [
+            { version: '1.0.0', deps: { tagged: 'latest', alias: 'npm:real@next' } },
+          ])
+        if (name === 'tagged')
+          return {
+            ...makePackument('tagged', [
+              { version: '1.0.0', deps: { child: '^1.0.0' }, unpackedSize: 500 },
+              { version: '2.0.0' },
+            ]),
+            'dist-tags': { latest: '1.0.0' },
+          }
+        if (name === 'real')
+          return {
+            ...makePackument('real', [{ version: '3.0.0-rc.1' }]),
+            'dist-tags': { next: '3.0.0-rc.1' },
+          }
+        if (name === 'child') return makePackument('child', [{ version: '1.0.0' }])
+        return null
+      })
+      const expected = ['child@1.0.0', 'real@3.0.0-rc.1', 'root@1.0.0', 'tagged@1.0.0']
+
+      const result = await resolveDependencyTree('root', '1.0.0')
+      expect([...result.keys()].sort()).toEqual(expected)
+      expect(result.get('tagged@1.0.0')).toMatchObject({ size: 500, optional: false })
+
+      const past = await resolveDependencyTree('root', '1.0.0', { before: Date.parse(day(1)) })
+      expect([...past.keys()].sort()).toEqual(expected)
     })
 
     it('resolves transitive dependencies (A → B → C)', async () => {
@@ -886,6 +955,28 @@ describe('dependency-resolver', () => {
         const result = await resolveDependencyTree('core', '1.0.0', { before: Date.parse(day(5)) })
 
         expect([...result.keys()].sort()).toEqual(['core@1.0.0', 'lib@1.0.0'])
+      })
+
+      it('keeps a dist-tag dependency when the tag points to a release missing from the packument', async () => {
+        const packument = (name: string, deps?: Record<string, string>) => ({
+          ...makePackument(name, [{ version: '1.0.0', deps, time: day(1) }]),
+          'dist-tags': { latest: '1.0.0', next: '1.0.0' },
+        })
+        mockRegistry(async name =>
+          name === 'core'
+            ? packument('core', { tagged: 'latest', other: 'npm:tagged@next' })
+            : packument(name),
+        )
+        // The publish times already list tagged@1.1.0, but the cached packument predates it.
+        mockVersionsMeta.mockResolvedValue({
+          versions: ['1.0.0', '1.1.0'],
+          time: { '1.0.0': day(1), '1.1.0': day(10) },
+          distTags: { latest: '1.1.0', next: '1.1.0' },
+        })
+
+        const result = await resolveDependencyTree('core', '1.0.0', { before: Date.parse(day(5)) })
+
+        expect([...result.keys()].sort()).toEqual(['core@1.0.0', 'tagged@1.0.0'])
       })
     })
 
