@@ -55,6 +55,7 @@ watch(
 const isDarkMode = computed(() => resolvedMode.value === 'dark')
 
 const { facetLabels } = useFacetSelection()
+const { anySourceEnabled: anySecuritySourceEnabled } = useSecuritySources()
 
 const isVersionComparisonComputed = computed(() => isVersionComparison(props.packages))
 
@@ -82,6 +83,8 @@ const chartableFacets = computed(() =>
       if (isVersionComparisonComputed.value && shouldHideFacetInVersionComparison(facet.name)) {
         return false
       }
+      // Vulnerability counts are meaningless without an enabled security source
+      if (facet.name === 'vulnerabilities' && !anySecuritySourceEnabled.value) return false
       return true
     }),
 )
@@ -95,8 +98,9 @@ const selectedFacetY = ref<ComparisonFacet>('installSize')
 
 // The chart stays mounted while the package list changes (cached packages keep
 // compare.vue from remounting it), so a selected facet can stop being chartable,
-// e.g. downloads once the list becomes a version comparison. Without a reset the
-// chart would be left with no valid axis.
+// e.g. downloads once the list becomes a version comparison, or vulnerabilities
+// once every security source is disabled. Without a reset the chart would be
+// left with no valid axis.
 watchEffect(() => {
   const available = new Set(chartableFacets.value.map(facet => facet.name))
   if (!available.has(selectedFacetX.value)) selectedFacetX.value = defaultFacetX()

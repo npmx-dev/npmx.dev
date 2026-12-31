@@ -1,16 +1,17 @@
 import type { PackageComparisonData } from '~/composables/usePackageComparison'
 import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import CopyToClipboardButtonComponent from '~/components/CopyToClipboardButton.vue'
 
 const mockPackagesData = ref<(PackageComparisonData | null)[]>([])
 const mockStatus = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
+const mockGetFacetValues = ref<(facet: ComparisonFacet) => (FacetValue | null)[]>(() => [])
 
 mockNuxtImport('usePackageComparison', () => {
   return () => ({
     packagesData: mockPackagesData,
     status: mockStatus,
-    getFacetValues: () => [],
+    getFacetValues: (facet: ComparisonFacet) => mockGetFacetValues.value(facet),
     isFacetLoading: () => false,
     isColumnLoading: () => false,
   })
@@ -130,6 +131,81 @@ describe('compare page copy-as-markdown button', () => {
     const allCommands = contextCommands.value.flatMap(entry => entry.commands)
     // The command-palette entry must not appear until every requested package has loaded.
     expect(allCommands.find(c => c.id === 'compare-copy-markdown')).toBeUndefined()
+
+    wrapper.unmount()
+  })
+})
+
+/**
+ * Captures what the page copies. Rejecting the async clipboard API forces
+ * useClipboard onto its textarea + execCommand fallback whether or not the
+ * headless browser grants clipboard-write, so one capture path covers both.
+ */
+function captureClipboard() {
+  const copied: string[] = []
+  vi.spyOn(navigator.clipboard, 'write').mockRejectedValue(new Error('denied'))
+  vi.spyOn(document, 'execCommand').mockImplementation(() => {
+    copied.push((document.activeElement as HTMLTextAreaElement).value)
+    return true
+  })
+  return copied
+}
+
+describe('compare page markdown export', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    mockPackagesData.value = []
+    mockStatus.value = 'idle'
+    mockGetFacetValues.value = () => []
+    const commandPalette = useCommandPalette()
+    commandPalette.close()
+    commandPalette.contextCommands.value = []
+  })
+
+  it('carries the reason for a withheld vulnerabilities cell into the copied table', async () => {
+    const reason = 'Warning: no security data source is enabled'
+    mockPackagesData.value = [makePackageData('react'), makePackageData('vue')]
+    mockStatus.value = 'success'
+    mockGetFacetValues.value = facet =>
+      facet === 'vulnerabilities'
+        ? [
+            { raw: null, display: '—', status: 'muted', tooltip: reason },
+            { raw: null, display: '—', status: 'muted', tooltip: reason },
+          ]
+        : []
+    const copied = captureClipboard()
+
+    const wrapper = await mountComparePage(
+      '/compare?packages=react,vue&facets=vulnerabilities,engines',
+    )
+    wrapper.findComponent(CopyToClipboardButtonComponent).vm.$emit('click')
+    await vi.waitFor(() => expect(copied).toHaveLength(1))
+
+    const vulnRow = copied[0]!.split('\n').find(row => row.includes('—'))
+    expect(vulnRow).toContain(`— (${reason})`)
+
+    wrapper.unmount()
+  })
+
+  it('leaves cells that have a raw value but a tooltip unchanged', async () => {
+    mockPackagesData.value = [makePackageData('react'), makePackageData('vue')]
+    mockStatus.value = 'success'
+    mockGetFacetValues.value = facet =>
+      facet === 'types'
+        ? [
+            { raw: 'binary', display: 'N/A', status: 'muted', tooltip: 'binary only' },
+            { raw: 'included', display: 'Included', status: 'good' },
+          ]
+        : []
+    const copied = captureClipboard()
+
+    const wrapper = await mountComparePage('/compare?packages=react,vue&facets=types')
+    wrapper.findComponent(CopyToClipboardButtonComponent).vm.$emit('click')
+    await vi.waitFor(() => expect(copied).toHaveLength(1))
+
+    const markdown = copied[0]!
+    expect(markdown).toContain('N/A')
+    expect(markdown).not.toContain('binary only')
 
     wrapper.unmount()
   })
