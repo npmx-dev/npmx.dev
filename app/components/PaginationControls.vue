@@ -6,6 +6,8 @@ const props = defineProps<{
   totalItems: number
   /** When in table view, force pagination mode (no infinite scroll for tables) */
   viewMode?: ViewMode
+  /** Hide the page size and mode controls, for lists whose page size the page decides */
+  fixedPageSize?: boolean
 }>()
 
 const mode = defineModel<PaginationMode>('mode', { required: true })
@@ -25,7 +27,7 @@ const effectiveMode = computed<PaginationMode>(() =>
 const totalPages = computed(() => Math.ceil(props.totalItems / (pageSize.value as number)))
 
 // Whether to show the mode toggle (hidden in table view since table always uses pagination)
-const showModeToggle = computed(() => props.viewMode !== 'table')
+const showModeToggle = computed(() => props.viewMode !== 'table' && !props.fixedPageSize)
 
 const startItem = computed(() => {
   if (props.totalItems === 0) return 0
@@ -146,7 +148,7 @@ function handlePageSizeChange(event: Event) {
       </div>
 
       <!-- Page size (shown when paginated or table view) -->
-      <div v-if="effectiveMode === 'paginated'" class="relative shrink-0">
+      <div v-if="effectiveMode === 'paginated' && !fixedPageSize" class="relative shrink-0">
         <SelectField
           :label="$t('filters.pagination.items_per_page')"
           hidden-label

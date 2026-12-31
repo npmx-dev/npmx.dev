@@ -1,6 +1,7 @@
 import { createError, defineHandler, getQuery, getRouterParam } from 'nuxt/server'
 import { IdentityUtils } from '#server/utils/atproto/utils/identity'
 import { PackageLikesUtils } from '#server/utils/atproto/utils/likes'
+import { parseSubjectRef } from '#shared/utils/collections'
 
 export default defineHandler(async event => {
   const identifier = getRouterParam(event, 'identifier')
@@ -26,6 +27,8 @@ export default defineHandler(async event => {
     cursor: likes.cursor,
     likes: likes.records
       .map(record => record.value.subjectRef)
-      .filter(url => typeof url === 'string'),
+      .filter(ref => typeof ref === 'string')
+      // Collections can be liked too, but this lists packages
+      .filter(ref => parseSubjectRef(ref)?.kind === 'package'),
   }
 })

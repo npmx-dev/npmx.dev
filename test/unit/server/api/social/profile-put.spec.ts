@@ -1,4 +1,6 @@
+import type * as AtprotoLex from '@atproto/lex'
 import type { RequestEvent } from 'nuxt/server'
+import type * as Dev from '#shared/types/lexicons/dev'
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 const readBodyMock = vi.hoisted(() => vi.fn())
@@ -11,7 +13,8 @@ vi.mock('nuxt/server', () => ({
   readBody: readBodyMock,
 }))
 
-vi.mock('@atproto/lex', () => ({
+vi.mock('@atproto/lex', async importOriginal => ({
+  ...(await importOriginal<typeof AtprotoLex>()),
   Client: class {
     put = clientPutMock
   },
@@ -31,15 +34,23 @@ vi.mock('#server/utils/atproto/utils/profile', () => ({
   },
 }))
 
-vi.mock('#shared/types/lexicons/dev', () => ({
-  npmx: {
-    actor: {
-      profile: {
-        $build: (input: Record<string, unknown>) => input,
+// Shared modules the handler imports read other lexicons, so keep the real ones
+vi.mock('#shared/types/lexicons/dev', async importOriginal => {
+  const actual = await importOriginal<typeof Dev>()
+  return {
+    ...actual,
+    npmx: {
+      ...actual.npmx,
+      actor: {
+        ...actual.npmx.actor,
+        profile: {
+          ...actual.npmx.actor.profile,
+          $build: (input: Record<string, unknown>) => input,
+        },
       },
     },
-  },
-}))
+  }
+})
 
 vi.stubGlobal('PROFILE_SCOPE', 'repo:dev.npmx.actor.profile')
 
