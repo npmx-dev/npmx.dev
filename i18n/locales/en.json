@@ -13,6 +13,7 @@
   "trademark_disclaimer": "npm is a registered trademark of npm, Inc. This site is not affiliated with npm, Inc.",
   "footer": {
     "about": "about",
+    "contributors": "contributors",
     "sponsors": "sponsors",
     "blog": "blog",
     "docs": "docs",
@@ -1004,6 +1005,120 @@
       "unavailable_description": "We don't have a likes leaderboard to show right now."
     }
   },
+  "contributors": {
+    "title": "Contributors",
+    "heading": "the people behind npmx",
+    "meta_description": "Meet everyone who helps build npmx, and watch the community grow week by week.",
+    "points": "{count} point | {count} points",
+    "points_label": "points",
+    "bloom": {
+      "title": "Everyone at a glance",
+      "label": "One circle per contributor, sized by points. The leaderboard below lists the same people."
+    },
+    "kinds": {
+      "label": "Kind of contribution",
+      "all": "All",
+      "features": "Features",
+      "fixes": "Fixes",
+      "upkeep": "Docs and chores",
+      "community": "Community"
+    },
+    "counts": {
+      "features": "Feature pull requests",
+      "fixes": "Fix pull requests",
+      "docs": "Docs pull requests",
+      "chores": "Chore pull requests",
+      "helpful_issues": "Helpful issues",
+      "helpful_comments": "Helpful comments",
+      "commits": "Commits without a pull request",
+      "issues": "Issues",
+      "comments": "Comments",
+      "reactions": "Reactions received"
+    },
+    "totals": {
+      "people": "people",
+      "pull_requests": "merged pull requests",
+      "issues": "issues",
+      "comments": "comments",
+      "reactions": "reactions"
+    },
+    "search": {
+      "label": "Find a contributor",
+      "placeholder": "Find yourself...",
+      "results": "{count} contributor found | {count} contributors found",
+      "empty_title": "No {query} here yet",
+      "empty_description": "A merged pull request, an issue or a comment is all it takes. {link}",
+      "empty_link": "Find something to start with"
+    },
+    "timeline": {
+      "label": "Day to show",
+      "play": "Replay",
+      "pause": "Pause",
+      "enter_full_screen": "Show in full screen",
+      "leave_full_screen": "Leave full screen",
+      "now": "Everything until today",
+      "until": "Until {date}",
+      "value": "{date}, {count} person | {date}, {count} people"
+    },
+    "leaderboard": {
+      "title": "Leaderboard",
+      "show_more": "Show more ({count} left)"
+    },
+    "newcomers": {
+      "title": "New here",
+      "description": "{count} person in the last four weeks | {count} people in the last four weeks"
+    },
+    "records": {
+      "title": "Records",
+      "features": "Most features",
+      "fixes": "Most fixes",
+      "docs": "Most docs",
+      "helpful_issues": "Most helpful issues",
+      "comments": "Most comments",
+      "reactions": "Most reactions received",
+      "streak": "Most weeks in a row"
+    },
+    "score": {
+      "title": "How points work",
+      "helpful": "An issue is helpful once it is completed, has 3 reactions or has 5 comments. A comment is helpful with 3 reactions.",
+      "missing": "Reviews and support on Discord are not counted yet. {issue}",
+      "missing_link": "Help us include them"
+    },
+    "sample": {
+      "title": "This preview shows sample data",
+      "description": "The people and numbers on this page are made up. The real page reads them from GitHub."
+    },
+    "unavailable": {
+      "title": "The contributor stats are not available",
+      "description": "We could not load them from GitHub right now. Please try again in a few minutes."
+    },
+    "profile": {
+      "all": "All contributors",
+      "not_found": "{name} has not contributed to npmx yet",
+      "meta_title": "{name} helps build npmx",
+      "position": "#{rank} of {total} contributors",
+      "copy_link": "Copy link",
+      "activity": "Activity",
+      "week": "Week",
+      "week_points": "Week of {date}: {count} point | Week of {date}: {count} points",
+      "busiest_week": "Busiest week: {date} with {count} point | Busiest week: {date} with {count} points",
+      "breakdown": "Where the points come from",
+      "highlights": "Highlights",
+      "first": "First contribution",
+      "first_error": "Failed to load the first contribution",
+      "most_loved": "Most loved contribution",
+      "a_comment": "A comment on GitHub",
+      "reactions": "{count} reaction | {count} reactions",
+      "active_weeks": "Active in",
+      "weeks": "{count} week | {count} weeks",
+      "streak": "{count} week in a row at most | {count} weeks in a row at most",
+      "card": "README card",
+      "card_description": "Show it on your GitHub profile. It updates automatically.",
+      "card_alt": "Contributor card of {name}",
+      "copy_card": "Copy Markdown",
+      "neighbors": "Neighbors on the leaderboard"
+    }
+  },
   "connector": {
     "modal": {
       "title": "Local Connector",
@@ -1388,7 +1503,8 @@
       "description": "npmx is fully open source, built by an amazing community of contributors. Join us and let's build the npm browsing experience we always wanted, together.",
       "loading": "Loading contributors...",
       "error": "Failed to load contributors",
-      "view_profile": "View {name}'s GitHub profile"
+      "view_profile": "View {name}'s GitHub profile",
+      "see_all": "Meet everyone and see what they worked on"
     },
     "get_involved": {
       "title": "Get involved",

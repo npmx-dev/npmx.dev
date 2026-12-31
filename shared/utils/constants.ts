@@ -53,6 +53,11 @@ export const ERROR_GRAVATAR_FETCH_FAILED = 'Failed to fetch Gravatar profile.'
 export const ERROR_GRAVATAR_EMAIL_UNAVAILABLE = "User's email not accessible."
 export const ERROR_NEED_REAUTH = 'User needs to reauthenticate'
 
+/** Has to match the storage in modules/cache.ts and nuxt.config.ts. */
+export const CONTRIBUTOR_STATS_STORAGE_BASE = 'contributor-stats'
+
+export const ERROR_CONTRIBUTOR_STATS_FAILED = 'Failed to collect contributor stats.'
+export const ERROR_CONTRIBUTOR_NOT_FOUND = 'Contributor not found.'
 export const ERROR_CHANGELOG_NOT_FOUND = 'No release or changelog had been found for this package'
 export const ERROR_CHANGELOG_RELEASES_FAILED = 'Failed to get releases'
 export const ERROR_CHANGELOG_FILE_FAILED = 'Failed to get changelog markdown'

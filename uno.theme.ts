@@ -56,6 +56,12 @@ export const theme = {
       purple: 'var(--badge-purple)',
       pink: 'var(--badge-pink)',
     },
+    contribution: {
+      community: 'var(--contribution-community)',
+      features: 'var(--contribution-features)',
+      fixes: 'var(--contribution-fixes)',
+      upkeep: 'var(--contribution-upkeep)',
+    },
     // Playground provider brand colors
     provider: {
       stackblitz: '#1389FD',

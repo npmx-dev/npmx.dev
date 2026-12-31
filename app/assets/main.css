@@ -53,6 +53,12 @@
   --badge-indigo: oklch(0.573 0.262 276.966);
   --badge-purple: oklch(0.495 0.172 295);
   --badge-pink: oklch(0.584 0.189 343);
+
+  /* contribution kinds, told apart by color in charts */
+  --contribution-features: #4a9df5;
+  --contribution-fixes: #e76624;
+  --contribution-upkeep: #00a888;
+  --contribution-community: #9a45b5;
 }
 
 :root[data-theme='dark'][data-bg-theme='slate'] {
@@ -142,6 +148,12 @@
   --badge-orange: oklch(0.67 0.185 55);
   --badge-pink: oklch(0.584 0.189 343);
   --badge-cyan: oklch(0.571 0.181 210);
+
+  /* contribution kinds, told apart by color in charts */
+  --contribution-features: #257de0;
+  --contribution-fixes: #e0601c;
+  --contribution-upkeep: #00a080;
+  --contribution-community: #7a2f8f;
 }
 
 :root[data-theme='light'][data-bg-theme='slate'] {

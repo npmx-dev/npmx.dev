@@ -7,6 +7,8 @@ const PAGES = [
   '/settings',
   '/privacy',
   '/compare',
+  '/contributors',
+  '/contributors/octo-ada',
   '/search',
   '/package/nuxt',
   '/search?q=vue',

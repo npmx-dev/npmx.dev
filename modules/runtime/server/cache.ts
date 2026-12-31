@@ -36,6 +36,8 @@ const FIXTURE_PATHS = {
   esmTypes: 'esm-sh:types',
   githubContributors: 'github:contributors.json',
   githubContributorsStats: 'github:contributors-stats.json',
+  githubComments: 'github:comments.json',
+  githubThreads: 'github:threads.json',
   jsdelivr: 'jsdelivr',
   jsdelivrCdn: 'jsdelivr-cdn',
   unghReleases: 'ungh:releases',
@@ -167,8 +169,8 @@ function getMockForUrl(url: string, requestBody?: unknown): MockResult | null {
     }
   }
 
-  // Gravatar API - return 404 (avatars not needed in tests)
-  if (host === 'www.gravatar.com') {
+  // Gravatar API and GitHub avatars - return 404 (avatars not needed in tests)
+  if (host === 'www.gravatar.com' || host === 'avatars.githubusercontent.com') {
     return { data: null }
   }
 
@@ -540,11 +542,54 @@ async function handleGitHubApi(
     return { data: [] }
   }
 
+  // Org repositories endpoint: /orgs/{org}/repos
+  const orgReposMatch = pathname.match(/^\/(?:orgs|users)\/([^/]+)\/repos$/)
+  if (orgReposMatch) {
+    const [, owner] = orgReposMatch
+    const name = 'npmx.dev'
+    return {
+      data: [
+        {
+          id: 1,
+          name,
+          full_name: `${owner}/${name}`,
+          owner: { login: owner, id: 1, type: 'Organization' },
+          private: false,
+          visibility: 'public',
+          fork: false,
+          archived: false,
+          topics: [],
+        },
+      ],
+    }
+  }
+
+  // Issues and pull requests endpoint: /repos/{owner}/{repo}/issues
+  if (/^\/repos\/[^/]+\/[^/]+\/issues$/.test(pathname)) {
+    return { data: (await storage.getItem<unknown[]>(FIXTURE_PATHS.githubThreads)) ?? [] }
+  }
+
+  // Comments endpoint: /repos/{owner}/{repo}/issues/comments
+  if (/^\/repos\/[^/]+\/[^/]+\/issues\/comments$/.test(pathname)) {
+    return { data: (await storage.getItem<unknown[]>(FIXTURE_PATHS.githubComments)) ?? [] }
+  }
+
   // Commits endpoint: /repos/{owner}/{repo}/commits
   const commitsMatch = pathname.match(/^\/repos\/([^/]+)\/([^/]+)\/commits$/)
   if (commitsMatch) {
     // Return a single-item array; fetchPageCount will use body.length when no Link header
-    return { data: [{ sha: 'mock-commit' }] }
+    return {
+      data: [
+        {
+          sha: 'mock-commit',
+          node_id: 'C_1',
+          html_url: 'https://github.com/npmx-dev/npmx.dev/commit/mock-commit',
+          author: null,
+          commit: { committer: { date: '2026-01-26T00:00:00Z' }, message: 'chore: init' },
+          parents: [],
+        },
+      ],
+    }
   }
 
   // Search endpoint: /search/issues, /search/commits, etc.

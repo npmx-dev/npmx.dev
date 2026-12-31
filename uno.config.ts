@@ -30,6 +30,8 @@ export default defineConfig({
         '**/composables/useProviderIcon.ts',
         // Shared chart annotator icon classes
         '**/utils/charts.ts',
+        // Contribution kind color classes
+        '**/utils/contributors.ts',
       ],
     },
   },

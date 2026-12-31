@@ -48,6 +48,9 @@ export default defineNuxtModule({
         }
       }
 
+      // Reading the stats takes many GitHub requests, so all function instances share one copy.
+      nitroConfig.kv['contributor-stats'] = { driver: 'vercel-runtime-cache' }
+
       const env = process.env.VERCEL_ENV
       nitroConfig.kv.atproto = env === 'production' ? upstash : { driver: 'vercel-runtime-cache' }
     })

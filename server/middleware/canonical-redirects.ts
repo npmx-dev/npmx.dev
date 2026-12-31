@@ -23,6 +23,7 @@ const pages = [
   '/blog',
   '/brand',
   '/compare',
+  '/contributors',
   '/noodles',
   '/sponsors',
   '/org',
