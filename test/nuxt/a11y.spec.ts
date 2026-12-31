@@ -360,6 +360,7 @@ import {
 // Server variant components must be imported directly to test the server-side render
 // The #components import automatically provides the client variant
 import LogoNuxt from '~/assets/logos/oss-partners/nuxt.svg'
+import CollectionAddButton from '~/components/Collection/AddButton.vue'
 import CollectionCard from '~/components/Collection/Card.vue'
 import CollectionEditor from '~/components/Collection/Editor.vue'
 import CollectionFollowButton from '~/components/Collection/FollowButton.vue'
@@ -367,6 +368,7 @@ import CollectionGrid from '~/components/Collection/Grid.vue'
 import CollectionItemList from '~/components/Collection/ItemList.vue'
 import CollectionItemNote from '~/components/Collection/ItemNote.vue'
 import CollectionLikeButton from '~/components/Collection/LikeButton.vue'
+import CollectionPicker from '~/components/Collection/Picker.vue'
 import CollectionYourData from '~/components/Collection/YourData.vue'
 import CommandPaletteComponent from '~/components/CommandPalette.client.vue'
 import FacetBarChart from '~/components/Compare/FacetBarChart.vue'
@@ -1378,6 +1380,32 @@ describe('component accessibility audits', () => {
           emptyText: 'No collections',
         },
       })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('CollectionPicker should have no accessibility violations', async () => {
+      registerEndpoint('/api/auth/session', () => ({ did: summary.did, handle: summary.handle }))
+      registerEndpoint('/api/social/collections/mine', () => [
+        { ...summary, subjectRefs: ['https://npmx.dev/package/zod'] },
+      ])
+      // The session is fetched once per app and was already loaded signed out
+      await refreshNuxtData()
+      try {
+        const component = await mountSuspended(CollectionPicker, { props: { packages: ['zod'] } })
+        // Audit the loaded list, not just the form shown before it arrives
+        await vi.waitFor(() => expect(component.find('input[type="checkbox"]').exists()).toBe(true))
+        const results = await runAxe(component)
+        expect(results.violations).toEqual([])
+      } finally {
+        // Later audits expect a signed-out visitor
+        registerEndpoint('/api/auth/session', () => null)
+        await refreshNuxtData()
+      }
+    })
+
+    it('CollectionAddButton should have no accessibility violations', async () => {
+      const component = await mountSuspended(CollectionAddButton, { props: { packages: ['zod'] } })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })
