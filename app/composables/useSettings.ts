@@ -25,6 +25,8 @@ export interface AppSettings {
   preferredBackgroundTheme: BackgroundThemeId | null
   /** Preferred foreground shade */
   preferredForegroundTheme: ForegroundThemeId | null
+  /** Tint pages after the color theme or framework they are about */
+  brandThemes: boolean
   /** Hide platform-specific packages (e.g., @scope/pkg-linux-x64) from search results */
   hidePlatformPackages: boolean
   /** Enable weekly download graph pulse looping animation */
@@ -71,6 +73,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   relativeDates: false,
   includeTypesInInstall: true,
   accentColorId: null,
+  brandThemes: false,
   hidePlatformPackages: true,
   enableGraphPulseLooping: false,
   selectedLocale: null,

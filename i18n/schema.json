@@ -1006,6 +1006,12 @@
         "hide_platform_packages_description": {
           "type": "string"
         },
+        "brand_themes": {
+          "type": "string"
+        },
+        "brand_themes_description": {
+          "type": "string"
+        },
         "enable_graph_pulse_loop": {
           "type": "string"
         },
