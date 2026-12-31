@@ -14,7 +14,7 @@ export const CACHE_CONTROL_PAGE_HOUR = 'public, s-maxage=3600, stale-while-reval
 /** A dist-tag (`latest`, `next`) resolves to a different version at any time, so it cannot be cached for long. */
 export const CACHE_CONTROL_PAGE_TAG = 'public, s-maxage=300, stale-while-revalidate=86400'
 
-/** Max packages per direct-deps-health API request (client batches to this size) */
+/** Max packages per health API request (client batches to this size) */
 export const DIRECT_DEPS_HEALTH_MAX = 50
 
 // API Strings
@@ -33,6 +33,7 @@ export const LIKES_LEADERBOARD_API_URL =
   'https://npmx-likes-leaderboard-api-production.up.railway.app/api/leaderboard/likes'
 // Error Messages
 export const ERROR_PACKAGE_ANALYSIS_FAILED = 'Failed to analyze package.'
+export const ERROR_DEPENDENCY_TREE_FAILED = 'Failed to analyze dependency tree.'
 export const ERROR_PACKAGE_VERSION_AND_FILE_FAILED = 'Version and file path are required.'
 export const ERROR_PACKAGE_DETECT_CHANGELOG = 'failed to detect package has changelog'
 export const ERROR_FILE_LIST_FETCH_FAILED = 'Failed to fetch file list.'

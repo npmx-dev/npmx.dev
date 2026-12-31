@@ -186,6 +186,7 @@ vi.mock('~/composables/useCanGoBack', () => {
 
 import type { VueUiStackbarSvgSlotProps } from 'vue-data-ui/vue-ui-stackbar'
 import type { VueUiXyDatasetItem, VueUiXySvgSlotProps } from 'vue-data-ui/vue-ui-xy'
+import type { PackageJsonDependency } from '~/utils/tools/package-json'
 // Import components from #components where possible
 // For server/client variants, we need to import directly to test the specific variant
 import {
@@ -260,6 +261,8 @@ import {
   DepsStatsDependencyStats,
   DepsStatsDependencyStatsPanel,
   DepsStatsPackageJsonUpload,
+  DepsTreeCanvas,
+  DepsTreePackageCard,
   FilterChips,
   FilterPanel,
   HeaderAccountMenu,
@@ -330,6 +333,7 @@ import {
   TooltipAnnounce,
   TooltipApp,
   TooltipBase,
+  ToolsHeader,
   UserAvatar,
   VersionSelector,
   ViewModeToggle,
@@ -374,6 +378,17 @@ import PackageTypeahead from '~/components/Package/Typeahead.vue'
 import SearchProviderToggleServer from '~/components/SearchProviderToggle.server.vue'
 import ToggleServer from '~/components/Settings/Toggle.server.vue'
 import LikesLeaderboardPage from '~/pages/leaderboard/likes.vue'
+import { buildDependencyTree } from '~/utils/dependency-tree'
+
+const dependencyTreeDependencies: PackageJsonDependency[] = [
+  {
+    name: 'form-data',
+    packageName: 'form-data',
+    range: '^2.3.2',
+    category: 'dependencies',
+    nonRegistry: false,
+  },
+]
 
 describe('component accessibility audits', () => {
   describe('DateTime', () => {
@@ -3080,8 +3095,104 @@ describe('component accessibility audits', () => {
 
     it('should have no accessibility violations with a selected file', async () => {
       const component = await mountSuspended(DepsStatsPackageJsonUpload, {
-        props: { fileName: 'package.json' },
+        props: { fileName: 'yarn.lock' },
       })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('DepsTreeCanvas', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(DepsTreeCanvas, {
+        props: { nodes: buildDependencyTree('my-app', dependencyTreeDependencies, new Map()) },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations with a selected package', async () => {
+      const component = await mountSuspended(DepsTreeCanvas, {
+        props: { nodes: buildDependencyTree('my-app', dependencyTreeDependencies, new Map()) },
+      })
+      await component.find('canvas').trigger('keydown', { key: 'ArrowRight' })
+      expect(component.findComponent(DepsTreePackageCard).exists()).toBe(true)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+
+    it('should have no accessibility violations with the vulnerable paths toggle', async () => {
+      const [root, ...nodes] = buildDependencyTree('my-app', dependencyTreeDependencies, new Map())
+      const component = await mountSuspended(DepsTreeCanvas, {
+        props: { nodes: [{ ...root!, hasVulnerablePath: true }, ...nodes] },
+      })
+      expect(component.find('input[type="checkbox"]').exists()).toBe(true)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('DepsTreePackageCard', () => {
+    it('should have no accessibility violations for a vulnerable deprecated package', async () => {
+      const nodes = buildDependencyTree('my-app', dependencyTreeDependencies, new Map())
+      const component = await mountSuspended(DepsTreePackageCard, {
+        props: {
+          node: {
+            ...nodes[1]!,
+            expandedId: 'other',
+            version: '2.3.2',
+            size: 1234,
+            status: 'resolved',
+            deprecated: 'No longer maintained',
+            vulnerabilities: [
+              {
+                id: 'GHSA-fjxv-7rqg-78g4',
+                summary: 'Unsafe random function',
+                severity: 'critical',
+                aliases: [],
+                url: 'https://github.com/advisories/GHSA-fjxv-7rqg-78g4',
+                sources: ['osv'],
+                fixedIn: '2.5.4',
+              },
+            ],
+          },
+        },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('DepsTreePackageCard dependency path', () => {
+    it('should open the path popup without accessibility violations', async () => {
+      const [, parent] = buildDependencyTree('my-app', dependencyTreeDependencies, new Map())
+      const component = await mountSuspended(DepsTreePackageCard, {
+        // The popup's focus trap only finds links that are in the document
+        attachTo: document.body,
+        props: {
+          node: {
+            ...parent!,
+            id: 'nested',
+            name: 'local-dep',
+            status: 'non-registry',
+            parent: parent!,
+            depth: 2,
+          },
+        },
+      })
+      await component.find('button[aria-expanded]').trigger('click')
+      const items = component.findAll('li')
+      expect(items.map(item => item.text())).toEqual(['form-data', '└─local-dep'])
+      expect(items[1]!.find('a').exists()).toBe(false)
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+      component.unmount()
+    })
+  })
+
+  describe('ToolsHeader', () => {
+    it('should have no accessibility violations', async () => {
+      const component = await mountSuspended(ToolsHeader, { props: { title: 'deps tree' } })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
     })

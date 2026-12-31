@@ -10,7 +10,7 @@ const fetchNpmPackageAbbreviatedMock = vi.fn()
 vi.stubGlobal('fetchNpmPackageAbbreviated', fetchNpmPackageAbbreviatedMock)
 
 // Import module under test
-const { analyzeDependencyTree, analyzeDirectDependencyHealth } =
+const { analyzeDependencyTree, analyzeDirectDependencyHealth, analyzePackages } =
   await import('#server/utils/dependency-analysis')
 
 // Mock the dependency resolver
@@ -202,6 +202,42 @@ describe('dependency-analysis', () => {
       expect(result.failedQueries).toBe(0)
       expect(result.totalCounts).toEqual({ total: 0, critical: 0, high: 0, moderate: 0, low: 0 })
       expect(result.sourceStatus).toEqual({ osv: 'ok' })
+    })
+
+    it('lists every package with its dependencies', async () => {
+      const base = { version: '1.0.0', size: 1000, optional: false, tarballUrl: '' }
+      vi.mocked(resolveDependencyTree).mockResolvedValue(
+        new Map([
+          [
+            'root@1.0.0',
+            {
+              ...base,
+              name: 'root',
+              depth: 'root',
+              path: ['root@1.0.0'],
+              dependencies: ['dep@1.0.0'],
+            },
+          ],
+          [
+            'dep@1.0.0',
+            {
+              ...base,
+              name: 'dep',
+              depth: 'direct',
+              path: ['root@1.0.0', 'dep@1.0.0'],
+              dependencies: [],
+            },
+          ],
+        ]),
+      )
+      mockOsvApi([{}, {}])
+
+      const result = await analyzeDependencyTree('root', '1.0.0')
+
+      expect(result.packages).toEqual([
+        { name: 'root', version: '1.0.0', size: 1000, dependencies: ['dep@1.0.0'] },
+        { name: 'dep', version: '1.0.0', size: 1000, dependencies: [] },
+      ])
     })
 
     it('tracks failed queries when OSV batch API fails', async () => {
@@ -1591,6 +1627,37 @@ describe('dependency-analysis', () => {
       const result = await analyzeDirectDependencyHealth({ a: 'latest' })
 
       expect(result.vulnerable.a?.counts.high).toBe(1)
+    })
+  })
+
+  describe('analyzePackages', () => {
+    it('reports exact versions and survives missing packuments', async () => {
+      fetchNpmPackageAbbreviatedMock.mockImplementation(async (name: string) => {
+        if (name === 'private') throw new Error('404')
+        return {
+          versions: {
+            '1.0.0': { deprecated: 'old', dist: { unpackedSize: 5 } },
+            '2.0.0': { dist: { unpackedSize: 9 } },
+          },
+        }
+      })
+      mockOsvApi(
+        [{ vulns: [{ id: 'GHSA-a', modified: '' }] }, {}, {}],
+        new Map([['a@1.0.0', { vulns: [{ id: 'GHSA-a', summary: 'A' }] }]]),
+      )
+
+      const result = await analyzePackages([
+        { name: 'a', version: '1.0.0' },
+        { name: 'a', version: '2.0.0' },
+        { name: 'private', version: '1.0.0' },
+      ])
+
+      expect(result.failedQueries).toBe(0)
+      expect(result.packages).toMatchObject([
+        { version: '1.0.0', size: 5, deprecated: 'old', vulnerabilities: [{ id: 'GHSA-a' }] },
+        { version: '2.0.0', size: 9, deprecated: null, vulnerabilities: [] },
+        { name: 'private', size: 0, deprecated: null, vulnerabilities: [] },
+      ])
     })
   })
 })

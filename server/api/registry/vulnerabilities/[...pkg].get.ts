@@ -35,7 +35,9 @@ export default defineCachedHandler(
         version = latestVersion
       }
 
-      return await analyzeDependencyTree(packageName, version)
+      // The full package list is only needed by the dependency-tree endpoint
+      const { packages: _packages, ...analysis } = await analyzeDependencyTree(packageName, version)
+      return analysis
     } catch (error: unknown) {
       handleApiError(error, {
         statusCode: 502,

@@ -1,13 +1,10 @@
-import type { PackageVersionsInfo } from 'fast-npm-meta'
-import { getVersionsBatch } from 'fast-npm-meta'
 import { difference, findMaxSatisfying, getMajor, getMinor, isGreaterThan, isStable } from 'verkit'
 import { parseDependencyVersion } from '#shared/utils/npm'
 import {
   type OutdatedDependencyInfo,
   constraintIncludesPrerelease,
 } from '~/utils/npm/outdated-dependencies'
-
-const BATCH_SIZE = 50
+import { fetchPackageVersions } from '~/utils/npm/package-versions'
 
 function resolveOutdated(
   versions: string[],
@@ -80,23 +77,7 @@ export function useOutdatedDependencies(
       return
     }
 
-    const packageNames = [...new Set(resolvedEntries.map(e => e.realName))]
-
-    const chunks: string[][] = []
-    for (let i = 0; i < packageNames.length; i += BATCH_SIZE) {
-      chunks.push(packageNames.slice(i, i + BATCH_SIZE))
-    }
-    const batchResults = await Promise.all(
-      chunks.map(chunk => getVersionsBatch(chunk, { throw: false })),
-    )
-    const allVersionData = batchResults.flat()
-
-    // Build a lookup map from package name to version data
-    const versionMap = new Map<string, PackageVersionsInfo>()
-    for (const data of allVersionData) {
-      if ('error' in data) continue
-      versionMap.set(data.name, data)
-    }
+    const versionMap = await fetchPackageVersions(resolvedEntries.map(e => e.realName))
 
     const results: Record<string, OutdatedDependencyInfo> = {}
     for (const { key, realName, range } of resolvedEntries) {

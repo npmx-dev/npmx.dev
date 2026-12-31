@@ -8,21 +8,22 @@ export type DependencyCategory =
 
 export interface PackageJsonDependency {
   name: string
-  /** Version range from package.json */
   range: string
+  /** Installed version, only with a lockfile */
+  version?: string
+  packageId?: string
   packageName: string
   category: DependencyCategory
   /** True when the range is not a registry package (file:, workspace:, git, etc.) */
   nonRegistry: boolean
 }
 
-export interface ParsedPackageJson {
+interface ParsedPackageJson {
   name?: string
-  version?: string
   dependencies: PackageJsonDependency[]
 }
 
-const DEPENDENCY_CATEGORIES: DependencyCategory[] = [
+export const DEPENDENCY_CATEGORIES: DependencyCategory[] = [
   'dependencies',
   'devDependencies',
   'peerDependencies',
@@ -69,7 +70,7 @@ export function resolveNpmAlias(range: string): { packageName: string; range: st
   }
 }
 
-function toDependency(
+export function toPackageJsonDependency(
   name: string,
   range: string,
   category: DependencyCategory,
@@ -108,7 +109,7 @@ export function parsePackageJsonDependencies(raw: unknown): ParsedPackageJson {
 
     for (const [name, range] of Object.entries(section as Record<string, unknown>)) {
       if (typeof range !== 'string') continue
-      dependencies.push(toDependency(name, range, category))
+      dependencies.push(toPackageJsonDependency(name, range, category))
     }
   }
 
@@ -121,7 +122,6 @@ export function parsePackageJsonDependencies(raw: unknown): ParsedPackageJson {
 
   return {
     name: typeof pkg.name === 'string' ? pkg.name : undefined,
-    version: typeof pkg.version === 'string' ? pkg.version : undefined,
     dependencies,
   }
 }
