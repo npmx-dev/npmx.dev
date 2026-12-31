@@ -88,7 +88,7 @@
     "@vueuse/shared": "15.1.0",
     "algoliasearch": "5.68.0",
     "defu": "6.1.7",
-    "diff": "^9.0.0",
+    "diff": "^10.0.0",
     "fast-npm-meta": "2.2.0",
     "focus-trap": "^8.0.0",
     "forges": "^0.4.0",
