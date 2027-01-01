@@ -7,6 +7,7 @@ const {
   id,
   popoverClass = '',
   staticClass = '',
+  hideOnRouteChange,
 } = defineProps<{
   /** at which side is the sidebar aligned, start (left) or end (right) in left to right reading mode */
   align?: 'start' | 'end'
@@ -27,6 +28,10 @@ const {
    * css classes that will be applied when the sidebar isn't in popover mode
    */
   staticClass?: string
+  /**
+   * hide the sidebar when the route changes (smaller screens only)
+   */
+  hideOnRouteChange?: boolean
 }>()
 
 defineOptions({
@@ -67,6 +72,28 @@ function hide() {
     return sidebar.value?.hidePopover()
   }
 }
+
+// close on route change
+const route = useRoute()
+
+watch(route, () => {
+  if (hideOnRouteChange) {
+    hide()
+  }
+})
+
+// locking scrolling (won't prevent scrolling deeper elements)
+const isLocked = useScrollLock(import.meta.client ? document : null)
+
+function onToggled(event: ToggleEvent) {
+  isLocked.value = event.newState == 'open'
+}
+
+watch(isPopover, value => {
+  if (!value) {
+    isLocked.value = false
+  }
+})
 defineExpose({
   /**
    * whether the sidebar is in popover mode, this can be used to determine whether to show a toggle button, it's not whether it's open or not
@@ -101,6 +128,7 @@ defineExpose({
       }"
       :id
       :popover="isPopover ? 'auto' : undefined"
+      @toggle="onToggled"
       v-bind="$attrs"
     >
       <slot :isPopover :toggle :hide :show :id />
@@ -114,6 +142,10 @@ defineExpose({
     transition-property: opacity, translate, visibility, overlay;
     transition-duration: 200ms;
     transition-behavior: allow-discrete;
+
+    &::backdrop {
+      @apply bg-black/50;
+    }
   }
 
   &.popover-start {

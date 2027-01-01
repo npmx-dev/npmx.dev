@@ -68,7 +68,7 @@ const { data: compare, status: compareStatus } = useFetch<CompareResponse>(
 
 const manualSelection = ref<FileChange | null>(null)
 const fileFilter = ref<'all' | 'added' | 'removed' | 'modified'>('all')
-const mobileDrawerOpen = ref(false)
+const sidebarId = useId()
 
 const allChanges = computed(() => {
   if (!compare.value) return []
@@ -193,10 +193,39 @@ useSeoMeta({
 
     <!-- Comparison content -->
     <div v-else-if="compare" class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-      <!-- Desktop sidebar -->
-      <aside
-        class="hidden md:flex w-80 border-ie border-border bg-bg-subtle flex-col shrink-0 min-h-0"
+      <BaseSidebar
+        hideOnRouteChange
+        class="md:flex w-80 bg-bg-subtle flex-col min-h-0 max-w-[85vw]"
+        :id="sidebarId"
+        #default="{ hide, isPopover }"
       >
+        <div class="flex items-center justify-between gap-2 py-2 px-4" v-if="isPopover">
+          <div class="text-xs font-mono text-fg-muted flex items-center gap-2">
+            <span class="flex items-center gap-1">
+              <span class="text-green-700 dark:text-green-400"
+                >+{{ compare.stats.filesAdded }}</span
+              >
+              <span class="text-fg-subtle">/</span>
+              <span class="text-red-700 dark:text-red-400">-{{ compare.stats.filesRemoved }}</span>
+              <span class="text-fg-subtle">/</span>
+              <span class="text-yellow-700 dark:text-yellow-400"
+                >~{{ compare.stats.filesModified }}</span
+              >
+            </span>
+            <span class="text-fg-subtle">•</span>
+            <span>{{
+              $t('compare.files_count', { count: allChanges.length }, allChanges.length)
+            }}</span>
+          </div>
+          <button
+            type="button"
+            class="text-fg-muted hover:text-fg transition-colors"
+            :aria-label="$t('compare.close_files_panel')"
+            @click="hide()"
+          >
+            <span class="i-lucide:x w-5 h-5" />
+          </button>
+        </div>
         <div v-if="pkg?.versions && pkg?.['dist-tags']" class="px-3 py-2 border-b border-border">
           <p class="text-xs font-medium text-fg mb-1 flex items-center gap-1.5">
             <span class="block i-lucide-git-compare-arrows w-3.5 h-3.5" />
@@ -218,7 +247,7 @@ useSeoMeta({
           v-model:file-filter="fileFilter"
           @file-select="selectedFile = $event"
         />
-      </aside>
+      </BaseSidebar>
 
       <!-- Right side -->
       <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -242,8 +271,9 @@ useSeoMeta({
           <button
             type="button"
             class="px-2 py-1 inline-flex items-center gap-1.5 font-mono text-xs bg-bg-muted border border-border rounded text-fg-muted hover:text-fg hover:border-border-hover transition-colors"
-            @click="mobileDrawerOpen = true"
+            :popovertarget="sidebarId"
           >
+            <!-- @click="mobileDrawerOpen = true" -->
             <span class="i-lucide:file-text w-3.5 h-3.5" />
             {{ $t('compare.files_button') }}
           </button>
@@ -267,24 +297,5 @@ useSeoMeta({
         </div>
       </div>
     </div>
-
-    <!-- Mobile drawer -->
-    <ClientOnly>
-      <Teleport to="body">
-        <DiffMobileSidebarDrawer
-          v-if="compare"
-          :compare="compare"
-          :grouped-deps="groupedDeps"
-          :all-changes="allChanges"
-          v-model:selected-file="selectedFile"
-          v-model:file-filter="fileFilter"
-          v-model:open="mobileDrawerOpen"
-          :pkg="pkg"
-          :package-name="packageName"
-          :to-version="toVersion"
-          :to-version-url-pattern="toVersionUrlPattern"
-        />
-      </Teleport>
-    </ClientOnly>
   </main>
 </template>
