@@ -166,10 +166,7 @@ const stickyStyle = computed(() => {
 
     <div class="flex" dir="ltr">
       <!-- Sidebar TOC -->
-      <aside
-        v-if="showLoading || (docsData?.toc && !showEmptyState)"
-        class="hidden lg:block w-64 xl:w-72 shrink-0 border-ie border-border"
-      >
+      <BaseSidebar v-if="showLoading || (docsData?.toc && !showEmptyState)" class="text-fg-subtle">
         <div class="docs-sidebar sticky overflow-y-auto p-4">
           <h2 class="text-xs font-semibold text-fg-subtle uppercase tracking-wider mb-4">
             {{ $t('package.docs.contents') }}
@@ -183,7 +180,7 @@ const stickyStyle = computed(() => {
           <!-- eslint-disable vue/no-v-html -->
           <div v-else class="toc-content" v-html="docsData?.toc" />
         </div>
-      </aside>
+      </BaseSidebar>
 
       <!-- Main content -->
       <main class="flex-1 min-w-0">

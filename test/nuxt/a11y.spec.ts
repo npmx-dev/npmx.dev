@@ -207,6 +207,7 @@ import {
   BlueskyComment,
   BlueskyComments,
   BaseCard,
+  BaseSidebar,
   BlueskyPostEmbed,
   BuildEnvironment,
   ButtonBase,
@@ -779,6 +780,16 @@ describe('component accessibility audits', () => {
       const component = await mountSuspended(BaseCard, {
         props: { isExactMatch: true },
         slots: { default: '<p>Exact match content</p>' },
+      })
+      const results = await runAxe(component)
+      expect(results.violations).toEqual([])
+    })
+  })
+
+  describe('baseSidebar', () => {
+    it("shouldn't have no accessibility violations", async () => {
+      const component = await mountSuspended(BaseSidebar, {
+        slots: { default: 'lorem ipsum' },
       })
       const results = await runAxe(component)
       expect(results.violations).toEqual([])
