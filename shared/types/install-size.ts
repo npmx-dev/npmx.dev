@@ -14,6 +14,8 @@ export interface InstallSizeResult {
   version: string
   /** Unpacked size of the package itself (bytes) */
   selfSize: number
+  /** Compressed download size of the package itself (bytes) */
+  tarballSize?: number
   /** Total unpacked size including all dependencies (bytes) */
   totalSize: number
   /** Number of dependencies (including transitive) */

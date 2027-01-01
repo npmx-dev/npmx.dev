@@ -1534,6 +1534,9 @@
             "size_tooltip": {
               "type": "object",
               "properties": {
+                "compressed": {
+                  "type": "string"
+                },
                 "unpacked": {
                   "type": "string"
                 },
