@@ -4,6 +4,34 @@ export function parseFrozenHistory(value: unknown): boolean {
   return value === 'true'
 }
 
+async function getTarballSize(tarballUrl: string): Promise<number | undefined> {
+  try {
+    const url = new URL(tarballUrl)
+    if (url.origin !== NPM_REGISTRY) return
+
+    const response = await fetch(url.href, {
+      headers: { Range: 'bytes=0-0' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(3000),
+    })
+    await response.body?.cancel()
+
+    let length: string | undefined
+    if (response.status === 206) {
+      length = /^bytes 0-0\/(\d+)$/i.exec(response.headers.get('content-range') ?? '')?.[1]
+      if (Number(length) === 0) return
+    } else if (response.status === 200) {
+      length = response.headers.get('content-length') ?? undefined
+    }
+    if (!length || !/^\d+$/.test(length)) return
+    const size = Number(length)
+    return Number.isSafeInteger(size) ? size : undefined
+  } catch {
+    // Registry metadata is optional for the unpacked-size calculation.
+    return undefined
+  }
+}
+
 async function calculateInstallSizeUncached(
   name: string,
   version: string,
@@ -15,6 +43,14 @@ async function calculateInstallSizeUncached(
   const selfKey = `${name}@${version}`
   const selfEntry = resolved.get(selfKey)
   const selfSize = selfEntry?.size ?? 0
+
+  let tarballUrl = selfEntry?.tarballUrl
+  if (!selfEntry) {
+    // Platform filtering can exclude the root even though its archive is available.
+    const packument = await fetchNpmPackageAbbreviated(name).catch(() => undefined)
+    tarballUrl = packument?.versions[version]?.dist?.tarball
+  }
+  const tarballSize = tarballUrl ? await getTarballSize(tarballUrl) : undefined
 
   // Build dependencies list (excluding self)
   const dependencies: DependencySize[] = []
@@ -42,6 +78,7 @@ async function calculateInstallSizeUncached(
     package: name,
     version,
     selfSize,
+    ...(tarballSize !== undefined && { tarballSize }),
     totalSize,
     dependencyCount,
     dependencies,

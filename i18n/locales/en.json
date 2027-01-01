@@ -510,6 +510,7 @@
       "view_dependency_graph": "View dependency graph",
       "inspect_dependency_tree": "Inspect dependency tree",
       "size_tooltip": {
+        "compressed": "{size} compressed download (this package)",
         "unpacked": "{size} unpacked size (this package)",
         "total": "{size} total unpacked size (including {count} dependency for linux-x64) | {size} total unpacked size (including all {count} dependencies for linux-x64)",
         "frozen": "{size} total unpacked size before the next version was released"

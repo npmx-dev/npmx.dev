@@ -379,6 +379,12 @@ const sizeTooltip = computed(() => {
       $t('package.stats.size_tooltip.unpacked', {
         size: bytesFormatter.format(displayVersion.value.dist.unpackedSize),
       }),
+    installSize.value?.package === packageName.value &&
+      installSize.value?.version === resolvedVersion.value &&
+      installSize.value?.tarballSize !== undefined &&
+      $t('package.stats.size_tooltip.compressed', {
+        size: bytesFormatter.format(installSize.value.tarballSize),
+      }),
     installSize.value &&
       installSize.value.dependencyCount &&
       $t('package.stats.size_tooltip.total', {
