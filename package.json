@@ -119,7 +119,7 @@
     "virtua": "0.56.1",
     "vite-plugin-pwa": "2.0.0",
     "vite-plus": "catalog:vite-plus",
-    "vue": "3.5.48",
+    "vue": "3.5.49",
     "vue-data-ui": "3.29.15",
     "vue-router": "5.7.6"
   },
